@@ -26,7 +26,8 @@ export const licenceName = (code, version) =>
  * (upload.wikimedia.org/…/commons/7/79/X.jpg → …/commons/thumb/7/79/X.jpg/1280px-X.jpg).
  */
 export function sizedUrl(url, width) {
-  const m = url.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/([0-9a-f]\/[0-9a-f]{2})\/([^/]+\.(?:jpe?g|png))$/i);
+  // Openverse's Wikimedia links can end in ?utm_source=…: the file itself is the part before
+  const m = String(url).split('?')[0].match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons)\/([0-9a-f]\/[0-9a-f]{2})\/([^/]+\.(?:jpe?g|png))$/i);
   return m && width > 1280 ? `${m[1]}/thumb/${m[2]}/${m[3]}/1280px-${m[3]}` : url;
 }
 

@@ -70,4 +70,9 @@ test('licence names and sized links', () => {
   const flickr = 'https://live.staticflickr.com/2401/2239000538_a5135b3538_b.jpg';
   assert.equal(sizedUrl(flickr, 1024), flickr);
   assert.equal(sizedUrl('https://upload.wikimedia.org/wikipedia/commons/f/f8/Dal.jpg', 640), 'https://upload.wikimedia.org/wikipedia/commons/f/f8/Dal.jpg');
+  // egg-puff.jpg came as the 21 MB original: the link ended in ?utm_source=…
+  assert.equal(
+    sizedUrl('https://upload.wikimedia.org/wikipedia/commons/8/86/Egg_puffs_of_Kerala.jpg?utm_source=commons.wikimedia.org&utm_content=original', 16320),
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Egg_puffs_of_Kerala.jpg/1280px-Egg_puffs_of_Kerala.jpg',
+  );
 });
