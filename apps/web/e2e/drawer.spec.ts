@@ -25,8 +25,8 @@ test('the drawer sits between the second and third rows, on a phone and a laptop
     expect(row2 && box && row3).toBeTruthy();
     expect(box!.y).toBeGreaterThan(row2!.y + row2!.height);
     expect(row3!.y).toBeGreaterThan(box!.y + box!.height);
-    // no accessory or turban in the list itself
-    for (const text of await cards.allInnerTexts()) expect(text).not.toMatch(/garland|bangles|pheta/i);
+    // no accessory or turban in the list itself (the turban is "Pheta" alone: the kids' dhoti-kurta with pheta is clothing)
+    for (const text of await cards.allInnerTexts()) expect(text).not.toMatch(/garland|bangles|^pheta$/im);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
