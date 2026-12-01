@@ -63,7 +63,7 @@ US carrier (Q-3) · returns policy (Q-5) · food compliance details (D-074).
 - **Notify me** when a region gets new pieces.
 - **Gift boxes** per region.
 
-## Prices and numbers: every price and charge number, and where to change it (was `product.md` §Prices and numbers)
+## Prices and numbers: every price and charge number, and where to change it (formerly `pilot-numbers.md`)
 
 **Prices are never changed unasked (CLAUDE.md, D-128, D-140).** The paused full formula, its settings and the exchange-rate
 refresh went with D-187 (plan §10 Y-2): their text is in `docs/archive/pricing-full-formula.md`.
