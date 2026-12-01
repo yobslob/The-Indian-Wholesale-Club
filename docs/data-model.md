@@ -159,7 +159,7 @@ total and the per-state and per-category counts; `store_search(..., p_record)` r
 "Show more" re-reads without recording) and serves pages of up to 500; `create_order` reserves pieces in variant-id order
 (PR-9); the `variant_availability` trigger fires only on stock columns and skips writes that change nothing; indexes for
 `order_items.variant_id`, `wishlists.product_id` and newest-live-first. Migration 24 (D-075, D-069, D-074): `_auto_price_cents`
-is the one price formula (D-128, `docs/product.md §Prices and numbers`), `products.price_auto` says whether a product follows it, and triggers
+is the one price formula (D-128, `docs/product.md` §Prices and numbers), `products.price_auto` says whether a product follows it, and triggers
 reprice when a variant weight, a category's `default_weight_g` or `home_est_*` changes; `admin_price_preview()` lets admins
 preview it; `admin_create_listing()` prices a listing without a price. `categories.tax_class` (clothing, food, general; D-073).
 `business_details` (exporter, importer, broker, FDA, contact: placeholders until saved; admin-only). Migration 25 (D-073):

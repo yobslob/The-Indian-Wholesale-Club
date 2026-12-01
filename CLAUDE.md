@@ -48,7 +48,7 @@ should be; report a mismatch instead of picking a side. "Done/works/fixed" needs
 | orders, buying from the shops, shipping, stock | `docs/flows.md` |
 | customer pages (web or app), brand, voice, tokens, motion | `docs/storefront.md` |
 | admin (web or app), importing, auto-sourcing | `docs/admin.md` |
-| prices, fees, every pricing number and where it is set | `docs/product.md §Prices and numbers` |
+| prices, fees, every pricing number and where it is set | `docs/product.md` §Prices and numbers |
 | performance, tests, tooling, code style | `docs/engineering.md` |
 | accounts and limits, env vars, deploy, DB, the founder's tools, legal | `docs/ops.md` |
 | production metrics, budgets, health checks, failure playbook, known weak spots | `docs/monitoring.md` |
