@@ -16,33 +16,34 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   `/recipes` served from Vercel's CDN (HIT); photos HIT with a year's cache; every security header present; no
   operations words (shops, sourcing) in Home, Food, a state, two product pages or `/recipes`; no console errors on Home,
   Food, a recipe or a product page. `/recipes` holds 505 live recipes.
+- **Read on the dashboards 2026-12-02 (Claude, signed in as the founder; `monitoring.md` §8):** every migration applied
+  (`20261203090000`); all five timers running; no server errors in 7 days; Vercel $6.00 of usage inside Pro's $20 credit
+  (547K page-cache writes, mostly rebuilding after deploys, §9); Supabase 263 – 291 MB of 500 (over its budget), egress
+  0.87 GB, memory commitment still "severe"; 6 orders in all, 4 in 30 days.
 - **Accounts (D-215, `ops.md` §Accounts and limits):** Vercel Pro (second account), Supabase free (second project),
   Cloudflare R2 on the paid tier and DNS, Resend with Google Workspace. Budgets and the weekly check: `monitoring.md`.
 - **Catalogue:** about 8,000 listings on the copy of 2026-10-21, much more since (food alone 11,330 live in late
   November); R2 at 10.44 GB on 2026-11-17.
 
 ## Next for the founder
-1. **Confirm the last migrations ran:** in Supabase's SQL editor, `select max(version) from
-   supabase_migrations.schema_migrations;` should be `20261203090000` (recipe photo credits). If not, run the Deploy
-   workflow on a green `main`.
-2. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
+1. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
-3. **D-213, food truth:** on the India PC, `pnpm sourcing verify --type food --dry --limit 100`, read
+2. **D-213, food truth:** on the India PC, `pnpm sourcing verify --type food --dry --limit 100`, read
    `out/verify-food-*.csv`, then `pnpm sourcing verify --type food --fix-weights --fix-names` (resumes after a stop).
-4. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
+3. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
    `-47.json` not yet added; **Publish all**; check a few cheapest picks; pin the dish that leads Home's row (Q-63);
    **Add photos by name** with `credits.csv` once `pnpm photos:recipes` (Ollama running) has filled
    `tools/recipe-photos/out`.
-5. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
+4. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
    `pnpm weights prices`; answer Q-62.
-6. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
+5. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
    (`tools/sourcing-runner/README.md`).
-7. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
+6. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
    `tools/photo-redo/README.md`), the description redo (D-178), Savana then NEWME (D-171, Q-51 first), fast-shop sources
    (D-162, `pnpm quick:sources`), Admin's backlog (Weights to check, Drafts, Categories to check, For: not set yet), Names
    to tidy (plan Y-11), and a new Android build (EAS builds are back from 2026-12-01) carrying D-191's bill and Popular.
-8. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-60, Q-63 and Q-67.
+7. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-60, Q-63 and Q-67.
 
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the cheapest pick reads listing names only;
@@ -67,8 +68,8 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   history; the live headers and CSP as designed.
 
 ## Known leftovers and weak spots
-The production weak spots, each with its risk and fix, are `monitoring.md` §9 (Supabase memory, the public repository,
-`/recipes`' weight, photo deletes, food names). Besides:
+The production weak spots, each with its risk and fix, are `monitoring.md` §9 (Supabase memory and size, page-cache writes from
+rebuilding, slow See all reads, the public repository, `/recipes`' weight, photo deletes, food names). Besides:
 - **Unmerged work kept as tags, not lost:** `archive/feat-recipes` (D-204's food pack sizes from descriptions,
   `--weights --limit`, a duplicate-food archive SQL; never reached `main`) and
   `archive/fix-excel-export-all-rows` (merged here as 607b6ca). Merge the first only if the founder still wants it.
