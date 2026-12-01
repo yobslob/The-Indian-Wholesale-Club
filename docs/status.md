@@ -57,12 +57,21 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   round-trip budget (B-21); review photos through fixed copies (B-24). Deferred: US labels (Q-3), Stripe Tax, offline
   drafts, "Ask for it from home", notify-me, gift boxes.
 
+## Fixed in the 2026-12-02 sweep (branch `chore/clean-repo`, not pushed)
+- **Download Excel** returned at most 1,000 rows (the API's cap); it now reads every row, 1,000 at a time (607b6ca).
+- **`/api/bag-charges` and `/api/health`** were the only public reads reaching the database without a per-caller limit;
+  both now have one (0b0a4cd).
+- Everything else checked held: every API route validates its input with zod; admin routes answer 404 to anyone but an
+  admin (role and allowlist on the server); internal routes compare their secret in constant time; every
+  `security definer` function sets its `search_path`; every table has row-level security; no secret in the tree or the
+  history; the live headers and CSP as designed.
+
 ## Known leftovers and weak spots
 The production weak spots, each with its risk and fix, are `monitoring.md` §9 (Supabase memory, the public repository,
 `/recipes`' weight, photo deletes, food names). Besides:
 - **Unmerged work kept as tags, not lost:** `archive/feat-recipes` (D-204's food pack sizes from descriptions,
   `--weights --limit`, a duplicate-food archive SQL; never reached `main`) and
-  `archive/fix-excel-export-all-rows` (merged here as f095a91). Merge the first only if the founder still wants it.
+  `archive/fix-excel-export-all-rows` (merged here as 607b6ca). Merge the first only if the founder still wants it.
 - After app 1.1.0 is the minimum: the `TODO(D-187)` shims come out.
 - Stale comments: `apps/web/features/admin/ui.tsx` line 10, `packages/tokens/tokens.js` line 3;
   `shop_label` still sent by `packages/shared/src/sourcing/auto/listing.ts` and ignored.
@@ -74,4 +83,4 @@ The production weak spots, each with its risk and fix, are `monitoring.md` §9 (
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
-| 2026-12-02 | `chore/clean-repo` (docs restructure + f095a91) | Claude, the founder's machine through its Linux shell (the Windows `node_modules` links cannot be followed there) | Docs audit OK; `readAllPages` unit tests 6 of 6 with Node's own TypeScript support; the live site's checks above. **Not run:** typecheck, lint, the other unit tests, SQL tests, build, e2e: run `node scripts/check.mjs` on the Windows machine before pushing. |
+| 2026-12-02 | `chore/clean-repo` at 0b0a4cd | Claude, the founder's machine through its Linux shell (the Windows `node_modules` links cannot be followed there) | Docs audit OK; `readAllPages` unit tests 6 of 6 with Node's own TypeScript support; the live site's checks above. **Not run:** typecheck, lint, the other unit tests, SQL tests, build, e2e: run `node scripts/check.mjs` on the Windows machine before pushing. |
