@@ -1,6 +1,6 @@
 # Plan: Send home, a small gift to someone in India with every order (handoff for the next agent)
 
-> **2026-11-24, D-208:** customers no longer pay for a gift. Every bag saves 5%, which IWC sends home or puts into Coins; the desk, sheet, UPI checker and daily rate stay. `docs/plan-world.md` holds where they differ.
+> **2026-11-24, D-208:** customers no longer pay for a gift. Every bag saves 5%, which IWC sends home or puts into Coins; the desk, sheet, UPI checker and daily rate stay. `docs/plan-world.md` holds where they differ. **D-210 (same day):** nothing is taken off the gift (D-206's 3% is gone everywhere, the Terms included): the rupees are the saving × the day's rate.
 
 *Written 2026-11-24 by Claude from the repo at `main` (e4d4e19) and the founder's idea of the same day. Status: **nothing
 built.** Read all of it, then `CLAUDE.md`. Each phase ships alone and leaves the store working. The mockups (the bag's
@@ -46,7 +46,7 @@ to $89 with a $4 gift, a bag of $84.00 with a $5 gift. Q-65 asks him to confirm.
 
 **D-206 (the founder's answers to Q-65 and part of Q-66, 2026-11-24) changes this plan where they differ:** the rate is
 the day's, checked every morning (not a fixed ₹92); IWC keeps 3% of each gift, so the rupees shown are dollars × the
-day's rate × 0.97, and the 3% is written in the Terms only; a gift is never more than the order (no $100 cap); Settings
+day's rate × 0.97, and the 3% is written in the Terms only (D-210 took the 3% away: dollars × the day's rate); a gift is never more than the order (no $100 cap); Settings
 has an on/off switch; the customer sees one bar that fills when the desk marks the gift sent (not Paid → Sending → In her
 UPI, and no time anywhere); the sheet and the desk have a UPI checker. Examples below that say ₹368 for $4 now read
 about ₹357 at ₹92.

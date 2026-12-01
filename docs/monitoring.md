@@ -1,104 +1,149 @@
-# Monitoring: is production efficient, fast and resilient? (D-147)
+# Monitoring: is production efficient, fast and resilient? (D-147, D-215)
 
-The loop: **look** (on a fixed rhythm, below) → **notice** (a number past its line) → **fix** the same week (a bug or
-a weak spot is a commit, verified as `engineering.md` says) → **write it down** (`status.md`; a new rule in
-`decisions.md`). Every check here only reads: nothing changes production. The founder runs the dashboard checks;
-Claude can run the repo checks and read what the founder pastes.
+The production plan for watching the live store and fixing what it shows. The stack and its plans are
+`ops.md` §Accounts and limits: **Vercel Pro**, **Supabase free**, **Cloudflare R2 (paid tier)** and DNS,
+**Resend** with Google Workspace, Stripe, GitHub, EAS. Every check here only **reads**: nothing changes production.
 
-## 1. Budgets: about half of each free limit (`ops.md` §Accounts and limits)
-A number past its **budget** is a warning (look for the cause that week); past the **line**, act the same day.
-| Service | What to read (where) | Budget a month | Line (act) | Usual causes when it climbs |
-|---|---|---|---|---|
-| Vercel | ISR writes (Usage → ISR) | 100,000 | 150,000 | the store's fallback refresh (a day since D-189: each page visited after it is written again), crawlers walking pages `robots.ts` should keep them off, an admin action refreshing more than the pages it moved (`refreshProductPages`, `POST /admin/revalidate`), publishing more than 100 drafts at once (the whole store), bulk edits of many live listings, many deploys in a day, a page that changes on every request; check that D-145's narrow refreshes still hold (`features/admin/refresh-listings.ts`) |
-| Vercel | Function invocations (Usage → Functions) | 500,000 | 750,000 | a bot crawling search or `/api/browse` (rate limits; robots.txt keeps polite ones off `/search` since D-160), an uncached page, the uptime ping set too often; D-208: visitors outside the US (each page they open asks `/api/country/prices` once, and `/api/country` once a tab; US visitors ask neither) |
-| Vercel | Active CPU | 2 h | 3 h | a slow server render (see §3), image work on the server (there should be none) |
-| Vercel | Fast data transfer / origin transfer | 50 GB / 5 GB | 75 GB / 7.5 GB | photos served without the CDN (`x-vercel-cache` should say HIT, `ops.md` §Photos) |
-| Vercel | Image transformations | 0 | 1,000 | someone added `next/image` with Vercel's loader (D-140 forbids it) |
-| Supabase | Database size (Reports → Database) | 250 MB (78 MB of catalogue on 2026-10-21) | 400 MB | `stock_movements` or `rate_limit_hits` growing without a clean-up; search's `product_search` grows with the catalogue (about 0.5 KB a listing with its index, D-160); `product_place` about 60 bytes a listing (D-191); `iwc-tidy` not running (it clears run details over 7 days, done webhook events and sent emails over 30, error events and searches over 90, D-187) |
-| Supabase | Egress (Usage) | 2.5 GB | 4 GB | photos read from Supabase instead of R2, the photo move or the weight tools reading everything at once, big admin exports |
-| Supabase | Storage | 100 MB | 500 MB | uploads not moved to R2 (`pnpm photos:move -- --clean` lists and removes them) |
-| Supabase | Monthly active users | 25,000 | 40,000 | real growth: good news, plan the paid tier |
-| Supabase | Memory commitment and swap (Reports → Database; not a monthly number) | Committed under capacity (1.57 of 1.4 GB, swap 406 MB on 2026-11-04: already over, and the database stopped answering for about 45 minutes that day) | the database restarts or stops answering, or Food lists or a build fail again because reads pass the 3 s limit | the free project's 0.4 GB of memory; the sourcing runner or bulk admin work running at the same time. More memory means the paid tier |
-| Cloudflare R2 | Storage (R2 → bucket → Metrics; founder 2026-11-09: will pay past the free 10 GB, about $0.015 per GB a month) | 6 GB (8.39 GB in use on 2026-11-09, 10.44 GB on 2026-11-17 after D-200; the founder pays past 10 GB) | 9 GB | repeats kept (D-142), originals stored, copies of deleted listings or photos (`pnpm photos:redo audit` lists them; `--delete` removes them). What deletes them as it goes: a photo or album photo removed in admin, a re-import's replaced photos, a state's replaced main photo, the redo's replaced photos (its sweep, 10 min later) and its stale publishes, a copy whose twin failed to write, a runner listing whose photos could not be attached |
-| Cloudflare R2 | Class A (writes) / Class B (reads) | 500K / 5M | 900K / 9M | reads that miss Vercel's CDN |
-| GitHub | Actions minutes (Settings → Billing) | 1,000 | 1,600 | CI runs the full `check.mjs` on every push to `main` (up to 45 min allowed, usually far less; a private repository gets 2,000 free minutes): batch commits, push once a day |
+## 0. The loop
+**Look** (on the rhythm of §4) → **notice** (a number past its budget, a health check red, an alert) → **triage** (§7:
+how bad, since when, what changed) → **fix** (a commit that removes the cause, with the test that would have caught it)
+→ **verify** (the same number back under its line) → **write it down** (`status.md`; a new rule in `decisions.md`; the
+week's row in §8). A bug or a weak spot found is fixed the same week, or written into §9 with its owner and date.
 
-## 2. The site's health: what "behaving well" means
-| Area | Healthy when | How it is checked |
+| Severity | Examples | Respond |
 |---|---|---|
-| Up | `/api/health` answers `{"status":"healthy"}`; `/`, `/food` and a product page answer 200; the webhook answers `HEAD` with 405 | an uptime service every 5 minutes (§5 step 3); it also keeps the free Supabase project awake |
-| Speed | cached store pages answer in ≤ 100 ms and ship ≤ 160 KB first-load JS (D-011, `engineering.md` §Performance); on the live site Home, a state, See all and a product page load in under 2 s on a phone | `node scripts/check.mjs http` (local production build) weekly; the live pages in Chrome's Lighthouse (mobile) monthly |
-| Photos | every photo from `/media/s/…avif`, a second request `x-vercel-cache: HIT` | `CHECK_LIVE_SITE=<site> node scripts/check.mjs http`; `curl -I` on one photo twice |
-| Payments | every paid Stripe payment has its order; no row in `failed_reconciliations` unresolved | Admin → Today (payments to check); Stripe → Payments vs Admin → Orders weekly |
-| Emails | nothing pending for more than 10 minutes | Admin → Today (stuck emails); query D below |
-| Timers | the pg_cron jobs `iwc-email-outbox`, `iwc-payment-sweep`, `iwc-search-words` ran in the last hours and `iwc-tidy` in the last day (D-187: nothing else runs; no per-minute cycle job, no exchange-rate refresh) | query C below |
-| Errors | Today shows no new server errors, or each is understood | Admin → Today; query F (Vercel keeps runtime logs only 1 hour on Hobby, so `admin_error_events` is the record) |
-| Catalogue | Weights to check, Drafts and Names to tidy (until it is removed at 0, plan Y-11) stay small; no live listing without a weight | Admin → Products tabs; query G |
-| Sourcing | the runner's last run is under a day old when it should run daily | Admin → Import → Auto-sourcing (last run) |
+| **S1: down or money wrong** | the site or checkout down, a paid payment without an order, a wrong price or charge, a data leak | the same day; roll back first (§3) and fix after |
+| **S2: slow or over a budget** | a page past its speed line, a number past its budget, a timer failing, errors repeating | that week |
+| **S3: cosmetic or a weak spot** | an odd listing name, a heavy page that still loads fast | with the next batch of work, listed in §9 |
 
-## 3. Resilience: what fails, what customers see, what to do
-| Failure | What happens | Detect | Do |
+## 1. Budgets: what each service may use in a month
+A number past its **budget** is a warning: find the cause that week. Past the **line**, act the same day. The founder
+reads them every Monday (§4); Claude can read what the founder pastes or, signed in, the dashboards themselves.
+
+**Vercel (Pro).** Pro does not pause the site at a limit: it bills on demand instead. So the budget is money: the month
+costs the plan's price and nothing on demand. Spend Management (Settings → Billing) holds a cap at the plan's price with
+an alert at 50% and 75%, so a runaway (a crawler, a refresh loop) can never run up a bill. The numbers below are the
+efficiency lines that keep it there; they are the same lines as on the free plan, because the store fitted inside them.
+| What to read (Usage) | Budget a month | Line (act) | Usual causes when it climbs |
 |---|---|---|---|
-| Vercel over a free limit | Hobby pauses the project: the site is down until the month resets | §1 budgets; Vercel's usage email | cut the cause; if it is real traffic, the founder decides on Pro (D-145) |
-| Supabase over a limit | the project can be restricted (reads fail, the site shows errors) | §1; Supabase's usage email | cut the cause; a paused project: Supabase → Restore |
-| Supabase down or slow | cached store pages keep showing (they are built pages); checkout, account and admin fail | uptime ping (`degraded`), Today | wait for Supabase status; nothing to repair in the code |
-| R2 down | photos fail where not already in Vercel's CDN | photo check | wait; Vercel's CDN may keep a photo up to a year (`CDN-Cache-Control` in `apps/web/next.config.js`), so most still show |
-| Stripe webhook failing | payments arrive without orders | `failed_reconciliations`, Today | fix the endpoint or secret (`ops.md` §Going live step 7); reconcile from Today |
-| Refund made in Stripe, dispute opened | the order's refund is recorded and the customer emailed; a dispute is kept in `payment_disputes` | an alert at once (§5 step 5); Today's red count | a dispute: answer it in Stripe → Disputes before its due date; a whole-order refund: cancel the order in the admin if nothing should ship |
-| Email timer not running | emails wait (the site's own actions still send at once) | query C, D | the Vault secrets and `cron.schedule` lines (`ops.md` §Email timer, §Moving step 5) |
-| India PC or laptop off | no new listings, no weekly check; nothing breaks | runner's last run | turn it on; it carries on |
-| A bad deploy | the daily deploy took a red commit (it should not: it needs green CI) | the site, the uptime ping | Vercel → Deployments → the previous one → Promote (instant rollback) |
-| Data loss | the free plan keeps no downloadable backups | — | monthly: `npx supabase db dump` (roles, schema, data, as `ops.md` §Moving step 3) to a folder outside the repo; keep the last two |
+| On-demand charges (Billing) | $0 | any | one of the rows below |
+| ISR writes | 100,000 | 150,000 | the store's daily fallback refresh (each page visited after it is written again, D-189); an admin action refreshing more than the pages it moved (`features/admin/refresh-listings.ts`, `POST /admin/revalidate`); publishing more than 100 drafts at once (the whole store); bulk edits of many live listings; many deploys in a day; crawlers walking pages `robots.ts` should keep them off; **`/recipes` is one 1.9 MB page (about 240 write units) rewritten whenever a recipe or a piece in any kit changes** (§9) |
+| Function invocations | 500,000 | 750,000 | a bot on search or `/api/browse` (rate limits; `robots.txt` keeps polite ones off `/search`, D-160); an uncached page; visitors outside the US (each page asks `/api/country/prices` once, `/api/country` once a tab, D-208) |
+| Fluid active CPU | 2 h | 3 h | a slow server render (§2 speed), image work on the server (only `/media/jpeg`, once per photo and width) |
+| Fast data transfer / fast origin transfer | 50 GB / 5 GB | 75 GB / 7.5 GB | photos served without the CDN (`x-vercel-cache` should say HIT, §2) |
+| Image optimisation transformations | 0 | 1,000 | someone drew a photo with `next/image` and Vercel's loader (D-140 forbids it) |
+| Build minutes, deployments | 1 production deploy a day | 3 a day | the daily deploy is the only one (D-145); the Deploy workflow for migrations |
+
+**Supabase (free).** The tightest limits IWC has: a free project is restricted past them and keeps no backups.
+| What to read | Budget | Line (act) | Usual causes when it climbs |
+|---|---|---|---|
+| Database size (Reports → Database; query A) | 250 MB | 400 MB (limit 500 MB) | `stock_movements`, `rate_limit_hits` or `search_queries` growing without the clean-up; `product_search` grows with the catalogue (about 0.5 KB a listing, D-160); `iwc-tidy` not running (it clears run details over 7 days, done webhook events and sent emails over 30, error events and searches over 90, D-187); duplicate listings |
+| Egress (Usage) | 2.5 GB | 4 GB (limit 5 GB) | photos read from Supabase instead of R2; the sourcing runner, weight or redo tools reading everything at once; big admin exports; a build reading every page (each production build prerenders every state and See all page) |
+| Storage (Usage) | 100 MB | 500 MB (limit 1 GB) | uploads not moved to R2 (`pnpm photos:move -- --clean` lists and removes them) |
+| Monthly active users | 25,000 | 40,000 | real growth: good news, plan the paid tier |
+| Memory and swap (Reports → Database; not monthly) | committed memory under the 500 MB the plan gives, swap near 0 | the database restarts or stops answering, Food lists or a build fail with reads past the 3 s limit | the sourcing runner or bulk admin work at the same time as customers; **already over on 2026-11-04 (1.57 of 1.4 GB committed, 406 MB swap, about 45 minutes without answers)** (§9) |
+| Connections (Reports → Database) | under half the pool | the pool full | a tool opening many connections; the runner and a build at once |
+
+**Cloudflare R2 (paid tier) and DNS.**
+| What to read | Budget | Line (act) | Usual causes when it climbs |
+|---|---|---|---|
+| Storage (R2 → bucket → Metrics) | grows only with listings: about 2 MB a new listing | 15 GB (about $0.08 a month past the free 10 GB) or a jump not explained by new listings | repeats kept (D-142), originals stored, copies of deleted listings or photos (`pnpm photos:redo audit` lists them; `--delete` removes them). 10.44 GB on 2026-11-17 |
+| Class A (writes) / Class B (reads) | 500K / 5M | 900K / 9M (free 1M / 10M) | reads that miss Vercel's CDN; a redo or backfill writing every photo again |
+| DNS records | apex and `www` DNS-only (grey cloud) | any record proxied (orange) | proxied, every visitor arrives from Cloudflare's addresses and the rate limits throttle all customers together |
+
+**Resend, GitHub, EAS, Stripe.**
+| What to read | Budget | Line (act) | Usual causes |
+|---|---|---|---|
+| Resend: emails a day and a month (Resend → Usage), bounces and complaints | half the plan's daily limit; bounces under 2% | the daily limit near; bounces over 4% or any complaint spike | a loop resending the outbox; a bad address list; the domain's DKIM/SPF broken (Resend → Domains must say Verified) |
+| GitHub Actions minutes (Settings → Billing) | 1,000 | 1,600 | CI's full `check.mjs` on every push to `main` (batch commits, push once a day) |
+| EAS builds (expo.dev → Billing) | one Android build per release | the month's free builds gone (it happened until 2026-12-01) | Deploy runs that rebuild the app without a change to it |
+| Stripe: disputes, refunds, failed payments | 0 disputes | any dispute (answer before its due date) | §3 |
+
+## 2. Health: what "behaving well" means, and how each is checked
+| Area | Healthy when | Checked by | Baseline (2026-12-02, Claude in a browser from India) |
+|---|---|---|---|
+| Up | `/api/health` answers 200 `{"status":"healthy"}` (503 `degraded` when the database read fails or takes over its limit); `/`, `/food` and a product page 200; `HEAD /api/webhooks/stripe` 405 | the uptime service every 5 minutes (§5 step 3); it also keeps the free Supabase project from pausing | all as expected |
+| Speed | cached store pages answer from the CDN (`x-vercel-cache: HIT`) in ≤ 100 ms at the edge and ship ≤ 160 KB first-load JS (D-011, D-182, `engineering.md` §Performance); on a phone Home, a state, See all and a product page load in under 2 s | `node scripts/check.mjs http bundle` (local production build) monthly; Lighthouse (mobile) on the live pages monthly | Home, `/home-and-gifts`, a state, `/recipes` HIT; `/clothing` PRERENDER; `/food` 14 KB of scripts; `/search` and `/api/*` MISS as designed |
+| Page weight | a page's HTML under 400 KB decoded | §6 J (in a browser) monthly | product pages about 180 KB, a state 340 KB, **`/recipes` 1.9 MB (93 KB over the wire; 505 recipe cards in the HTML and again in its data)** |
+| Photos | every photo from `/media/s/…avif`, the second request `x-vercel-cache: HIT`, a year's `cache-control` | `CHECK_LIVE_SITE=https://indianwholesaleclub.com node scripts/check.mjs http`; `curl -I` one photo twice | HIT, `public, max-age=31536000, immutable` |
+| Security | the headers of `next.config.js` on every page (HSTS, CSP, `X-Frame-Options`, `nosniff`, Referrer-Policy, Permissions-Policy), no `X-Powered-By`; no `csp.violation` lines in the logs; no operations words in any page (D-003) | §6 J; Vercel → Logs filtered by `csp.violation` monthly | all present; no shop or sourcing words in Home, Food, a state, two product pages or `/recipes` |
+| Payments | every paid Stripe payment has its order; no unresolved `failed_reconciliations` | Admin → Today (payments to check); Stripe → Payments against Admin → Orders weekly | — |
+| Emails | nothing pending over 10 minutes; Resend shows the domain Verified | Admin → Today (stuck emails); query D | — |
+| Timers | `iwc-email-outbox` (every minute), `iwc-payment-sweep` (10 min), `iwc-search-words` (6 h), `iwc-send-home-rate` (daily 03:15 UTC) and `iwc-tidy` (daily) ran in their period, none failing | query C | — |
+| Errors | Today shows no new server errors, or each is understood; alerts arrive (§5 step 5) | Admin → Today; query F (`admin_error_events` is the record; Vercel's runtime logs are kept only a short time) | — |
+| Catalogue | Weights to check, Drafts and Names to tidy stay small; no live listing without a weight | Admin → Products tabs; query G | — |
+| Sourcing | the runner's last run is under a day old when it should run daily | Admin → Import → Auto-sourcing (last run) | — |
+
+## 3. Resilience: how the store fails safe, and what to do
+**Built in (keep it so):** store pages are built pages kept by Vercel's CDN, so they keep showing while Supabase is
+down or slow; photos live in R2 behind the CDN for a year; emails go through an outbox the timer retries; a paid
+payment whose order failed is kept in `pending_orders` and finished by the webhook or the payment sweep, else written to
+`failed_reconciliations` and alerted; the database checks prices, stock and money again (the browser is never trusted);
+the website deploys once a day only from a green `main` (D-145), and any earlier build is one click away.
+
+| Failure | What customers see | Detect | Do |
+|---|---|---|---|
+| A bad deploy | errors or a broken page | the uptime service, alerts, Today | Vercel → Deployments → the previous production deploy → **Instant Rollback**; then fix on a branch |
+| Vercel past a usage line | nothing (Pro bills on demand) | Spend Management alert, §1 | find the cause in Usage (which project, path, function); cut it the same day |
+| Supabase over a free limit | reads fail; checkout, account and admin show errors | §1; Supabase's usage email | cut the cause; a paused or restricted project: Supabase → Restore. Repeated: the paid tier (the founder decides) |
+| Supabase down, slow or out of memory | store pages keep showing; checkout, account and admin fail | the uptime service (`degraded`), Today | Supabase status page; stop the runner and bulk admin work; nothing to repair in the code |
+| R2 down | photos not yet in the CDN fail; most still show (the CDN keeps them a year) | the photo check | wait (Cloudflare status) |
+| Stripe webhook failing | payments arrive without orders until the sweep runs | `failed_reconciliations`, alerts, Stripe's emails | the endpoint `https://indianwholesaleclub.com/api/webhooks/stripe` and `STRIPE_WEBHOOK_SECRET`; reconcile from Today |
+| A dispute or a refund made in Stripe | — | an alert at once; Today's red count | a dispute: answer in Stripe → Disputes before its due date; a whole-order refund: cancel the order in the admin if nothing should ship |
+| Email timer or Resend failing | emails wait (the site's own actions still try at once) | query C, D; Resend → Logs | the Vault secrets and `cron.schedule` lines (`ops.md` §Email timer, §Moving step 5); the domain's DNS in Resend |
+| India PC or laptop off | no new listings; nothing breaks | the runner's last run | turn it on; it carries on |
+| Data loss or a bad write | wrong or missing rows | — | the free plan keeps **no backups**: the monthly dump (§4) is the only copy. Restore into a new project with `ops.md` §Moving steps 3 – 5, never over production |
+| A leaked key | anything | GitHub secret scanning, an odd bill or log | rotate it where it was made (Stripe, Supabase, R2, Resend), update Vercel, GitHub secrets and the tools' `.env` files, redeploy |
 
 ## 4. The rhythm
-- **Every day (automatic):** the uptime ping; Today's attention panel when an admin opens the panel.
-- **Every Monday, 15 minutes (the founder):** the §1 numbers (Vercel Usage, Supabase Usage and Reports, R2 Metrics,
-  GitHub Billing) written into the table at the end of this page; Admin → Today; Products tabs counts; queries A – H
-  in Supabase's SQL editor. Anything past a budget: tell Claude with the number and the screen.
-- **Every month (first Monday):** `pnpm photos:redo audit` on the laptop (read-only; lists R2 by folder and the listing
-  photos no listing shows; if any, `pnpm photos:redo audit --delete` removes those over a day old);
-  `node scripts/check.mjs` on the Windows machine (all steps); Lighthouse on Home, a
-  state, See all and a product page (mobile); the database dump; `pnpm launch:check --url=<production DB URL>
-  --allow-remote` (read-only); the usage month that just ended compared with the one before.
-- **After any big change** (a bulk publish, a new sourcing round, a feature): the next day's Vercel ISR writes and
-  Supabase egress.
+- **Always (automatic):** the uptime service every 5 minutes; alerts to the founder's phone (§5 step 5); Vercel Spend
+  Management; Supabase's and Resend's usage emails; Today's attention panel whenever an admin opens the panel.
+- **Every Monday, 15 minutes (the founder):** the §1 numbers (Vercel Usage and Billing, Supabase Usage and Reports, R2
+  Metrics, Resend Usage, GitHub Billing) into §8; Admin → Today; the Products tabs' counts; queries A – H in Supabase's
+  SQL editor. Anything past a budget: tell Claude with the number and a screenshot of the screen.
+- **Every month (first Monday, about an hour):** the database dump (`npx supabase db dump`: roles, schema, data, as
+  `ops.md` §Moving step 3) to a folder **outside the repo**, keeping the last two; `pnpm photos:redo audit` on the laptop
+  (read-only; `--delete` removes listing photos no listing shows, over a day old); `node scripts/check.mjs` on the
+  Windows machine (all steps); Lighthouse (mobile) on Home, a state, See all, a product page and `/recipes`; §6 J;
+  `pnpm launch:check --url=<production DB URL> --allow-remote` (read-only); the month just ended against the one before.
+- **Every quarter:** restore the latest dump into a scratch Supabase project or local Supabase and open the store on it
+  (a backup never restored is not a backup); review who can sign in to Vercel, Supabase, Cloudflare, Stripe, Resend,
+  GitHub and Google Workspace, with two-step sign-in on each; `ADMIN_EMAILS` and `admin_emails` hold only the founding
+  members; rotate `EMAIL_OUTBOX_CRON_SECRET` and the worker account's password.
+- **After any big change** (a bulk publish, a sourcing round, a feature, a migration): the next day's Vercel ISR writes,
+  function invocations and Supabase egress, and the uptime history.
 
-## 5. Set-up once (the founder)
-1. Vercel → Settings → Billing / Usage: turn on the usage notifications (50%, 75%, 100%) for the account's email.
-2. Supabase → Organization → Billing / Usage: the same email; note the plan's limits page.
-3. An uptime service on its free plan (Better Stack or UptimeRobot; launch QA F-5), five checks every 5 minutes on the
-   domain, each alerting the founder's phone through the service's own app (push notifications are free on both;
-   calls and SMS are paid extras) and email:
+## 5. Set-up once (the founder; tick when done)
+1. [ ] **Vercel** → Settings → Billing → Spend Management: a cap at the plan's price, alerts at 50% and 75%, to the
+   founder's email; Usage notifications on.
+2. [ ] **Supabase** → Organization → Billing / Usage: usage emails to the founder; note the plan's limits page.
+3. [ ] **An uptime service** on its free plan (Better Stack or UptimeRobot), five checks every 5 minutes, "alert after 2
+   failed checks", to the founder's phone (the service's app) and email:
 
    | Check | Request | Up when |
    |---|---|---|
-   | Health | `GET https://indianwholesaleclub.com/api/health` | 200 and the body contains `healthy` (it answers within 9 s even when the database hangs, F-0) |
+   | Health | `GET https://indianwholesaleclub.com/api/health` | 200 and the body contains `healthy` |
    | Home | `GET https://indianwholesaleclub.com/` | 200 |
    | A category | `GET https://indianwholesaleclub.com/food` | 200 |
-   | A product | `GET` one live product page that will stay listed (pick it in the store) | 200 |
-   | Webhook route | `HEAD https://indianwholesaleclub.com/api/webhooks/stripe` | 405 (the route answers only POST; a 404, 307 or 5xx means it moved or is broken) |
+   | A product | `GET` one live product page that will stay listed | 200 |
+   | Webhook route | `HEAD https://indianwholesaleclub.com/api/webhooks/stripe` | 405 (only POST is served; 404, 307 or 5xx means it moved or broke) |
 
-   Set "alert after 2 failed checks" so one slow answer does not page. If the free plan does not let a check expect
-   405, leave that one out: Stripe emails the account when deliveries keep failing. Cost: the health and webhook
-   checks are about 17,300 function invocations a month (under 2% of Hobby's limit) and 8,600 one-row reads; the three
-   pages come from Vercel's page cache, and at most refresh each page once per its cache time at night (a few hundred
-   page-cache writes a month).
-4. On the Windows machine, `apps/web/.env.local` gets `CHECK_LIVE_SITE=https://the-indian-wholesale-club.vercel.app`
+   If the free plan cannot expect a 405, leave that one out: Stripe emails the account when deliveries keep failing.
+   Cost: about 17,300 function invocations and 8,600 one-row reads a month; the pages come from the CDN.
+4. [ ] On the Windows machine, `apps/web/.env.local` gets `CHECK_LIVE_SITE=https://indianwholesaleclub.com`
    (`ops.md` §Environment variables), so `check.mjs http` also checks a live photo.
-5. **Alerts (launch QA F-3, F-4):** an incoming webhook for the founder's phone, its URL in Vercel's
-   `ADMIN_ALERT_WEBHOOK_URL` (Production), then redeploy. Any of: a Slack incoming webhook, a Discord channel webhook,
-   or a Telegram bot (`https://api.telegram.org/bot<token>/sendMessage?chat_id=<chat id>`). The site posts
-   `{"text": …, "content": …}`, a title and a few `key: value` lines: order number, amount, reason, route, never a
-   customer's email, address or phone (`apps/web/lib/alert.ts`). What sends one:
-   - a dispute opened (at once, every new one) or closed; a refund made in the Stripe dashboard reaching an order;
-   - a paid order that could not be created (each `failed_reconciliations` row, once per payment);
-   - any server error the logger records (`stripe.webhook_failed`, `payment_sweep.not_finalized`, …), at most one per
-     event name per 10 minutes;
-   - an uncaught server error in a page or route (`instrumentation.ts`), at most one per route per 10 minutes, with
-     the method, Next's error digest (search it in Vercel's logs) and the release.
-   Test it once: `stripe trigger charge.dispute.created` against a test-mode deployment.
-6. **Stripe → Developers → Webhooks → the endpoint → events:** `payment_intent.succeeded`, `charge.refunded`,
-   `charge.dispute.created`, `charge.dispute.closed`, `payment_intent.payment_failed` (F-3).
+5. [ ] **Alerts:** an incoming webhook for the founder's phone (a Slack or Discord webhook, or a Telegram bot), its URL
+   in Vercel's `ADMIN_ALERT_WEBHOOK_URL` (Production), redeploy. The site posts a title and a few `key: value` lines
+   (order number, amount, reason, route; never a customer's email, address or phone; `apps/web/lib/alert.ts`) for: a
+   dispute opened or closed; a Stripe-dashboard refund reaching an order; a paid order that could not be created; any
+   server error the logger records (at most one per event name per 10 minutes); an uncaught error in a page or route
+   (`instrumentation.ts`, at most one per route per 10 minutes, with Next's error digest and the release). Test once
+   with `stripe trigger charge.dispute.created` against a test-mode deployment.
+6. [ ] **Stripe** → Developers → Webhooks → the endpoint's events: `payment_intent.succeeded`, `charge.refunded`,
+   `charge.dispute.created`, `charge.dispute.closed`, `payment_intent.payment_failed`.
+7. [ ] **GitHub** → the repository → Settings: **make it private** (it is public: the docs name the shops, the pricing
+   rules and the margins, which D-003 keeps off every customer surface); turn on secret scanning and Dependabot alerts.
+8. [ ] **Resend** → Domains: Verified, with DMARC reports to `dmarc@` in Workspace; after 2 – 4 clean weeks `p=quarantine`.
 
 ## 6. Queries for Supabase's SQL editor (read-only)
 ```sql
@@ -130,61 +175,47 @@ select count(*) as searches, count(*) filter (where results = 0) as found_nothin
   from public.search_queries where created_at > now() - interval '7 days';
 select pg_size_pretty(pg_total_relation_size('public.product_search')) as product_search,
        pg_size_pretty(pg_total_relation_size('public.search_words')) as words, (select count(*) from public.search_words) as n;
--- L1. looks (D-194): listings with 2+ looks (options without size), by type, and how many already have a photo per look
-with v as (
-  select p.id, p.product_type, pv.id as vid, (pv.options - 'size') as look
-  from public.products p join public.product_variants pv on pv.product_id = p.id
-  where p.status = 'live' and not p.is_placeholder and pv.is_active),
-looks as (select id, product_type, count(distinct look) as n from v group by 1, 2 having count(distinct look) > 1),
-tagged as (
-  select v.id, count(distinct v.look) as with_photo
-  from v join public.product_media m on m.variant_id = v.vid group by 1)
-select l.product_type, count(*) as listings, sum(l.n) as looks,
-       sum(coalesce(t.with_photo, 0)) as looks_with_photo,
-       count(*) filter (where coalesce(t.with_photo, 0) = 0) as listings_with_none
-from looks l left join tagged t on t.id = l.id group by 1 order by 1;
--- L2. tagged photos today, by type and shop
-select p.product_type, coalesce(p.source_site, '(none)') as site, count(*) as tagged_photos
-from public.product_media m join public.products p on p.id = m.product_id
-where m.variant_id is not null and p.status = 'live' group by 1, 2 order by 3 desc;
--- L3. looks still without a photo, by type and shop (the backfill's size)
-with v as (
-  select p.id, p.product_type, p.source_site, pv.id as vid, (pv.options - 'size') as look
-  from public.products p join public.product_variants pv on pv.product_id = p.id
-  where p.status = 'live' and not p.is_placeholder and pv.is_active)
-select product_type, source_site, count(*) as looks_without_photo
-from (select distinct v.id, v.product_type, v.source_site, v.look from v
-      where exists (select 1 from v v2 where v2.id = v.id and v2.look <> v.look)
-        and not exists (select 1 from v v3 join public.product_media m on m.variant_id = v3.vid
-                        where v3.id = v.id and v3.look = v.look)) x
-group by 1, 2 order by 3 desc;
--- L4. what the looks are: which option makes them, by type
-select p.product_type, k as option, count(distinct p.id) as listings, count(*) as variants
-from public.products p join public.product_variants pv on pv.product_id = p.id
-cross join lateral jsonb_object_keys(pv.options - 'size') k
-where p.status = 'live' and not p.is_placeholder and pv.is_active group by 1, 2 order by 1, 3 desc;
--- L5. pages for the sample (admin only, never on a customer surface): 7 random listings per type from Amazon with looks and no look photo, plus 3 each from Savana and Swiggy
-with v as (
-  select p.id, p.product_type, p.source_site, p.source_url, count(distinct pv.options - 'size') as looks
-  from public.products p join public.product_variants pv on pv.product_id = p.id
-  where p.status = 'live' and not p.is_placeholder and pv.is_active and p.source_url is not null
-    and not exists (select 1 from public.product_media m where m.product_id = p.id and m.variant_id is not null)
-  group by 1, 2, 3, 4 having count(distinct pv.options - 'size') > 1),
-r as (select *, row_number() over (partition by product_type, source_site order by random()) as n from v)
-select product_type, source_site, looks, source_url from r
-where (source_site = 'amazon.in' and n <= 7) or (source_site in ('savana.com', 'swiggy.com') and n <= 3) order by 1, 2;
+-- I. tables that never shrink (rows over time): any of these growing week on week without more orders is a missing clean-up
+select relname, n_live_tup, n_dead_tup, last_autovacuum from pg_stat_user_tables
+ where schemaname = 'public' order by n_live_tup desc limit 12;
+-- K. the cache hit ratio (aim: over 99%; lower means the database is short of memory, §9)
+select round(100.0 * sum(heap_blks_hit) / nullif(sum(heap_blks_hit) + sum(heap_blks_read), 0), 2) as table_hit_pct
+  from pg_statio_user_tables;
 ```
+**J. Page checks in a browser** (any browser's console on `https://indianwholesaleclub.com`, read-only):
+```js
+for (const u of ['/', '/food', '/clothing', '/states/kerala', '/recipes', '/api/health']) {
+  const t = performance.now(); const r = await fetch(u, { cache: 'no-store' }); const h = await r.text();
+  console.log(u, r.status, r.headers.get('x-vercel-cache'), Math.round(performance.now() - t) + ' ms',
+    Math.round(h.length / 1024) + ' KB', ['amazon', 'blinkit', 'myntra', 'flipkart', 'shop_price', 'supplier', 'pickup']
+      .filter((w) => h.toLowerCase().includes(w)));
+}
+```
+Every line should say 200 and an empty list at the end (no operations words, D-003); store pages HIT.
 
-## 7. Fixing what is found
-- **Severity:** *down or money wrong* (the site, checkout, a price, a charge): the same day · *slow or over a
-  budget*: that week · *cosmetic*: with the next batch of work.
-- **How:** reproduce it locally (local Supabase, `check.mjs`), fix the cause, add the test that would have caught it,
-  verify (`engineering.md` §Testing), commit with what and why; the daily deploy ships it (a migration waits for the
-  Deploy workflow). Write the number before and after in `status.md`.
-- **Never** to find a cause: reset or write to the production database, or run anything against it that is not
-  read-only (CLAUDE.md).
+## 7. From notice to fix
+1. **Triage:** severity (§0); since when (§8, Vercel → Deployments, `git log`); what changed (a deploy, a migration, a
+   sourcing round, a bulk admin action, traffic).
+2. **Contain (S1):** roll back the deploy (§3), switch off the feature in Settings if it has a switch, stop the runner or
+   bulk work.
+3. **Reproduce locally** (local Supabase, `check.mjs`), fix the cause, add the test that would have caught it, verify
+   (`engineering.md` §Testing), commit with what, why and its cost (page-cache writes, database size, egress); the daily
+   deploy ships it (a migration waits for the Deploy workflow).
+4. **Confirm** on the live site with the same check that showed it, and write the number before and after in
+   `status.md`; a weak spot not fixed this week goes into §9.
+5. **Never**, to find a cause: reset or write to the production database, or run anything against it that is not
+   read-only (CLAUDE.md).
 
 ## 8. The weekly numbers (newest first; keep about eight weeks)
-| Week of | Vercel ISR writes | Functions | Supabase DB / egress | R2 GB | Actions min | Notes |
+| Week of | Vercel on-demand $ / ISR writes / functions | Supabase DB / egress / memory | R2 GB | Resend sent | Actions min | Notes |
 |---|---|---|---|---|---|---|
-| 2026-10-19 | new account | new account | new project | ~4 | — | the move to the new accounts; numbers start next week |
+| 2026-11-30 | — | — | — | — | — | the plan re-based to Vercel Pro, R2 paid, Supabase free (D-215); site checks of §2 all as expected; dashboards to be read by the founder |
+
+## 9. Watch list: weak spots known today (owner, then the fix)
+| Since | Weak spot | Risk | Fix (owner) |
+|---|---|---|---|
+| 2026-11-04 | Supabase free's memory over its share (1.57 of 1.4 GB committed, 406 MB swap) and 45 minutes without answers that day | S1 if it recurs: checkout and admin stop | read Reports → Database weekly; never run the runner, the weight tools and bulk admin at once; if it recurs, the paid tier (founder) |
+| 2026-10-24 | The GitHub repository is public, and the docs name the shops, pricing rules and margins | a competitor or customer reads how IWC sources and prices | make it private (founder, §5 step 7) |
+| 2026-12-02 | `/recipes` is one 1.9 MB page (505 cards, 93 KB over the wire): heavy for a phone to parse, and about 240 page-cache write units each time any kit piece's price moves | S3 now, S2 as recipes grow | draw the first few dozen cards per kind on the server and the rest on demand, or one page per kind (Claude, with the founder's yes on the layout) |
+| 2026-10-30 | A re-import's "replace details" deletes old photo copies at once while a cached page may still name them; abandoned uploads stay under `products/drafts/`; `worker_photo_redo_drop` lets the worker account remove any listing's photo | a broken photo for up to a day; R2 orphans; a stolen worker password could blank photos | delay the delete as the redo does; add drafts to the monthly audit; limit the drop to photos the redo replaced (Claude) |
+| 2026-11-27 | Food names keep the shop's "\|" separators (D-213), e.g. "Ker Sangri Pickle 325g\|Rajasthani Homemade Achar\|Tang&Spicy" | looks unpolished | the founder's Names to tidy (`status.md`) |

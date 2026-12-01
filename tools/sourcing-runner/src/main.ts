@@ -422,7 +422,7 @@ async function liquids(): Promise<number> {
 }
 /**
  * D-194: each look of a live listing gets its own photo (`--dry-run`: reads and compares, writes only its CSV).
- * `--undo out/looks-….csv` takes a run back. One type per machine, at a quiet hour (docs/plan-look-photos.md).
+ * `--undo out/looks-….csv` takes a run back. One type per machine, at a quiet hour (docs/archive/plan-look-photos.md).
  */
 async function looks(): Promise<number> {
   const env = loadEnv(true);

@@ -107,7 +107,6 @@ tools/weight-estimator/label-weights-before.jsonl
 tools/weight-estimator/price-check.csv
 tools/weight-estimator/price-check-before.jsonl
 
-.vercel
 
 # Database dumps from a Supabase move (ops.md): every account and address, never committed
 /roles.sql
@@ -124,3 +123,8 @@ tools/photo-worker/redo.log*
 tools/photo-worker/serve.log*
 # description redo (D-178): its log (the work folder is out/, ignored above)
 tools/description-redo/redo.log*
+
+# Working files that are not the repo: Claude outputs, finance sheets, design sources (move them out when convenient)
+_local/
+# Claude Code worktrees (each is a full checkout)
+.claude/worktrees/

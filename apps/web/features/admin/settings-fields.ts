@@ -1,7 +1,7 @@
 import type { Update } from '@repo/db';
 
 /**
- * Every number in Settings, grouped as the founder thinks about them (docs/pilot-numbers.md). One list drives both the page and its save action, so a new setting is one line.
+ * Every number in Settings, grouped as the founder thinks about them (docs/product.md §Prices and numbers). One list drives both the page and its save action, so a new setting is one line.
  * Money is typed in dollars or rupees and stored in cents or paise; empty = not decided (D-047, nothing defaulted).
  */
 export type FieldKind = 'usd' | 'inr' | 'int' | 'number' | 'pct';

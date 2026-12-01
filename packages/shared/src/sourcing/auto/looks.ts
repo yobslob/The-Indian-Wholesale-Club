@@ -4,7 +4,7 @@ import { lookKey } from '../../domain/looks';
 import { samePicture, type PhotoPrint } from '../../domain/same-picture';
 
 /**
- * `pnpm sourcing looks` (D-194, docs/plan-look-photos.md Phase 3): which looks of a live listing have no photo, where
+ * `pnpm sourcing looks` (D-194, docs/archive/plan-look-photos.md Phase 3): which looks of a live listing have no photo, where
  * a shop's page shows one, and what to do with each picture found. Pure; the runner does the reading and writing.
  */
 

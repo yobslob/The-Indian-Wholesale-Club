@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * D-203, Cook at home (docs/plan-recipes.md §6), on the local seed's placeholder recipes (supabase/seed/recipes.sql):
+ * D-203, Cook at home (docs/archive/plan-recipes.md §6), on the local seed's placeholder recipes (supabase/seed/recipes.sql):
  * Pav Bhaji is pinned to Home with a kit of three pieces ($3.49 + $2.99 + $2.49 = $8.97, struck $10.76) and a coriander
  * powder swap; Rajma Chawal's rajma is sold out. Home's Cook at home row (D-204) leads with it; every piece starts ticked,
  * the swap unticked; the totals agree on Home, the shelf and the page; Add puts the ticked pieces in the bag once; abroad

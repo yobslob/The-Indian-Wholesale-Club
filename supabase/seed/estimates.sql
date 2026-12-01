@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Claude's placeholders for the after-sale numbers and the re-check interval, each from its decision. Empty settings
 -- are filled; a number the founder set is never touched. The full list with where to change each:
--- docs/pilot-numbers.md. Applied by `supabase db reset` (local) and `pnpm dev:estimates` (the current local database,
+-- docs/product.md §Prices and numbers. Applied by `supabase db reset` (local) and `pnpm dev:estimates` (the current local database,
 -- no reset). The paused price formula's estimates and their labels went with it (D-187, 10 Y-2).
 -- =============================================================================
 

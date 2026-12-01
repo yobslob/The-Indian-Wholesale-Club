@@ -5,12 +5,12 @@ import { cancelSentence, dayRange, DELIVERY_DAY, deliveryDays, returnTiers, stan
  * The seven info pages' wording, moved unchanged from the website's components (B6, D-095). Every line keeps its
  * status: How it works, FAQ, Shipping & returns, Privacy and Terms are Claude drafts awaiting the founder (D-019),
  * Privacy and Terms also a lawyer; the About story is the founder's to write. Nothing about shops or sourcing (D-003).
- * Numbers come from store_policy() (D-008); the support email from the site's settings (Q-9).
+ * Numbers come from store_policy() (D-008); the support email from the site's settings (D-215).
  */
 export interface InfoInputs {
   /** Needed by FAQ and Shipping & returns, which state the numbers; the other five state none. */
   policy?: InfoPolicy;
-  /** The support address, or null until it is set (Q-9). */
+  /** The support address, or null until it is set (D-215). */
   email?: string | null;
 }
 
@@ -117,7 +117,7 @@ function shippingReturns(policy: InfoPolicy): Block[] {
   ];
 }
 
-/** Contact: the support address from the site's settings. TODO(founder): Q-9 (domain + support email). */
+/** Contact: the support address from the site's settings (D-215). */
 const contact = (email: string | null): Block[] =>
   email
     ? [p('Write to us at ', { link: email, to: `mailto:${email}` }, '. Include your order number if you have one.')]
@@ -126,7 +126,7 @@ const contact = (email: string | null): Block[] =>
 /**
  * Privacy. A DRAFT written by Claude from what the code actually does (checked 2026-10-06; the ZIP lookup and the
  * required phone added 2026-10-08, D-087, D-098). Keep it true when any of that changes.
- * TODO(founder): approve with a lawyer; how long records are kept (B-23) and the company contact details (Q-9).
+ * TODO(founder): approve with a lawyer; how long records are kept (B-23) and the company contact details.
  */
 const privacy = (email: string | null): Block[] => [
   p('The Indian Wholesale Club is a New Jersey business. This page says what we collect when you shop with us, why, and who else sees it.'),

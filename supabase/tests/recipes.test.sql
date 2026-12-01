@@ -1,4 +1,4 @@
--- D-203, Cook at home (docs/plan-recipes.md §6): recipes and their kits.
+-- D-203, Cook at home (docs/archive/plan-recipes.md §6): recipes and their kits.
 begin;
 select tests.setup();
 
