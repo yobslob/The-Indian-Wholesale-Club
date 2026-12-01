@@ -22,6 +22,11 @@ export const RULES = {
   searchHints: { limit: 60, windowMs: 60_000 },
   /** A search (the search pages, D-160): a person searches a few times a minute; this server only. */
   search: { limit: 60, windowMs: 60_000 },
+  /** The bag's charges (/api/bag-charges, D-111): one per bag change a moment after the last tap, the rest from the
+   * CDN; a script varying the bag to skip the CDN would otherwise reach the free database on every call; this server only. */
+  bagCharges: { limit: 240, windowMs: 60_000 },
+  /** The health check (/api/health): an uptime service asks every few minutes; one database read each; this server only. */
+  health: { limit: 30, windowMs: 60_000 },
 } satisfies Record<string, Rule>;
 
 const hits = new Map<string, number[]>();
