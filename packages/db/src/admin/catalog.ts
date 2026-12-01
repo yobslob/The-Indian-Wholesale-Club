@@ -1,3 +1,4 @@
+import { readAllPages } from '@repo/shared/admin';
 import { listingInputSchema, type ListingInput, type WeightSource } from '@repo/shared/domain';
 
 import { unwrap, unwrapPage, type Enum, type Insert, type IwcClient, type Update } from '../client';
@@ -284,26 +285,31 @@ export async function publishDrafts(client: IwcClient, limit = 400): Promise<Pub
 
 /**
  * D-128: Products → Download Excel: one row per product in the page's view (status tab, US clearance, search) with the
- * shop price and weight that gave it its price, and the price.
+ * shop price and weight that gave it its price, and the price. Read 1,000 at a time, one page after another: the API
+ * returns at most 1,000 rows a request, and one request cut the sheet there (2026-11-21). The function's order
+ * (`updated_at desc, id`) is total, so the pages meet exactly unless a listing changes during the download.
  */
 export async function listPriceSheet(
   client: IwcClient,
-  filter: AdminProductFilter = {}, // the order, limit and offset are the sheet's own
+  filter: AdminProductFilter = {}, // the order is the sheet's own; the function stops at 20,000 rows
 ) {
-  return unwrap(
-    await client.rpc('admin_price_sheet', {
-      ...(filter.status ? { p_status: filter.status } : {}),
-      p_us_stock: filter.usStock ?? false,
-      ...(filter.search?.trim() ? { p_search: filter.search.trim() } : {}),
-      // D-136: the Products page's filters
-      ...(filter.productType ? { p_type: filter.productType } : {}),
-      ...(filter.regionId ? { p_region: filter.regionId } : {}),
-      ...(filter.noRegion ? { p_no_region: true } : {}),
-      ...(filter.categoryId ? { p_category: filter.categoryId } : {}),
-      ...(filter.site ? { p_site: filter.site } : {}),
-      ...(filter.minCents !== undefined ? { p_min_cents: filter.minCents } : {}),
-      ...(filter.maxCents !== undefined ? { p_max_cents: filter.maxCents } : {}),
-    }),
+  const args = {
+    ...(filter.status ? { p_status: filter.status } : {}),
+    p_us_stock: filter.usStock ?? false,
+    ...(filter.search?.trim() ? { p_search: filter.search.trim() } : {}),
+    // D-136: the Products page's filters
+    ...(filter.productType ? { p_type: filter.productType } : {}),
+    ...(filter.regionId ? { p_region: filter.regionId } : {}),
+    ...(filter.noRegion ? { p_no_region: true } : {}),
+    ...(filter.categoryId ? { p_category: filter.categoryId } : {}),
+    ...(filter.site ? { p_site: filter.site } : {}),
+    ...(filter.minCents !== undefined ? { p_min_cents: filter.minCents } : {}),
+    ...(filter.maxCents !== undefined ? { p_max_cents: filter.maxCents } : {}),
+  };
+  // a GET, which the gateway retries when a connection drops (engineering.md PR-2)
+  return readAllPages(
+    async (from, to) => unwrap(await client.rpc('admin_price_sheet', args, { get: true }).range(from, to)),
+    { max: 20_000 },
   );
 }
 
