@@ -14,10 +14,12 @@ Rules cite decision IDs (`D-xxx`, index in `docs/decisions.md`).
 - **The simple store (D-187) went live on 2026-11-04:** `docs/status.md` says what is live today.
 - **Mobile web first:** design and user experience aim at the website on a phone; the app complements it. [D-190]
 - Two operators: the **founder** (US side) and the **COO** (India side). [D-007]
-- **Hosting (D-147, D-191):** a new Vercel account (Pro, founder 2026-11-07) and a new Supabase project (free) since
-  2026-10-21/22, photos in Cloudflare R2. Work as if still limited, except where it improves the customer's experience;
-  every limit has a budget (`docs/monitoring.md`). Any change that adds page-cache writes, database size or egress says
-  so in its commit.
+- **Hosting (D-147, D-215):** the first Vercel and Supabase accounts ran out of free limits (image optimisation,
+  storage), R2 took the photos, then a **second Vercel account (Pro)** and a **second Supabase project (free)** took over
+  on 2026-10-21/22, near zero usage; photos in **Cloudflare R2 (paid tier)**, the domain on Cloudflare DNS, emails by
+  **Resend** with Google Workspace (`docs/ops.md` §Accounts and limits). Use them efficiently: every limit has a budget
+  (`docs/monitoring.md` §1), and any change that adds page-cache writes, database size, egress or R2 storage says so in
+  its commit.
 
 ## Non-negotiables (stop and ask before breaking one)
 1. **No operations info on any customer surface:** no shops, sources, pickups, billed weights or India logistics in
@@ -46,13 +48,12 @@ should be; report a mismatch instead of picking a side. "Done/works/fixed" needs
 | orders, buying from the shops, shipping, stock | `docs/flows.md` |
 | customer pages (web or app), brand, voice, tokens, motion | `docs/storefront.md` |
 | admin (web or app), importing, auto-sourcing | `docs/admin.md` |
-| prices, fees, every pricing number and where it is set | `docs/pilot-numbers.md` |
+| prices, fees, every pricing number and where it is set | `docs/product.md` §Prices and numbers |
 | performance, tests, tooling, code style | `docs/engineering.md` |
 | accounts and limits, env vars, deploy, DB, the founder's tools, legal | `docs/ops.md` |
-| releasing the simple store | `docs/release-simple-store.md` |
-| production metrics, budgets, health checks, failure playbook | `docs/monitoring.md` |
+| production metrics, budgets, health checks, failure playbook, known weak spots | `docs/monitoring.md` |
 | why a rule exists | `docs/decisions.md` (index + recent in full) |
-| a decision's full text, old plans ("plan F10" = `docs/archive/plan-design-v6.md`), history | search in `docs/archive/` (not read otherwise) |
+| a decision's full text, a finished feature's build plan (`plan-recipes`, `plan-send-home`, `plan-world`, `plan-look-photos`, `plan-international`), old plans ("plan F10" = `docs/archive/plan-design-v6.md`), history | search in `docs/archive/` (not read otherwise) |
 
 ## Repo map
 `apps/web` Next.js store `app/(store)` + hidden admin `app/admin`, code in `features/` ·
@@ -60,7 +61,7 @@ should be; report a mismatch instead of picking a side. "Done/works/fixed" needs
 queries (`store`/`account`/`admin`/`server`) · `packages/tokens` design tokens · `supabase/` migrations, seed,
 SQL tests · `scripts/` (`check.mjs` = verification, `docs-audit.mjs`, the founder's one-off and ops scripts) ·
 `tools/` the founder's machines: `sourcing-runner` (India PC), `weight-estimator` (laptop GPU), `photo-worker` (GPU) and `photo-redo` (every listing's photos made again, D-163) and `recipe-photos` (a photo per recipe from Openverse, picked by the laptop GPU's vision model, D-214) ·
-`catalogue/` the demo catalogue behind the local seed. `docs/archive/` is history; `.ignore` keeps it out of searches. The
+`catalogue/` the demo catalogue behind the local seed and the recipe drafts. `_local/` (ignored) holds working files that are not the repo: Claude's outputs, finance sheets, design sources. `docs/archive/` is history; `.ignore` keeps it out of searches. The
 old mockups left the repo: `C:\kod\iwc-removed-2026-11-04\design.zip`.
 
 ## Working here

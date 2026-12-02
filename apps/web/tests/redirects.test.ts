@@ -30,7 +30,8 @@ function land(rules: Rule[], path: string): string | null {
     const keys: Key[] = [];
     const m = pathToRegexp(r.source, keys).exec(path);
     if (!m) continue;
-    assert.equal(r.permanent, true, r.source);
+    // D-218's short addresses are the only temporary ones
+    assert.equal(r.permanent, !['/cookware', '/spiritual'].includes(r.source), r.source);
     const params: Record<string, string | string[]> = {};
     keys.forEach((k, i) => {
       if (m[i + 1] !== undefined) params[String(k.name)] = k.modifier === '*' ? m[i + 1]!.split('/') : m[i + 1]!;
@@ -55,6 +56,8 @@ describe('old addresses (D-187), most specific first', () => {
     ['/vendor/login', '/'],
     ['/vendor/pieces/123', '/'],
     ['/spices', '/food'],
+    ['/cookware', '/home-and-gifts?category=thaali-and-serveware'],
+    ['/spiritual', '/home-and-gifts?category=pooja-and-spiritual'],
     // not touched
     ['/food', null],
     ['/search', null],

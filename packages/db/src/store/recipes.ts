@@ -31,6 +31,11 @@ export const recipeCardSchema = z.object({
   /** The available pieces' store prices added up; the struck figure is drawn from it, never stored (D-203). */
   kit_cents: z.number().int(),
   kit_count: z.number().int(),
+  /** D-216: the ingredients' words for search (the shelf's read only; never drawn). */
+  words: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? ''),
 });
 
 export const recipeStepSchema = z.object({

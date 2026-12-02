@@ -85,6 +85,17 @@ function oldAddresses() {
   ];
 }
 
+/**
+ * D-218: the two Home & gifts sections announced on 2026-12-02 have addresses of their own to share. Temporary (307),
+ * so a browser keeps nothing should they become pages of their own; no page cache and no function either way.
+ */
+function shortAddresses() {
+  return [
+    { source: '/cookware', destination: '/home-and-gifts?category=thaali-and-serveware', permanent: false },
+    { source: '/spiritual', destination: '/home-and-gifts?category=pooja-and-spiritual', permanent: false },
+  ];
+}
+
 // React Fast Refresh needs eval in development only.
 const devEval = process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'";
 
@@ -171,7 +182,7 @@ const nextConfig = {
   },
   // D-110: Spices became Food; old links keep working.
   async redirects() {
-    return [{ source: '/spices', destination: '/food', permanent: true }, ...oldAddresses()];
+    return [{ source: '/spices', destination: '/food', permanent: true }, ...oldAddresses(), ...shortAddresses()];
   },
   async headers() {
     return [

@@ -4,6 +4,7 @@ import { RECIPE_KINDS } from '@repo/db/store';
 
 import { sectionHeading } from '@/features/catalog/product-row';
 import { KIND_LABEL, RecipeCard } from '@/features/recipes/recipe-card';
+import { SeeAllLink } from '@/features/recipes/see-all-link';
 
 import type { RecipeCard as Recipe } from '@repo/db/store';
 
@@ -14,6 +15,7 @@ import type { RecipeCard as Recipe } from '@repo/db/store';
  * row, a wide screen shows six. Hidden while no recipe is live.
  * D-214 (founder 2026-11-27: "on the home page make the categories for recipe"): the kinds as links above the cards,
  * each opening the shelf on that kind (`/recipes?kind=snacks`, which the shelf's chips read).
+ * D-216: "See all" with a small round arrow (SeeAllLink) in place of the underlined "All recipes".
  */
 export function CookAtHome({ recipes }: { recipes: Recipe[] }): React.JSX.Element | null {
   if (recipes.length === 0) return null;
@@ -28,12 +30,7 @@ export function CookAtHome({ recipes }: { recipes: Recipe[] }): React.JSX.Elemen
             The recipe&rsquo;s on us. Its spices come in one tap.
           </p>
         </div>
-        <Link
-          href="/recipes"
-          className="font-ui flex-none text-[14px] font-medium underline underline-offset-4"
-        >
-          All recipes
-        </Link>
+        <SeeAllLink href="/recipes" label="recipes" />
       </div>
       <nav aria-label="Recipes by kind" className="mb-[clamp(14px,1.6vw,20px)]">
         <ul className="no-scrollbar -mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] md:mx-0 md:flex-wrap md:px-0">

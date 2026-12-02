@@ -31,5 +31,6 @@ export * from './price-label';
 export * from './markets';
 export * from './recipe-kit';
 export * from './recipe-drafts';
+export * from './recipe-search';
 export * from './photo-credit';
 export * from './send-home';

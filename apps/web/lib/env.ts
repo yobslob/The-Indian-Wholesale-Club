@@ -31,7 +31,7 @@ export function legacyHostsValue(): string | undefined {
   return process.env.LEGACY_HOSTS;
 }
 
-/** Support address shown to customers. TODO(founder): Q-9 (domain + support email). */
+/** Support address shown to customers (D-215: the domain and its mailboxes are live). */
 export function supportEmail(): string | null {
   return process.env.NEXT_PUBLIC_CONTACT_EMAIL || null;
 }

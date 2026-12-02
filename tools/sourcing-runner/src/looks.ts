@@ -30,7 +30,7 @@ import { shopFor } from './shops';
 import type { Db } from './db';
 
 /**
- * `pnpm sourcing looks` (D-194, docs/plan-look-photos.md Phase 3): each look of a live listing gets its own photo.
+ * `pnpm sourcing looks` (D-194, docs/archive/plan-look-photos.md Phase 3): each look of a live listing gets its own photo.
  * Each listing's page is read once. A picture the listing already has only gets a tag; a new one goes up as two AVIF
  * copies, against `--photo-gb`. Every action goes to a CSV, which `--undo` reads back. A shop's robot check ends that
  * shop for the run (D-149, never tried again here), and a database timeout ends the run (D-146).

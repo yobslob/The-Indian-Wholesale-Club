@@ -6,7 +6,7 @@ import { displayValue, SETTING_GROUPS } from '@/features/admin/settings-fields';
 import { button, Field, input, PageHead, SectionTitle, When } from '@/features/admin/ui';
 
 /**
- * Settings: every number that charges and delivers an order (the full list is docs/pilot-numbers.md). Business and
+ * Settings: every number that charges and delivers an order (the full list is docs/product.md §Prices and numbers). Business and
  * compliance details for the invoice and food (D-074) below.
  */
 export default async function SettingsPage(): Promise<React.JSX.Element> {

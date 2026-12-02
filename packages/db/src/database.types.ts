@@ -1782,8 +1782,16 @@ isOneToOne: false
 "_recipe_blockers":
 { Args: { "p_id": string }; Returns: (string)[]
                            },
-"_recipe_fill_cheapest":
-{ Args: { "p_ids": (string)[],"p_to_local": boolean }; Returns: (number)[]
+"_recipe_line_in_stock":
+{ Args: { "p_variant": string }; Returns: boolean
+                           },
+"_recipe_pick":
+{ Args: { "p_again": boolean,"p_ids": (string)[],"p_to_local": boolean }; Returns: (number)[]
+                           },
+"_recipe_ranked":
+{ Args: { "p_words": (string)[] }; Returns: {
+              "name": string,"price_cents": number,"product_id": string,"relevant": boolean,"variant_id": string,"words": string
+            }[]
                            },
 "_record_cancel":
 { Args: { "p_amount": number,"p_note": string,"p_order": string }; Returns: undefined
@@ -1980,6 +1988,9 @@ isOneToOne: false
                            },
 "admin_recipes_missing_piece":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"admin_recipes_pick_again":
+{ Args: { "p_after"?: string,"p_limit"?: number }; Returns: Json
                            },
 "admin_recipes_publish_all":
 { Args: { "p_after"?: string,"p_limit"?: number }; Returns: Json

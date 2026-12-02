@@ -7,6 +7,7 @@ import { Chip } from '@/features/admin/chips';
 import { requireAdminPage } from '@/features/admin/guard';
 import { RecipeDraftsUpload } from '@/features/admin/recipes/drafts-upload';
 import { RecipePhotosByName } from '@/features/admin/recipes/photos-by-name';
+import { RecipesPickAgain } from '@/features/admin/recipes/pick-again';
 import { RecipesPublishAll } from '@/features/admin/recipes/publish-all';
 import { button, PageHead, panel } from '@/features/admin/ui';
 
@@ -63,11 +64,20 @@ export default async function RecipesPage({
         <h2 className="font-heading text-[15px] font-semibold">Publish all</h2>
         <p className="text-ink-muted text-sm">
           Every draft goes live with its words approved. An ingredient with no listing yet takes the
-          cheapest live one whose name holds its match words; change any of them in the recipe
-          afterwards. Recipes without a photo show the kadai drawing until you add one. A recipe
+          cheapest of the relevant live ones (its match words in the name, not &ldquo;no maida&rdquo;, on
+          the shelf most such pieces sit on); change any of them in the recipe afterwards. Recipes without a photo show the kadai drawing until you add one. A recipe
           goes live only when at least one of its pieces can be bought.
         </p>
         <RecipesPublishAll drafts={drafts} />
+      </section>
+      <section className={`${panel} space-y-3`}>
+        <h2 className="font-heading text-[15px] font-semibold">Pick again by relevance</h2>
+        <p className="text-ink-muted text-sm">
+          Runs every recipe&rsquo;s ingredients through the same pick. A piece that is already one of the
+          relevant ones stays, so your own choices are kept; one that isn&rsquo;t (chocos for maida) is
+          replaced, and an ingredient with nothing relevant moves to the local shop.
+        </p>
+        <RecipesPickAgain />
       </section>
       <section className={`${panel} space-y-3`}>
         <h2 className="font-heading text-[15px] font-semibold">Add photos by name</h2>

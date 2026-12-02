@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { getBagCharges } from '@repo/db/store';
 
+import { limitRequestLocal } from '@/lib/rate-limit';
 import { storeClient } from '@/lib/supabase/store';
 
 const itemsParam = z
@@ -21,6 +22,9 @@ const itemsParam = z
  * `shipments` says whether the food travels apart. Never which shop decides it.
  */
 export async function GET(request: Request): Promise<NextResponse> {
+  // a bag the CDN has not seen reaches the database: a per-server count stops a script varying the bag
+  const limited = limitRequestLocal(request.headers, 'bagCharges');
+  if (limited) return limited;
   const url = new URL(request.url);
   const items = itemsParam.safeParse(url.searchParams.get('items') ?? '');
   // D-208: the visitor's country, for a heavy piece's Heavy-item shipping (its freight); the US when absent

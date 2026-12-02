@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { limitRequestLocal } from '@/lib/rate-limit';
 import { isStripeConfigured } from '@/lib/stripe';
 import { storeClient } from '@/lib/supabase/store';
 
@@ -12,7 +13,10 @@ const HEALTH_READ_MS = 4_000;
  * Liveness + one cheap DB read (a store view, as a visitor). No configuration details in production.
  * `degraded` (the read failed or timed out) answers 503, so an uptime service alerts on the status alone.
  */
-export async function GET(): Promise<NextResponse> {
+export async function GET(request: Request): Promise<NextResponse> {
+  // never cached, one database read each: a per-server count keeps a flood off the free database
+  const limited = limitRequestLocal(request.headers, 'health');
+  if (limited) return limited;
   const started = Date.now();
   const { error } = await storeClient()
     .from('store_categories')

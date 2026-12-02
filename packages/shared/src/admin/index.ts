@@ -2,3 +2,4 @@
 export * from './order';
 export * from './status';
 export * from './time';
+export * from './pages';

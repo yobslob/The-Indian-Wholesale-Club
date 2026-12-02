@@ -12,3 +12,5 @@ apps/app/assets/
 *.png
 *.jpg
 *.webp
+_local/
+.claude/worktrees/

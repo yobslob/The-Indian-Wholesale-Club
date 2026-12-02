@@ -67,7 +67,7 @@ export function RecipesPublishAll({ drafts }: { drafts: number }): React.JSX.Ele
         <div className="text-sm" role="status">
           {done.error ? <p className="text-danger">{done.error}</p> : null}
           <p>
-            {done.published} published · {done.filled} ingredients matched to the cheapest listing ·{' '}
+            {done.published} published · {done.filled} ingredients matched to the cheapest relevant listing ·{' '}
             {done.local} with no listing moved to the local shop.
           </p>
           {done.blocked.length ? (

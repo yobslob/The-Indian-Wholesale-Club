@@ -4,7 +4,7 @@ import { supportEmail } from '@/lib/env';
 
 import type { OrderStatus } from './use-order-status';
 
-/** Write to us at …, or the Contact page while the support address is not set (Q-9). */
+/** Write to us at …, or the Contact page while the support address is not set (D-215). */
 function WriteToUs(): React.JSX.Element {
   const email = supportEmail();
   return email ? (
