@@ -4,6 +4,7 @@ import { CartLink } from '@/features/cart/cart-link';
 import { isInfoPath } from '@/lib/site';
 
 import { HeaderIcon } from './header-icons';
+import { HeaderLights } from './header-lights';
 import { IntentLink } from './intent-link';
 import { LogoText } from './logo';
 import { MenuMarket } from './market';
@@ -27,7 +28,8 @@ const MORE = [
  * logo, the icons and a menu button that opens a side panel over the page. Server-rendered with
  * no session reads, so pages stay static (PR-1); the bag count, the search pill, the menu and the current-section mark are the only client
  * islands. Its links read their page ahead on intent, never on sight (intent-link.tsx, launch QA C-6). Its look
- * on Home (on the photo, logo fading in on scroll) is CSS in app/globals.css. No admin link anywhere (D-006).
+ * on Home (on the photo, logo fading in on scroll) is CSS in app/globals.css. String lights hang under it for the season (D-219, header-lights.tsx). No admin
+ * link anywhere (D-006).
  */
 export function SiteHeader(): React.JSX.Element {
   return (
@@ -121,6 +123,7 @@ export function SiteHeader(): React.JSX.Element {
           </SiteMenu>
         </div>
       </div>
+      <HeaderLights />
     </header>
   );
 }

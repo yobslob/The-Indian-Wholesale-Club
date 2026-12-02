@@ -14,6 +14,7 @@ import { photoNote, ProductDetails, sizeChart } from '@/features/catalog/product
 import { ProductGallery } from '@/features/catalog/product-gallery';
 import { ProductRow } from '@/features/catalog/product-row';
 import { ReviewsSection } from '@/features/reviews/reviews-section';
+import { PlainPage } from '@/features/shell/header-lights';
 
 import { productJsonLdText, productMetadata } from './product-seo';
 
@@ -60,6 +61,7 @@ export default async function ProductPage({
 
   return (
     <>
+      <PlainPage />
       {/* E-2b: schema.org Product + offers and BreadcrumbList (product-seo.ts) */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLdText(page) }} />
       <div className="grid items-start gap-[var(--gap)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] min-[1100px]:grid-cols-[auto_minmax(0,1fr)]">
