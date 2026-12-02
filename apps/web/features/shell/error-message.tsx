@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { Holly } from './holly';
+
 /**
  * The not-found and error message (D-093): a heading, one line in the IWC voice and real buttons; nothing else under it.
  * The two lines were drafted in the design pass and approved with its mockup.
@@ -16,6 +18,8 @@ export function ErrorMessage({
     <div className="max-w-[620px] py-[clamp(48px,8vw,120px)]">
       <h1 className="font-heading text-[clamp(34px,3.6vw,56px)] font-medium leading-[1.05] tracking-[-0.02em] text-[#1D1A17]">
         {kind === 'not-found' ? 'Page not found' : 'Something went wrong'}
+        {/* D-219: the season's holly on the 404 only */}
+        {kind === 'not-found' ? <Holly /> : null}
       </h1>
       <p className="mb-6 mt-2.5 text-lg leading-normal text-black">
         {kind === 'not-found'

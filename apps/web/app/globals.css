@@ -417,6 +417,38 @@
     display: none;
   }
 
+  /* D-219: a pine-and-berry garland along the footer's top edge, static, and a sprig of holly beside the empty bag's and
+     the 404's heading (holly.tsx). Neither where a page is plain (header-lights.tsx). */
+  .site-footer {
+    position: relative;
+  }
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 14px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 14'%3E%3Cpath d='M0 1.5Q11 4 22 1.5T44 1.5' fill='none' stroke='%23c9962f' stroke-opacity='.7' stroke-width='.8'/%3E%3Cpath d='M11 3V12M11 5 8 7.5M11 5 14 7.5M11 8 8.2 10.8M11 8 13.8 10.8' fill='none' stroke='%235d8a69' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M33 2.6 30.4 5.6M33 2.6 35.6 5.6' fill='none' stroke='%235d8a69' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='31.6' cy='7.4' r='1.6' fill='%23b8343a'/%3E%3Ccircle cx='34.4' cy='8' r='1.6' fill='%23c9454a'/%3E%3C/svg%3E") repeat-x 0 0 / 44px 14px;
+  }
+  .season-holly {
+    display: inline-block;
+    width: 0.92em;
+    height: auto;
+    margin-left: 0.22em;
+    vertical-align: -0.02em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+  }
+  body:has([data-plain]) .site-footer::before {
+    display: none;
+  }
+  body:has([data-plain]) .season-holly {
+    visibility: hidden;
+  }
+
   /* One row at every width: logo · States · Search · About us · Saved, Bag, Profile (phones: logo · icons · menu). */
   .site-bar {
     position: relative;

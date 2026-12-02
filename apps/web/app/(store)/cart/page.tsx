@@ -2,6 +2,7 @@ import { CartView } from '@/features/cart/cart-view';
 import { getHomeCached } from '@/features/catalog/data';
 import { ProductRow } from '@/features/catalog/product-row';
 import { StampGrid } from '@/features/regions/region-stamp';
+import { Holly } from '@/features/shell/holly';
 import { PictureBeside } from '@/features/visuals/picture-beside';
 
 import type { Metadata } from 'next';
@@ -33,7 +34,10 @@ export default async function CartPage(): Promise<React.JSX.Element> {
   );
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.03em] text-[#1D1A17]">Your bag</h1>
+      <h1 className="font-heading text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.03em] text-[#1D1A17]">
+        Your bag
+        <Holly />
+      </h1>
       <CartView empty={empty} />
     </div>
   );
