@@ -246,4 +246,63 @@ set local role anon;
 select tests.assert(public.store_recipe('test-pav-bhaji') is null, 'an archived recipe is hidden');
 reset role;
 
+-- D-216: relevance first, then the cheapest ("garlic naan has chocos because its name says no-maida")
+do $$
+declare v_id uuid;
+begin
+  insert into public.products (slug, name, product_type, region_id, category_id, price_cents, status) values
+    ('test-chocos', 'Testos Chocos Wheat Flakes, No-Maida 375g', 'food', tests.id('region'), tests.id('cat_food'), 150, 'live'),
+    ('test-maida-a', 'Zest Maida 1 kg', 'food', tests.id('region'), tests.id('cat_food'), 420, 'live'),
+    ('test-maida-b', 'Quest Fine Maida Flour 500 g', 'food', tests.id('region'), tests.id('cat_food'), 380, 'live'),
+    ('test-mathri', 'Best Maida Mathri, Crispy Tea-Time Snack Made With Pure Ghee And Ajwain', 'food',
+     tests.id('region'), tests.id('cat_food'), 120, 'live');
+  insert into public.product_variants (product_id, sku, label, qty_listed, weight_g, weight_source)
+  select p.id, 'TEST-' || p.slug, '1 pack', 5, 400, 'shop' from public.products p
+  where p.slug in ('test-chocos', 'test-maida-a', 'test-maida-b', 'test-mathri');
+  insert into public.recipes (slug, name, kind, status) values ('test-naan', 'Test garlic naan', 'dinner', 'draft')
+    returning id into v_id;
+  perform tests.remember('r_naan', v_id);
+  insert into public.recipe_ingredients (recipe_id, sort, label, source, match_words, variant_id) values
+    (v_id, 1, 'Maida', 'iwc', 'maida',
+     (select v.id from public.product_variants v where v.sku = 'TEST-test-chocos')),
+    (v_id, 2, 'Kalonji seeds', 'iwc', 'zzz kalonji', null);
+end $$;
+set local role authenticated;
+select tests.act_as(tests.id('admin'));
+select tests.assert(
+  (select product_name from public.admin_recipe_matches('maida', 1)) = 'Quest Fine Maida Flour 500 g',
+  'D-216: Match puts the cheapest relevant piece first');
+select tests.assert(
+  not exists (select 1 from public.admin_recipe_matches('maida', 20) where product_name like 'Testos Chocos%'),
+  'D-216: a name that says "no maida" never matches maida');
+create temp table again_run on commit drop as select public.admin_recipes_pick_again(null, 50) as j;
+select tests.assert(
+  (select p.slug from public.recipe_ingredients i join public.products p on p.id = i.product_id
+   where i.recipe_id = tests.id('r_naan') and i.label = 'Maida') = 'test-maida-b',
+  'D-216: Pick again replaces an irrelevant piece with the cheapest relevant one (not the long-named snack)');
+select tests.assert(
+  (select source = 'local' from public.recipe_ingredients where recipe_id = tests.id('r_naan') and label = 'Kalonji seeds'),
+  'D-216: Pick again moves a main line with nothing relevant to the local shop');
+select tests.assert((select (j ->> 'picked')::int >= 1 from again_run), 'Pick again counts the lines it picked');
+reset role;
+-- a hand-picked piece that is relevant stays
+update public.recipe_ingredients set variant_id = (select id from public.product_variants where sku = 'TEST-test-maida-a')
+where recipe_id = tests.id('r_naan') and label = 'Maida';
+set local role authenticated;
+select tests.act_as(tests.id('admin'));
+select public.admin_recipes_pick_again(null, 50);
+select tests.assert(
+  (select p.slug from public.recipe_ingredients i join public.products p on p.id = i.product_id
+   where i.recipe_id = tests.id('r_naan') and i.label = 'Maida') = 'test-maida-a',
+  'D-216: Pick again keeps a relevant hand-picked piece');
+reset role;
+-- the shelf's cards carry their ingredients' words for search
+update public.recipes set status = 'archived' where id = tests.id('r_naan');
+update public.recipes set status = 'live' where id = tests.id('r_all');
+set local role anon;
+select tests.assert(
+  (select c ->> 'words' like '%masala%' from jsonb_array_elements(public.store_recipes()) c where c ->> 'slug' = 'test-poha-all'),
+  'D-216: a shelf card carries its ingredients'' words');
+reset role;
+
 rollback;

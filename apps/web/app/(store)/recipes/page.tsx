@@ -5,7 +5,7 @@ import { RECIPE_KINDS } from '@repo/db/store';
 import { getRecipesCached, getStorePolicyCached } from '@/features/catalog/data';
 import { deliveryDaysLabel } from '@/features/catalog/delivery-days';
 import { KIND_LABEL, RecipeCard } from '@/features/recipes/recipe-card';
-import { ShelfChips } from '@/features/recipes/shelf-chips';
+import { ShelfFilter } from '@/features/recipes/shelf-filter';
 
 import type { Metadata } from 'next';
 
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Cook at home, the shelf (D-203, plan §4.2): every live recipe as a card, the chips filtering by kind in the browser,
- * and how a kit works. One cached read (store_recipes), refreshed only when a recipe or a piece in a kit changes. No
+ * Cook at home, the shelf (D-203, plan §4.2): every live recipe as a card, the search box (D-216) and the chips filtering
+ * them in the browser, and how a kit works. One cached read (store_recipes), refreshed only when a recipe or a piece in a kit changes. No
  * live recipe yet: no shelf (ship dark).
  */
 export default async function RecipesPage(): Promise<React.JSX.Element> {
@@ -33,7 +33,7 @@ export default async function RecipesPage(): Promise<React.JSX.Element> {
         <h1 className="font-display mt-1 text-[clamp(30px,3vw,46px)] leading-[1.05]">What you&rsquo;d order out, made in your kitchen</h1>
         <p className="text-ink-muted mt-2">The recipe is free. The masalas and dals come from India, all in one tap. You bring the onions.</p>
       </header>
-      {kinds.length > 1 ? <ShelfChips kinds={kinds} labels={KIND_LABEL} /> : null}
+      <ShelfFilter kinds={kinds} labels={KIND_LABEL} />
       <ul data-shelf className="grid grid-cols-2 gap-x-[var(--gap)] gap-y-6 md:grid-cols-3 lg:grid-cols-4">
         {recipes.map((r) => (
           <li key={r.slug}>

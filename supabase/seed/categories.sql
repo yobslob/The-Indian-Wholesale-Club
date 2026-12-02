@@ -33,10 +33,11 @@ insert into public.categories (product_type, slug, name, sort_order) values
   ('food', 'tea-and-drinks', 'Tea & Drinks', 9),
   ('food', 'bakery-and-biscuits', 'Bakery & Biscuits', 6);
 
--- D-106 (2026-10-11): Home & gifts, the third product type (tax class general by its trigger).
+-- D-106 (2026-10-11): Home & gifts, the third product type (tax class general by its trigger). D-218: Spiritual and
+-- Cookware & Kitchen are the names since 2026-12-02 (the slugs stay).
 insert into public.categories (product_type, slug, name, sort_order) values
-  ('home', 'pooja-and-spiritual', 'Pooja & Essentials', 1),
-  ('home', 'thaali-and-serveware', 'Thaali & Serveware', 2),
+  ('home', 'pooja-and-spiritual', 'Spiritual', 1),
+  ('home', 'thaali-and-serveware', 'Cookware & Kitchen', 2),
   ('home', 'handicrafts-and-decor', 'Handicrafts & Decor', 3);
 
 -- D-069, D-073 (2026-10-06): each category's typical PACKED weight, used for the price when a piece has no weight

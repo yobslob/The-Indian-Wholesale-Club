@@ -13,6 +13,7 @@ import { ANY_STATE,
   withFilter,
   type BrowseQuery,
 } from './browse-query';
+import { FaithTiles, SPIRITUAL } from './faith-tiles';
 import { FilterPanel } from './filter-panel';
 import styles from './filters.module.css';
 import { DRAWER_EVERY, DRAWER_SIZE, FinishingDrawer } from './finishing-drawer';
@@ -38,7 +39,7 @@ const counted = (meta: { total: number; drawer_total: number }): string =>
  * A See all page's heading, sub-categories' rail (D-191), filters and cards (D-136): the filter panel on the left from 1024 px (the Filter bar and
  * side panel below that), what is chosen as chips with ×, the sort, the grid and its endless scroll. Choosing anything swaps
  * only the cards (use-browse.ts); the page around them stays as it is. D-191: Popular by default. D-144: on Clothing
- * the finishing touches in a drawer after the second row of every 24 cards.
+ * the finishing touches in a drawer after the second row of every 24 cards. D-218: Spiritual's faiths as boxes.
  */
 export function BrowseView({
   productType,
@@ -101,8 +102,10 @@ export function BrowseView({
     );
   };
   const clearAll = withFilter(query, { state: query.inState, category: undefined, sub: undefined, who: undefined, min: undefined, max: undefined, sizes: [] });
+  // D-218: Spiritual shows its faiths as boxes instead of the rail
+  const faiths = productType === 'home' && query.category === SPIRITUAL;
   // D-191: only where there are sub-categories to jump between
-  const railed = meta.subcategories.length > 1 || Boolean(query.sub);
+  const railed = !faiths && (meta.subcategories.length > 1 || Boolean(query.sub));
   const panel = (
     <FilterPanel productType={productType} query={query} meta={meta} onChange={change} states={!inState} />
   );
@@ -115,6 +118,7 @@ export function BrowseView({
         {stateName ? <span className="text-ink-muted"> · {stateName}</span> : null}
       </Heading>
       {productType === 'clothing' && meta.wears ? <WhoTiles query={query} counts={meta.wears} onChange={change} /> : null}
+      {faiths ? <FaithTiles query={query} meta={meta} onChange={change} /> : null}
       <PhoneFilter
         chosen={`${whoName ? `${whoName} · ` : ''}${inState ? '' : `${stateName ?? 'All states'} · `}${subName ?? categoryName ?? 'Everything'}${price ? ` · ${price}` : ''}`}
         count={counted(meta)}

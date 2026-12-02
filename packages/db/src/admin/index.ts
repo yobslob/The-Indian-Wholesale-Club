@@ -20,6 +20,7 @@ export * from './store-pages';
 export * from './bulk';
 export * from './shipments';
 export * from './home-photos';
+export * from './recipe-pick';
 export * from './recipes';
 export * from './send-home';
 export * from './ship-countries';

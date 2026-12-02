@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * The four ads (D-193), drawn here so they cost no image and no request of their own. Each is tight to its drawing: `ax`
  * is where it hangs from, in its own coordinates.
- * Words: D-209's Maa–Behen ad for the 5% every bag saves (D-208), in D-193's drawings; Claude's draft (D-012).
+ * Words: the 5% every bag saves, sent home or kept as Coins (D-208), a line for each drawing's joke (D-217, founder
+ * 2026-12-02: in place of D-209's Maa, Behen); Claude's draft (D-012).
  */
 const WINE = '#7a2e23';
 const GOLD = '#c9962f';
@@ -27,15 +28,15 @@ const PACKET = (() => {
   return `M${top}L${bottom}Z`;
 })();
 
-/** The offer on a paper tag, centred on x. */
-function Words({ x, y }: { x: number; y: number }): React.JSX.Element {
+/** The offer on a paper tag, centred on x: a short bold line, then a smaller one. */
+function Words({ x, y, big, small }: { x: number; y: number; big: string; small: string }): React.JSX.Element {
   return (
     <>
       <text x={x} y={y} textAnchor="middle" fontSize="13.5" fontWeight={700} fill={WINE}>
-        SAVE 5%
+        {big}
       </text>
       <text x={x} y={y + 12} textAnchor="middle" fontSize="10" fontWeight={500} fill={INK}>
-        for Maa, Behen
+        {small}
       </text>
     </>
   );
@@ -56,17 +57,14 @@ function Strip(): React.JSX.Element {
   return (
     <svg width="40" height="108" viewBox="0 0 40 108" aria-hidden="true">
       <path d="M20-120V3" stroke={INK} strokeWidth="1.5" />
-      {packet(1, [['MAA', 21.5, 10.5]])}
-      {packet(37, [['BEHEN', 21.5, 10.5]])}
-      {packet(73, [
-        ['5%', 16, 13],
-        ['HOME', 27, 10],
-      ])}
+      {packet(1, [['5%', 22.5, 13]])}
+      {packet(37, [['GOES', 21.5, 10.5]])}
+      {packet(73, [['HOME', 21.5, 10.5]])}
     </svg>
   );
 }
 
-/** The monkey who ran off with 5% of the bill (for Maa), hanging by his tail, the bill out to the open side. */
+/** The monkey who ran off with 5% of the bill, hanging by his tail, the bill out to the open side. */
 function Monkey(): React.JSX.Element {
   return (
     <svg width="82" height="122" viewBox="0 0 82 122" aria-hidden="true">
@@ -94,7 +92,7 @@ function Monkey(): React.JSX.Element {
       <path d="M55 44Q60 48 65 44" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
       <g transform="translate(0 6)">
         <path d="M66 80H0V110L7 113 14 109 21 113 28 109 35 113 42 109 49 113 56 109 66 112Z" fill={PAPER} stroke={INK} strokeWidth=".8" />
-        <Words x={33} y={93} />
+        <Words x={33} y={93} big="5% BACK" small="on every bag" />
         <circle cx="39" cy="79" r="3.2" fill={FACE} />
       </g>
     </svg>
@@ -122,7 +120,7 @@ function Aunty(): React.JSX.Element {
           5%
         </text>
         <text x="113" y="120" textAnchor="middle" fontSize="9" fontWeight={700} fill={COIN}>
-          for Maa, Behen
+          SHAGUN
         </text>
         {[121, 125, 129, 133].map((x) => (
           <g key={x}>
@@ -152,7 +150,7 @@ function Charm(): React.JSX.Element {
         <path d="M34 27C33 35 34 44 36.5 51 39 44 39 35 38 27Z" fill="#3f8f3f" />
         <ellipse cx="36" cy="11" rx="8.5" ry="10" fill="#e9cf35" stroke="#b09a1e" strokeWidth=".6" />
         <path d="M2 58 36 52 70 58V86Q70 89 67 89H5Q2 89 2 86Z" fill={PAPER} stroke={INK} strokeWidth=".8" />
-        <Words x={36} y={73} />
+        <Words x={36} y={73} big="SAVE 5%" small="send it home" />
       </g>
     </svg>
   );
@@ -209,7 +207,7 @@ export function FirstOrderArt({ path }: { path: string }): React.JSX.Element | n
     <div className="foa font-ui">
       <button
         type="button"
-        aria-label="Every bag saves 5%: send it to Maa or Behen. Tap to hide."
+        aria-label="Every bag saves 5%, to send home or keep. Tap to hide."
         className={`foa-ad ${ad.kind}`}
         data-up={phase === 'up' ? '' : undefined}
         style={{ '--ax': `${ad.ax}px` } as React.CSSProperties}

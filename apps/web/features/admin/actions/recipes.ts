@@ -204,7 +204,7 @@ export async function setLineListingAction(
 
 export type Match = Awaited<ReturnType<typeof recipeMatches>>[number];
 
-/** Live, in-stock food options for some words, cheapest first (the listing picker). */
+/** Live, in-stock food options for some words, relevant ones first, then cheapest (D-216) (the listing picker). */
 export async function findListingsAction(words: string): Promise<Match[]> {
   const { client } = await requireAdminAction();
   return recipeMatches(client, z.string().trim().max(120).parse(words), 8);
@@ -247,7 +247,7 @@ export async function addDraftsAction(
 
 /**
  * Publish all (D-204): one batch of draft recipes after the last batch (the button repeats it, D-146): empty lines take the
- * cheapest in-stock match, the words are approved and each recipe with a piece to sell goes live. Refreshes the shelf,
+ * cheapest relevant in-stock match (D-216), the words are approved and each recipe with a piece to sell goes live. Refreshes the shelf,
  * the new pages and Home's row.
  */
 export async function publishAllAction(

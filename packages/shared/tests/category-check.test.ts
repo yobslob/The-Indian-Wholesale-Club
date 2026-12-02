@@ -22,6 +22,11 @@ describe('a listing in its own category (founder, 2026-10-24)', () => {
     assert.equal(move('Chukde Garam Masala Whole (Sabut Garam Masala)', 'food', 'masala-blends'), 'whole-spices');
     assert.equal(move('Jaipan Premium Induction Base Chapati Tawa 280mm', 'home', 'handicrafts-and-decor'), 'thaali-and-serveware');
     assert.equal(move('Shubhkart Nirmal Loban Dhoop Candy', 'home', 'handicrafts-and-decor'), 'pooja-and-spiritual');
+    // D-218: Spiritual holds every faith's pieces; Cookware & Kitchen everything for the kitchen
+    assert.equal(move('Velvet Janamaz Prayer Mat with Tasbih', 'home', 'handicrafts-and-decor'), 'pooja-and-spiritual');
+    assert.equal(move('Wooden Rosary with Crucifix', 'home', 'handicrafts-and-decor'), 'pooja-and-spiritual');
+    assert.equal(move('Steel Masala Dabba with 7 Bowls', 'home', 'handicrafts-and-decor'), 'thaali-and-serveware');
+    assert.equal(move('Wooden Chakla Belan Set', 'home', 'handicrafts-and-decor'), 'thaali-and-serveware');
   });
 
   it('leaves a name that fits its own category, or carries another word in passing', () => {

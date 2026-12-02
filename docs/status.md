@@ -46,7 +46,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 7. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-60, Q-63 and Q-67.
 
 ## Not built yet
-- **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the cheapest pick reads listing names only;
+- **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;
   "Other packs" opens the product page; recipes in the app (`docs/archive/plan-recipes.md` §9).
 - **Send home (D-205, D-208):** the app's card (Phase 4); Phase 3 waits on Q-67 (`docs/archive/plan-send-home.md`).
 - **D-202:** barcodes and Open Food Facts; the label reader inside the new-listing pipeline.
@@ -57,6 +57,18 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 - Size charts from the shops (Q-39); invoice A with the confirmation email; the Expo SDK 52 upgrade (B-9); checkout's
   round-trip budget (B-21); review photos through fixed copies (B-24). Deferred: US labels (Q-3), Stripe Tax, offline
   drafts, "Ask for it from home", notify-me, gift boxes.
+
+## Built on 2026-12-02, not yet on `main` (branch `chore/clean-repo`)
+- **D-216 recipes:** the pick is the cheapest of the relevant pieces (no more chocos for maida); **Admin → Recipes → Pick
+  again by relevance** once the migration is applied; a search box on `/recipes`; recipes in `/search`; a minimal See all.
+- **D-217:** the navbar's ads each say the 5% their own way (send it home, 5% goes home, 5% back, shagun).
+- **D-218:** Cookware & Kitchen and Spiritual (a box per faith) in Home & gifts, New on Home, `/cookware` and `/spiritual`.
+- Bakery & Biscuits' Home tile has the founder's photo (`visuals/bakery-and-biscuits.webp`); the unused `whole-spices.jpg` is gone.
+- Two migrations (`20261204090000`, `20261204090100`) for the Deploy workflow.
+- Checked 2026-12-02 (`node scripts/check.mjs`, all steps): green after `schema.test.sql` learned the new admin
+  function; `world-checkout.spec.ts` hit checkout's rate limit late in the suite and passed alone. In a browser (local):
+  the shelf's search, `/search?q=masala`'s Recipes row, Home's See all, `/spiritual`'s faith boxes. After the ads' new
+  lines and Bakery & Biscuits' new tile photo: `docs typecheck lint` green, each ad's words measured inside its tag.
 
 ## Fixed in the 2026-12-02 sweep (branch `chore/clean-repo`, not pushed)
 - **Download Excel** returned at most 1,000 rows (the API's cap); it now reads every row, 1,000 at a time (607b6ca).

@@ -12,6 +12,7 @@ import { SearchField } from './search-field';
 import { SearchFilters, type SearchHref } from './search-filters';
 import { SearchBusy, SearchIdeasRows } from './search-ideas';
 import { EMPTY_PAGE, loadSearch, loadSearchIdeas, type SearchResult } from './search-load';
+import { SearchRecipes } from './search-recipes';
 import { asCame, PAGE, readSearch, searchHref, withFilters, type SearchParams } from './search-url';
 
 export type { SearchParams } from './search-url';
@@ -32,7 +33,7 @@ const plural = (n: number, word: string, more = false): string =>
  * the CDN can keep a page for everyone (D-2); the page holds nothing about the visitor (a caller searching faster
  * than a person is sent to the Try again address, which is never kept); a slow or failing database shows a line with
  * Try again, never the error page (D-1); a search that finds nothing offers popular searches, states and categories
- * (D-3).
+ * (D-3). D-216: the recipes its words find, as a row above the products.
  */
 const base = '/search';
 
@@ -138,6 +139,8 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
           ) : null}
         </section>
       ) : null}
+
+      {q && !limited ? <SearchRecipes q={q} heading={h2} /> : null}
 
       {q && !limited && !failed && (products.length > 0 || regions.length === 0) ? (
         <section className="space-y-4">

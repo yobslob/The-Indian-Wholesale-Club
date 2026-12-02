@@ -488,6 +488,10 @@ Migration 20261203090000 (D-214, founder "Yes, with credits"): `recipes.photo_cr
 
 Migration 20261202090000 (D-214, production's Publish all timed out): `_recipe_fill_cheapest` looks each distinct set of match words up once, with one `LIKE ALL` of `% word%` patterns per listing, the same start-of-a-word rule (20,000 listings: 0.2 s for 15 recipes, 0.5 s for 100; it was 7.5 s and 48 s).
 
+Migration 20261204090000 (D-216): `_recipe_fill_cheapest` is gone. `_recipe_ranked(words[])`: every in-stock food option whose name has each match word at the start of a word and does not say it is without it ("no maida", "maida free"; for one word also "for/with maida"), with `relevant` (on the line's shelf, the category holding most such options with the ingredient categories counted three times, and its name at least a third as much the words as the best-fitting one). `_recipe_pick(ids, to_local, again)`: each line takes the cheapest relevant option (with `again` every line with words, keeping a relevant piece; an irrelevant one is cleared), then main lines without one go local. `admin_recipes_fill_cheapest` and `admin_recipes_publish_all` use it; `admin_recipes_pick_again(after, limit)` (≤ 50 a batch, archived skipped) returns `changed` (live slugs), `picked`, `local`, `next`. `admin_recipe_matches` lists the relevant options first. `store_recipes` cards add `words` (the ingredients' words, for search; never drawn). Test: `recipes`.
+
+Migration 20261204090100 (D-218): Thaali & Serveware is named Cookware & Kitchen and Pooja & Essentials Spiritual (slugs kept); Spiritual's sub-categories are the faiths (`faith-muslim` … `faith-jewish`, `faith-hindu` the rest); Cookware's start with `cookware` (Pots, Pans & Cookers) and `kitchen-tools`; `_refresh_places()` runs once. Test: `cookware_spiritual`.
+
 ## Business functions (the only way to do these things)
 | Function | Who | Does (flows.md) |
 |---|---|---|

@@ -58,11 +58,13 @@ const FOOD: Record<string, Rule> = {
 
 const HOME: Record<string, Rule> = {
   'pooja-and-spiritual': {
-    is: /\b(agarbatti|incense|dhoop|sambrani|camphor|kapoor|havan|hawan|rudraksh|rudraksha|janeu|aarti|kalash|chowki|gangajal|poshak|singhasan)\b/,
+    // D-218: Spiritual, every faith's pieces
+    is: /\b(agarbatti|incense|dhoop|sambrani|camphor|kapoor|havan|hawan|rudraksh|rudraksha|janeu|aarti|kalash|chowki|gangajal|poshak|singhasan|rosary|crucifix|tasbih|tasbeeh|janamaz|prayer (mat|rug)|quran|rehal|kirpan|gutka|menorah|mezuzah|singing bowl|prayer flags?)\b/,
     not: /\b(candles?|decor|decorative|wall|hanging|stickers?|stencils?|rangoli)\b/,
   },
   'thaali-and-serveware': {
-    is: /\b(dinner set|plates?|tumblers?|katori|kadai|kadhai|cooker|tawa|lunch ?box|tiffin|water bottles?|casserole|cutlery|spoons?|ladles?)\b/,
+    // D-218: Cookware & Kitchen, everything for the kitchen
+    is: /\b(dinner set|plates?|tumblers?|katori|kadai|kadhai|cooker|tawa|lunch ?box|tiffin|water bottles?|casserole|cutlery|spoons?|ladles?|frying pan|fry pan|saucepan|idli (maker|stand|cooker)|appam (patra|pan|maker)|paniyaram|masala ?dabba|spice box|belan|chakla|rolling pin|grater|peeler|vegetable chopper|strainer|chalni|kitchen tools?)\b/,
     not: /\b(decor|decorative|decoration|candles?|tea ?light|urli|wall|hanging|showpiece|diya|idol|murti|gopal|god|goddess|pooja|puja|aarti|bhog|deity|mirrors?|yantra|yantram)\b/,
   },
 };
