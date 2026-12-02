@@ -73,3 +73,12 @@ describe('finding recipes (D-216)', () => {
     assert.deepEqual(slugs('saree'), []);
   });
 });
+
+it('a recipe cached without its words is found by its name, never a crash', () => {
+  const old = [{ slug: 'naan', name: 'Butter Garlic Naan', region_name: null, kind: 'Breads', words: null }];
+  assert.deepEqual(
+    searchRecipes(old, 'naan').map((r) => r.slug),
+    ['naan'],
+  );
+  assert.deepEqual(searchRecipes(old, 'maida'), []);
+});

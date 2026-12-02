@@ -21,17 +21,18 @@ export async function SearchRecipes({
   q: string;
   heading: string;
 }): Promise<React.JSX.Element | null> {
-  let shelf: Recipe[];
+  let found: { card: Recipe }[];
   try {
-    shelf = await getRecipesCached();
+    const shelf = await getRecipesCached();
+    found = searchRecipes(
+      shelf.map((card) => ({ ...card, kind: KIND_LABEL[card.kind], card })),
+      q,
+    );
   } catch (error) {
+    // the products below still show (2026-12-02: a stale cache entry took the whole page down)
     logger.warn('search.recipes_failed', { error: errorMessage(error) });
     return null;
   }
-  const found = searchRecipes(
-    shelf.map((card) => ({ ...card, kind: KIND_LABEL[card.kind], card })),
-    q,
-  );
   if (found.length === 0) return null;
   const all = `/recipes?q=${encodeURIComponent(q)}`;
   return (
@@ -42,7 +43,7 @@ export async function SearchRecipes({
             Recipes
           </h2>
           <p className="text-ink-muted mt-1 text-sm">
-            Cook it at home: the masalas come in one tap.
+            The recipe&rsquo;s on us.
           </p>
         </div>
         <SeeAllLink

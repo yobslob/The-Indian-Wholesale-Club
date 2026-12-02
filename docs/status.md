@@ -58,17 +58,25 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   round-trip budget (B-21); review photos through fixed copies (B-24). Deferred: US labels (Q-3), Stripe Tax, offline
   drafts, "Ask for it from home", notify-me, gift boxes.
 
-## Built on 2026-12-02, not yet on `main` (branch `chore/clean-repo`)
+## Built on 2026-12-02 (merged in #34, deployed with its migrations), then fixed (branch `fix/after-34`)
 - **D-216 recipes:** the pick is the cheapest of the relevant pieces (no more chocos for maida); **Admin → Recipes → Pick
   again by relevance** once the migration is applied; a search box on `/recipes`; recipes in `/search`; a minimal See all.
 - **D-217:** the navbar's ads each say the 5% their own way (send it home, 5% goes home, 5% back, shagun).
-- **D-218:** Cookware & Kitchen and Spiritual (a box per faith) in Home & gifts, New on Home, `/cookware` and `/spiritual`.
+- **D-218:** Cookware & Kitchen and Spiritual (a box per faith) in Home & gifts as two large tiles like Women · Men,
+  `/cookware` and `/spiritual`; no New tag on Home.
+- **Fixed after #34 went live:** `/search?q=…` failed (500) and the recipe search broke because the data cache still held
+  entries read before the migration (no ingredient words, the old category names): `SHAPE` is now v24, and the search
+  treats missing words as none; Spiritual's boxes showed only after scrolling for the same reason. See all is the old
+  rows' pill; Cook at home's line is "The recipe's on us." alone.
 - Bakery & Biscuits' Home tile has the founder's photo (`visuals/bakery-and-biscuits.webp`); the unused `whole-spices.jpg` is gone.
 - Two migrations (`20261204090000`, `20261204090100`) for the Deploy workflow.
 - Checked 2026-12-02 (`node scripts/check.mjs`, all steps): green after `schema.test.sql` learned the new admin
   function; `world-checkout.spec.ts` hit checkout's rate limit late in the suite and passed alone. In a browser (local):
   the shelf's search, `/search?q=masala`'s Recipes row, Home's See all, `/spiritual`'s faith boxes. After the ads' new
   lines and Bakery & Biscuits' new tile photo: `docs typecheck lint` green, each ad's words measured inside its tag.
+  The fixes after #34: the live 500 seen on indianwholesaleclub.com/search?q=masala; locally the search row, the shelf
+  search, the two tiles, Spiritual's boxes on the first tap and Everything's rail without faiths, checked in a browser;
+  a unit test for a recipe cached without its words.
 
 ## Fixed in the 2026-12-02 sweep (branch `chore/clean-repo`, not pushed)
 - **Download Excel** returned at most 1,000 rows (the API's cap); it now reads every row, 1,000 at a time (607b6ca).

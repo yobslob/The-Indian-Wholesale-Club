@@ -11,8 +11,8 @@ export interface RecipeSearchable {
   region_name: string | null;
   /** The kind's words, such as "Chai & drinks". */
   kind: string;
-  /** The ingredients' words, as store_recipes gives them. */
-  words: string;
+  /** The ingredients' words, as store_recipes gives them (missing from an entry cached before D-216: none). */
+  words: string | null | undefined;
 }
 
 /** Words that say nothing about a dish. */
@@ -74,7 +74,7 @@ export function searchRecipes<T extends RecipeSearchable>(
   const scored: { r: T; score: number; at: number }[] = [];
   recipes.forEach((r, at) => {
     const name = recipeSearchWords(r.name);
-    const pantry = recipeSearchWords(r.words);
+    const pantry = recipeSearchWords(r.words ?? '');
     const place = recipeSearchWords(`${r.region_name ?? 'All of India'} ${r.kind}`);
     let score = 0;
     for (const q of wanted) {

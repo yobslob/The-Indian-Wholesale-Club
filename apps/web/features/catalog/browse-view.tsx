@@ -22,6 +22,7 @@ import railStyles from './group-rail.module.css';
 import { MoreOnScroll } from './more-on-scroll';
 import { PhoneFilter } from './phone-filter';
 import { ProductCard } from './product-card';
+import { SectionTiles } from './section-tiles';
 import { useBrowse } from './use-browse';
 import { WhoTiles } from './who-tiles';
 
@@ -102,10 +103,12 @@ export function BrowseView({
     );
   };
   const clearAll = withFilter(query, { state: query.inState, category: undefined, sub: undefined, who: undefined, min: undefined, max: undefined, sizes: [] });
-  // D-218: Spiritual shows its faiths as boxes instead of the rail
+  // D-218: Spiritual shows its faiths as boxes instead of the rail, and nowhere else (not in Everything's rail)
   const faiths = productType === 'home' && query.category === SPIRITUAL;
+  const railMeta =
+    productType === 'home' ? { ...meta, subcategories: meta.subcategories.filter((s) => s.category_slug !== SPIRITUAL) } : meta;
   // D-191: only where there are sub-categories to jump between
-  const railed = !faiths && (meta.subcategories.length > 1 || Boolean(query.sub));
+  const railed = !faiths && (railMeta.subcategories.length > 1 || Boolean(query.sub));
   const panel = (
     <FilterPanel productType={productType} query={query} meta={meta} onChange={change} states={!inState} />
   );
@@ -118,6 +121,7 @@ export function BrowseView({
         {stateName ? <span className="text-ink-muted"> · {stateName}</span> : null}
       </Heading>
       {productType === 'clothing' && meta.wears ? <WhoTiles query={query} counts={meta.wears} onChange={change} /> : null}
+      {productType === 'home' ? <SectionTiles query={query} meta={meta} onChange={change} /> : null}
       {faiths ? <FaithTiles query={query} meta={meta} onChange={change} /> : null}
       <PhoneFilter
         chosen={`${whoName ? `${whoName} · ` : ''}${inState ? '' : `${stateName ?? 'All states'} · `}${subName ?? categoryName ?? 'Everything'}${price ? ` · ${price}` : ''}`}
@@ -127,7 +131,7 @@ export function BrowseView({
         {panel}
       </PhoneFilter>
       <div data-railed={railed ? '' : undefined} className={railed ? railStyles.withRail : undefined}>
-        {railed ? <GroupRail productType={productType} query={query} meta={meta} onChange={change} /> : null}
+        {railed ? <GroupRail productType={productType} query={query} meta={railMeta} onChange={change} /> : null}
       <div className="min-w-0 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-[clamp(28px,3vw,52px)]">
         <aside aria-label="Filters" className="hidden lg:block">
           <div

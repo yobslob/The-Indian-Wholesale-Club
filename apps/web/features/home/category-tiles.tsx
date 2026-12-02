@@ -15,12 +15,6 @@ import type { HomeData } from '@repo/db/store';
 const tile = 'border-brand relative block aspect-square overflow-hidden rounded-lg border bg-[#e0dada]';
 
 /**
- * D-218: the two sections announced on 2026-12-02 (Spiritual, Cookware & Kitchen) come first after Traditional wear, each
- * with a "New" tag. Empty this list when the founder says the announcement is over.
- */
-const NEW_TILES = ['pooja-and-spiritual', 'thaali-and-serveware'];
-
-/**
  * D-187: Home's category tiles, biggest first, each with its photo and its count: the founder's own (tile-photos.ts),
  * else the photo of its newest piece. A tile opens that category's See all page (/food?category=sweets); Shirts and
  * Tops share a category and open it for men or women (D-190). From store_home(), so no read of its own. Server-drawn.
@@ -54,7 +48,7 @@ export function CategoryTiles({ categories }: { categories: HomeData['categories
             </Link>
           </li>
         ) : null}
-        {[...categories].sort((a, b) => Number(NEW_TILES.includes(b.slug)) - Number(NEW_TILES.includes(a.slug))).map((c) => {
+        {categories.map((c) => {
           const key = c.for ? `${c.slug}:${c.for}` : c.slug;
           const own = TILE_PHOTOS[key];
           const photo = own ?? (c.image_path ? mediaUrl(c.image_path) : null);
@@ -76,11 +70,6 @@ export function CategoryTiles({ categories }: { categories: HomeData['categories
                       // the founder's photo whole; a newest piece's photo still fills the square
                       className={own ? 'object-contain' : 'object-cover'}
                     />
-                  ) : null}
-                  {NEW_TILES.includes(c.slug) ? (
-                    <span className="bg-brand text-on-brand font-ui absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em]">
-                      New
-                    </span>
                   ) : null}
                 </span>
                 <span className="font-ui text-ink mt-2 block text-sm font-semibold leading-tight">{c.name}</span>
