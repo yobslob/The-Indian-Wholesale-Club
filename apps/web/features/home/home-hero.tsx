@@ -1,6 +1,12 @@
 import Link from 'next/link';
 
-import { dayDate, formatUsd, PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, PRODUCT_TYPES } from '@repo/shared/domain';
+import {
+  dayDate,
+  formatUsd,
+  PRODUCT_TYPE_LABEL,
+  PRODUCT_TYPE_PATH,
+  PRODUCT_TYPES,
+} from '@repo/shared/domain';
 
 import { heroSans, heroSerif } from './hero-font';
 import { HeroScroll } from './hero-scroll';
@@ -18,15 +24,19 @@ const ARROW = (
   </svg>
 );
 
+/** The wide landscape screens that show the 16:9 poster (D-219): the same string in the CSS (home-hero.module.css). */
+const WIDE_MEDIA = '(min-aspect-ratio: 3/2) and (min-width: 900px)';
+
 /**
  * Home hero (D-183 – D-185, D-187; before it D-182, D-052 – D-055, D-079, D-161, D-180): one screen that opens the store.
- * The poster's words live on the picture's dark wall (the picture carries none since D-183) in the poster's own type
- * (Cormorant Garamond and Montserrat, hero-font.ts): the season's date (Thanksgiving, D-196), the headline with its gold italic, the delivery
- * days, and a small gold button that is the free line; the whole poster is one link to Food. Under it on phones, beside
- * it on landscape screens: Indian Wholesale Club and its four doors. Delivery days and the free line come from Settings
- * (non-negotiable 4). Server component; the only script is HeroScroll, for the
- * header's colour. The picture is a static file with no resizer in between (D-140): the founder's Thanksgiving poster
- * (D-196), AVIF 37 KB, WebP 80 KB.
+ * The poster's words live on the picture's light wall (the picture carries none since D-183) in the poster's own type
+ * (Cormorant Garamond and Montserrat, hero-font.ts): the season's date (Christmas, D-219), the headline with its bow-red
+ * italic, the delivery days, and a small pine button that is the free line; the whole poster is one link to Food. Under it
+ * on phones, beside it on narrow landscape screens, and on the wall under the words on wide ones: Indian Wholesale Club
+ * and its four doors. Delivery days and the free line come from Settings (non-negotiable 4). Server component; the only
+ * script is HeroScroll, for the header's colour. The pictures are static files with no resizer in between (D-140): the
+ * founder's Christmas posters (D-219), 16:9 on wide screens (AVIF 80 KB, WebP 127 KB) and 4:5 elsewhere (73 / 131 KB);
+ * each device downloads one.
  */
 export function HomeHero({
   foodDays,
@@ -47,47 +57,60 @@ export function HomeHero({
   return (
     <section className={`${styles.hero} ${heroSerif.variable} ${heroSans.variable}`} data-home-hero>
       <Link href="/food" prefetch={false} className={styles.poster}>
-        <picture>
-          <source srcSet="/images/home-hero-thanksgiving.avif" type="image/avif" />
-          {/* eslint-disable-next-line @next/next/no-img-element -- static photo, already at its size (D-140) */}
-          <img
-            src="/images/home-hero-thanksgiving.webp"
-            alt=""
-            width={1000}
-            height={1500}
-            fetchPriority="high"
-            decoding="sync"
-            className={styles.photo}
-          />
-        </picture>
-        <span className={styles.offer}>
-          {/* the date names the season; screen readers hear the store's own words first */}
-          {SEASON.day ? <span className="sr-only">{HERO.storeClosed}. </span> : null}
-          <span className={styles.kicker}>
-            {SEASON.day ? `${SEASON.name} · ${dayDate(SEASON.day)}` : HERO.storeClosed}
-          </span>
-          <span className={styles.headline}>
-            {HERO.lines.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-            <em>{HERO.accent}</em>
-          </span>
-          {days ? (
-            <span className={styles.when}>
-              {HERO.when} <b>{days}&nbsp;delivery days</b>
-              {food ? <small> {HERO.onFood}</small> : null}.
+        {/* the stage covers the poster as the photo does, so the words sit in the photo's own coordinates */}
+        <span className={styles.stage}>
+          <picture>
+            <source
+              media={WIDE_MEDIA}
+              srcSet="/images/home-hero-christmas-desktop.avif"
+              type="image/avif"
+            />
+            <source
+              media={WIDE_MEDIA}
+              srcSet="/images/home-hero-christmas-desktop.webp"
+              type="image/webp"
+            />
+            <source srcSet="/images/home-hero-christmas-mobile.avif" type="image/avif" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- static photo, already at its size (D-140) */}
+            <img
+              src="/images/home-hero-christmas-mobile.webp"
+              alt=""
+              width={1122}
+              height={1402}
+              fetchPriority="high"
+              decoding="sync"
+              className={styles.photo}
+            />
+          </picture>
+          <span className={styles.offer}>
+            {/* the date names the season; screen readers hear the store's own words first */}
+            {SEASON.day ? <span className="sr-only">{HERO.storeClosed}. </span> : null}
+            <span className={styles.kicker}>
+              {SEASON.day ? `${SEASON.name} · ${dayDate(SEASON.day)}` : HERO.storeClosed}
             </span>
-          ) : null}
-          {/* D-185: the button is the free line, two short lines; with no free line it just opens the store */}
-          <span className={styles.cta}>
-            {free ? (
-              <span>
-                <small>{HERO.free}</small> from {free}
+            <span className={styles.headline}>
+              {HERO.lines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+              <em>{HERO.accent}</em>
+            </span>
+            {days ? (
+              <span className={styles.when}>
+                {HERO.when} <b>{days}&nbsp;delivery days</b>
+                {food ? <small> {HERO.onFood}</small> : null}.
               </span>
-            ) : (
-              <span>{HERO.shop}</span>
-            )}
-            <i>{ARROW}</i>
+            ) : null}
+            {/* D-185: the button is the free line, two short lines; with no free line it just opens the store */}
+            <span className={styles.cta}>
+              {free ? (
+                <span>
+                  <small>{HERO.free}</small> from {free}
+                </span>
+              ) : (
+                <span>{HERO.shop}</span>
+              )}
+              <i>{ARROW}</i>
+            </span>
           </span>
         </span>
       </Link>
