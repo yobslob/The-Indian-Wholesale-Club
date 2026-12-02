@@ -18,7 +18,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     r.slug,
     r.name,
     `${r.region_name ?? 'All of India'} ${KIND_LABEL[r.kind]}`,
-    r.words,
+    r.words ?? '',
   ]);
   return NextResponse.json(list, {
     headers: {

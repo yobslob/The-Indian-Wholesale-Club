@@ -1,8 +1,11 @@
 import Link from 'next/link';
 
+import { seeAllPill } from '@/features/catalog/product-row';
+
 /**
- * The way to every recipe (founder 2026-12-02: "a better minimalistic see all button on recipes"): the words and a small
- * round arrow, no box or underline; the arrow fills and nudges on hover. `label` finishes the name for screen readers.
+ * The way to every recipe: the pill Home's rows had before D-212 removed them (product-row.tsx's seeAllPill; founder
+ * 2026-12-02: "make the see all button like how it was in the horizontal rows on home page"). `label` finishes the name
+ * for screen readers.
  */
 export function SeeAllLink({
   href,
@@ -14,18 +17,11 @@ export function SeeAllLink({
   label: string;
 }): React.JSX.Element {
   return (
-    <Link
-      href={href}
-      prefetch={false}
-      className="font-ui text-ink group inline-flex min-h-11 flex-none items-center gap-2 text-[14px] font-medium"
-    >
+    <Link href={href} prefetch={false} className={seeAllPill}>
       {text}
       <span className="sr-only"> {label}</span>
-      <span
-        aria-hidden="true"
-        className="border-ink group-hover:bg-ink group-hover:text-paper grid size-7 place-items-center rounded-full border text-[13px] transition-colors duration-300"
-      >
-        <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+      <span aria-hidden="true" className="-mr-1 transition-transform duration-300 group-hover:translate-x-1">
+        →
       </span>
     </Link>
   );

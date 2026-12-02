@@ -7,7 +7,7 @@ import { searchRecipes, type RecipeSearchable } from '@repo/shared/domain';
 
 import { HeaderIcon } from '@/features/shell/header-icons';
 
-type Row = [slug: string, name: string, place: string, words: string];
+type Row = [slug: string, name: string, place: string, words: string | null];
 
 /**
  * The shelf's search box and chips (plan §4.2, D-216): both filter the server-drawn cards without a reload (D-136), kept
