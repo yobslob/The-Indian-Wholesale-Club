@@ -8,7 +8,7 @@
 export const TILE_PHOTOS: Record<string, string | null> = {
   // Food
   'snacks-and-namkeen': '/visuals/snacks-and-namkeen.webp',
-  'bakery-and-biscuits': null,
+  'bakery-and-biscuits': '/visuals/bakery-and-biscuits.webp',
   sweets: '/visuals/sweets.webp',
   'rice-flours-and-staples': '/visuals/rice-flours-and-staples.webp',
   'masala-blends': '/visuals/masala-blends.webp',
