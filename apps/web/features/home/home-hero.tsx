@@ -9,6 +9,7 @@ import {
 } from '@repo/shared/domain';
 
 import { heroSans, heroSerif } from './hero-font';
+import { HeroGlints } from './hero-glints';
 import { HeroScroll } from './hero-scroll';
 import { HERO } from './hero-words';
 import styles from './home-hero.module.css';
@@ -34,7 +35,8 @@ const WIDE_MEDIA = '(min-aspect-ratio: 3/2) and (min-width: 900px)';
  * italic, the delivery days, and a small pine button that is the free line; the whole poster is one link to Food. Under it
  * on phones, beside it on narrow landscape screens, and on the wall under the words on wide ones: Indian Wholesale Club
  * and its four doors. Delivery days and the free line come from Settings (non-negotiable 4). Server component; the only
- * script is HeroScroll, for the header's colour. The pictures are static files with no resizer in between (D-140): the
+ * script is HeroScroll, for the header's colour. The wreath's bulbs and the candles breathe (hero-glints.tsx), paused off
+ * screen (`data-album`). The pictures are static files with no resizer in between (D-140): the
  * founder's Christmas posters (D-219), 16:9 on wide screens (AVIF 80 KB, WebP 127 KB) and 4:5 elsewhere (73 / 131 KB);
  * each device downloads one.
  */
@@ -55,7 +57,11 @@ export function HomeHero({
   // a cap: in US dollars in every country (D-198)
   const free = freeCents ? formatUsd(freeCents) : null;
   return (
-    <section className={`${styles.hero} ${heroSerif.variable} ${heroSans.variable}`} data-home-hero>
+    <section
+      className={`${styles.hero} ${heroSerif.variable} ${heroSans.variable}`}
+      data-home-hero
+      data-album=""
+    >
       <Link href="/food" prefetch={false} className={styles.poster}>
         {/* the stage covers the poster as the photo does, so the words sit in the photo's own coordinates */}
         <span className={styles.stage}>
@@ -82,6 +88,7 @@ export function HomeHero({
               className={styles.photo}
             />
           </picture>
+          <HeroGlints />
           <span className={styles.offer}>
             {/* the date names the season; screen readers hear the store's own words first */}
             {SEASON.day ? <span className="sr-only">{HERO.storeClosed}. </span> : null}
