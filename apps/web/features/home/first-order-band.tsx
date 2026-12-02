@@ -1,14 +1,16 @@
 import Link from 'next/link';
 
 import { FIRST_ORDER } from './first-order';
-import { Leaf } from './homecoming-art';
+import { Bauble, Burst } from './homecoming-art';
+import { SEASON } from './homecoming-hooks';
 import { Garland } from './homecoming-windows';
 
 /**
  * The band (D-193; since D-212 the founder's "Aapka Order, Gharwalo ka profit", no number or % on it), between the album and Shop by category: a voucher, green
- * to a gold line, white inside, green words, under the season's garland and drifting leaves (D-196; Diwali's lights and fireworks before). A shagun envelope, the
- * money envelope given at every family occasion, with ₹ on its one-rupee coin. Server-drawn, no image and no request; the garland and leaves pause
- * off screen (`data-album`, motion.tsx) and stop with reduced motion.
+ * to a gold line, white inside, green words, under the season's pine garland with two baubles hanging from it (D-219; autumn leaves for Thanksgiving, D-196;
+ * Diwali's lights and fireworks before). New Year swaps the gold bauble for a small firework (SEASON.fireworks). A shagun envelope, the money envelope
+ * given at every family occasion, with ₹ on its one-rupee coin. Server-drawn, no image and no request; the garland and baubles pause off screen
+ * (`data-album`, motion.tsx) and stop with reduced motion.
  */
 export function FirstOrderBand(): React.JSX.Element {
   return (
@@ -16,8 +18,8 @@ export function FirstOrderBand(): React.JSX.Element {
       <Link href={FIRST_ORDER.href} prefetch={false} className="fo-band">
         <span className="fo-inner">
           <Garland />
-          <Leaf className="hc-leaf--a" />
-          <Leaf className="hc-leaf--b" />
+          <Bauble className="hc-bauble--red" />
+          {SEASON.fireworks ? <Burst className="hc-burst--band" /> : <Bauble className="hc-bauble--gold" />}
           <span className="fo-env" aria-hidden="true">
             <svg viewBox="0 0 96 68">
               <rect width="96" height="68" rx="6" fill="#7a2e23" />

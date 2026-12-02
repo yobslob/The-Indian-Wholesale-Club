@@ -1,20 +1,18 @@
 /**
- * String lights under the navbar (D-219, founder 2026-12-02: "I really liked how we added lights and fireworks while
- * diwali"): the Diwali night's lights brought back (D-174), a wire sagging across the page and bulbs hanging from it,
- * twinkling out of step. Server-drawn in the store header (site-header.tsx); the look is CSS (`.site-lights`,
- * globals.css). Only opacity moves, slowly, because the header is always on screen and no `data-album` can pause it.
+ * String lights (D-219, founder 2026-12-02: "I really liked how we added lights and fireworks while diwali"): the Diwali
+ * night's lights brought back (D-174), a wire sagging across its box and bulbs hanging from it, twinkling out of step.
+ * Server-drawn; the look is CSS by class (`.site-lights` under the store header, `.hc-lights` along Home's dusk card,
+ * globals.css). Only opacity moves.
  */
-const BULBS = 21;
-
-export function HeaderLights(): React.JSX.Element {
+export function StringLights({ className, bulbs }: { className: string; bulbs: number }): React.JSX.Element {
   // the wire is a quadratic curve; a bulb at t hangs from it at 4·sag·t(1−t)
   return (
-    <div className="site-lights" aria-hidden="true">
+    <div className={className} aria-hidden="true">
       <svg viewBox="0 0 100 10" preserveAspectRatio="none">
         <path d="M0 0 Q50 20 100 0" vectorEffect="non-scaling-stroke" />
       </svg>
-      {Array.from({ length: BULBS }, (_, i) => {
-        const t = (i + 0.5) / BULBS;
+      {Array.from({ length: bulbs }, (_, i) => {
+        const t = (i + 0.5) / bulbs;
         return (
           <i
             key={i}
@@ -30,6 +28,11 @@ export function HeaderLights(): React.JSX.Element {
       })}
     </div>
   );
+}
+
+/** Under the store header (site-header.tsx): slow, because the header is always on screen and no `data-album` can pause it. */
+export function HeaderLights(): React.JSX.Element {
+  return <StringLights className="site-lights" bulbs={21} />;
 }
 
 /**
