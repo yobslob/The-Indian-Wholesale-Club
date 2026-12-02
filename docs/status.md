@@ -43,7 +43,9 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    `tools/photo-redo/README.md`), the description redo (D-178), Savana then NEWME (D-171, Q-51 first), fast-shop sources
    (D-162, `pnpm quick:sources`), Admin's backlog (Weights to check, Drafts, Categories to check, For: not set yet), Names
    to tidy (plan Y-11), and a new Android build (EAS builds are back from 2026-12-01) carrying D-191's bill and Popular.
-7. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-60, Q-63 and Q-67.
+7. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
+   when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
+8. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
 
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;
@@ -58,6 +60,16 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   round-trip budget (B-21); review photos through fixed copies (B-24). Deferred: US labels (Q-3), Stripe Tax, offline
   drafts, "Ask for it from home", notify-me, gift boxes.
 
+## Built on 2026-12-02 (D-219, branch `fix/after-34`, not pushed): dressed for Christmas
+- **Hero:** the founder's two posters (AVIF 80 KB wide, 73 KB on phones; one per device), three layouts, "Dear Santa,
+  skip the socks. Send namkeen.", the wreath's bulbs and candles breathing. **Store pages:** Diwali's string lights under
+  the navbar, a pine garland on the footer, holly on the empty bag and the 404; none on sign-in, account, orders, product
+  pages, the filled bag, checkout or admin. **Home:** the band's pine garland and baubles, the dusk a Christmas night
+  with snow. No new client JS or request but the hero; transform and opacity only.
+- **New Year:** branch `season/new-year` (fireworks, "New Year"), checked, not merged.
+- Checked in a browser (local, screenshots in `_local/christmas-shots/`): Home from 320 x 568 to 2560 x 1080 with the
+  words on the wall and one hero file each; the lights hidden on /login and shown on /cart empty, the footer and the 404.
+
 ## Built on 2026-12-02 (merged in #34, deployed with its migrations), then fixed (branch `fix/after-34`)
 - **D-216 recipes:** the pick is the cheapest of the relevant pieces (no more chocos for maida); **Admin → Recipes → Pick
   again by relevance** once the migration is applied; a search box on `/recipes`; recipes in `/search`; a minimal See all.
@@ -70,22 +82,13 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   rows' pill; Cook at home's line is "The recipe's on us." alone.
 - Bakery & Biscuits' Home tile has the founder's photo (`visuals/bakery-and-biscuits.webp`); the unused `whole-spices.jpg` is gone.
 - Two migrations (`20261204090000`, `20261204090100`) for the Deploy workflow.
-- Checked 2026-12-02 (`node scripts/check.mjs`, all steps): green after `schema.test.sql` learned the new admin
-  function; `world-checkout.spec.ts` hit checkout's rate limit late in the suite and passed alone. In a browser (local):
-  the shelf's search, `/search?q=masala`'s Recipes row, Home's See all, `/spiritual`'s faith boxes. After the ads' new
-  lines and Bakery & Biscuits' new tile photo: `docs typecheck lint` green, each ad's words measured inside its tag.
-  The fixes after #34: the live 500 seen on indianwholesaleclub.com/search?q=masala; locally the search row, the shelf
-  search, the two tiles, Spiritual's boxes on the first tap and Everything's rail without faiths, checked in a browser;
-  a unit test for a recipe cached without its words.
+- Checked 2026-12-02: `node scripts/check.mjs` (all) green; in a browser the shelf's search, `/search?q=masala`'s
+  Recipes row, `/spiritual`'s boxes on the first tap, the ads' words inside their tags; a unit test for a recipe cached
+  without its words.
 
 ## Fixed in the 2026-12-02 sweep (branch `chore/clean-repo`, not pushed)
-- **Download Excel** returned at most 1,000 rows (the API's cap); it now reads every row, 1,000 at a time (607b6ca).
-- **`/api/bag-charges` and `/api/health`** were the only public reads reaching the database without a per-caller limit;
-  both now have one (0b0a4cd).
-- Everything else checked held: every API route validates its input with zod; admin routes answer 404 to anyone but an
-  admin (role and allowlist on the server); internal routes compare their secret in constant time; every
-  `security definer` function sets its `search_path`; every table has row-level security; no secret in the tree or the
-  history; the live headers and CSP as designed.
+Download Excel reads every row; `/api/bag-charges` and `/api/health` got a per-caller limit; the rest held. Details:
+`archive/status-to-2026-12-02.md`.
 
 ## Known leftovers and weak spots
 The production weak spots, each with its risk and fix, are `monitoring.md` §9 (Supabase memory and size, page-cache writes from
