@@ -66,7 +66,8 @@ export function TotalNow({ bag }: { bag: BagBill }): React.JSX.Element {
 function BagSkeleton(): React.JSX.Element {
   const block = 'bg-land/70 motion-safe:animate-pulse rounded-md';
   return (
-    <div aria-busy="true" className="border-line border-t">
+    // D-219: no season dress while the bag opens or has something in it (header-lights.tsx); the empty bag keeps it
+    <div aria-busy="true" data-plain="" className="border-line border-t">
       <span className="sr-only">Opening your bag</span>
       {[0, 1].map((i) => (
         <div key={i} aria-hidden="true" className="border-line flex items-center gap-5 border-b py-4">
@@ -106,7 +107,7 @@ export function CartView({ empty }: { empty: React.ReactNode }): React.JSX.Eleme
 function FilledBag(): React.JSX.Element {
   const bag = useBagBill();
   return (
-    <div>
+    <div data-plain="">
       <div className="grid items-start gap-3 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:gap-8">
         <BagLines />
         <div className="grid gap-3 min-[900px]:sticky min-[900px]:top-[calc(var(--top-h)+16px)]">

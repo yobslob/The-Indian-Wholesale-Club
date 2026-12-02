@@ -24,6 +24,15 @@
       --top-h: 56px;
     }
   }
+  /* with the demo banner (34 px, one line at every width) above the header, so nothing shifts when the script runs */
+  :root:has(.site-banner) {
+    --top-h: 106px;
+  }
+  @media (max-width: 767px) {
+    :root:has(.site-banner) {
+      --top-h: 90px;
+    }
+  }
 
   /* The header stays at the top: anything scrolled into view (anchor links, focus, forms) lands below it. Lenis's
      jump links read the same value (motion.tsx). */
@@ -330,6 +339,187 @@
   }
   html[data-hero-passed] body:has([data-home-hero]) .site-header::before {
     opacity: 0;
+  }
+
+  /* D-219: the season's string lights under the navbar (header-lights.tsx): a wire across the page and bulbs, mostly
+     candle-white, every 4th gold, every 7th the bow's red (never red and green in turn). Below the header's own parts and
+     the first-order ad (.foa, later in .site-top at the same level), never in the way of a tap. Opacity only, slow. */
+  .site-lights {
+    --white: #fff1c4;
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: -1;
+    height: 20px;
+    pointer-events: none;
+    /* the page scrolls under the header: a soft fade in the header's colour keeps prices and words clear of the wire */
+    background: linear-gradient(to bottom, var(--hdr, theme('colors.canvas')) 50%, transparent);
+  }
+  body:has([data-home-hero]) .site-lights {
+    background: none;
+  }
+  html[data-hero-passed] body:has([data-home-hero]) .site-lights {
+    background: linear-gradient(to bottom, theme('colors.canvas') 50%, transparent);
+  }
+  .site-lights svg {
+    display: block;
+    width: 100%;
+    height: 10px;
+    overflow: visible;
+    fill: none;
+    stroke: color-mix(in srgb, theme('colors.ink') 25%, transparent);
+    stroke-width: 1px;
+  }
+  body:has([data-home-hero]) .site-lights svg {
+    stroke: rgb(246 238 227 / 0.35);
+  }
+  html[data-hero-passed] body:has([data-home-hero]) .site-lights svg {
+    stroke: color-mix(in srgb, theme('colors.ink') 25%, transparent);
+  }
+  .site-lights i {
+    --c: var(--white);
+    position: absolute;
+    width: 5px;
+    height: 7px;
+    margin-left: -2.5px;
+    border-radius: 50% 50% 45% 45%;
+    background: var(--c);
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 75%, transparent);
+    opacity: 0.4;
+    /* every light shares one 12 s loop, out of step by keyframes, never delays (why: home-hero.module.css) */
+    animation: site-twinkle 12s ease-in-out infinite;
+  }
+  .site-lights i:nth-of-type(3n + 1) {
+    animation-name: site-twinkle-b;
+  }
+  .site-lights i:nth-of-type(3n + 2) {
+    animation-name: site-twinkle-c;
+  }
+  .site-lights i:nth-of-type(4n) {
+    --c: #d9b46a;
+  }
+  .site-lights i:nth-of-type(7n) {
+    --c: #8e1b22;
+  }
+  /* on the light canvas candle-white would vanish: a warmer candle there */
+  body:not(:has([data-home-hero])) .site-lights,
+  html[data-hero-passed] .site-lights {
+    --white: #f1cf83;
+  }
+  @media (max-width: 639px) {
+    .site-lights i:nth-of-type(2n) {
+      display: none;
+    }
+  }
+  @keyframes site-twinkle {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    24% {
+      opacity: 1;
+    }
+    49% {
+      opacity: 0.5;
+    }
+    74% {
+      opacity: 0.95;
+    }
+  }
+  @keyframes site-twinkle-b {
+    0%,
+    100% {
+      opacity: 0.95;
+    }
+    17% {
+      opacity: 0.45;
+    }
+    41% {
+      opacity: 1;
+    }
+    66% {
+      opacity: 0.4;
+    }
+    88% {
+      opacity: 0.9;
+    }
+  }
+  @keyframes site-twinkle-c {
+    0%,
+    100% {
+      opacity: 0.6;
+    }
+    9% {
+      opacity: 1;
+    }
+    33% {
+      opacity: 0.4;
+    }
+    58% {
+      opacity: 0.95;
+    }
+    81% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes site-twinkle-d {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    29% {
+      opacity: 0.95;
+    }
+    52% {
+      opacity: 0.4;
+    }
+    70% {
+      opacity: 1;
+    }
+    93% {
+      opacity: 0.5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-lights i {
+      animation: none;
+      opacity: 0.9;
+    }
+  }
+  /* D-219: decorate where people browse, never where they pay (PlainPage, header-lights.tsx) */
+  body:has([data-plain]) .site-lights {
+    display: none;
+  }
+
+  /* D-219: a pine-and-berry garland along the footer's top edge, static, and a sprig of holly beside the empty bag's and
+     the 404's heading (holly.tsx). Neither where a page is plain (header-lights.tsx). */
+  .site-footer {
+    position: relative;
+  }
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 14px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 14'%3E%3Cpath d='M0 1.5Q11 4 22 1.5T44 1.5' fill='none' stroke='%23c9962f' stroke-opacity='.7' stroke-width='.8'/%3E%3Cpath d='M11 3V12M11 5 8 7.5M11 5 14 7.5M11 8 8.2 10.8M11 8 13.8 10.8' fill='none' stroke='%235d8a69' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M33 2.6 30.4 5.6M33 2.6 35.6 5.6' fill='none' stroke='%235d8a69' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='31.6' cy='7.4' r='1.6' fill='%23b8343a'/%3E%3Ccircle cx='34.4' cy='8' r='1.6' fill='%23c9454a'/%3E%3C/svg%3E") repeat-x 0 0 / 44px 14px;
+  }
+  .season-holly {
+    display: inline-block;
+    width: 0.92em;
+    height: auto;
+    margin-left: 0.22em;
+    vertical-align: -0.02em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+  }
+  body:has([data-plain]) .site-footer::before {
+    display: none;
+  }
+  body:has([data-plain]) .season-holly {
+    visibility: hidden;
   }
 
   /* One row at every width: logo · States · Search · About us · Saved, Bag, Profile (phones: logo · icons · menu). */
@@ -1822,9 +2012,10 @@ s.was::before {
 }
 
 /*
- * Home's season windows (homecoming-windows.tsx; D-174, dressed for Homecoming and Thanksgiving since D-196): a garland
- * of autumn leaves over a row of windows. The wide one is a dusk (a garland of leaves, two leaves drifting down, the
- * flight crossing it in light colours); each arch is a pointed Mughal arch (the mask below; its inset line is
+ * Home's season windows (homecoming-windows.tsx; D-174, Homecoming since D-196, dressed for Christmas since D-219). The
+ * wide one is a Christmas night (string lights along its top, snow falling behind the words, the flight crossing it in
+ * light colours; New Year's fireworks when SEASON.fireworks is on); the first-order band hangs a pine garland and two
+ * baubles. The arch rules below are Diwali's and Thanksgiving's, kept while D-204 has the arches off Home: each arch is a pointed Mughal arch (the mask below; its inset line is
  * ARCH_INNER in homecoming-art.tsx) with its drawing, its hook and a pumpkin on the sill. The season's colours are the
  * three variables under .hc; --hc-green is the first-order band's own (D-193) and stays.
  * Loops move transform and opacity only, pause off screen (data-album="off", motion.tsx) and stop with reduced motion.
@@ -1869,7 +2060,7 @@ s.was::before {
     grid-column: 1 / -1;
     color: theme('colors.paper');
     background:
-      radial-gradient(110% 90% at 88% 0%, color-mix(in srgb, #e08a3c 38%, transparent), transparent 62%),
+      radial-gradient(110% 90% at 88% 0%, color-mix(in srgb, #d9b46a 30%, transparent), transparent 62%),
       linear-gradient(160deg, color-mix(in srgb, theme('colors.brand') 92%, #000), color-mix(in srgb, theme('colors.brand') 52%, #0e0604));
   }
   .hc-wide-words {
@@ -1991,7 +2182,8 @@ s.was::before {
     stroke: var(--hc-gold);
   }
 
-  /* a garland along the card's top edge: a thread and autumn leaves hanging by their tips, swaying out of step */
+  /* D-219: the band's pine garland: a thread and small fir sprigs, a red berry pair on every
+     third, each swaying out of step from where it hangs */
   .hc-garland {
     position: absolute;
     inset: 0 0 auto;
@@ -2007,48 +2199,204 @@ s.was::before {
     stroke-width: 1px;
   }
   .hc-garland i {
-    --c: #e39a3c;
     position: absolute;
-    width: 8px;
-    height: 8px;
-    /* a leaf: two round corners and two points, hung by one point */
-    border-radius: 0 78% 0 78%;
-    background: var(--c);
-    transform-origin: 0 0;
-    transform: rotate(45deg);
-    animation: hc-sway 2.4s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * -0.37s);
+    width: 12px;
+    height: 14.5px;
+    margin-left: -6px;
+    /* a fir sprig: a stem and three pairs of needles, hung from the thread by its top */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14.5'%3E%3Cpath d='M6 0V12M6 2.5 2.6 5M6 2.5 9.4 5M6 5.8 2 8.8M6 5.8 10 8.8M6 9.2 3 11.8M6 9.2 9 11.8' fill='none' stroke='%232f5a3f' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    transform-origin: 50% 0;
+    /* one 12 s loop for every sprig, out of step by keyframes (why: home-hero.module.css) */
+    animation: hc-sway 12s ease-in-out infinite;
+  }
+  .hc-garland i:nth-of-type(3n + 1) {
+    animation-name: hc-sway-b;
   }
   .hc-garland i:nth-of-type(3n + 2) {
-    --c: #d0632b;
+    animation-name: hc-sway-c;
   }
+  .hc-garland i:nth-of-type(2n) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14.5'%3E%3Cpath d='M6 0V12M6 2.5 2.6 5M6 2.5 9.4 5M6 5.8 2 8.8M6 5.8 10 8.8M6 9.2 3 11.8M6 9.2 9 11.8' fill='none' stroke='%231d3326' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  /* every third: a pair of red berries */
   .hc-garland i:nth-of-type(3n) {
-    --c: #f0d28a;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14.5'%3E%3Cpath d='M6 0V12M6 2.5 2.6 5M6 2.5 9.4 5M6 5.8 2 8.8M6 5.8 10 8.8M6 9.2 3 11.8M6 9.2 9 11.8' fill='none' stroke='%232f5a3f' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='4.6' cy='12.4' r='1.6' fill='%238e1b22'/%3E%3Ccircle cx='7.6' cy='12.9' r='1.6' fill='%23a8292f'/%3E%3C/svg%3E");
   }
-  .hc-leaf {
-    --fall: 150px;
+
+  /* D-219: two baubles hanging from the garland on thin threads, swinging a little from the thread's top */
+  .hc-bauble {
+    --b: #6e1218;
     position: absolute;
-    top: 10%;
-    right: 9%;
-    width: clamp(14px, 1.5vw, 22px);
+    width: clamp(14px, 1.5vw, 20px);
     height: auto;
-    fill: #e39a3c;
-    opacity: 0;
-    animation: hc-drift 7s linear infinite;
+    overflow: visible;
+    pointer-events: none;
+    transform-origin: 50% 0;
+    animation: hc-bauble 12s ease-in-out infinite;
   }
-  .hc-leaf-rib {
+  .hc-bauble circle {
+    fill: var(--b);
+  }
+  .hc-bauble-thread {
     fill: none;
-    stroke: rgb(0 0 0 / 0.28);
-    stroke-width: 1;
+    stroke: var(--hc-gold);
+    stroke-width: 0.8;
+  }
+  .hc-bauble-cap {
+    fill: var(--hc-gold);
+  }
+  .hc-bauble-shine {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.65);
+    stroke-width: 1.2;
     stroke-linecap: round;
   }
-  .hc-leaf--b {
-    top: 3%;
-    right: 27%;
-    width: clamp(11px, 1.1vw, 16px);
-    fill: #d0632b;
+  .hc-bauble--gold {
+    --b: #d9b46a;
+    animation-name: hc-bauble-b;
+  }
+
+  /* D-219: the night's string lights (Diwali's, D-174): a wire along the card's top and warm bulbs, every third gold */
+  .hc-lights {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 14px;
+    pointer-events: none;
+  }
+  .hc-lights svg {
+    width: 100%;
+    height: 10px;
+    overflow: visible;
+    fill: none;
+    stroke: color-mix(in srgb, theme('colors.paper') 30%, transparent);
+    stroke-width: 1px;
+  }
+  .hc-lights i {
+    --c: #fff1c4;
+    position: absolute;
+    width: 5px;
+    height: 7px;
+    margin-left: -2.5px;
+    border-radius: 50% 50% 45% 45%;
+    background: var(--c);
+    box-shadow: 0 0 7px var(--c);
+    opacity: 0.35;
+    /* the navbar's twinkles on its 12 s loop (why: home-hero.module.css); four kinds, as every third bulb is gold */
+    animation: site-twinkle 12s ease-in-out infinite;
+  }
+  .hc-lights i:nth-of-type(4n + 1) {
+    animation-name: site-twinkle-b;
+  }
+  .hc-lights i:nth-of-type(4n + 2) {
+    animation-name: site-twinkle-c;
+  }
+  .hc-lights i:nth-of-type(4n + 3) {
+    animation-name: site-twinkle-d;
+  }
+  .hc-lights i:nth-of-type(3n) {
+    --c: #e3b552;
+  }
+
+  /* D-219: snow behind the words, on the night's side of the card (the founder's photo is on the right): each flake
+     rides a column as tall as the card, so its fall is a share of the card's height, gone by 85 % */
+  .hc-snow {
+    position: absolute;
+    inset: 0 50% 0 0;
+    pointer-events: none;
+  }
+  .hc-flake {
+    position: absolute;
+    top: 0;
+    width: 9px;
+    height: 100%;
+    color: rgb(246 238 227 / 0.8);
+    opacity: 0;
+    animation: hc-snow 12s linear infinite;
+  }
+  .hc-flake-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .hc-flake:nth-child(1) {
+    left: 4%;
+    animation-duration: 11s;
+    animation-delay: -1s;
+  }
+  .hc-flake:nth-child(2) {
+    left: 15%;
+    width: 13px;
+    animation-duration: 14s;
+    animation-delay: -6s;
+  }
+  .hc-flake:nth-child(3) {
+    left: 27%;
+    width: 6px;
     animation-duration: 9s;
-    animation-delay: -3.5s;
+    animation-delay: -3s;
+  }
+  .hc-flake:nth-child(4) {
+    left: 38%;
+    animation-duration: 13s;
+    animation-delay: -9s;
+  }
+  .hc-flake:nth-child(5) {
+    left: 52%;
+    width: 13px;
+    animation-duration: 16s;
+    animation-delay: -12s;
+  }
+  .hc-flake:nth-child(6) {
+    left: 63%;
+    width: 6px;
+    animation-duration: 10s;
+    animation-delay: -5s;
+  }
+  .hc-flake:nth-child(7) {
+    left: 74%;
+    animation-duration: 12s;
+    animation-delay: -2s;
+  }
+  .hc-flake:nth-child(8) {
+    left: 86%;
+    width: 13px;
+    animation-duration: 15s;
+    animation-delay: -10s;
+  }
+  .hc-flake:nth-child(9) {
+    left: 95%;
+    width: 6px;
+    animation-duration: 9.5s;
+    animation-delay: -7s;
+  }
+
+  /* New Year (D-219, SEASON.fireworks): Diwali's fireworks (D-174), gold and candle-white */
+  .hc-burst {
+    position: absolute;
+    top: 18%;
+    right: 7%;
+    width: clamp(48px, 5vw, 76px);
+    height: auto;
+    fill: none;
+    stroke: var(--hc-gold);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0;
+    pointer-events: none;
+    animation: hc-burst 3.4s ease-out infinite;
+  }
+  .hc-burst--b {
+    top: 8%;
+    right: 26%;
+    width: clamp(30px, 3vw, 46px);
+    stroke: #fff1c4;
+    animation-delay: 1.5s;
   }
 
   /* the arches */
@@ -2278,7 +2626,7 @@ s.was::before {
     border-left: 2px dashed color-mix(in srgb, theme('colors.paper') 40%, transparent);
     background: color-mix(in srgb, theme('colors.paper') 10%, transparent);
   }
-  .hc[data-album='off'] :is(.hc-garland i, .hc-leaf, .hc-pin, .hc-tag) {
+  .hc[data-album='off'] :is(.hc-garland i, .hc-lights i, .hc-bauble, .hc-flake, .hc-burst, .hc-pin, .hc-tag) {
     animation-play-state: paused;
   }
 
@@ -2354,33 +2702,22 @@ s.was::before {
     color: var(--hc-green);
     background: theme('colors.paper');
   }
-  /* the season's garland and leaves, in colours that show on white; the words stay over them */
-  .fo-inner > :not(.hc-garland, .hc-leaf) {
+  /* the season's garland and baubles, in colours that show on white; the words stay over them */
+  .fo-inner > :not(.hc-garland, .hc-bauble, .hc-burst) {
     position: relative;
     z-index: 1;
   }
   .fo-inner .hc-garland svg {
     stroke: var(--hc-gold);
   }
-  .fo-inner .hc-garland i {
-    --c: #e0862a;
-  }
-  .fo-inner .hc-garland i:nth-of-type(3n + 2) {
-    --c: #7a2e23;
-  }
-  .fo-inner .hc-garland i:nth-of-type(3n) {
-    --c: #c9962f;
-  }
-  .fo-inner .hc-leaf {
-    --fall: 64px;
-    top: 8px;
+  /* each bauble hangs from the thread where it passes (4·sag·t(1−t), homecoming-windows.tsx) */
+  .fo-inner .hc-bauble--red {
+    top: 2px;
     right: 5%;
-    fill: #e0862a;
   }
-  .fo-inner .hc-leaf--b {
-    top: 4px;
+  .fo-inner .hc-bauble--gold {
+    top: 7px;
     right: 24%;
-    fill: #7a2e23;
   }
   .fo-env {
     position: relative;
@@ -2448,10 +2785,12 @@ s.was::before {
       grid-column: 3;
     }
     /* in the open middle, clear of the button */
-    .fo-inner .hc-leaf {
+    .fo-inner .hc-bauble--red {
+      top: 6px;
       right: 20%;
     }
-    .fo-inner .hc-leaf--b {
+    .fo-inner .hc-bauble--gold {
+      top: 8px;
       right: 32%;
     }
   }
@@ -2774,30 +3113,129 @@ s.was::before {
     }
   }
 
+  /* five swings a 12 s loop, a little uneven; the three never in step */
   @keyframes hc-sway {
-    from {
-      transform: rotate(31deg);
+    0%,
+    100% {
+      transform: rotate(-8deg);
     }
-    to {
-      transform: rotate(59deg);
+    20% {
+      transform: rotate(8deg);
+    }
+    40% {
+      transform: rotate(-6deg);
+    }
+    60% {
+      transform: rotate(8deg);
+    }
+    80% {
+      transform: rotate(-7deg);
     }
   }
-  @keyframes hc-drift {
-    0% {
-      transform: translate(0, -10px) rotate(-20deg);
-      opacity: 0;
+  @keyframes hc-sway-b {
+    0%,
+    100% {
+      transform: rotate(5deg);
     }
-    12% {
-      opacity: 0.95;
+    18% {
+      transform: rotate(-8deg);
+    }
+    39% {
+      transform: rotate(7deg);
+    }
+    58% {
+      transform: rotate(-8deg);
+    }
+    79% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes hc-sway-c {
+    0%,
+    100% {
+      transform: rotate(-2deg);
+    }
+    11% {
+      transform: rotate(8deg);
+    }
+    31% {
+      transform: rotate(-8deg);
+    }
+    51% {
+      transform: rotate(7deg);
+    }
+    71% {
+      transform: rotate(-7deg);
+    }
+    90% {
+      transform: rotate(6deg);
+    }
+  }
+  /* four slow swings a 12 s loop */
+  @keyframes hc-bauble {
+    0%,
+    100% {
+      transform: rotate(-4deg);
+    }
+    25% {
+      transform: rotate(4deg);
     }
     50% {
-      transform: translate(-18px, calc(var(--fall) * 0.47)) rotate(70deg);
+      transform: rotate(-3deg);
     }
-    82% {
-      opacity: 0.9;
+    75% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes hc-bauble-b {
+    0%,
+    100% {
+      transform: rotate(3deg);
+    }
+    27% {
+      transform: rotate(-4deg);
+    }
+    52% {
+      transform: rotate(4deg);
+    }
+    77% {
+      transform: rotate(-3deg);
+    }
+  }
+  /* down a column as tall as the card, so 85 % is 85 % of the card */
+  @keyframes hc-snow {
+    0% {
+      transform: translate(0, -14px);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.85;
+    }
+    35% {
+      transform: translate(7px, 28%);
+    }
+    65% {
+      transform: translate(-5px, 55%);
+    }
+    75% {
+      opacity: 0.8;
     }
     100% {
-      transform: translate(8px, var(--fall)) rotate(160deg);
+      transform: translate(2px, 85%);
+      opacity: 0;
+    }
+  }
+  @keyframes hc-burst {
+    0% {
+      transform: scale(0.25);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    55%,
+    100% {
+      transform: scale(1);
       opacity: 0;
     }
   }
@@ -2821,6 +3259,8 @@ s.was::before {
 
 @media (prefers-reduced-motion: reduce) {
   .hc-garland i,
+  .hc-lights i,
+  .hc-bauble,
   .hc-pin,
   .hc-tag,
   .hc-arch,
@@ -2831,7 +3271,23 @@ s.was::before {
     animation: none;
     transition: none;
   }
-  .hc-leaf {
+  /* still and lit */
+  .hc-lights i {
+    opacity: 0.9;
+  }
+  /* the snow stays, still, at different heights */
+  .hc-flake {
+    animation: none;
+    opacity: 0.6;
+    transform: translateY(var(--rest, 30%));
+  }
+  .hc-flake:nth-child(3n + 1) {
+    --rest: 12%;
+  }
+  .hc-flake:nth-child(3n + 2) {
+    --rest: 46%;
+  }
+  .hc-burst {
     display: none;
   }
 }

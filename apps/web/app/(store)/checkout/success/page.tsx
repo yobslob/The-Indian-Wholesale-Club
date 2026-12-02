@@ -1,4 +1,5 @@
 import { CheckoutSuccess } from '@/features/checkout/checkout-success';
+import { PlainPage } from '@/features/shell/header-lights';
 
 import type { Metadata } from 'next';
 
@@ -13,9 +14,12 @@ export default async function CheckoutSuccessPage({
 }): Promise<React.JSX.Element> {
   const params = await searchParams;
   return (
-    <CheckoutSuccess
-      orderNumber={params.order ?? null}
-      paymentIntentId={params.payment_intent ?? null}
-    />
+    <>
+      <PlainPage />
+      <CheckoutSuccess
+        orderNumber={params.order ?? null}
+        paymentIntentId={params.payment_intent ?? null}
+      />
+    </>
   );
 }

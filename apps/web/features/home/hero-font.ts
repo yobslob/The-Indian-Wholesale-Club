@@ -13,6 +13,8 @@ export const heroSerif = localFont({
   ],
   variable: '--font-hero-serif',
   display: 'swap',
+  // a serif sized to match until the file arrives (next/font's default fallback is Arial, much wider)
+  adjustFontFallback: 'Times New Roman',
 });
 
 export const heroSans = localFont({

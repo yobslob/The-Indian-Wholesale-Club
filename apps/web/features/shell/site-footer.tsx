@@ -66,7 +66,8 @@ function FooterLink({ href, className, children }: { href: string; className: st
 
 /**
  * Store footer (D-079): Karla; four columns from tablet up, without Clothing and Food (their pages stay); on phones one
- * small block. Carries the map's licence credit (D-052).
+ * small block. Carries the map's licence credit (D-052). D-219: a pine garland along its top edge for the season (CSS,
+ * `.site-footer::before`).
  */
 export function SiteFooter(): React.JSX.Element {
   return (

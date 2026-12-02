@@ -4,10 +4,13 @@ import { expect, test } from '@playwright/test';
  * D-182: customers on phones scrolled too far to reach anything they could tap. On an iPhone's visible area (and the
  * smallest phone) the store's four doors and the poster are all on the first screen, with no scrolling. D-183 – D-185:
  * the poster's words are live text on the picture, its button the free line. D-187: it opens Food, in delivery days.
+ * D-219: the 16:9 poster on wide landscape screens (1440 x 900), the 4:5 one beside the panel on narrow ones (1024 x 768).
  */
 for (const [width, height] of [
   [390, 664],
   [320, 568],
+  [1440, 900],
+  [1024, 768],
 ] as const) {
   test(`Home's first screen opens the store at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -19,7 +22,7 @@ for (const [width, height] of [
       hero.getByRole('link', { name: 'Food', exact: true }),
       hero.getByRole('link', { name: 'Home & gifts', exact: true }),
       hero.getByRole('link', { name: 'States', exact: true }),
-      hero.getByRole('link', { name: /Pass the/ }),
+      hero.getByRole('link', { name: /Dear Santa/ }),
     ];
     for (const link of links) {
       const box = await link.boundingBox();
@@ -42,10 +45,12 @@ test('the doors go where they say, and the header turns cream past the hero', as
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/');
   const hero = page.locator('[data-home-hero]');
-  const poster = hero.getByRole('link', { name: /Pass the/ });
-  // D-196: the season's own date and headline
-  await expect(poster).toContainText(/Thanksgiving · Thu, Nov 26/);
-  await expect(poster).toContainText(/Pass the\s*achaar\./);
+  const poster = hero.getByRole('link', { name: /Dear Santa/ });
+  // D-219: the season's own date and headline
+  await expect(poster).toContainText(/Christmas · Fri, Dec 25/);
+  await expect(poster).toContainText(/Dear Santa,\s*skip the socks\.\s*Send namkeen\./);
+  // never a Christmas delivery promise (Q-74, non-negotiable 4)
+  await expect(hero).not.toContainText(/in time for|before the 25|arrives? for christmas/i);
   await expect(poster).toHaveAttribute('href', '/food');
   await expect(poster).toContainText(/Free delivery from \$49\.99/);
   await expect(poster).toContainText(/From India to your door in 7 – 12\s+delivery days \(on food\)/);
@@ -58,13 +63,29 @@ test('the doors go where they say, and the header turns cream past the hero', as
   await expect.poll(color).not.toBe('rgb(255, 255, 255)');
 });
 
+/** D-219: a <picture> that matched two sources would fetch both posters; each device downloads one. */
+for (const [width, height, file] of [
+  [390, 664, 'home-hero-christmas-mobile.'],
+  [1440, 900, 'home-hero-christmas-desktop.'],
+] as const) {
+  test(`one hero picture at ${width} x ${height}`, async ({ page }) => {
+    const hero: string[] = [];
+    page.on('request', (r) => {
+      if (r.url().includes('/images/home-hero-')) hero.push(r.url());
+    });
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    expect(hero).toHaveLength(1);
+    expect(hero[0]).toContain(file);
+  });
+}
+
 test("D-187: Home's sections in the founder's order, with no second store", async ({ page }) => {
   await page.goto('/');
   const order = [
     '[data-home-hero]',
-    'section[aria-label="Shop for Thanksgiving"]',
     '#categories',
-    'section[aria-label="Homecoming at IWC"]',
+    'section[aria-label="Christmas at IWC"]',
     '#pick',
     'aside[aria-label="How buying works"]',
   ];
