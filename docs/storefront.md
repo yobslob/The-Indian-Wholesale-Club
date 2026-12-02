@@ -323,6 +323,10 @@ D-208: IWC sells in 233 countries; each country's prices carry its own freight (
    Search where wider screens have Saved (`phone-search.tsx`); the page clips sideways overflow. Element motion lives in `globals.css` (`.fd-*` free-delivery meter, `.press`, `.rise-in`,
    `.draw-check`, `.quick-add`, `.live-dot`, `.write-in`, panel stagger) and `features/cart/fly-to-bag.ts` (Web Animations);
    the app uses Reanimated (`free-delivery-pill.tsx`, `meter-line.tsx`, the tab bar). Loops animate transform or opacity only.
+   Many always-on loops (the season's lights, D-219) share one long cycle, started together and out of step through
+   different keyframes, never per-element delays or durations: each loop's restart wakes the main thread (React listens
+   for animation events), so 30 lights restarting at their own moments cost style and layout work several times a second
+   (measured: 312 style recalcs in 10 idle seconds at 4× CPU, against 29 with one shared 12 s cycle).
 7. **Light only:** no dark mode on customer pages (D-050).
 8. **The running stitch (D-140, plan §3):** the brand's one motif, dashes like thread: the thank-you page's India-to-door
    line (`features/checkout/stitch.tsx`), "Confirming your order…", the order page's progress track, the admin's

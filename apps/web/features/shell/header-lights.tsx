@@ -13,18 +13,7 @@ export function StringLights({ className, bulbs }: { className: string; bulbs: n
       </svg>
       {Array.from({ length: bulbs }, (_, i) => {
         const t = (i + 0.5) / bulbs;
-        return (
-          <i
-            key={i}
-            style={
-              {
-                left: `${t * 100}%`,
-                top: `${4 * 10 * t * (1 - t)}px`,
-                '--i': i,
-              } as React.CSSProperties
-            }
-          />
-        );
+        return <i key={i} style={{ left: `${t * 100}%`, top: `${4 * 10 * t * (1 - t)}px` }} />;
       })}
     </div>
   );

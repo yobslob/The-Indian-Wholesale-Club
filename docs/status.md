@@ -69,6 +69,10 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 - **New Year:** branch `season/new-year` (fireworks, "New Year"), checked, not merged.
 - Checked in a browser (local, screenshots in `_local/christmas-shots/`): Home from 320 x 568 to 2560 x 1080 with the
   words on the wall and one hero file each; the lights hidden on /login and shown on /cart empty, the footer and the 404.
+- Measured on a production build at 4x CPU, 10 idle seconds on Home: the decorations add no layout or style work (11
+  layouts / 29 style recalcs with them, 13 / 34 without; every light shares one 12 s loop, `storefront.md` §Motion). CLS
+  on phones 0.0003 – 0.0006 (the demo banner now counted before the header script runs; the headline never wraps in the
+  fallback font); 0.012 at 1440 from the navbar's links when the site font arrives, older than this work.
 
 ## Built on 2026-12-02 (merged in #34, deployed with its migrations), then fixed (branch `fix/after-34`)
 - **D-216 recipes:** the pick is the cheapest of the relevant pieces (no more chocos for maida); **Admin → Recipes → Pick
@@ -107,4 +111,4 @@ rebuilding, slow See all reads, the public repository, `/recipes`' weight, photo
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
-| 2026-12-02 | `chore/clean-repo` at 0b0a4cd | Claude, the founder's machine through its Linux shell (the Windows `node_modules` links cannot be followed there) | Docs audit OK; `readAllPages` unit tests 6 of 6 with Node's own TypeScript support; the live site's checks above. **Not run:** typecheck, lint, the other unit tests, SQL tests, build, e2e: run `node scripts/check.mjs` on the Windows machine before pushing. |
+| 2026-12-02 | `fix/after-34` at 7addcc1 + the lights' shared loop and the hero's shift fixes (committed next) | Claude Code, the founder's Windows machine | `node scripts/check.mjs` all: docs OK 1.5 s, typecheck OK 49.5 s, lint OK 35.3 s, test OK 10.3 s, db OK 87.5 s (the **local** database was reset), build OK 125.3 s, http OK 7.2 s, e2e OK 759.5 s (120 passed, 1 skipped of 121), bundle OK 71.5 s. Routes within budget (/search 196 ms is dynamic); / 137 KB JS. |

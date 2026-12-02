@@ -24,6 +24,15 @@
       --top-h: 56px;
     }
   }
+  /* with the demo banner (34 px, one line at every width) above the header, so nothing shifts when the script runs */
+  :root:has(.site-banner) {
+    --top-h: 106px;
+  }
+  @media (max-width: 767px) {
+    :root:has(.site-banner) {
+      --top-h: 90px;
+    }
+  }
 
   /* The header stays at the top: anything scrolled into view (anchor links, focus, forms) lands below it. Lenis's
      jump links read the same value (motion.tsx). */
@@ -376,14 +385,14 @@
     background: var(--c);
     box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 75%, transparent);
     opacity: 0.4;
-    animation: site-twinkle 3s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * -0.61s);
+    /* every light shares one 12 s loop, out of step by keyframes, never delays (why: home-hero.module.css) */
+    animation: site-twinkle 12s ease-in-out infinite;
   }
   .site-lights i:nth-of-type(3n + 1) {
-    animation-duration: 2.4s;
+    animation-name: site-twinkle-b;
   }
   .site-lights i:nth-of-type(3n + 2) {
-    animation-duration: 3.6s;
+    animation-name: site-twinkle-c;
   }
   .site-lights i:nth-of-type(4n) {
     --c: #d9b46a;
@@ -402,8 +411,72 @@
     }
   }
   @keyframes site-twinkle {
-    to {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    24% {
       opacity: 1;
+    }
+    49% {
+      opacity: 0.5;
+    }
+    74% {
+      opacity: 0.95;
+    }
+  }
+  @keyframes site-twinkle-b {
+    0%,
+    100% {
+      opacity: 0.95;
+    }
+    17% {
+      opacity: 0.45;
+    }
+    41% {
+      opacity: 1;
+    }
+    66% {
+      opacity: 0.4;
+    }
+    88% {
+      opacity: 0.9;
+    }
+  }
+  @keyframes site-twinkle-c {
+    0%,
+    100% {
+      opacity: 0.6;
+    }
+    9% {
+      opacity: 1;
+    }
+    33% {
+      opacity: 0.4;
+    }
+    58% {
+      opacity: 0.95;
+    }
+    81% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes site-twinkle-d {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    29% {
+      opacity: 0.95;
+    }
+    52% {
+      opacity: 0.4;
+    }
+    70% {
+      opacity: 1;
+    }
+    93% {
+      opacity: 0.5;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -2133,8 +2206,14 @@ s.was::before {
     /* a fir sprig: a stem and three pairs of needles, hung from the thread by its top */
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14.5'%3E%3Cpath d='M6 0V12M6 2.5 2.6 5M6 2.5 9.4 5M6 5.8 2 8.8M6 5.8 10 8.8M6 9.2 3 11.8M6 9.2 9 11.8' fill='none' stroke='%232f5a3f' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
     transform-origin: 50% 0;
-    animation: hc-sway 2.4s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * -0.37s);
+    /* one 12 s loop for every sprig, out of step by keyframes (why: home-hero.module.css) */
+    animation: hc-sway 12s ease-in-out infinite;
+  }
+  .hc-garland i:nth-of-type(3n + 1) {
+    animation-name: hc-sway-b;
+  }
+  .hc-garland i:nth-of-type(3n + 2) {
+    animation-name: hc-sway-c;
   }
   .hc-garland i:nth-of-type(2n) {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14.5'%3E%3Cpath d='M6 0V12M6 2.5 2.6 5M6 2.5 9.4 5M6 5.8 2 8.8M6 5.8 10 8.8M6 9.2 3 11.8M6 9.2 9 11.8' fill='none' stroke='%231d3326' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -2153,7 +2232,7 @@ s.was::before {
     overflow: visible;
     pointer-events: none;
     transform-origin: 50% 0;
-    animation: hc-bauble 3.2s ease-in-out infinite alternate;
+    animation: hc-bauble 12s ease-in-out infinite;
   }
   .hc-bauble circle {
     fill: var(--b);
@@ -2174,8 +2253,7 @@ s.was::before {
   }
   .hc-bauble--gold {
     --b: #d9b46a;
-    animation-duration: 3.8s;
-    animation-delay: -1.6s;
+    animation-name: hc-bauble-b;
   }
 
   /* D-219: the night's string lights (Diwali's, D-174): a wire along the card's top and warm bulbs, every third gold */
@@ -2204,11 +2282,17 @@ s.was::before {
     background: var(--c);
     box-shadow: 0 0 7px var(--c);
     opacity: 0.35;
-    animation: hc-twinkle 2.2s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * -0.37s);
+    /* the navbar's twinkles on its 12 s loop (why: home-hero.module.css); four kinds, as every third bulb is gold */
+    animation: site-twinkle 12s ease-in-out infinite;
   }
-  .hc-lights i:nth-of-type(2n) {
-    animation-duration: 2.9s;
+  .hc-lights i:nth-of-type(4n + 1) {
+    animation-name: site-twinkle-b;
+  }
+  .hc-lights i:nth-of-type(4n + 2) {
+    animation-name: site-twinkle-c;
+  }
+  .hc-lights i:nth-of-type(4n + 3) {
+    animation-name: site-twinkle-d;
   }
   .hc-lights i:nth-of-type(3n) {
     --c: #e3b552;
@@ -3029,25 +3113,93 @@ s.was::before {
     }
   }
 
+  /* five swings a 12 s loop, a little uneven; the three never in step */
   @keyframes hc-sway {
-    from {
+    0%,
+    100% {
       transform: rotate(-8deg);
     }
-    to {
+    20% {
       transform: rotate(8deg);
     }
+    40% {
+      transform: rotate(-6deg);
+    }
+    60% {
+      transform: rotate(8deg);
+    }
+    80% {
+      transform: rotate(-7deg);
+    }
   }
+  @keyframes hc-sway-b {
+    0%,
+    100% {
+      transform: rotate(5deg);
+    }
+    18% {
+      transform: rotate(-8deg);
+    }
+    39% {
+      transform: rotate(7deg);
+    }
+    58% {
+      transform: rotate(-8deg);
+    }
+    79% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes hc-sway-c {
+    0%,
+    100% {
+      transform: rotate(-2deg);
+    }
+    11% {
+      transform: rotate(8deg);
+    }
+    31% {
+      transform: rotate(-8deg);
+    }
+    51% {
+      transform: rotate(7deg);
+    }
+    71% {
+      transform: rotate(-7deg);
+    }
+    90% {
+      transform: rotate(6deg);
+    }
+  }
+  /* four slow swings a 12 s loop */
   @keyframes hc-bauble {
-    from {
+    0%,
+    100% {
       transform: rotate(-4deg);
     }
-    to {
+    25% {
+      transform: rotate(4deg);
+    }
+    50% {
+      transform: rotate(-3deg);
+    }
+    75% {
       transform: rotate(4deg);
     }
   }
-  @keyframes hc-twinkle {
-    to {
-      opacity: 1;
+  @keyframes hc-bauble-b {
+    0%,
+    100% {
+      transform: rotate(3deg);
+    }
+    27% {
+      transform: rotate(-4deg);
+    }
+    52% {
+      transform: rotate(4deg);
+    }
+    77% {
+      transform: rotate(-3deg);
     }
   }
   /* down a column as tall as the card, so 85 % is 85 % of the card */

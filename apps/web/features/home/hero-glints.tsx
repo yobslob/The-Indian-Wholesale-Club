@@ -62,12 +62,8 @@ function Lights({
       {candles.map(([x, y]) => (
         <i key={`c${x}`} className={styles.candle} style={{ left: `${x}%`, top: `${y}%` }} />
       ))}
-      {bulbs.map(([x, y], i) => (
-        <i
-          key={`b${x}-${y}`}
-          className={styles.bulb}
-          style={{ left: `${x}%`, top: `${y}%`, '--i': i } as React.CSSProperties}
-        />
+      {bulbs.map(([x, y]) => (
+        <i key={`b${x}-${y}`} className={styles.bulb} style={{ left: `${x}%`, top: `${y}%` }} />
       ))}
     </span>
   );

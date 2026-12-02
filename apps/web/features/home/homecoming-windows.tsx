@@ -31,18 +31,7 @@ export function Garland(): React.JSX.Element {
       </svg>
       {Array.from({ length: SPRIGS }, (_, i) => {
         const t = (i + 0.5) / SPRIGS;
-        return (
-          <i
-            key={i}
-            style={
-              {
-                left: `${t * 100}%`,
-                top: `${4 * 10 * t * (1 - t)}px`,
-                '--i': i,
-              } as React.CSSProperties
-            }
-          />
-        );
+        return <i key={i} style={{ left: `${t * 100}%`, top: `${4 * 10 * t * (1 - t)}px` }} />;
       })}
     </div>
   );
