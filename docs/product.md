@@ -65,12 +65,25 @@ US carrier (Q-3) · returns policy (Q-5) · food compliance details (D-074).
 
 ## Prices and numbers: every price and charge number, and where to change it (formerly `pilot-numbers.md`)
 
-**Prices are never changed unasked (CLAUDE.md, D-128, D-140).** The paused full formula, its settings and the exchange-rate
-refresh went with D-187 (plan §10 Y-2): their text is in `docs/archive/pricing-full-formula.md`.
+**Prices are never changed unasked (CLAUDE.md, D-128, D-140).** The paused full formula, its settings and its daily
+exchange rate went with D-187 (plan §10 Y-2): their text is in `docs/archive/pricing-full-formula.md`. D-220 brought back a
+rate that moves, by whole rupees only.
 
 ### Prices: beta pricing (D-128, the founder's exact rules; fixed in code)
 Every automatic price = (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ the category's divisor (food 0.80, clothing 0.60, home & gifts
-0.50) ÷ ₹92 fixed, to the cent (no price ending). ₹100 · 100 g food $4.23.
+0.50) ÷ the price rate, to the cent (no price ending). ₹100 · 100 g food at ₹92 is $4.23.
+- **The price rate (D-220, `pricing_settings.price_inr_per_usd`):** whole rupees a dollar, ₹92 until it moves. Send
+  home's daily check (03:15 UTC, the ECB rate through Frankfurter, D-206) offers it the day's rate with its fraction
+  dropped (₹92.50 → 92): a new whole number moves it and every listing priced by the rules is re-priced (500 a minute),
+  then the store's pages refresh once. The barrier: a day's rate outside ₹40 – ₹250 or 10% from the last week's is
+  refused (D-206); a whole number 10% from the price rate is held for an admin (Admin → Send home, Use it). Orders keep
+  the rate they were placed at.
+- **Markups (D-220, `products.markup_pct`, % on cost):** a listing with one is priced as the founder's home decor sheet
+  prices it: (shop ₹ ÷ 0.90 + priced weight × ₹2) × (1 + markup) ÷ the price rate, to the cent (₹899 · 620 g at 10%:
+  $26.77; by the divisor $48.67). It stays when the shop price moves. The sheet (`home_decor_v1.xlsx`: its type's US
+  range, about 9% under the US average, a 10% floor, caps of 100 – 250% by how far under the US price it was) set them
+  through `pnpm home:markups`; a row it priced at 100% (the divisor's own price) has none. New listings have none
+  (Q-75).
 - **Heavy cookware (D-155):** a piece ticked as a heavy item (every home piece named a cooker) is priced on half its
   weight; the other half is **Heavy-item shipping** in the bag (₹1,800 · 3 kg cooker: $108.70 + $65.21 = the $173.91 the
   rules give on 3 kg), 20% off from the $99.99 line (Settings → Bag charges).
@@ -82,7 +95,7 @@ Every automatic price = (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ the category's 
 - **Struck-through prices (D-190):** Settings → Prices, 55% of the listings priced by the rules (0 = none; picked from the listing's id). The struck figure = price × 1.2 food, × 1.4 clothing, × 1.5 home & gifts, the price plus its margin. Display only: what is charged is the price.
 
 ### Prices abroad (D-208, Admin → Countries; currencies: Settings → Prices abroad, D-197)
-- **Freight by country (D-208):** a piece's price in a country = its US price + its priced weight × (that country's ₹ a kg − ₹2,000) ÷ (920 × the category's divisor), to the cent: the ₹2 a gram inside D-128's formula becomes the country's ShipGlobal rate (the cheapest 1 kg quote, rounded up to the next ₹500, read 2026-11-24; `catalogue/shipglobal-rates-2026-11-24.csv`). The US stays at ₹2,000 (founder); Singapore and Malaysia ₹500, the UK and UAE ₹1,000, most of the EU, Canada, Australia and Japan ₹1,500, most of Africa, Latin America and the islands ₹3,500 – ₹4,000. Heavy-item shipping takes the same freight. Shipping ($18.62 a billed kg), the free and bulk lines, retailer charges, Coins and the 5% are the same everywhere. 233 countries open (D-209). Checkout charges the country's price, in US dollars, with no US sales tax abroad; duties are paid by IWC (D-209).
+- **Freight by country (D-208):** a piece's price in a country = its US price + its priced weight × (that country's ₹ a kg − ₹2,000) ÷ (10 × the price rate × the category's divisor; a markup: × (1 + markup) ÷ (10 × the price rate)), to the cent: the ₹2 a gram inside D-128's formula becomes the country's ShipGlobal rate (the cheapest 1 kg quote, rounded up to the next ₹500, read 2026-11-24; `catalogue/shipglobal-rates-2026-11-24.csv`). The US stays at ₹2,000 (founder); Singapore and Malaysia ₹500, the UK and UAE ₹1,000, most of the EU, Canada, Australia and Japan ₹1,500, most of Africa, Latin America and the islands ₹3,500 – ₹4,000. Heavy-item shipping takes the same freight. Shipping ($18.62 a billed kg), the free and bulk lines, retailer charges, Coins and the 5% are the same everywhere. 233 countries open (D-209). Checkout charges the country's price, in US dollars, with no US sales tax abroad; duties are paid by IWC (D-209).
 - **Currencies (D-197):** CA$, A$ and NZ$ per US$1: 1.4130, 1.4570, 1.8060 (mid-market, 2026-11-06/07): visitors there see their country's prices × the rate, to the cent. Every other country sees US dollars written US$. Empty rate = that country sees US dollars.
 
 ### The bag's charges (Settings → Bag charges)
@@ -180,7 +193,7 @@ confusion. If you need a concept that isn't here, add it (and a decision if it's
 | **bulk saving** | from its own line up ($99.99, D-187), a % of the amount over the line taken off the bag, up to a cap; after the cap, pieces add at full price (D-119) | `bulk_saving_from_cents`, `bulk_saving_pct`, `bulk_saving_cap_cents`, `orders.bulk_saving_cents` |
 | **all-India listing** | a listing with no state (`products.region_id` null): the store names no state for it, it fills every state's page after the state's own pieces and lives at `/states/india/<slug>` (D-121) | `region_id is null`, `ALL_INDIA_SLUG`, `productPath()` |
 | **pack** | a food piece's pack size on its card ("200 g"), from its option or its name (D-122) | `_store_pack()`, `pack` on cards |
-| **beta pricing** | the one price formula, the founder's exact rules: (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ 0.80 food / 0.60 clothing / 0.50 home & gifts ÷ ₹92, to the cent (D-127, D-128). The paused full formula went with D-187 | `autoPrice`, `_auto_price_cents`, `BETA_PRICING` |
+| **beta pricing** | the one price formula, the founder's exact rules: (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ 0.80 food / 0.60 clothing / 0.50 home & gifts (or × (1 + the listing's markup), D-220) ÷ the price rate (whole rupees, D-220), to the cent (D-127, D-128). The paused full formula went with D-187 | `autoPrice`, `_auto_price_cents`, `BETA_PRICING` |
 | **weight source** | where an option's weight came from: weighed, admin (typed), shop (its own page), similar (a matching item or another size), estimated (the weight estimator, when sure, D-131), class (clothing by the founder's four classes, D-132), packed (food: its label's net quantity, D-135; home: the piece's own weight plus its packing, D-134); a listing goes live only when every option has a weight (D-129) | `product_variants.weight_source`, `weight_note`, `WEIGHT_SOURCES` |
 | **clothing class** | the founder's four clothing weights: light 350 g, medium 750 g, pants and footwear 800 g, heavy 1.5 kg (a kids' set medium); read from the listing's name, then its category (D-132) | `classifyClothing`, `CLASS_GRAMS`, `pnpm weights classes` |
 | **net quantity** | food's net quantity is what its label states ("400 g", "2 × 200 g"), shown to customers; since D-135 it is also the weight the price uses (no packaging; D-133 had added the pack) | `product_variants.net_qty`, `weighFood`, `pnpm weights food` |

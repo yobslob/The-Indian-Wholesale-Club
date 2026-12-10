@@ -26,26 +26,31 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   November); R2 at 10.44 GB on 2026-11-17.
 
 ## Next for the founder
-1. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
+1. **D-220, prices by the whole rupee and the home decor sheet** (branch `feat/rupee-rate-markups`, once merged): the Deploy
+   workflow (migration `20261210090000`), then `pnpm home:markups -- --env=C:\iwc\move.env --allow-remote`, read its
+   report beside `_local/claude-outputs/home-decor-v1.csv`, then the same with `--apply` (`ops.md` §Sourcing runner 6).
+   Frankfurter read ₹92.50 on 2026-12-09, so prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
+2. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
-2. **D-213, food truth:** on the India PC, `pnpm sourcing verify --type food --dry --limit 100`, read
+3. **D-213, food truth** (2026-12-10 the first try stopped on a busy Supabase's "Gateway Timeout"; the runner now tries
+   the sign-in again): on the India PC, `pnpm sourcing verify --type food --dry --limit 100`, read
    `out/verify-food-*.csv`, then `pnpm sourcing verify --type food --fix-weights --fix-names` (resumes after a stop).
-3. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
+4. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
    `-47.json` not yet added; **Publish all**; check a few cheapest picks; pin the dish that leads Home's row (Q-63);
    **Add photos by name** with `credits.csv` once `pnpm photos:recipes` (Ollama running) has filled
    `tools/recipe-photos/out`.
-4. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
+5. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
    `pnpm weights prices`; answer Q-62.
-5. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
+6. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
    (`tools/sourcing-runner/README.md`).
-6. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
+7. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
    `tools/photo-redo/README.md`), the description redo (D-178), Savana then NEWME (D-171, Q-51 first), fast-shop sources
    (D-162, `pnpm quick:sources`), Admin's backlog (Weights to check, Drafts, Categories to check, For: not set yet), Names
    to tidy (plan Y-11), and a new Android build (EAS builds are back from 2026-12-01) carrying D-191's bill and Popular.
-7. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
+8. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
    when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
-8. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
+9. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
 
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;

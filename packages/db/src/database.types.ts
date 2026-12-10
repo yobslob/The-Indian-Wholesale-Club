@@ -522,14 +522,14 @@ isOneToOne: false
                   ]
                 },"pricing_settings": {
                   Row: {
-                    "bulk_saving_cap_cents": number | null,"bulk_saving_from_cents": number | null,"bulk_saving_pct": number | null,"cancel_fee_pct": number | null,"clearance_discount_pct": number | null,"delivery_days_max": number | null,"delivery_days_min": number | null,"domestic_days_max": number | null,"domestic_days_min": number | null,"export_cancel_deduction_pct": number | null,"food_billed_pct": number | null,"food_delivery_days_max": number | null,"food_delivery_days_min": number | null,"free_shipping_min_cents": number | null,"fx_usd_aud": number | null,"fx_usd_cad": number | null,"fx_usd_nzd": number | null,"heavy_line_off_pct": number | null,"home_est_g_per_rupee": number | null,"home_est_min_g": number | null,"id": number,"leaving_soon_max": number,"min_order_cents": number | null,"offer_pct": number,"retailer_pct": number | null,"return_claim_days": number | null,"return_tier1_days": number | null,"return_tier1_pct": number | null,"return_tier2_days": number | null,"return_tier2_pct": number | null,"return_tier3_days": number | null,"return_tier3_pct": number | null,"save_pct": number | null,"send_home_hold_hours": number | null,"send_home_inr_per_usd": number | null,"send_home_keep_pct": number | null,"send_home_month_cap_cents": number | null,"send_home_open": number | null,"send_home_rate_at": string | null,"shipping_cents_per_kg": number | null,"shipping_flat_cents": number | null,"small_order_retailer_cents": number | null,"small_order_shipping_cents": number | null,"stale_listing_days": number | null,"updated_at": string,"updated_by": string | null
+                    "bulk_saving_cap_cents": number | null,"bulk_saving_from_cents": number | null,"bulk_saving_pct": number | null,"cancel_fee_pct": number | null,"clearance_discount_pct": number | null,"delivery_days_max": number | null,"delivery_days_min": number | null,"domestic_days_max": number | null,"domestic_days_min": number | null,"export_cancel_deduction_pct": number | null,"food_billed_pct": number | null,"food_delivery_days_max": number | null,"food_delivery_days_min": number | null,"free_shipping_min_cents": number | null,"fx_usd_aud": number | null,"fx_usd_cad": number | null,"fx_usd_nzd": number | null,"heavy_line_off_pct": number | null,"home_est_g_per_rupee": number | null,"home_est_min_g": number | null,"id": number,"leaving_soon_max": number,"min_order_cents": number | null,"offer_pct": number,"price_inr_per_usd": number,"price_rate_at": string | null,"price_rate_held": number | null,"price_rate_held_at": string | null,"reprice_after": string | null,"retailer_pct": number | null,"return_claim_days": number | null,"return_tier1_days": number | null,"return_tier1_pct": number | null,"return_tier2_days": number | null,"return_tier2_pct": number | null,"return_tier3_days": number | null,"return_tier3_pct": number | null,"save_pct": number | null,"send_home_hold_hours": number | null,"send_home_inr_per_usd": number | null,"send_home_keep_pct": number | null,"send_home_month_cap_cents": number | null,"send_home_open": number | null,"send_home_rate_at": string | null,"shipping_cents_per_kg": number | null,"shipping_flat_cents": number | null,"small_order_retailer_cents": number | null,"small_order_shipping_cents": number | null,"stale_listing_days": number | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bulk_saving_cap_cents"?: number | null,"bulk_saving_from_cents"?: number | null,"bulk_saving_pct"?: number | null,"cancel_fee_pct"?: number | null,"clearance_discount_pct"?: number | null,"delivery_days_max"?: number | null,"delivery_days_min"?: number | null,"domestic_days_max"?: number | null,"domestic_days_min"?: number | null,"export_cancel_deduction_pct"?: number | null,"food_billed_pct"?: number | null,"food_delivery_days_max"?: number | null,"food_delivery_days_min"?: number | null,"free_shipping_min_cents"?: number | null,"fx_usd_aud"?: number | null,"fx_usd_cad"?: number | null,"fx_usd_nzd"?: number | null,"heavy_line_off_pct"?: number | null,"home_est_g_per_rupee"?: number | null,"home_est_min_g"?: number | null,"id"?: number,"leaving_soon_max"?: number,"min_order_cents"?: number | null,"offer_pct"?: number,"retailer_pct"?: number | null,"return_claim_days"?: number | null,"return_tier1_days"?: number | null,"return_tier1_pct"?: number | null,"return_tier2_days"?: number | null,"return_tier2_pct"?: number | null,"return_tier3_days"?: number | null,"return_tier3_pct"?: number | null,"save_pct"?: number | null,"send_home_hold_hours"?: number | null,"send_home_inr_per_usd"?: number | null,"send_home_keep_pct"?: number | null,"send_home_month_cap_cents"?: number | null,"send_home_open"?: number | null,"send_home_rate_at"?: string | null,"shipping_cents_per_kg"?: number | null,"shipping_flat_cents"?: number | null,"small_order_retailer_cents"?: number | null,"small_order_shipping_cents"?: number | null,"stale_listing_days"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                    "bulk_saving_cap_cents"?: number | null,"bulk_saving_from_cents"?: number | null,"bulk_saving_pct"?: number | null,"cancel_fee_pct"?: number | null,"clearance_discount_pct"?: number | null,"delivery_days_max"?: number | null,"delivery_days_min"?: number | null,"domestic_days_max"?: number | null,"domestic_days_min"?: number | null,"export_cancel_deduction_pct"?: number | null,"food_billed_pct"?: number | null,"food_delivery_days_max"?: number | null,"food_delivery_days_min"?: number | null,"free_shipping_min_cents"?: number | null,"fx_usd_aud"?: number | null,"fx_usd_cad"?: number | null,"fx_usd_nzd"?: number | null,"heavy_line_off_pct"?: number | null,"home_est_g_per_rupee"?: number | null,"home_est_min_g"?: number | null,"id"?: number,"leaving_soon_max"?: number,"min_order_cents"?: number | null,"offer_pct"?: number,"price_inr_per_usd"?: number,"price_rate_at"?: string | null,"price_rate_held"?: number | null,"price_rate_held_at"?: string | null,"reprice_after"?: string | null,"retailer_pct"?: number | null,"return_claim_days"?: number | null,"return_tier1_days"?: number | null,"return_tier1_pct"?: number | null,"return_tier2_days"?: number | null,"return_tier2_pct"?: number | null,"return_tier3_days"?: number | null,"return_tier3_pct"?: number | null,"save_pct"?: number | null,"send_home_hold_hours"?: number | null,"send_home_inr_per_usd"?: number | null,"send_home_keep_pct"?: number | null,"send_home_month_cap_cents"?: number | null,"send_home_open"?: number | null,"send_home_rate_at"?: string | null,"shipping_cents_per_kg"?: number | null,"shipping_flat_cents"?: number | null,"small_order_retailer_cents"?: number | null,"small_order_shipping_cents"?: number | null,"stale_listing_days"?: number | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "bulk_saving_cap_cents"?: number | null,"bulk_saving_from_cents"?: number | null,"bulk_saving_pct"?: number | null,"cancel_fee_pct"?: number | null,"clearance_discount_pct"?: number | null,"delivery_days_max"?: number | null,"delivery_days_min"?: number | null,"domestic_days_max"?: number | null,"domestic_days_min"?: number | null,"export_cancel_deduction_pct"?: number | null,"food_billed_pct"?: number | null,"food_delivery_days_max"?: number | null,"food_delivery_days_min"?: number | null,"free_shipping_min_cents"?: number | null,"fx_usd_aud"?: number | null,"fx_usd_cad"?: number | null,"fx_usd_nzd"?: number | null,"heavy_line_off_pct"?: number | null,"home_est_g_per_rupee"?: number | null,"home_est_min_g"?: number | null,"id"?: number,"leaving_soon_max"?: number,"min_order_cents"?: number | null,"offer_pct"?: number,"retailer_pct"?: number | null,"return_claim_days"?: number | null,"return_tier1_days"?: number | null,"return_tier1_pct"?: number | null,"return_tier2_days"?: number | null,"return_tier2_pct"?: number | null,"return_tier3_days"?: number | null,"return_tier3_pct"?: number | null,"save_pct"?: number | null,"send_home_hold_hours"?: number | null,"send_home_inr_per_usd"?: number | null,"send_home_keep_pct"?: number | null,"send_home_month_cap_cents"?: number | null,"send_home_open"?: number | null,"send_home_rate_at"?: string | null,"shipping_cents_per_kg"?: number | null,"shipping_flat_cents"?: number | null,"small_order_retailer_cents"?: number | null,"small_order_shipping_cents"?: number | null,"stale_listing_days"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                    "bulk_saving_cap_cents"?: number | null,"bulk_saving_from_cents"?: number | null,"bulk_saving_pct"?: number | null,"cancel_fee_pct"?: number | null,"clearance_discount_pct"?: number | null,"delivery_days_max"?: number | null,"delivery_days_min"?: number | null,"domestic_days_max"?: number | null,"domestic_days_min"?: number | null,"export_cancel_deduction_pct"?: number | null,"food_billed_pct"?: number | null,"food_delivery_days_max"?: number | null,"food_delivery_days_min"?: number | null,"free_shipping_min_cents"?: number | null,"fx_usd_aud"?: number | null,"fx_usd_cad"?: number | null,"fx_usd_nzd"?: number | null,"heavy_line_off_pct"?: number | null,"home_est_g_per_rupee"?: number | null,"home_est_min_g"?: number | null,"id"?: number,"leaving_soon_max"?: number,"min_order_cents"?: number | null,"offer_pct"?: number,"price_inr_per_usd"?: number,"price_rate_at"?: string | null,"price_rate_held"?: number | null,"price_rate_held_at"?: string | null,"reprice_after"?: string | null,"retailer_pct"?: number | null,"return_claim_days"?: number | null,"return_tier1_days"?: number | null,"return_tier1_pct"?: number | null,"return_tier2_days"?: number | null,"return_tier2_pct"?: number | null,"return_tier3_days"?: number | null,"return_tier3_pct"?: number | null,"save_pct"?: number | null,"send_home_hold_hours"?: number | null,"send_home_inr_per_usd"?: number | null,"send_home_keep_pct"?: number | null,"send_home_month_cap_cents"?: number | null,"send_home_open"?: number | null,"send_home_rate_at"?: string | null,"shipping_cents_per_kg"?: number | null,"shipping_flat_cents"?: number | null,"small_order_retailer_cents"?: number | null,"small_order_shipping_cents"?: number | null,"stale_listing_days"?: number | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -708,14 +708,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "attributes": NonNullable<Json>,"category_id": string,"coming_soon": boolean,"coming_soon_note": string | null,"craft": string | null,"created_at": string,"created_by": string | null,"description": string | null,"description_redo": string | null,"has_origin_label": boolean,"heavy_item": boolean,"id": string,"is_curated": boolean,"is_placeholder": boolean,"is_us_stock": boolean,"label_tried_at": string | null,"liquid_checked_at": string | null,"made_in": string,"name": string,"origin_town": string | null,"price_auto": boolean,"price_cents": number,"product_type": Database["public"]['Enums']["product_type"],"published_at": string | null,"region_id": string | null,"search": unknown,"shop_price_paise": number | null,"shop_title": string | null,"slug": string,"source_checked_at": string | null,"source_in_stock": boolean | null,"source_site": string | null,"source_url": string | null,"sourcing_target_id": string | null,"status": Database["public"]['Enums']["product_status"],"story": string | null,"summary": string | null,"updated_at": string,"wears": string | null,"weight_tried_at": string | null
+                    "attributes": NonNullable<Json>,"category_id": string,"coming_soon": boolean,"coming_soon_note": string | null,"craft": string | null,"created_at": string,"created_by": string | null,"description": string | null,"description_redo": string | null,"has_origin_label": boolean,"heavy_item": boolean,"id": string,"is_curated": boolean,"is_placeholder": boolean,"is_us_stock": boolean,"label_tried_at": string | null,"liquid_checked_at": string | null,"made_in": string,"markup_pct": number | null,"name": string,"origin_town": string | null,"price_auto": boolean,"price_cents": number,"product_type": Database["public"]['Enums']["product_type"],"published_at": string | null,"region_id": string | null,"search": unknown,"shop_price_paise": number | null,"shop_title": string | null,"slug": string,"source_checked_at": string | null,"source_in_stock": boolean | null,"source_site": string | null,"source_url": string | null,"sourcing_target_id": string | null,"status": Database["public"]['Enums']["product_status"],"story": string | null,"summary": string | null,"updated_at": string,"wears": string | null,"weight_tried_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attributes"?: NonNullable<Json>,"category_id": string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"name": string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents": number,"product_type": Database["public"]['Enums']["product_type"],"published_at"?: string | null,"region_id"?: string | null,"search"?: never,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug": string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
+                    "attributes"?: NonNullable<Json>,"category_id": string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"markup_pct"?: number | null,"name": string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents": number,"product_type": Database["public"]['Enums']["product_type"],"published_at"?: string | null,"region_id"?: string | null,"search"?: never,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug": string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
                   }
                   Update: {
-                    "attributes"?: NonNullable<Json>,"category_id"?: string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"name"?: string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents"?: number,"product_type"?: Database["public"]['Enums']["product_type"],"published_at"?: string | null,"region_id"?: string | null,"search"?: never,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug"?: string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
+                    "attributes"?: NonNullable<Json>,"category_id"?: string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"markup_pct"?: number | null,"name"?: string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents"?: number,"product_type"?: Database["public"]['Enums']["product_type"],"published_at"?: string | null,"region_id"?: string | null,"search"?: never,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug"?: string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1656,6 +1656,8 @@ isOneToOne: false
                            },
 "_auto_price_cents":
 { Args: { "p_shop_paise": number,"p_type": Database["public"]['Enums']["product_type"],"p_weight_g": number }; Returns: number
+                           } |
+{ Args: { "p_markup_pct": number,"p_shop_paise": number,"p_type": Database["public"]['Enums']["product_type"],"p_weight_g": number }; Returns: number
                            },
 "_bag_shipments":
 { Args: { "p_discount_cents"?: number,"p_items": Json,"p_line1"?: string,"p_state"?: string }; Returns: Json
@@ -1731,6 +1733,9 @@ isOneToOne: false
 "_kick_payment_sweep":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"_kick_prices_moved":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "_kick_send_home_rate":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1763,6 +1768,12 @@ isOneToOne: false
                            },
 "_pack_by_weight":
 { Args: { "p_product": string,"p_type": Database["public"]['Enums']["product_type"] }; Returns: string
+                           },
+"_price_rate":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"_price_rate_offer":
+{ Args: { "p_rate": number }; Returns: string
                            },
 "_priced_weight":
 { Args: { "p_heavy": boolean,"p_weight_g": number }; Returns: number
@@ -1804,6 +1815,12 @@ isOneToOne: false
                            },
 "_reprice_products":
 { Args: { "p_product"?: string }; Returns: number
+                           },
+"_reprice_some":
+{ Args: { "p_ids": (string)[] }; Returns: number
+                           },
+"_reprice_step":
+{ Args: { "p_limit"?: number }; Returns: number
                            },
 "_return_quote":
 { Args: { "p_item": string,"p_reason": string }; Returns: {
@@ -2047,6 +2064,9 @@ isOneToOne: false
 "admin_unmark_ordered":
 { Args: { "p_pickup": string }; Returns: undefined
                            },
+"admin_use_price_rate":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "admin_weigh_pickup":
 { Args: { "p_grams": number,"p_pickup": string }; Returns: Json
                            },
@@ -2129,8 +2149,14 @@ isOneToOne: false
 "mark_pickup":
 { Args: { "p_note"?: string,"p_photo_path"?: string,"p_pickup": string,"p_status": Database["public"]['Enums']["pickup_status"] }; Returns: undefined
                            },
+"ops_prices_changed":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "ops_quick_sources":
 { Args: { "p_apply"?: boolean,"p_limit"?: number }; Returns: Json
+                           },
+"ops_set_markups":
+{ Args: { "p_items": Json }; Returns: number
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: Json

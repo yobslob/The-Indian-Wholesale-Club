@@ -145,6 +145,13 @@ export const SEND_HOME_WORDS = {
     closed: 'Send home is closed (Settings → Send home open).',
     closedOld: 'Send home is closed until the rate is checked again (it is more than three days old).',
     closedNoRate: "Send home is switched on but no rate is checked yet, so customers can only keep their 5%: press Check today's rate.",
+    // D-220: the prices' own rate, moved by the same check when the day's rate reaches a new whole rupee
+    priceRate: (rate: number, when: string | null) =>
+      `Prices use ₹${rate} a dollar${when ? ` (changed ${when})` : ''}; they move when today's rate reaches a new whole rupee.`,
+    repricing: 'Listings are being re-priced now, 500 a minute.',
+    priceHeld: (held: number, rate: number) =>
+      `₹${held} is held: more than 10% from ₹${rate}, so prices did not move. Use it only if the rupee really moved that far.`,
+    acceptPriceRate: (held: number) => `Use ₹${held} for prices`,
   },
   emails: {
     sentSubject: (inr: string, name: string) => `${inr} reached ${name}`,

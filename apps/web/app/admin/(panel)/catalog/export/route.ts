@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { listPriceSheet } from '@repo/db/admin';
+import { getPriceRate, listPriceSheet } from '@repo/db/admin';
 
 import { adminAccess } from '@/features/admin/guard';
 import { PRICE_SHEET_COLUMNS, priceSheetRows } from '@/features/admin/price-sheet';
@@ -17,8 +17,8 @@ export async function GET(request: Request): Promise<Response> {
   if (access.state !== 'admin') notFound();
   const view = parseProductView(new URL(request.url).searchParams);
   const status = view.status;
-  const rows = await listPriceSheet(access.client, toAdminFilter(view));
-  const xlsx = buildXlsx('IWC prices', PRICE_SHEET_COLUMNS, priceSheetRows(rows));
+  const [rows, rate] = await Promise.all([listPriceSheet(access.client, toAdminFilter(view)), getPriceRate(access.client)]);
+  const xlsx = buildXlsx('IWC prices', PRICE_SHEET_COLUMNS, priceSheetRows(rows, rate.price_inr_per_usd));
   const day = new Date().toISOString().slice(0, 10);
   return new Response(new Blob([xlsx as Uint8Array<ArrayBuffer>]), {
     headers: {

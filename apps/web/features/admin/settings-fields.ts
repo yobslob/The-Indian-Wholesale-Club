@@ -24,7 +24,7 @@ export interface SettingGroup {
 export const SETTING_GROUPS: SettingGroup[] = [
   {
     title: 'Prices (D-128)',
-    note: 'Every automatic price uses the founder\'s exact rules, fixed in code: (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ the category\'s divisor (food 0.80, clothing 0.60, home & gifts 0.50) ÷ a fixed ₹92 a dollar, to the cent. Only the two numbers below reach a price: saving a change to either re-prices the listings that use them.',
+    note: 'Every automatic price uses the founder\'s exact rules, fixed in code: (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ the category\'s divisor (food 0.80, clothing 0.60, home & gifts 0.50) ÷ the price rate, to the cent; a listing with a markup (the home decor sheet) is priced at that cost × (1 + markup) instead (D-220). The price rate is the day\'s rupees a dollar, whole: it moves when the daily check reaches a new whole rupee (Admin → Send home shows it). Of the numbers below only the two weight guesses reach a price: saving a change to either re-prices the listings that use them.',
     fields: [
       { key: 'home_est_g_per_rupee', label: 'Home & gifts without a weight: grams per shop rupee (D-121; at most the category\'s weight)', kind: 'number' },
       { key: 'home_est_min_g', label: 'Home & gifts without a weight: at least (g)', kind: 'int' },

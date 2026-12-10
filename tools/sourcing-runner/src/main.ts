@@ -672,10 +672,19 @@ if (!main) {
   );
   process.exit(2);
 }
+/**
+ * Ends with the code, letting open connections close first: process.exit() while a fetch's handle is still closing
+ * crashes Node on Windows ("Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)", 2026-12-10). The timer only
+ * fires if something still holds the process open.
+ */
+function end(code: number): void {
+  process.exitCode = code;
+  setTimeout(() => process.exit(code), 2_000).unref();
+}
 main.then(
-  (code) => process.exit(typeof code === 'number' ? code : 0),
+  (code) => end(typeof code === 'number' ? code : 0),
   (error) => {
     log(`stopped: ${errorText(error)}`);
-    process.exit(1);
+    end(1);
   },
 );

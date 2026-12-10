@@ -1,7 +1,7 @@
-import { getSendHomeQueue, SEND_HOME_TABS, type DeskGift, type SendHomeTab } from '@repo/db/admin';
+import { getPriceRate, getSendHomeQueue, SEND_HOME_TABS, type DeskGift, type SendHomeTab } from '@repo/db/admin';
 import { formatInr } from '@repo/shared/domain';
 
-import { checkRateAction } from '@/features/admin/actions/send-home';
+import { acceptPriceRateAction, checkRateAction } from '@/features/admin/actions/send-home';
 import { requireAdminPage } from '@/features/admin/guard';
 import { GiftCard } from '@/features/admin/send-home/gift-card';
 import { Empty, PageHead, secondaryButton, Tabs } from '@/features/admin/ui';
@@ -38,7 +38,7 @@ export default async function SendHomePage({ searchParams }: { searchParams: Sea
   const { client } = await requireAdminPage();
   const wanted = (await searchParams).tab;
   const tab: SendHomeTab = SEND_HOME_TABS.find((t) => t === wanted) ?? 'to_send';
-  const queue = await getSendHomeQueue(client, tab);
+  const [queue, prices] = await Promise.all([getSendHomeQueue(client, tab), getPriceRate(client)]);
   const now = new Date().getTime();
   const tabs = SEND_HOME_TABS.map((key) => ({
     key,
@@ -65,6 +65,18 @@ export default async function SendHomePage({ searchParams }: { searchParams: Sea
           : W.noRate}{' '}
         {queue.rate.live ? W.open : !queue.rate.open ? W.closed : queue.rate.inr_per_usd === null ? W.closedNoRate : W.closedOld}
       </p>
+      <p className="font-ui text-ink-muted -mt-2 mb-4 text-[13px]">
+        {W.priceRate(prices.price_inr_per_usd, prices.price_rate_at ? ago(prices.price_rate_at, now) : null)}
+        {prices.reprice_after ? ` ${W.repricing}` : ''}
+      </p>
+      {prices.price_rate_held !== null ? (
+        <form action={acceptPriceRateAction} className="font-ui -mt-2 mb-4 flex flex-wrap items-center gap-3 text-[13px]">
+          <span>{W.priceHeld(prices.price_rate_held, prices.price_inr_per_usd)}</span>
+          <button type="submit" className={secondaryButton}>
+            {W.acceptPriceRate(prices.price_rate_held)}
+          </button>
+        </form>
+      ) : null}
       <Tabs items={tabs} current={tab} />
       {queue.gifts.length === 0 ? (
         <Empty>{W.empty}</Empty>

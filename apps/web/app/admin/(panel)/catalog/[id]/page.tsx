@@ -179,7 +179,7 @@ export default async function AdminProductPage({
         <div className="sm:col-span-2">
           <p className="text-ink-muted">
             {product.price_auto
-              ? `Priced automatically: ${formatUsd(product.price_cents)} from the shop price and the weight (D-128). Type a price to set it by hand.`
+              ? `Priced automatically: ${formatUsd(product.price_cents)} from the shop price and the weight (D-128)${product.markup_pct === null ? '' : `, at a ${product.markup_pct}% markup on cost (D-220)`}. Type a price to set it by hand.`
               : `Priced by hand at ${formatUsd(product.price_cents)}. Empty the price to let it follow the shop price again.`}
           </p>
         </div>
