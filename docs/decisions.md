@@ -138,7 +138,7 @@ To change a decision, add a new one (`Supersedes D-xxx`) and mark the old line `
 - **D-125** 2026-10-14 · founder: No bag ever loses: every cost in the price, heavy pieces on the founder's formula · food's price amended by D-126 (the band; Shipping still keeps every bag whole) · its Shipping top-up SUPERSEDED by D-154
 - **D-126** 2026-10-15 · founder: The courier at ₹2,000 a kg; food in a strict 17–20% band, packed tighter; prices end in .69 too · paused by D-127 (beta pricing; archived)
 - **D-127** 2026-10-15 · founder: Beta pricing, fixed in code; the full formula archived · beta formula SUPERSEDED by D-128 (the archive and the switch stay)
-- **D-128** 2026-10-15 · founder: The beta prices by the founder's exact rules; Products → Download Excel
+- **D-128** 2026-10-15 · founder: The beta prices by the founder's exact rules; Products → Download Excel · its fixed ₹92 CHANGED by D-220 (the day's whole rupee); home listings from the sheet take a markup (D-220)
 - **D-129** 2026-10-15 · founder: Every price rests on a real weight, and every product shows its weight
 - **D-130** 2026-10-15 · founder: The India desk weighs each piece when it reaches the hub
 - **D-131** 2026-10-15 · founder: A weight estimator on the laptop gives every listing a realistic weight, fast · for food, matching items that agree replace its estimates, which customers no longer see: D-202
@@ -220,16 +220,9 @@ To change a decision, add a new one (`Supersedes D-xxx`) and mark the old line `
 - **D-207** 2026-11-24 · founder: food comes in 7 – 12 delivery days, not 7 · Changes D-187's food days (7 – 7).
 - **D-208** 2026-11-24 · founder: no money sent for customers; 5% of every bag saved, sent home by IWC or kept as Coins; coupons go; the flag always on Profile; IWC open in every country with ShipGlobal freight by country · Supersedes D-205's and D-206's customer-paid gift, D-191's and D-192's coupons, D-193's 10% off; changes D-199 and D-197/D-198; answers Q-61's courier and countries. The plan is `docs/archive/plan-world.md`. · confirmed by D-210 · its card words and Keep-by-default changed by D-211
 - **D-209** 2026-11-24 · founder (was Q-68, Q-69, Q-70, Q-72): the coupon ads become a Maa–Behen ad; the closed countries as proposed; the US's delivery days in every country; duties paid everywhere · its band and dusk words changed by D-212 · the navbar's ads' words changed by D-217
+- **D-210** 2026-11-24 · founder: no % is taken off the gift; the gift replaces the discount and comes out of what IWC makes on the order · Confirms D-208's "IWC pays it"
 
 ## Recent (full text)
-
-**D-210 · 2026-11-24 · founder: no % is taken off the gift; the gift replaces the discount and comes out of what IWC makes on the order** · Confirms D-208's "IWC pays it" (nothing kept, D-206's 3% gone everywhere)
-
-Founder, verbatim: "also we are not taking any % off the gift, you got confused, The gift is basically the replacement of discount, the gift is some cut from what we are making off of the customer"
-
-What it means for the build:
-- The 5% saving is IWC's own cut from its margin on the order, in place of the coupons' discount: the customer pays the same, and whatever goes home goes in full (rupees = dollars × the day's rate, to the rupee).
-- No 3% anywhere: the Terms' Send home paragraph (D-206) is rewritten for the saving, Settings no longer shows "IWC keeps", and Admin → Send home's rate line no longer says what IWC keeps (`send_home_keep_pct` stays 0, D-208's migration).
 
 **D-211 · 2026-11-25 · founder: the 5% card asks one question with two answers; it starts on Send it home; Keep it hides the names** · Changes D-208's card words and its "Keep is the default" (plan-world §2 rules 2 and 6, §4)
 
@@ -335,3 +328,16 @@ What it means for the build:
 - **Light:** no new client JS, no request but the hero picture, only transform and opacity animate, loops pause off screen and stop with reduced motion. No Christmas delivery promise anywhere (non-negotiable 4, Q-74).
 - **New Year:** the branch `season/new-year` turns on Diwali's fireworks (SEASON.fireworks) and says New Year; it merges on Dec 30. When the dress comes off is Q-73.
 *Interpretation (proposed, confirm when convenient):* the season files keep their Homecoming names (D-196's umbrella); "dynamic decorations in the whole websites" read as browsing pages only, never where money or an account is entered; the hero line, the dusk hook and the drawings are Claude's drafts (D-019, D-012).
+
+**D-220 · 2026-12-10 · founder: prices follow the rupee each time it reaches a new whole number; home & gifts priced by the sheet's markups; the sheet's 33 unclear pieces archived** · Changes D-128's fixed ₹92 (the rate) and its home divisor for the listings the sheet prices; keeps D-190's struck-through 1.5×
+
+Founder, verbatim (answering the home decor price report, sheet `home_decor_v1.xlsx`): "1. We'll have to setup something such that It updates the pricing everytime the ruppee hits a whole number. Steps are check the rate everyday, If the current number(whole) differs from the existing number(whole), then only update pricing. Also keep the safety barrier." · "3. Yes use markup but the prices should be done how they are done in the sheet. struck through keep the 1.5x thing. markups fixed when shop price moves." · "4. yes archive them"
+
+What it means for the build:
+- **The price rate (`pricing_settings.price_inr_per_usd`, whole rupees, ₹92 until it moves):** every automatic price divides by it instead of a fixed ₹92 (D-128's formula otherwise unchanged; abroad freight, D-208, too). Send home's daily check (D-206: 03:15 UTC, the ECB rate through Frankfurter) also offers the day's rate to the prices; when its whole number differs from the price rate, the price rate takes it and every listing priced by the rules is re-priced, a batch of listings a minute in the database (D-146), then the store's pages are refreshed once. The same whole number changes nothing.
+- **The safety barrier:** a day's rate outside ₹40 – ₹250 or more than 10% from the last week's is refused (D-206's check, unchanged); a whole number more than 10% from the price rate is held, not used: Admin → Send home shows it with Use it. Orders keep the rate and prices they were placed at.
+- **Markups (`products.markup_pct`, % on cost):** a listing with one is priced as the sheet prices it: (shop ₹ ÷ 0.90 + priced weight × ₹2) × (1 + markup) ÷ the price rate, to the cent; heavy items on half their weight as before (D-155). The markup stays when the shop price moves (the weekly check re-prices from the new shop price). A listing without one keeps its category's divisor. The sheet's markups reach production through `scripts/home-markups.mjs`, which the founder runs (a dry run first); a row the sheet prices at 100% (the divisor's own result) gets no markup.
+- **Struck-through prices (D-190):** unchanged, the price × 1.5 for home & gifts.
+- **The sheet's 33 "Unclear" rows** (no category, no price) are archived by the same script: hidden from the store and loaded by no store read, nothing deleted.
+
+*Interpretation (proposed, confirm when the first whole-number change comes):* "whole number" is the rate with its fraction dropped (₹92.50 → 92, ₹93.01 → 93); the rate moves every automatic price, food and clothing too, not only home & gifts; the 10% hold on the price rate is Claude's addition to D-206's barrier, for a price rate left unchanged longer than its week; Frankfurter read ₹92.50 on 2026-12-09, so the first check changes nothing.

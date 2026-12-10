@@ -54,6 +54,27 @@ export interface HomeWrite {
   note: string;
 }
 
+/** Waits before each new sign-in try: a busy Supabase answers 502–504 or times out for a minute or so (2026-12-10). */
+const SIGN_IN_WAITS_MS = [10_000, 30_000, 60_000];
+
+/**
+ * Signs the worker in, trying again after a gateway error, a 429 or no answer at all (never after a wrong password).
+ * Returns the last error, or null once signed in.
+ */
+async function signInWithRetry(client: SupabaseClient, env: Env) {
+  for (let attempt = 0; ; attempt++) {
+    const { error } = await client.auth.signInWithPassword({
+      email: env.IWC_WORKER_EMAIL,
+      password: env.IWC_WORKER_PASSWORD,
+    });
+    const passing = error && (!error.status || error.status === 429 || error.status >= 500);
+    const wait = SIGN_IN_WAITS_MS[attempt];
+    if (!error || !passing || wait === undefined) return error;
+    log(`worker sign-in: ${error.message || 'no answer'}; trying again in ${wait / 1000} s`);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+}
+
 /**
  * The runner's door to IWC: the worker account (role `worker`, never a service key) and the worker_sourcing_*
  * functions (D-118). Photos go to product-media under the new listing's folder, which the storage policy allows
@@ -72,10 +93,7 @@ export class Db implements FoodPassDb {
       auth: { persistSession: false, autoRefreshToken: true },
       global: { fetch: supabaseFetch },
     });
-    const { error } = await client.auth.signInWithPassword({
-      email: env.IWC_WORKER_EMAIL,
-      password: env.IWC_WORKER_PASSWORD,
-    });
+    const error = await signInWithRetry(client, env);
     if (error) {
       const why = (error as { originalError?: unknown }).originalError;
       throw new Error(

@@ -86,9 +86,14 @@ every 10 minutes checks (one index lookup) for an unreconciled checkout due a lo
 failed waits for a Stripe webhook resend. Its first run after deploy also looks at the last 2 days' unreconciled checkouts.
 They also drive **Send home's daily rate** (D-206, migration `20261126090000`): pg_cron `iwc-send-home-rate` at 03:15 UTC
 calls `/api/internal/send-home-rate`, which reads the day's US dollar to rupee rate from Frankfurter (the European
-Central Bank's reference rate, `api.frankfurter.app`, free, no key) and writes it with `set_send_home_rate` (refused
+Central Bank's reference rate, `api.frankfurter.dev`, free, no key) and writes it with `set_send_home_rate` (refused
 out of range or 10% from a recent rate). Admin → Send home shows the rate and can check it now. Without the secrets
 or with the source down, the rate ages; past three days Send home closes by itself.
+The same check moves **the price rate** (D-220, migration `20261210090000`): when the day's rate reaches a new whole
+rupee, `pricing_settings.price_inr_per_usd` takes it (10% away: held, Admin → Send home → Use it) and pg_cron
+`iwc-reprice` is scheduled, re-pricing 500 listings a minute (`_reprice_step`) and unscheduling itself when done; its
+last step calls `/api/internal/prices-moved` (the same secrets), which refreshes the store's pages once. Without the
+secrets the prices still move; the pages catch up on their daily refresh.
 
 ## Database workflow (from R3)
 - Schema changes = a new file in `supabase/migrations/`. Never edit an applied migration.
@@ -244,6 +249,13 @@ setup and running). For production, once:
    listings would be bought from the fast shops instead of a cheaper backup, a sample with both prices, and sites that
    look like a fast shop but are not marked one), then the same with `--apply` (batches of 100 until none is left;
    safe to run again). New and re-checked listings need nothing: the runner's database functions choose the fast shop.
+6. **Home decor markups (D-220), once after the Deploy workflow has applied `20261210090000_rupee_rate_markups`:** the
+   founder's sheet `home_decor_v1.xlsx` is saved as `_local/claude-outputs/home-decor-v1.csv` (row, name, shop ₹,
+   weight, heavy, markup %, the sheet's final $, unclear). `pnpm home:markups -- --env=C:\iwc\move.env --allow-remote`
+   writes nothing: it matches each row to its home listing (name, then shop ₹, then weight), prints the counts (match,
+   shop ₹ moved, archive, priced by hand, ambiguous, not found) and writes a report CSV beside the sheet with each
+   listing's price now and the price it gets. Then the same with `--apply`: the markups in batches of 200 (each listing
+   re-priced at once), the sheet's "Unclear" rows archived, and the store's pages refreshed once. Safe to run again.
 
 ### Weight estimator, clothing classes, food and home weights, liquids (D-131 – D-135; the founder runs them on production)
 `tools/weight-estimator` gives listings a packed weight on the founder's laptop GPU (its README has setup and running).

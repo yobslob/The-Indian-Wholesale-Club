@@ -3,7 +3,13 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
-import { getHomeGiftForRefund, markHomeGiftSent, recordHomeGiftFailed, recordSavingGiftFailed } from '@repo/db/admin';
+import {
+  getHomeGiftForRefund,
+  markHomeGiftSent,
+  recordHomeGiftFailed,
+  recordSavingGiftFailed,
+  acceptPriceRate,
+} from '@repo/db/admin';
 
 import { checkDayRate } from '@/features/send-home/day-rate';
 import { stripeServer } from '@/lib/stripe';
@@ -75,9 +81,19 @@ export async function savingGiftFailedAction(giftId: string, reason: string): Pr
   done();
 }
 
-/** D-206: check the day's rate now (the timer does it every morning). The database refuses a rate that jumped. */
+/**
+ * D-206: check the day's rate now (the timer does it every morning). The database refuses a rate that jumped; a new
+ * whole rupee also moves the prices (D-220).
+ */
 export async function checkRateAction(): Promise<void> {
   const { client } = await requireAdminAction();
   await checkDayRate(client);
+  revalidatePath('/admin/send-home');
+}
+
+/** D-220: the held whole rupee (more than 10% from the price rate) becomes the price rate; the database re-prices. */
+export async function acceptPriceRateAction(): Promise<void> {
+  const { client } = await requireAdminAction();
+  await acceptPriceRate(client);
   revalidatePath('/admin/send-home');
 }

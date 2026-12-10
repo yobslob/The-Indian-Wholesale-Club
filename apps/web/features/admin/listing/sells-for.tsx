@@ -11,10 +11,15 @@ export function toPaise(rupees: string): number | null {
 }
 
 /** The automatic price for a shop price, weight and type (D-128), the database's own formula; null until it can be worked out. */
-export function livePrice(shopPaise: number | null, weightG: number | null, productType: ProductType): number | null {
+export function livePrice(
+  shopPaise: number | null,
+  weightG: number | null,
+  productType: ProductType,
+  inrPerUsd: number | null = null,
+): number | null {
   if (shopPaise === null || !weightG || weightG <= 0) return null;
   try {
-    return autoPrice({ shopPricePaise: shopPaise, weightG: Math.round(weightG), productType })?.priceCents ?? null;
+    return autoPrice({ shopPricePaise: shopPaise, weightG: Math.round(weightG), productType, inrPerUsd })?.priceCents ?? null;
   } catch {
     return null;
   }

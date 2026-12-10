@@ -93,4 +93,15 @@ describe('prices by the founder\'s exact rules (D-128)', () => {
     assert.equal(fallbackWeightG('food', 20000, 300, s), 300);
     assert.equal(fallbackWeightG('home', 20000, 1500, pricingSettingsFrom({})), 1500);
   });
+
+  it('D-220: a markup prices as the founder\'s sheet; the rate is the day\'s whole rupee', () => {
+    // the sheet's worked example: ₹899, 620 g, cost $24.34; 10% → $26.77; by the divisor $48.67 (the same as 100%)
+    assert.equal(autoPrice({ shopPricePaise: 89900, weightG: 620, productType: 'home', markupPct: 10 })?.priceCents, 2677);
+    assert.equal(autoPrice({ shopPricePaise: 89900, weightG: 620, productType: 'home' })?.priceCents, 4867);
+    assert.equal(autoPrice({ shopPricePaise: 89900, weightG: 620, productType: 'home', markupPct: 100 })?.priceCents, 4867);
+    // a weaker rupee lowers the dollar price; no rate given is ₹92
+    assert.equal(autoPrice({ shopPricePaise: 10000, weightG: 100, productType: 'food', inrPerUsd: 92 })?.priceCents, 423);
+    assert.equal(autoPrice({ shopPricePaise: 10000, weightG: 100, productType: 'food', inrPerUsd: 93 })?.priceCents, 418);
+    assert.equal(pricingSettingsFrom({ price_inr_per_usd: 93 }).inrPerUsd, 93);
+  });
 });

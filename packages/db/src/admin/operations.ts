@@ -143,7 +143,7 @@ export async function getPricingSettings(client: IwcClient) {
           clearance_discount_pct, min_order_cents, small_order_shipping_cents, small_order_retailer_cents,
           delivery_days_min, delivery_days_max, food_delivery_days_min, food_delivery_days_max, food_billed_pct,
           bulk_saving_pct, bulk_saving_cap_cents, bulk_saving_from_cents, home_est_g_per_rupee, home_est_min_g,
-          retailer_pct, shipping_cents_per_kg, heavy_line_off_pct, offer_pct, fx_usd_cad, fx_usd_aud, fx_usd_nzd,
+          retailer_pct, shipping_cents_per_kg, heavy_line_off_pct, offer_pct, fx_usd_cad, fx_usd_aud, fx_usd_nzd, price_inr_per_usd,
           updated_at`,
       )
       .eq('id', 1)

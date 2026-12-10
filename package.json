@@ -25,7 +25,8 @@
     "photos:redo": "tsx --tsconfig tools/photo-redo/tsconfig.json tools/photo-redo/src/main.ts",
     "photos:recipes": "node tools/recipe-photos/run.mjs",
     "descriptions:redo": "tsx --tsconfig tools/description-redo/tsconfig.json tools/description-redo/src/main.ts",
-    "quick:sources": "node scripts/quick-sources.mjs"
+    "quick:sources": "node scripts/quick-sources.mjs",
+    "home:markups": "node scripts/home-markups.mjs"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

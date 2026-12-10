@@ -79,6 +79,9 @@ before the Deploy workflow has run migration `20261103100000`, photos go up as t
 Indian ISPs have answered Supabase's addresses wrongly before (Jio, Airtel and ACT in early 2026; Node says only
 "fetch failed"). When the normal road fails, the runner looks Supabase up over HTTPS at Cloudflare or Google and
 carries on, and says so in the log. `doctor` shows which step fails: this network's DNS, public DNS, HTTPS, sign-in.
+A busy Supabase can answer the sign-in with "Gateway Timeout" (2026-12-10): the runner tries again after 10, 30 and 60
+seconds before it stops (a wrong password stops at once). Every command ends by letting its connections close rather
+than cutting them, since a hard exit while one closes crashed Node on Windows ("Assertion failed … async.c").
 
 It logs to the console and `sourcing.log`. Each shop gets one page at a time with a pause of 2.5–4 seconds between
 pages; the shops run side by side. How long a full run takes is not measured yet (first run at the hub).

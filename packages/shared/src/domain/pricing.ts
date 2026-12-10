@@ -5,14 +5,18 @@
  * docs/archive/pricing-full-formula.md).
  *
  * The founder's exact rules: (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ the category's divisor (food 0.80, clothing 0.60,
- * home & gifts 0.50) ÷ ₹92, to the cent, no price ending.
+ * home & gifts 0.50) ÷ the price rate, to the cent, no price ending. D-220: the rate is the day's whole rupee
+ * (`pricing_settings.price_inr_per_usd`, ₹92 until it moves), and a listing with a markup is priced at cost × (1 + markup)
+ * in place of the divisor, as the founder's home decor sheet does.
  */
 import type { ProductType } from './product-types';
 
 type N = number | null;
 
-/** The settings a price preview still reads: home & gifts without a weight (D-121). */
+/** The settings a price preview still reads: home & gifts without a weight (D-121), the price rate (D-220). */
 export interface PricingSettings {
+  /** Whole rupees a dollar (D-220); ₹92 when not known. */
+  inrPerUsd?: N;
   /** Grams per shop rupee. */
   homeEstGPerRupee?: N;
   /** The least it is estimated at. */
@@ -25,6 +29,7 @@ export const BETA_PRICING = {
   /** ₹2,000 a kg = ₹2 a gram = 200 paise a gram */
   shipPaisePerGram: 200,
   divisor: { food: 0.8, clothing: 0.6, home: 0.5 },
+  /** D-128's rate, now only the default: the price rate moves with the day's whole rupee (D-220). */
   inrPerUsd: 92,
 } as const;
 
@@ -56,7 +61,11 @@ export interface PriceBreakdown {
 /** A pricing_settings row (snake_case, as the database returns it) → what a price preview reads. */
 export function pricingSettingsFrom(row: Record<string, unknown>): PricingSettings {
   const n = (key: string): N => (row[key] === null || row[key] === undefined ? null : Number(row[key]));
-  return { homeEstGPerRupee: n('home_est_g_per_rupee'), homeEstMinG: n('home_est_min_g') };
+  return {
+    homeEstGPerRupee: n('home_est_g_per_rupee'),
+    homeEstMinG: n('home_est_min_g'),
+    inrPerUsd: n('price_inr_per_usd'),
+  };
 }
 
 /**
@@ -79,11 +88,17 @@ export function autoPrice(input: {
   shopPricePaise: number | null;
   weightG: number | null;
   productType?: ProductType | null;
+  /** Whole rupees a dollar (D-220); ₹92 when not given. */
+  inrPerUsd?: number | null;
+  /** The listing's markup, % on cost (D-220); none = the category's divisor. */
+  markupPct?: number | null;
 }): PriceBreakdown | null {
   const { shopPricePaise: shop, weightG: g } = input;
   if (shop === null || g === null) return null;
   if (!Number.isInteger(shop) || shop < 0) throw new RangeError('shopPricePaise must be a non-negative integer');
   if (!Number.isInteger(g) || g <= 0) throw new RangeError('weightG must be a positive integer');
-  const cost = (betaSubtotalInr(shop, g) * 100) / BETA_PRICING.inrPerUsd;
-  return { costCents: Math.round(cost), priceCents: Math.round(cost / betaDivisor(input.productType)) };
+  const rate = input.inrPerUsd && input.inrPerUsd > 0 ? input.inrPerUsd : BETA_PRICING.inrPerUsd;
+  const cost = (betaSubtotalInr(shop, g) * 100) / rate;
+  const price = input.markupPct == null ? cost / betaDivisor(input.productType) : cost * (1 + input.markupPct / 100);
+  return { costCents: Math.round(cost), priceCents: Math.round(price) };
 }

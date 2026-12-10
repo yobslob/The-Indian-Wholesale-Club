@@ -90,3 +90,30 @@ export async function getHomeGiftForRefund(client: IwcClient, giftId: string) {
   );
   return rows[0] ?? null;
 }
+
+const priceRateSchema = z.object({
+  price_inr_per_usd: z.number().int(),
+  price_rate_at: z.string().nullable(),
+  price_rate_held: z.number().int().nullable(),
+  price_rate_held_at: z.string().nullable(),
+  reprice_after: z.string().nullable(),
+});
+/** D-220: the whole rupees a dollar prices use, a held one, and whether listings are being re-priced now. */
+export type PriceRate = z.infer<typeof priceRateSchema>;
+
+export async function getPriceRate(client: IwcClient): Promise<PriceRate> {
+  return priceRateSchema.parse(
+    unwrap(
+      await client
+        .from('pricing_settings')
+        .select('price_inr_per_usd, price_rate_at, price_rate_held, price_rate_held_at, reprice_after')
+        .eq('id', 1)
+        .single(),
+    ),
+  );
+}
+
+/** D-220: Use it: the held whole rupee becomes the price rate (the database re-prices). */
+export async function acceptPriceRate(client: IwcClient): Promise<void> {
+  unwrap(await client.rpc('admin_use_price_rate'));
+}
