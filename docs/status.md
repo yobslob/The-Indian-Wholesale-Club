@@ -20,16 +20,16 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   (`20261203090000`); all five timers running; no server errors in 7 days; Vercel $6.00 of usage inside Pro's $20 credit
   (547K page-cache writes, mostly rebuilding after deploys, §9); Supabase 263 – 291 MB of 500 (over its budget), egress
   0.87 GB, memory commitment still "severe"; 6 orders in all, 4 in 30 days.
-- **Accounts (D-215, `ops.md` §Accounts and limits):** Vercel Pro (second account), Supabase free (second project),
+- **Accounts (D-215, `ops.md` §Accounts and limits):** Vercel Pro (second account), Supabase Pro since 2026-12-12 on the
+  Small compute (2 GB; on Nano it swapped 620 MB and timed out, `monitoring.md` §9) (second project),
   Cloudflare R2 on the paid tier and DNS, Resend with Google Workspace. Budgets and the weekly check: `monitoring.md`.
 - **Catalogue:** about 8,000 listings on the copy of 2026-10-21, much more since (food alone 11,330 live in late
   November); R2 at 10.44 GB on 2026-11-17.
 
 ## Next for the founder
-1. **D-220, prices by the whole rupee and the home decor sheet** (branch `feat/rupee-rate-markups`, once merged): the Deploy
-   workflow (migration `20261210090000`), then `pnpm home:markups -- --env=C:\iwc\move.env --allow-remote`, read its
-   report beside `_local/claude-outputs/home-decor-v1.csv`, then the same with `--apply` (`ops.md` §Sourcing runner 6).
-   Frankfurter read ₹92.50 on 2026-12-09, so prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
+1. **D-220 is live (2026-12-12):** the Deploy workflow applied `20261210090000`; `pnpm home:markups` set 2,319 markups
+   and archived the sheet's 33 unclear pieces (4,161 prices equal the sheet's final price, 3 a cent under; 4 rows renamed
+   on the site keep today's price). Prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
 2. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
