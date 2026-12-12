@@ -1712,6 +1712,9 @@ isOneToOne: false
 "_food_bought":
 { Args: { "p_order": string }; Returns: boolean
                            },
+"_food_weight_shown":
+{ Args: { "p_name": string,"p_product": string }; Returns: string
+                           },
 "_gift_customer_status":
 { Args: { "p_status": string }; Returns: string
                            },

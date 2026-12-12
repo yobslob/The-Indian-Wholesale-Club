@@ -23,8 +23,8 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 - **Accounts (D-215, `ops.md` §Accounts and limits):** Vercel Pro (second account), Supabase Pro since 2026-12-12 on the
   Small compute (2 GB; on Nano it swapped 620 MB and timed out, `monitoring.md` §9) (second project),
   Cloudflare R2 on the paid tier and DNS, Resend with Google Workspace. Budgets and the weekly check: `monitoring.md`.
-- **Catalogue:** about 8,000 listings on the copy of 2026-10-21, much more since (food alone 11,330 live in late
-  November); R2 at 10.44 GB on 2026-11-17.
+- **Catalogue:** about 8,000 listings on the copy of 2026-10-21, much more since; food 9,020 live on 2026-12-12 after
+  D-221 archived 2,522 (no weight, the sheet's unclear pieces, no weight shown); R2 at 10.44 GB on 2026-11-17.
 
 ## Next for the founder
 1. **D-220 is live (2026-12-12):** the Deploy workflow applied `20261210090000`; `pnpm home:markups` set 2,319 markups
@@ -33,9 +33,11 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 2. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
-3. **D-213, food truth** (2026-12-10 the first try stopped on a busy Supabase's "Gateway Timeout"; the runner now tries
-   the sign-in again): on the India PC, `pnpm sourcing verify --type food --dry --limit 100`, read
-   `out/verify-food-*.csv`, then `pnpm sourcing verify --type food --fix-weights --fix-names` (resumes after a stop).
+3. **D-213, food truth:** `pnpm sourcing verify --type food` (stock only) is running since 2026-12-12 (about 18 hours
+   a pass; resumes after a stop). Not `--fix-weights` while the food sheet's weights should stay (D-221): it would
+   replace a shop-or-estimated weight that differs on the page. **D-221:** the Deploy workflow for `20261212090000`
+   (food goes live only with a weight its page shows); 2,105 food listings archived for showing none can come back
+   once a weight is read for them (`_local/claude-outputs/food-no-weight-shown-2026-12-12.csv`).
 4. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
    `-47.json` not yet added; **Publish all**; check a few cheapest picks; pin the dish that leads Home's row (Q-63);
    **Add photos by name** with `credits.csv` once `pnpm photos:recipes` (Ollama running) has filled

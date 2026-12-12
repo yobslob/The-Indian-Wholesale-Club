@@ -39,7 +39,7 @@ select tests.assert((select price_cents = 1234 from public.product_variants wher
 
 -- §9 R-9: food goes live with no switch.
 insert into public.products (slug, name, product_type, region_id, category_id, price_cents, status)
-values ('test-food-x', 'Test food', 'food', tests.id('region'), tests.id('cat_food'), 900, 'draft')
+values ('test-food-x', 'Test food 200 g', 'food', tests.id('region'), tests.id('cat_food'), 900, 'draft')
 returning tests.remember('food_x', id);
 update public.products set status = 'live' where id = tests.id('food_x');
 select tests.assert((select status = 'live' from public.products where id = tests.id('food_x')), 'food simply follows its status');

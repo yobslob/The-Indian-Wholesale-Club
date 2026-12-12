@@ -22,7 +22,7 @@ customer orders ──► we buy it from the online shop ──► at the hub �
 ## 2. Listing a product
 Listings come from the importer and the sourcing runner (`admin.md` §Import from shops, §Auto-sourcing); there is no
 listing with the camera any more (plan §10 Y-4). Editing a listing stays. A listing goes live only when every option has a
-weight (D-129); clothing also needs who it is for and its care. Food follows its status.
+weight (D-129), food only when its page shows one (D-221); clothing also needs who it is for and its care. Food follows its status.
 
 ## 2b. An imported listing (D-110)
 1. The admin imports a product page (`admin.md` §Import from shops): photos, words and the shop's price come from the

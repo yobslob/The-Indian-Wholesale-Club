@@ -196,7 +196,8 @@ select tests.assert((select last_ok_at is not null from public.sourcing_shops wh
                     and (select last_error = 'no address set' from public.sourcing_shops where site = 'zepto.com'),
   'each shop''s health');
 
--- D-003: none of it reaches customers.
+-- D-003: none of it reaches customers. (D-221: its page shows a weight, the pack's net quantity, so it may go live.)
+update public.product_variants set net_qty = '200 g' where product_id = tests.id('product');
 update public.products set status = 'live', published_at = now() where id = tests.id('product');
 set local role authenticated;
 select tests.act_as(tests.id('cust_a'));
