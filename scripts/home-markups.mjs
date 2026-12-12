@@ -96,9 +96,14 @@ const report = [
   'sheet_row,name,verdict,listing_ids,status,sheet_shop_inr,listing_shop_inr,markup_pct,price_now,price_new,sheet_final',
   ...lines.map(({ row, listings: l, verdict }) => {
     const first = l[0];
-    const g = first ? Math.max(0, ...first.options.map((o) => o.weight_g ?? 0)) || row.weightG : row.weightG;
     const shop = first?.shop_price_paise ?? null;
-    const next = first && verdict.startsWith('match') ? previewCents(shop, g, first.heavy_item, row.markup, rate) : null;
+    // as _product_auto_price: each active option at its own shop ₹ and weight (else the listing's heaviest), the lowest
+    const heaviest = first ? Math.max(0, ...first.options.map((o) => o.weight_g ?? 0)) || null : null;
+    const prices = (first?.options ?? [])
+      .filter((o) => o.shop_price_paise != null)
+      .map((o) => previewCents(o.shop_price_paise, o.weight_g ?? heaviest, first.heavy_item, row.markup, rate))
+      .filter((c) => c != null);
+    const next = first && verdict.startsWith('match') && prices.length ? Math.min(...prices) : null;
     return [row.row, row.name, verdict, l.map((x) => x.id).join(' '), first?.status, row.shopPaise / 100,
       shop == null ? '' : shop / 100, row.markup ?? (row.unclear ? '' : 100), usd(first?.price_cents), usd(next),
       usd(row.finalCents)].map(cell).join(',');
