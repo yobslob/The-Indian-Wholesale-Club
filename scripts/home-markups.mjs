@@ -10,7 +10,9 @@
  *   pnpm home:markups -- --env=<file> --apply [--allow-remote]                    set the markups, archive the unclear
  *
  * --env: a file with NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (default apps/web/.env.local, usually the
- * local database). --sheet: default _local/claude-outputs/home-decor-v1.csv. Batches of 200 listings a call (D-146).
+ * local database). --sheet: default _local/claude-outputs/home-decor-v1.csv. Reads 250 listings a page and writes
+ * --batch listings a call (default 100, D-146); a call the database answers with a timeout is tried again after 10, 30
+ * and 90 s (a busy free project, 2026-12-10).
  * The hosted database needs migration 20261210090000 first (the Deploy workflow). At the end the store's pages are
  * refreshed once (each written again on its next visit, as a settings save does).
  */
@@ -26,7 +28,8 @@ const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.
 const envFile = flag('env') ?? 'apps/web/.env.local';
 const sheetFile = flag('sheet') ?? '_local/claude-outputs/home-decor-v1.csv';
 const apply = args.includes('--apply');
-const BATCH = 200;
+const BATCH = Math.min(Math.max(Number(flag('batch') ?? 100) || 100, 10), 500);
+const PAGE = 250;
 if (!existsSync(envFile)) throw new Error(`No ${envFile}`);
 if (!existsSync(sheetFile)) throw new Error(`No ${sheetFile}`);
 process.loadEnvFile(envFile);
@@ -46,23 +49,37 @@ const must = ({ data, error }) => {
   if (error) throw new Error(error.message);
   return data;
 };
+/** A call tried again after a timeout, a gateway error or no answer; any other error stops at once. */
+async function retry(what, call) {
+  for (const wait of [10, 30, 90, null]) {
+    try {
+      return must(await call());
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (wait === null || !/timeout|timed out|50[234]|fetch failed|ECONNRESET/i.test(message)) throw error;
+      console.log(`${what}: ${message}; trying again in ${wait} s`);
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    }
+  }
+}
 
-// the home listings not archived, 1,000 a page (the API's cap), with each active option's shop ₹ and weight
+// the home listings not archived, a page at a time, with each active option's shop ₹ and weight
 const listings = [];
-for (let from = 0; ; from += 1000) {
-  const page = must(
-    await db
+for (let from = 0; ; from += PAGE) {
+  const page = await retry(`listings from ${from}`, () =>
+    db
       .from('products')
       .select('id, name, status, price_auto, markup_pct, heavy_item, shop_price_paise, price_cents, product_variants!product_variants_product_id_fkey(shop_price_paise, weight_g, is_active)')
       .eq('product_type', 'home')
       .neq('status', 'archived')
       .order('id')
-      .range(from, from + 999),
+      .range(from, from + PAGE - 1),
   );
   for (const p of page) listings.push({ ...p, options: p.product_variants.filter((o) => o.is_active) });
-  if (page.length < 1000) break;
+  if (page.length < PAGE) break;
 }
-const rate = must(await db.from('pricing_settings').select('price_inr_per_usd').eq('id', 1).single()).price_inr_per_usd;
+const rate = (await retry('price rate', () => db.from('pricing_settings').select('price_inr_per_usd').eq('id', 1).single()))
+  .price_inr_per_usd;
 
 const rows = sheetRows(parseCsv(readFileSync(sheetFile, 'utf8')));
 const { lines, setMarkups, archive } = plan(matchRows(rows, listings));
@@ -79,9 +96,14 @@ const report = [
   'sheet_row,name,verdict,listing_ids,status,sheet_shop_inr,listing_shop_inr,markup_pct,price_now,price_new,sheet_final',
   ...lines.map(({ row, listings: l, verdict }) => {
     const first = l[0];
-    const g = first ? Math.max(0, ...first.options.map((o) => o.weight_g ?? 0)) || row.weightG : row.weightG;
     const shop = first?.shop_price_paise ?? null;
-    const next = first && verdict.startsWith('match') ? previewCents(shop, g, first.heavy_item, row.markup, rate) : null;
+    // as _product_auto_price: each active option at its own shop ₹ and weight (else the listing's heaviest), the lowest
+    const heaviest = first ? Math.max(0, ...first.options.map((o) => o.weight_g ?? 0)) || null : null;
+    const prices = (first?.options ?? [])
+      .filter((o) => o.shop_price_paise != null)
+      .map((o) => previewCents(o.shop_price_paise, o.weight_g ?? heaviest, first.heavy_item, row.markup, rate))
+      .filter((c) => c != null);
+    const next = first && verdict.startsWith('match') && prices.length ? Math.min(...prices) : null;
     return [row.row, row.name, verdict, l.map((x) => x.id).join(' '), first?.status, row.shopPaise / 100,
       shop == null ? '' : shop / 100, row.markup ?? (row.unclear ? '' : 100), usd(first?.price_cents), usd(next),
       usd(row.finalCents)].map(cell).join(',');
@@ -98,15 +120,15 @@ if (!apply) {
 }
 let changed = 0;
 for (let i = 0; i < setMarkups.length; i += BATCH) {
-  changed += must(await db.rpc('ops_set_markups', { p_items: setMarkups.slice(i, i + BATCH) }));
+  changed += await retry('markups', () => db.rpc('ops_set_markups', { p_items: setMarkups.slice(i, i + BATCH) }));
   console.log(`Markups: ${Math.min(i + BATCH, setMarkups.length)} of ${setMarkups.length} sent, ${changed} changed and re-priced.`);
 }
 if (archive.length) {
-  must(await db.from('products').update({ status: 'archived' }).in('id', archive).neq('status', 'archived'));
+  await retry('archive', () => db.from('products').update({ status: 'archived' }).in('id', archive).neq('status', 'archived'));
   console.log(`Archived ${archive.length} listings (the sheet's unclear rows).`);
 }
 if (changed || archive.length) {
-  must(await db.rpc('ops_prices_changed'));
+  await retry('refresh', () => db.rpc('ops_prices_changed'));
   console.log("Asked the website to refresh the store's pages once.");
 }
 console.log('Done.');
