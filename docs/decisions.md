@@ -4,7 +4,7 @@ Every rule in the docs cites one of these IDs. **This file is the index**; the f
 founder's verbatim words and what each means for the build) is in `docs/archive/decisions-full.md`: open it only for
 the entry you need (search for its ID). New entries go at the end of this file in full, with the founder's words
 verbatim (typos kept). When Recent holds more than about ten entries, the oldest move to the archive in full and
-leave a one-line index entry here (done for D-109 – D-139 on 2026-10-22, D-140 – D-143 on 2026-10-23, D-144 – D-145 on 2026-10-24, D-146 – D-150 on 2026-10-26, D-151 – D-176 on 2026-11-05, D-177 – D-179 on 2026-11-06, D-180 – D-181 on 2026-11-07, D-183 – D-207 on 2026-12-02).
+leave a one-line index entry here (done for D-109 – D-139 on 2026-10-22, D-140 – D-143 on 2026-10-23, D-144 – D-145 on 2026-10-24, D-146 – D-150 on 2026-10-26, D-151 – D-176 on 2026-11-05, D-177 – D-179 on 2026-11-06, D-180 – D-181 on 2026-11-07, D-183 – D-207 on 2026-12-02, D-211 on 2026-12-12).
 
 **By:** `founder` = binding · `approved` = Claude's proposal the founder approved · `proposed` = awaiting the founder.
 To change a decision, add a new one (`Supersedes D-xxx`) and mark the old line `SUPERSEDED by D-yyy`.
@@ -221,22 +221,9 @@ To change a decision, add a new one (`Supersedes D-xxx`) and mark the old line `
 - **D-208** 2026-11-24 · founder: no money sent for customers; 5% of every bag saved, sent home by IWC or kept as Coins; coupons go; the flag always on Profile; IWC open in every country with ShipGlobal freight by country · Supersedes D-205's and D-206's customer-paid gift, D-191's and D-192's coupons, D-193's 10% off; changes D-199 and D-197/D-198; answers Q-61's courier and countries. The plan is `docs/archive/plan-world.md`. · confirmed by D-210 · its card words and Keep-by-default changed by D-211
 - **D-209** 2026-11-24 · founder (was Q-68, Q-69, Q-70, Q-72): the coupon ads become a Maa–Behen ad; the closed countries as proposed; the US's delivery days in every country; duties paid everywhere · its band and dusk words changed by D-212 · the navbar's ads' words changed by D-217
 - **D-210** 2026-11-24 · founder: no % is taken off the gift; the gift replaces the discount and comes out of what IWC makes on the order · Confirms D-208's "IWC pays it"
+- **D-211** 2026-11-25 · founder: the 5% card asks one question with two answers; it starts on Send it home; Keep it hides the names · Changes D-208's card words and its "Keep is the default" (plan-world §2 rules 2 and 6, §4)
 
 ## Recent (full text)
-
-**D-211 · 2026-11-25 · founder: the 5% card asks one question with two answers; it starts on Send it home; Keep it hides the names** · Changes D-208's card words and its "Keep is the default" (plan-world §2 rules 2 and 6, §4)
-
-Founder, verbatim, on the live card ("YOUR 5% · You're saving $1.10 on this bag." with Maa · Papa · Didi · Someone else · Keep it): "This is not very good design, this is not ergonomic user friendly easy to understand. this is confusing. Please make it ergonomic, design it again properly."
-
-Then, on Claude's two redesigned screens (the design canvas, screens 8 and 9): "I very much like the 9th slide, do one thing remove the 8th slide and by default keep the 9th slide, when the user clicks on keep it, hide the maa papa didi buttons." And: "you do it yourself and then open a PR"
-
-What it means for the build (`apps/web/features/send-home/bag-card.tsx`, `bill-line.tsx`, `words.ts`):
-- **What it is, said first:** a "5%" badge, **"You get $1.10 back"** and "5% of your items, paid by IWC. Your total stays the same." The live headline "You're saving $1.10 on this bag." read as a discount the bill never showed, beside the bill's own "You're saving" box.
-- **One question, two answers:** "Where should it go?" with two radio rows, each with its amount: **Keep it** ("110 Coins, off your next order", $1.10) and **Send it home** ("IWC sends it to family in India, by UPI", ₹102). Picking a person makes the row **"Send it to Maa"** ("IWC sends it to Maa's UPI after you pay", or "To her UPI after you pay · last time ₹460, Nov 2").
-- **Starts on Send it home** (screen 9 by default): a returning sender on their last loved one; a first-timer with nobody picked yet. Supersedes D-208's "Keep is the default".
-- **The names show only while Send it home is picked:** Maa · Papa · Didi · Someone else (or the saved loved ones) under "To", inside the Send row; **Keep it hides them**, Send it home brings them back.
-- **The bill repeats the choice** under the total, outside the sum: "After you pay, your 5% back · $1.10 to your Coins" / "₹102 to Maa" / "pick who gets ₹102". Still nothing joins the sum (D-208).
-*Interpretation (proposed, confirm when convenient):* a first-timer on Send it home with nobody picked who taps Checkout gets the "Who's it for?" sheet first (its last line "Keep it instead"), so no one pays believing the 5% goes home when it would go to Coins; reaching checkout another way (the bag panel) keeps it as Coins, which checkout's line says. The app's card follows in its own change.
 
 **D-212 · 2026-11-26 · founder: Home's band says "Aapka Order, Gharwalo ka profit", no number or %; no product rows under it** · Changes D-209's words on Home's band and the season's dusk flip, and D-187's Home order (its four rows go)
 
@@ -341,3 +328,13 @@ What it means for the build:
 - **The sheet's 33 "Unclear" rows** (no category, no price) are archived by the same script: hidden from the store and loaded by no store read, nothing deleted.
 
 *Interpretation (proposed, confirm when the first whole-number change comes):* "whole number" is the rate with its fraction dropped (₹92.50 → 92, ₹93.01 → 93); the rate moves every automatic price, food and clothing too, not only home & gifts; the 10% hold on the price rate is Claude's addition to D-206's barrier, for a price rate left unchanged longer than its week; Frankfurter read ₹92.50 on 2026-12-09, so the first check changes nothing.
+
+**D-221 · 2026-12-12 · founder: food goes on the website only with a weight its page shows; the food sheet's weights and unclear pieces applied** · Builds on D-129 (every option has a weight) and D-202 (customers see only a weight someone read)
+
+Founder, verbatim (with the food sheet `FOOD - Food.csv`): "1. remove every food product without weight, also the unclear ones. 2. then update the weights of the products which are changed in csv, update what is in this csv." Then: "yes apply and make sure anything without weight does not go on website". Then (its two links left out): "Aashirvaad Himalayan Pink Salt /Sendha Namak, Organic Tattva Organic Maida, Lemon, Ginger & Lipton honey lemon green tea (tea bags), Haldiram's Punjabi Tadka Namkeen Snacks, Hide & Seek Choco Chip Cookies products like these are still on the website without weights shown". Then "Yes, archive them" and "Yes, add the rule".
+
+What it means for the build:
+- **Applied on production on 2026-12-12 (data, no code):** 417 food listings archived (244 drafts without a weight, 173 listings from the sheet's 308 "Unclear" rows); 15 option weights set from the sheet as typed by an admin (`weight_source = 'admin'`, so the runner and `--fix-weights` keep them); then 2,105 live food listings archived whose page showed no weight (their only weight an estimate, hidden since D-202). Lists in `_local/claude-outputs/` (`food-plan-2026-12-12.csv`, `food-no-weight-shown-2026-12-12.csv`). Colman's Mustard Powder 113 g was held: the sheet says 1 g.
+- **The rule (migration `20261212090000_food_live_weight_shown`):** `products_weight_before_live` also refuses (`weight_missing`) a food listing going live when its page would show no weight: no pack words, no net quantity, no weight in its name, and the option the page picks has only an estimated, matching-item or unsourced weight (`_food_weight_shown`, as `_store_pack`). Every publish path already takes a refusal one listing at a time, so such a draft stays a draft and says why (the admin's Publish, the importer, Publish all drafts, the runner). A listing inserted live (seed, tests) has no options yet and is judged when it is next published.
+
+*Interpretation (proposed, confirm when convenient):* "without weight" means without a weight shown to customers, as the founder's examples were (each had an estimate). An archived listing comes back once a weight is read for it (the label reader, the shop page through `pnpm sourcing verify`, or an admin typing it) and it is published again.
