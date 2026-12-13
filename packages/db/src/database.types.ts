@@ -1627,7 +1627,7 @@ isOneToOne: false
                   ]
                 },"store_variants": {
                   Row: {
-                    "available": number | null,"heavy_cents": number | null,"id": string,"label": string,"net_qty": string | null,"options": NonNullable<Json>,"price_cents": number | null,"product_id": string,"sort_order": number
+                    "available": number | null,"heavy_cents": number | null,"id": string,"label": string,"net_qty": string | null,"options": NonNullable<Json>,"pack": string | null,"price_cents": number | null,"product_id": string,"sort_order": number
                   }
                   ComputedFields: never
                   Relationships: [
