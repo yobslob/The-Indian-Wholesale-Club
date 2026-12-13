@@ -414,7 +414,10 @@ listing with an active option without a weight (not demo rows or US clearance pi
 limit)` (admin), `worker_weight_plan(limit)` and `worker_set_weights(weights)` (worker). Tests: `weights.test.sql`.
 Migration `20261212090000_food_live_weight_shown` (D-221): `products_weight_before_live` also refuses `weight_missing` for
 a food listing going from draft to live whose page would show no weight (`_food_weight_shown(product, name)`, as
-`_store_pack` but from its own rows: pack words, net quantity, the name's weight, a weight someone read). Tests:
+`_store_pack` but from its own rows: pack words, net quantity, the name's weight, a weight someone read). Migration
+`20261214090100_food_option_weight_shown` (D-221's second part): with several options, each must show its own unless
+the name has one; `store_variants.pack` (food): an option's own weight as its page shows it (pack words, net quantity,
+or a weight someone read; never an estimate). Tests:
 `food_live_weight_shown.test.sql`.
 Migration 52 (D-122): footwear's `default_weight_g` 600; `_store_pack(product, name, type)` and the cards (`_store_product_card`,
 `store_browse`) carry `pack`; `store_browse` returns `all_total`. Tests: `food_cards.test.sql`, `pricing_engine.test.sql`.
