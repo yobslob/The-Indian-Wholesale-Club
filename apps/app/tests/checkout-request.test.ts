@@ -45,6 +45,12 @@ describe('app checkout request (flows.md §3)', () => {
     assert.equal(result.body.promoCode, null);
   });
 
+  it('sends a typed coupon, upper-cased (D-222)', () => {
+    const result = toCheckoutRequest({ ...valid, promoCode: ' welcome10 ' }, [line]);
+    assert.ok('body' in result);
+    assert.equal(result.body.promoCode, 'WELCOME10');
+  });
+
   it('accepts a state code or name, in any case', () => {
     assert.equal(stateCode('nj'), 'NJ');
     assert.equal(stateCode('New Jersey'), 'NJ');

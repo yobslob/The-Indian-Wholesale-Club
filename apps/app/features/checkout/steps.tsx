@@ -95,10 +95,22 @@ export function PhoneStep({ value, onDone }: { value: string; onDone: (digits: s
   );
 }
 
+/** D-191's code field, folded behind a link until wanted (the app has no coupon list; the server checks the code). */
+function PromoField({ value, onChangeText }: { value: string; onChangeText: (text: string) => void }): React.JSX.Element {
+  const [open, setOpen] = useState(Boolean(value));
+  return open ? (
+    <Field label="Promo code" value={value} onChangeText={onChangeText} autoCapitalize="characters" autoCorrect={false} />
+  ) : (
+    <Pressable accessibilityRole="button" onPress={() => setOpen(true)} className="min-h-9 justify-center self-start">
+      <Text className="font-ui text-ink text-sm underline">Add a promo code</Text>
+    </Pressable>
+  );
+}
+
 /**
  * Step 2 (D-087): name, email, the ZIP with the city and state filled in from our own list (the website's /api/zip,
- * D-098; an unknown ZIP asks for them), street and apartment. D-208: no coupons; abroad (the shopper's country on
- * Profile) the country's own fields.
+ * D-098; an unknown ZIP asks for them), street, apartment and the promo code behind "Add a promo code" (D-191; off with
+ * D-208, back with D-222). Abroad (the shopper's country on Profile, D-208) the country's own fields.
  */
 export function DeliveryStep({
   value,
@@ -161,6 +173,7 @@ export function DeliveryStep({
           </View>
         </View>
         <Field label="State, province or region (optional)" value={value.state} onChangeText={set('state')} textContentType="addressState" />
+        <PromoField value={value.promoCode} onChangeText={set('promoCode')} />
         {error ? <ErrorText>{error}</ErrorText> : null}
         <Button label={busy ? 'Checking your bag…' : 'Continue to payment'} onPress={onDone} disabled={busy} />
         <Body muted>You will see the total and delivery window before paying, in US dollars.</Body>
@@ -209,6 +222,7 @@ export function DeliveryStep({
       ) : null}
       <Field label="Street address" value={value.line1} onChangeText={set('line1')} autoComplete="address-line1" textContentType="streetAddressLine1" />
       <Field label="Apartment, suite (optional)" value={value.line2} onChangeText={set('line2')} autoComplete="address-line2" textContentType="streetAddressLine2" />
+      <PromoField value={value.promoCode} onChangeText={set('promoCode')} />
       {error ? <ErrorText>{error}</ErrorText> : null}
       <Button label={busy ? 'Checking your bag…' : 'Continue to payment'} onPress={onDone} disabled={busy} />
       <Body muted>You will see the total and delivery window before paying.</Body>

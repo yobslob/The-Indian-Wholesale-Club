@@ -1,12 +1,16 @@
 -- D-191: the coupons checkout offers, who may use them, the coins, and the wallet's refill after an order.
 begin;
 select tests.setup();
--- D-208 switched every coupon off; the machinery stays for past orders, so it is still tested with them on
-update public.promo_codes set is_active = true;
+-- D-208 switched every coupon off; D-222 (migration 20261213090000) put D-191's four back on, with D-191's terms
 
 select tests.assert(
-  (select count(*) = 4 from public.promo_codes where is_public and code in ('WELCOME10', 'SAVE7', 'SAVE12', 'SAVE20')),
-  'the four coupons exist and are public');
+  (select count(*) = 4 from public.promo_codes
+    where is_public and is_active and max_uses is null and valid_until is null
+      and code in ('WELCOME10', 'SAVE7', 'SAVE12', 'SAVE20')),
+  'the four coupons exist, are public and on (D-222)');
+select tests.assert(
+  (select save_pct is null from public.pricing_settings where id = 1),
+  'and no order saves 5% any more (D-222)');
 select tests.assert(
   (select discount_value = 10 and max_discount_cents = 900 and new_customers_only from public.promo_codes where code = 'WELCOME10'),
   '10% up to $9, new customers only');

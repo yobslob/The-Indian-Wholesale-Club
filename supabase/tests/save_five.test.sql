@@ -3,8 +3,9 @@
 begin;
 select tests.setup();
 
+-- D-222 turned the saving off (save_pct empty) and the coupons back on; the machinery stays, so it is tested with 5% on
 update public.pricing_settings
-   set send_home_open = 1, send_home_inr_per_usd = 92, send_home_rate_at = now(), send_home_hold_hours = null
+   set save_pct = 5, send_home_open = 1, send_home_inr_per_usd = 92, send_home_rate_at = now(), send_home_hold_hours = null
  where id = 1;
 with v as (insert into public.product_variants (product_id, sku, label, qty_listed, price_cents)
            values (tests.id('p_live'), 'TEST-SAVE-1', 'Save size', 40, 8500) returning id)
@@ -12,7 +13,6 @@ select tests.remember('v_save', (select id from v));
 
 select tests.assert((select save_pct = 5 and send_home_keep_pct = 0 from public.pricing_settings where id = 1),
   'the saving is 5% and IWC keeps nothing of a gift (D-208)');
-select tests.assert((select count(*) = 0 from public.promo_codes where is_active), 'every coupon is off');
 
 create function pg_temp.save_order(p_user uuid, p_email text, p_pi text, p_saving jsonb, p_coins integer default 0)
 returns uuid

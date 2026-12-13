@@ -1,11 +1,14 @@
 /**
- * The band's words (D-193's design): since D-212 the founder's own line, with no number or % on it, for the 5% every bag
- * saves (D-208), sent home or kept as Coins. The kicker and the button are Claude's draft (D-012). The navbar's ads
- * (features/shell/first-order-art.tsx) each say the 5% their own way (D-217).
+ * The first-order offer's words (D-193, back with D-222 after D-208's 5%). The offer itself is the coupon WELCOME10 in
+ * Admin → Promotions, 10% up to $9 for someone with no paid order (D-191): the store's pages stay cached, so they do not
+ * read it. If it changes or goes off, change these words and the navbar's ads (features/shell/first-order-art.tsx) too.
  */
 export const FIRST_ORDER = {
-  kicker: 'Send it home',
-  headline: 'Aapka Order, Gharwalo ka profit',
+  /** The band's name for screen readers. */
+  label: 'Your first order',
+  /** Bohni: a shop's first sale of the day, the one it sells at a good price for luck. Claude's draft (D-019). */
+  kicker: 'Bohni · first sale, good price',
+  headline: 'Get 10% off on your first order',
   cta: 'Start your bag',
   href: '/food',
 } as const;

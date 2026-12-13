@@ -15,6 +15,7 @@ import { CheckoutCurrencyNote } from '@/features/shell/market';
 
 import { BagSummary, billOfQuote, QuoteDelivery } from './bag-summary';
 import { readCheckout, readDetails, takePaymentNotice } from './checkout-session';
+import { CouponOff, whyOff } from './coupon-off';
 import { DeliveryStep, deliverySummary, type Delivery } from './delivery-step';
 import { PaymentStep } from './payment-step';
 import { PhoneStep } from './phone-step';
@@ -68,8 +69,9 @@ function deliveryOf(body: Pick<CheckoutRequestBody, 'address' | 'email'>): Deliv
  * known), the other saved addresses can be picked, and the address of a paid order is saved (finalize.ts).
  * §10 Y-3: when it opens and on every re-price the server says each line's stock; a problem line is listed at the top
  * with Remove or Keep n, payment stays locked until the last is fixed, and fixing it prices the bag again at once.
- * D-192: the bill here is the bag's own until the server prices it, with sales tax the only line that joins. D-208: no
- * coupons; one line above Pay says where the 5% saving goes, with Change back to the bag.
+ * D-192: coupons are chosen in the bag only (back with D-222). The bill here is the bag's own until the server prices it,
+ * with sales tax the only line that joins; a coupon the server then refuses comes off with one sentence and the way back
+ * to the bag. D-208: while Settings has a saving (none since D-222), one line above Pay says where the 5% goes.
  */
 export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.JSX.Element {
   const lines = useCart((s) => s.lines);
@@ -83,6 +85,7 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
   const [delivery, setDelivery] = useState<Delivery>(() => deliveryFrom(first, saved?.email ?? ''));
   const [picked, setPicked] = useState(first?.id ?? 'new');
   const [notice, setNotice] = useState<string | null>(null);
+  const [couponOff, setCouponOff] = useState<string | null>(null);
   const [formVersion, setFormVersion] = useState(0);
   const [bagOpen, setBagOpen] = useState(false);
 
@@ -136,20 +139,25 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
     setFormVersion((v) => v + 1);
     setNotice(message);
     setAt(2);
-    // where the saving goes is the bag's: it may have changed since this payment was held
-    void go({ ...resume.request, promoCode: null, useCoins: true, gift: giftRequestBody() }, resume.clientSecret);
+    // the coupon and where any saving goes are the bag's: they may have changed since this payment was held
+    void go({ ...resume.request, promoCode: state.promoCode, useCoins: true, gift: giftRequestBody() }, resume.clientSecret);
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Each priced answer knows the customer better than the bag did: their coins.
+  // Each priced answer knows the customer better than the bag did: their offers, and whether the coupon stays.
   const quote = started?.quote ?? null;
   const told = useRef<CheckoutQuote | null>(null);
   useEffect(() => {
     if (!quote || told.current === quote) return;
     told.current = quote;
     if (quote.offers) setOffers(quote.offers);
-  }, [quote]);
+    const code = request?.promoCode;
+    if (quote.promoRejected && code) {
+      setCouponOff(whyOff(code, quote, quote.offers));
+      useCart.getState().setPromoCode(null);
+    }
+  }, [quote, request]);
 
   if (!mounted) return <p className="text-ink-muted text-sm">Loading your bag…</p>;
   if (lines.length === 0 && !started) return <EmptyLine />;
@@ -158,6 +166,7 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
 
   function priceWith(d: Delivery): void {
     setDelivery(d);
+    setCouponOff(null);
     void go({
       email: d.email,
       address: {
@@ -172,7 +181,8 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
         country: (d.country || 'us').toUpperCase(),
       },
       lines: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
-      promoCode: null,
+      // what counts on the bag; with no offers to judge by, the server decides
+      promoCode: bag.offers ? (bag.coupon?.code ?? null) : bag.picked,
       useCoins: true,
       gift: giftRequestBody(),
     });
@@ -283,6 +293,7 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
           />
         </Step>
         <Step n={3} title="Payment" state={stateOf(3)}>
+          <CouponOff text={couponOff} />
           <SavingLine quote={quote} goodsCents={bag.saveBaseCents} />
           {/* D-192: the bag is folded on a phone: the shipments and the bill, right above Pay */}
           {quote && !wide ? (

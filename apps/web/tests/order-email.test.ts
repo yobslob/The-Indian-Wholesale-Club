@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { orderShipmentSchema } from '@repo/db/store';
 
 import { adminNewOrderHtml, adminNewOrderSubject } from '../lib/email/admin-new-order';
+import { homeGiftEmail } from '../lib/email/home-gift';
 import {
   escapeHtml,
   orderConfirmationHtml,
@@ -166,5 +167,23 @@ describe('old orders still draw (D-187)', () => {
     assert.match(html, /Express shipping/);
     assert.match(html, /Estimated delivery/);
     assert.match(html, new RegExp(order.items[0]!.product_name));
+  });
+});
+
+describe("a saving's gift that became Coins (D-208, D-222)", () => {
+  const coins = { ...order, saving: { save_cents: 425, outcome: 'coins' as const, credited: true, taken_back: false, gift_failed: true } };
+
+  it("the desk's couldn't send blames the UPI", () => {
+    const mail = homeGiftEmail('home_gift_failed', coins, ctx)!;
+    assert.match(mail.subject, /couldn't send your saving home/);
+    assert.match(mail.html, /UPI didn(&#39;|')t take it/);
+  });
+
+  it('Send home switched off says so, with the Coins, and never blames the UPI', () => {
+    const mail = homeGiftEmail('home_gift_failed', coins, ctx, true)!;
+    assert.equal(mail.subject, 'Your saving is in your Coins');
+    assert.match(mail.html, /stopped sending savings home/);
+    assert.match(mail.html, /425 Coins/);
+    assert.doesNotMatch(mail.html, /UPI/);
   });
 });
