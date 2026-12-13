@@ -31,4 +31,26 @@ update public.products set status = 'live', published_at = now() where slug = 's
 select tests.assert((select status = 'live' from public.products where slug = 'shown-c'),
   'the name''s own weight is shown, so it goes live');
 
+-- several flavours: each shows its own weight next to the price, so each needs one the page shows
+insert into public.products (slug, name, product_type, region_id, category_id, price_cents, status)
+values ('shown-d', 'Shown test makhana', 'food', tests.id('region'), tests.id('cat_food'), 300, 'draft');
+insert into public.product_variants (product_id, sku, label, options, qty_listed, weight_g, weight_source, net_qty, sort_order)
+select id, 'shown-d-1', 'Pudina', '{"flavour": "Pudina"}'::jsonb, 5, 80, 'packed', '80 g', 1 from public.products where slug = 'shown-d'
+union all
+select id, 'shown-d-2', 'Peri Peri', '{"flavour": "Peri Peri"}'::jsonb, 5, 80, 'similar', null, 2 from public.products where slug = 'shown-d'
+union all
+select id, 'shown-d-3', 'Mango (500 Grams)', '{"flavour": "Mango (500 Grams)"}'::jsonb, 5, 500, 'estimated', null, 3 from public.products where slug = 'shown-d';
+select tests.assert_fails(
+  format('update public.products set status = %L where slug = %L', 'live', 'shown-d'),
+  'weight_missing', 'a flavour whose weight was only guessed keeps the listing a draft');
+
+update public.product_variants set weight_source = 'shop' where sku = 'shown-d-2';
+update public.products set status = 'live', published_at = now() where slug = 'shown-d';
+select tests.assert((select status = 'live' from public.products where slug = 'shown-d'),
+  'every flavour shows a weight (its net quantity, a read weight, its own name), so it goes live');
+select tests.assert(
+  (select string_agg(coalesce(sv.pack, '-'), ',' order by sv.sort_order) from public.store_variants sv
+    join public.products p on p.id = sv.product_id where p.slug = 'shown-d') = '80 g,80 g,-',
+  'the store gives each option its own weight, never an estimate');
+
 rollback;

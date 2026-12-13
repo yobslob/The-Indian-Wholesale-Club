@@ -36,7 +36,8 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 3. **D-213, food truth:** `pnpm sourcing verify --type food` (stock only) is running since 2026-12-12 (about 18 hours
    a pass; resumes after a stop). Not `--fix-weights` while the food sheet's weights should stay (D-221): it would
    replace a shop-or-estimated weight that differs on the page. **D-221:** the Deploy workflow for `20261212090000`
-   (food goes live only with a weight its page shows); 2,105 food listings archived for showing none can come back
+   (food goes live only with a weight its page shows, every option of a listing with several; the product page shows
+   the picked option's); 2,105 food listings archived for showing none can come back
    once a weight is read for them (`_local/claude-outputs/food-no-weight-shown-2026-12-12.csv`).
 4. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
    `-47.json` not yet added; **Publish all**; check a few cheapest picks; pin the dish that leads Home's row (Q-63);
