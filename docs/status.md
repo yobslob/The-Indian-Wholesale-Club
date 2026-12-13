@@ -41,7 +41,9 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 4. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
    `-47.json` not yet added; **Publish all**; check a few cheapest picks; pin the dish that leads Home's row (Q-63);
    **Add photos by name** with `credits.csv` once `pnpm photos:recipes` (Ollama running) has filled
-   `tools/recipe-photos/out`.
+   `tools/recipe-photos/out`. 2026-12-14: every recipe was picked again after the food stock run (1,573 lines; none
+   sold out; 87 maida lines to the local shop, no real maida in stock); **Pick again by relevance** after each stock
+   run keeps kits buyable. Deploy `20261214090000` (no "No Added Maida" or "0% Maida" for maida).
 5. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
    `pnpm weights prices`; answer Q-62.
 6. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC

@@ -255,10 +255,13 @@ begin
     ('test-maida-a', 'Zest Maida 1 kg', 'food', tests.id('region'), tests.id('cat_food'), 420, 'live'),
     ('test-maida-b', 'Quest Fine Maida Flour 500 g', 'food', tests.id('region'), tests.id('cat_food'), 380, 'live'),
     ('test-mathri', 'Best Maida Mathri, Crispy Tea-Time Snack Made With Pure Ghee And Ajwain', 'food',
-     tests.id('region'), tests.id('cat_food'), 120, 'live');
+     tests.id('region'), tests.id('cat_food'), 120, 'live'),
+    ('test-vermicelli', 'Testa Roasted Vermicelli, Made with Suji, No Added Maida', 'food', tests.id('region'),
+     tests.id('cat_food'), 90, 'live'),
+    ('test-atta', 'Testy Atta, 100 % Whole Wheat Flour, 0% Maida', 'food', tests.id('region'), tests.id('cat_food'), 80, 'live');
   insert into public.product_variants (product_id, sku, label, qty_listed, weight_g, weight_source)
   select p.id, 'TEST-' || p.slug, '1 pack', 5, 400, 'shop' from public.products p
-  where p.slug in ('test-chocos', 'test-maida-a', 'test-maida-b', 'test-mathri');
+  where p.slug in ('test-chocos', 'test-maida-a', 'test-maida-b', 'test-mathri', 'test-vermicelli', 'test-atta');
   insert into public.recipes (slug, name, kind, status) values ('test-naan', 'Test garlic naan', 'dinner', 'draft')
     returning id into v_id;
   perform tests.remember('r_naan', v_id);
@@ -275,6 +278,13 @@ select tests.assert(
 select tests.assert(
   not exists (select 1 from public.admin_recipe_matches('maida', 20) where product_name like 'Testos Chocos%'),
   'D-216: a name that says "no maida" never matches maida');
+select tests.assert(
+  not exists (select 1 from public.admin_recipe_matches('maida', 20)
+              where product_name like 'Testa Roasted%' or product_name like 'Testy Atta%'),
+  '20261214: nor "No Added Maida" or "0% Maida"');
+select tests.assert(
+  exists (select 1 from public.admin_recipe_matches('maida', 20) where product_name = 'Zest Maida 1 kg'),
+  'a maida with a "1" before its "kg" still matches');
 create temp table again_run on commit drop as select public.admin_recipes_pick_again(null, 50) as j;
 select tests.assert(
   (select p.slug from public.recipe_ingredients i join public.products p on p.id = i.product_id
