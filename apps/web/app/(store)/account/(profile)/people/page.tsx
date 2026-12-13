@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
-import { getMyPeople } from '@repo/db/store';
+import { getMyPeople, getSendHome } from '@repo/db/store';
 import { formatInr, formatUsd, upiOwnerWord } from '@repo/shared/domain';
 
 import { customerOrNull } from '@/features/account/session';
@@ -26,6 +27,8 @@ const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', y
 export default async function PeoplePage({ searchParams }: { searchParams: Search }): Promise<React.JSX.Element | null> {
   const me = await customerOrNull();
   if (!me) return null;
+  // D-222: with no saving in Settings the section is off, as the profile's menu already hides it (its data stays)
+  if ((await getSendHome(me.client).catch(() => null)) === null) notFound();
   const { edit, add } = await searchParams;
   const people = await getMyPeople(me.client);
   if (!people) return null;
