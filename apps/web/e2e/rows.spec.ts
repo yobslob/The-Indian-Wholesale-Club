@@ -85,7 +85,8 @@ test('filters and the endless scroll change only the cards, never the page (D-13
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/clothing');
   await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true));
-  const cards = page.locator('main article');
+  // the list's own cards: the finishing touches' drawer (D-144) adds 12 more once it is drawn
+  const cards = page.locator('[data-card-grid] > article');
   const panel = page.getByRole('complementary', { name: 'Filters' });
   await panel.getByRole('link', { name: /^Kurtas/ }).click();
   await expect(page).toHaveURL(/\/clothing\?category=kurtas$/);
