@@ -10,6 +10,17 @@ import { DEMO_PRODUCT, E2E_CUSTOMER, serviceClient, stripeTestKeysPresent } from
  */
 test.use({ reducedMotion: 'reduce' });
 
+// Checkout answers one address 20 times a minute (the bag's coupons are read through it too), and these tests alone come
+// near that: on a fast machine the coupons "didn't load" or the price step said "Too many requests" (2026-12-16). Each
+// test is its own caller; only our own checkout sees the address, so Stripe's frames are untouched.
+let caller = 0;
+test.beforeEach(async ({ page }) => {
+  const address = `10.77.${process.pid % 250}.${(caller += 1)}`;
+  await page.route('**/api/checkout**', (route) =>
+    route.continue({ headers: { ...route.request().headers(), 'x-forwarded-for': address } }),
+  );
+});
+
 const totalOf = async (bill: Locator): Promise<number> => {
   const words = await bill.locator('div', { hasText: /^(Bag total|Total)/ }).last().innerText();
   return Math.round(Number(/\$([\d,.]+)/.exec(words)![1]!.replace(',', '')) * 100);
