@@ -87,7 +87,7 @@ test('every piece starts ticked, the swap unticked; Add puts the ticked ones in 
   expect((await bagLines(page)).map((l) => l.quantity)).toEqual([1, 1, 1]);
 });
 
-test('a piece offers its other listings; the one chosen takes its place in the kit and the bag (D-221)', async ({ page }) => {
+test('a piece offers its other listings; the one chosen takes its place in the kit and the bag (D-229)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/recipes/pav-bhaji');
   await page.evaluate(() => localStorage.removeItem('iwc-cart'));

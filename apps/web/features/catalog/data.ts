@@ -96,7 +96,7 @@ export const getRecipesCached = () => cached(['store-recipes'], [recipesTag], ()
 
 /**
  * One recipe's page; null when it isn't live. The title and the page share one read (React's cache). Its own key since
- * D-221's choices: an entry cached without them would break the kit, and SHAPE would read every page again.
+ * D-229's choices: an entry cached without them would break the kit, and SHAPE would read every page again.
  */
 export const getRecipeCached = cache((slug: string) =>
   cached(['store-recipe', 'choices', slug], [recipeTag(slug)], () => getRecipe(storeClient(), slug)),

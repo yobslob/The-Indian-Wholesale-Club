@@ -1,5 +1,5 @@
 /**
- * Blinkit's recipes, whole (D-221): every recipe on blinkit.com/recipes with its photo's file name, words, times,
+ * Blinkit's recipes, whole (D-229): every recipe on blinkit.com/recipes with its photo's file name, words, times,
  * servings, steps and nutrition, and under each ingredient every product Blinkit offers for it with its pack weight,
  * price and other packs. Local files only (`out/`): nothing goes to the store, the database or R2.
  *

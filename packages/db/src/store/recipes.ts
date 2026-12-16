@@ -49,7 +49,7 @@ const localLineSchema = z.object({
   amount: z.string(),
 });
 
-/** D-221: another listing a line can take, in stock: what the bag's line needs. */
+/** D-229: another listing a line can take, in stock: what the bag's line needs. */
 const choiceSchema = z.object({
   variant_id: z.string().uuid(),
   product_id: z.string().uuid(),
@@ -84,7 +84,7 @@ const iwcLineSchema = z.object({
   image_path: z.string().nullable(),
   product_type: z.string().nullable(),
   option_count: z.number().int().nullable(),
-  /** D-221: the other relevant listings in stock, cheapest first (the line's own piece is IWC's pick). */
+  /** D-229: the other relevant listings in stock, cheapest first (the line's own piece is IWC's pick). */
   choices: z.array(choiceSchema).default([]),
 });
 

@@ -1,5 +1,5 @@
 /**
- * Blinkit's recipes reader (D-221, `tools/blinkit-recipes`): the list's cards and one recipe's page. The fixture is
+ * Blinkit's recipes reader (D-229, `tools/blinkit-recipes`): the list's cards and one recipe's page. The fixture is
  * made up in the shape Blinkit's layout API answered on 2026-12-14 (its words are not Blinkit's).
  */
 import assert from 'node:assert/strict';
@@ -87,7 +87,7 @@ const page = {
   },
 };
 
-describe('Blinkit recipes reader (D-221)', () => {
+describe('Blinkit recipes reader (D-229)', () => {
   it('reads the words, photo, times and steps', () => {
     const r = readBlinkitRecipe(53949, page)!;
     assert.equal(r.name, 'Flat Rice Bowl');

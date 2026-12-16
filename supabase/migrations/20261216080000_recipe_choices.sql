@@ -1,4 +1,4 @@
--- D-221 (founder 2026-12-14): "show all the listings of an item instead of picking one ourselves, so the user can
+-- D-229 (founder 2026-12-14): "show all the listings of an item instead of picking one ourselves, so the user can
 -- choose". A recipe page's IWC line now carries `choices`: the relevant in-stock listings for its match words (the same
 -- ranking as the pick, D-216's `_recipe_ranked`), cheapest first, at most 9 besides the line's own piece (10 to choose
 -- from, as Blinkit shows), each with only what the bag's line needs. The line's own piece (IWC's pick) stays its
@@ -6,7 +6,7 @@
 -- Cost: no new table or index. The page's cached read grows by about 3 KB an ingredient. Measured on 12,000 food
 -- listings: store_recipe 0.11 s for a recipe of four ingredients, once when its page is rebuilt.
 
--- The ranking, its rules and results unchanged (20261204090000). `best` was worked out again for every match (1.6 s for
+-- The ranking, its rules and results unchanged (20261214090000_recipe_without_words). `best` was worked out again for every match (1.6 s for
 -- four ingredients): each step is now done once, and the plain word match runs before the "no maida" pattern.
 create or replace function public._recipe_ranked(p_words text[])
 returns table (words text, variant_id uuid, product_id uuid, price_cents integer, name text, relevant boolean)
@@ -14,8 +14,9 @@ language sql stable security definer set search_path = public, pg_temp as $$
   with wanted as materialized (
     select d.words, cardinality(regexp_split_to_array(d.words, ' ')) as n,
            array(select '% ' || w || '%' from regexp_split_to_table(d.words, ' ') w) as pats,
-           -- "for" and "with" only for a one-word line: "masala for biryani" is a biryani masala
-           ' (no|non|zero|without|less' || case when d.words !~ ' ' then '|for|with' else '' end || ') ('
+           -- "for" and "with" only for a one-word line: "masala for biryani" is a biryani masala; also "no added maida"
+           -- and "0% maida" (20261214090000: the name's "%" is a space by now)
+           ' (no|non|zero|0|without|less' || case when d.words !~ ' ' then '|for|with' else '' end || ')( added)? ('
              || replace(d.words, ' ', '|') || ')( |$)| (' || replace(d.words, ' ', '|') || ') ?(free|less)( |$)' as nots
     from (select distinct btrim(regexp_replace(lower(x), '[^a-z0-9]+', ' ', 'g')) as words
           from unnest(p_words) x) d

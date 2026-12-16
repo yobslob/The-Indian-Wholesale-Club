@@ -7,7 +7,7 @@ import { mediaUrl } from '@/lib/site';
 import type { RecipeChoice } from '@repo/db/store';
 
 /**
- * D-221 (founder: "show all the listings of an item instead of picking one ourselves, so the user can choose"): one
+ * D-229 (founder: "show all the listings of an item instead of picking one ourselves, so the user can choose"): one
  * ingredient's listings as a sideways row of small cards, IWC's pick first and the rest cheapest first; the one in the
  * kit is ringed. Tapping a card puts it in the kit in place of the other (the kit's total follows). Phones scroll the
  * row with a thumb; nothing else on the page moves.

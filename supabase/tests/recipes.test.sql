@@ -321,7 +321,7 @@ select tests.assert(
    where recipe_id = tests.id('r_naan') and label in ('Zzz never sold', 'Yogurt')),
   'D-227: a line the store still lacks, and one never sold here, stay local');
 select tests.assert((select (j ->> 'local')::int = 0 from back_run), 'D-227: `local` counts only the lines that left the kit');
--- D-221: the page offers every relevant listing of a line besides its own piece, cheapest first
+-- D-229: the page offers every relevant listing of a line besides its own piece, cheapest first
 update public.recipes set status = 'live', content_status = 'approved' where id = tests.id('r_naan');
 set local role anon;
 select tests.assert(
@@ -330,7 +330,7 @@ select tests.assert(
    from jsonb_array_elements(public.store_recipe('test-naan') -> 'lines') l,
         jsonb_array_elements(l -> 'choices') c
    where l ->> 'label' = 'Maida'),
-  'D-221: a line''s choices are the other relevant pieces (no "No-Maida" flakes, no long-named snack)');
+  'D-229: a line''s choices are the other relevant pieces (no "No-Maida" flakes, no long-named snack)');
 select tests.assert(
   not exists (select 1 from tests.json_keys(public.store_recipe('test-naan')) k where k = any (tests.forbidden_keys())),
   'INV-1: no operations fields in a recipe''s choices');

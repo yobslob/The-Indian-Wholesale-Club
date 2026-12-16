@@ -28,7 +28,7 @@ const useHydrated = (): boolean =>
 
 type Piece = RecipeIwcLine & { variantId: string | null; priceCents: number | null; line: number };
 
-/** D-221: a line's listings to choose from: its own piece (IWC's pick) when in stock, then its choices. */
+/** D-229: a line's listings to choose from: its own piece (IWC's pick) when in stock, then its choices. */
 const optionsOf = (l: RecipeIwcLine): RecipeChoice[] => [
   ...(l.available && l.variant_id && l.product_id && l.product_name && l.product_slug && l.price_cents !== null
     ? [{ ...l, variant_id: l.variant_id, product_id: l.product_id, product_name: l.product_name, product_slug: l.product_slug, price_cents: l.price_cents }]
@@ -59,7 +59,7 @@ export function KitCard({
 }): React.JSX.Element {
   const hydrated = useHydrated();
   const money = useMoney();
-  // D-221: the listing each line uses, by line; IWC's pick until the customer chooses another
+  // D-229: the listing each line uses, by line; IWC's pick until the customer chooses another
   const [chosen, setChosen] = useState<(string | null)[]>(() => lines.map(firstChoice));
   const [open, setOpen] = useState<number | null>(null);
   // D-208: each piece at its price in the visitor's country (the US: as the page has it), so the total and Add follow

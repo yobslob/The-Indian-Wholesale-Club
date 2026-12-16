@@ -3,7 +3,7 @@ import { parseComboParts, parseWeight } from '../../weight';
 import { collect, httpsImage, isObj, num, rupees, str, type Obj } from './util';
 
 /**
- * Blinkit's recipes (D-221, `tools/blinkit-recipes`): its list (`POST /v1/usecases`, kind dish) and one recipe's page
+ * Blinkit's recipes (D-229, `tools/blinkit-recipes`): its list (`POST /v1/usecases`, kind dish) and one recipe's page
  * (`POST /v1/layout/usecase/<id>`, a list of snippets). A recipe's page names each ingredient with its amount ("200 g of
  * Poha") and, under it, every product Blinkit offers for it, each with its pack ("500 g") and its other packs. The
  * readers walk untrusted JSON: anything missing is null, never a guess. Read for the admin only: none of it is a

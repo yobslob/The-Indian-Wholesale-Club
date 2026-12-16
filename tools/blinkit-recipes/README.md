@@ -1,4 +1,4 @@
-# Blinkit's recipes (D-221)
+# Blinkit's recipes (D-229)
 
 Reads every recipe on [blinkit.com/recipes](https://blinkit.com/recipes) (1,084 on 2026-12-14) into local files:
 each recipe's name, its photo's file name and address, words, prep and cook time, servings, steps, nutrition and tags
@@ -7,7 +7,7 @@ it**, in Blinkit's order, with its pack ("500 g") in grams, price, MRP, stock, i
 
 Nothing here writes to the store, the database or R2, and none of it is a customer surface (non-negotiable 1): the
 files are the founder's working input. Blinkit's photos are not downloaded: their file names and addresses are kept
-for reference only (D-221: the store's recipe photos still come from `tools/recipe-photos`, D-214).
+for reference only (D-229: the store's recipe photos still come from `tools/recipe-photos`, D-214).
 
 ## How it reads
 - Chrome in a real window, off-screen (never headless: Blinkit's Cloudflare refuses it, D-151), with its own profile in
