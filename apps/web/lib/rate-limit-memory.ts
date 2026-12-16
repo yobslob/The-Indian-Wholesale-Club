@@ -13,8 +13,11 @@ export const RULES = {
   webhook: { limit: 120, windowMs: 60_000 },
   /** See all's filters and Show more (/api/browse, D-136): a person clicks a few a minute; this server only. */
   browse: { limit: 120, windowMs: 60_000 },
-  /** The bag's Send home card (/api/send-home, D-205): one read per tab every five minutes; its own count, so the
-   * country fetch every page makes (also 'browse') never hides the card; this server only. */
+  /** Where a visitor is and the countries list (/api/country, D-208): two per new tab, whatever they came for. Its own
+   * count, so many visitors behind one connection never use up each other's filters; this server only. */
+  country: { limit: 240, windowMs: 60_000 },
+  /** The bag's Send home card (/api/send-home, D-205): one read per tab every five minutes; its own count, so
+   * browsing never hides the card; this server only. */
   sendHome: { limit: 60, windowMs: 60_000 },
   /** A card's + reading its options (/api/card-options, D-145): one per piece pressed; this server only. */
   cardOptions: { limit: 240, windowMs: 60_000 },
