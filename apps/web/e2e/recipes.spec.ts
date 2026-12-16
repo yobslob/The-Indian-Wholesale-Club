@@ -87,6 +87,23 @@ test('every piece starts ticked, the swap unticked; Add puts the ticked ones in 
   expect((await bagLines(page)).map((l) => l.quantity)).toEqual([1, 1, 1]);
 });
 
+test('a piece offers its other listings; the one chosen takes its place in the kit and the bag (D-221)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/recipes/pav-bhaji');
+  await page.evaluate(() => localStorage.removeItem('iwc-cart'));
+  await page.reload();
+  const kit = page.locator('#kit');
+  await kit.getByRole('button', { name: '2 to choose from' }).click();
+  const choices = kit.getByRole('list', { name: 'Choose your pav bhaji masala' });
+  await expect(choices.getByRole('button', { pressed: true })).toContainText('$3.49');
+  await choices.getByRole('button', { name: /200 g/ }).click();
+  await expect(choices.getByRole('button', { pressed: true })).toContainText('$5.99');
+  await expect(kit.getByTestId('kit-total')).toContainText('$11.47'); // $5.99 + $2.99 + $2.49
+  await kit.getByRole('button', { name: 'Add 3 pieces to bag' }).click();
+  await expect(choices.getByRole('button', { pressed: true })).toContainText('in your bag');
+  expect((await bagLines(page)).length).toBe(3);
+});
+
 test('a sold-out piece is skipped and shows as not available', async ({ page }) => {
   await page.goto('/recipes/rajma-chawal');
   const kit = page.locator('#kit');

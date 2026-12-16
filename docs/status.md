@@ -54,6 +54,9 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
 10. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
 
+11. **Every listing to choose from on a recipe (D-221, branch `feat/recipe-choices` on top of `feat/metrics-maps-logo`, not pushed or live):** once both are merged, the Deploy workflow (migration
+   `20261214090000`). Blinkit's recipes are read into `tools/blinkit-recipes/out/`; its products are imported only for ingredients with few or no options (D-227); answer Q-76 for the dishes.
+
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;
   "Other packs" opens the product page; recipes in the app (`docs/archive/plan-recipes.md` §9).

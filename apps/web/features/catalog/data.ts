@@ -94,9 +94,12 @@ export const getHomeCached = () => cached(['store-home-v4'], [homeTag], () => ge
 /** D-203: the shelf, refreshed when a recipe is published, changed or its kit's pieces change (features/admin/refresh-recipes.ts). */
 export const getRecipesCached = () => cached(['store-recipes'], [recipesTag], () => getRecipes(storeClient()));
 
-/** One recipe's page; null when it isn't live. The title and the page share one read (React's cache). */
+/**
+ * One recipe's page; null when it isn't live. The title and the page share one read (React's cache). Its own key since
+ * D-221's choices: an entry cached without them would break the kit, and SHAPE would read every page again.
+ */
 export const getRecipeCached = cache((slug: string) =>
-  cached(['store-recipe', slug], [recipeTag(slug)], () => getRecipe(storeClient(), slug)),
+  cached(['store-recipe', 'choices', slug], [recipeTag(slug)], () => getRecipe(storeClient(), slug)),
 );
 
 /** D-157: a state's page head (no card lists), refreshed like the region page with the state. */
