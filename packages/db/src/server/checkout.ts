@@ -196,6 +196,19 @@ export async function findOrderByPaymentIntent(service: IwcClient, paymentIntent
   );
 }
 
+/** D-223: what Google Analytics is told of a paid order: its pieces and sums, nothing of who bought it. */
+export async function getOrderForMetrics(service: IwcClient, orderNumber: string) {
+  return unwrap(
+    await service
+      .from('orders')
+      .select(
+        'shipping_cents, tax_cents, items:order_items(product_id, variant_id, product_name, variant_label, region_name, unit_price_cents, quantity)',
+      )
+      .eq('order_number', orderNumber)
+      .maybeSingle(),
+  );
+}
+
 // ---------------------------------------------------------------- email outbox
 
 export type EmailKind = 'order_confirmation';

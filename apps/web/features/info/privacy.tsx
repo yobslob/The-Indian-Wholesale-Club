@@ -1,6 +1,6 @@
 import { infoBlocks } from '@repo/shared/info';
 
-import { supportEmail } from '@/lib/env';
+import { metrics, supportEmail } from '@/lib/env';
 
 import { InfoBlocks } from './info-blocks';
 
@@ -9,5 +9,6 @@ import { InfoBlocks } from './info-blocks';
  * address from NEXT_PUBLIC_CONTACT_EMAIL (D-215).
  */
 export function PrivacyText(): React.JSX.Element {
-  return <InfoBlocks blocks={infoBlocks('privacy', { email: supportEmail() })} />;
+  const { google, vercel } = metrics();
+  return <InfoBlocks blocks={infoBlocks('privacy', { email: supportEmail(), metrics: { google: google !== null, vercel } })} />;
 }

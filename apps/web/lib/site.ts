@@ -1,6 +1,6 @@
 import { mediaPath } from '@repo/shared/domain';
 
-/** Brand (D-009). The logo is not designed yet (storefront.md). */
+/** Brand (D-009). The logo: features/shell/logo.tsx (D-226). */
 export const SITE_NAME = 'The Indian Wholesale Club';
 export const SITE_SHORT_NAME = 'IWC';
 

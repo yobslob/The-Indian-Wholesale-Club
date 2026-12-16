@@ -4,7 +4,9 @@ import { PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, PRODUCT_TYPES, type ProductType 
 
 import { BrowseByType } from '@/features/catalog/browse-by-type';
 import { ANY_STATE, browseHref, parseBrowseQuery, TRADITIONAL_WEAR } from '@/features/catalog/browse-query';
+import { getHomeCached } from '@/features/catalog/data';
 import { TYPE_EMPTY } from '@/features/catalog/type-toggle';
+import { listWords } from '@/lib/seo-categories';
 
 import type { Metadata } from 'next';
 
@@ -44,8 +46,16 @@ const titleOf = (productType: ProductType, state: string | undefined): string =>
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { productType, query } = await read(params);
-  // the address customers use, never this route's
-  return { title: titleOf(productType, query.state), alternates: { canonical: browseHref(productType, query) } };
+  // D-223, D-224: every list has its own title and line for search results: "Sarees from Kerala", "Clothing for women"
+  const every = query.state === ANY_STATE;
+  const state = query.state && !every ? (await getHomeCached()).regions.find((r) => r.slug === query.state)?.name : undefined;
+  const words = listWords(productType, { category: query.category, who: query.who, from: every ? 'every state of India' : state });
+  return {
+    title: words.title,
+    description: words.description,
+    // the address customers use, never this route's
+    alternates: { canonical: browseHref(productType, query) },
+  };
 }
 
 export default async function SeeAllPage({ params }: { params: Params }): Promise<React.JSX.Element> {

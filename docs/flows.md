@@ -144,7 +144,7 @@ shipment or cancel only it, for its pieces, its Shipping share and their tax.
   mind**, for unworn and unaltered clothing, keeps `return_tierN_pct` by days since delivery (three windows; after the
   last, no returns). Food is final sale. The refund is fixed when the customer asks (`POST /api/orders/return`,
   `request_return()`); they get an email, and an admin books a courier to collect it from their door, the way it was
-  delivered, with handover photos (D-076).
+  delivered, with handover photos (D-076), in every country (D-225).
 - Admin Returns page: **Received** (the piece is at the US warehouse; it becomes a clearance draft), then **Refund**
   (Stripe first, `admin_return_refunded()` with the fixed amount), or **Reject** with an internal note (the customer is
   told it was not accepted and to reply).

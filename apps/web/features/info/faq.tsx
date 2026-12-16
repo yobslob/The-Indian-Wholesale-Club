@@ -1,6 +1,6 @@
 import { infoBlocks } from '@repo/shared/info';
 
-import { getStorePolicyCached } from '@/features/catalog/data';
+import { getCountriesCached, getStorePolicyCached } from '@/features/catalog/data';
 import { supportEmail } from '@/lib/env';
 
 import { InfoBlocks } from './info-blocks';
@@ -10,6 +10,6 @@ import { InfoBlocks } from './info-blocks';
  * store_policy(), the same settings the rules apply (D-008).
  */
 export async function FaqText(): Promise<React.JSX.Element> {
-  const policy = await getStorePolicyCached();
-  return <InfoBlocks blocks={infoBlocks('faq', { policy, email: supportEmail() })} />;
+  const [policy, countries] = await Promise.all([getStorePolicyCached(), getCountriesCached()]);
+  return <InfoBlocks blocks={infoBlocks('faq', { policy, countries: countries.length, email: supportEmail() })} />;
 }

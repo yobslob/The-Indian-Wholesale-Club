@@ -6,7 +6,7 @@ import { isInfoPath } from '@/lib/site';
 import { HeaderIcon } from './header-icons';
 import { HeaderLights } from './header-lights';
 import { IntentLink } from './intent-link';
-import { LogoText } from './logo';
+import { Logo } from './logo';
 import { MenuMarket } from './market';
 import { NavLink } from './nav-link';
 import { PhoneSearch } from './phone-search';
@@ -41,8 +41,8 @@ export function SiteHeader(): React.JSX.Element {
         Skip to content
       </a>
       <div className="site-bar font-ui">
-        <IntentLink href="/" aria-label="Indian Wholesale Club, home" className="site-logo font-logo mr-auto text-[16px] font-normal leading-none tracking-normal md:text-[22px]">
-          <LogoText />
+        <IntentLink href="/" aria-label="Indian Wholesale Club, home" className="site-logo font-logo mr-auto">
+          <Logo />
         </IntentLink>
         <nav aria-label="Main" className="site-links">
           <SearchPill />

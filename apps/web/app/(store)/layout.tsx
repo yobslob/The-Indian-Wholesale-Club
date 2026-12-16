@@ -4,6 +4,7 @@ import { CountryBag } from '@/features/cart/country-bag';
 import { FreeDeliveryBar } from '@/features/cart/free-delivery-bar';
 import { getStorePolicyCached, isDemoStoreCached } from '@/features/catalog/data';
 import { deliveryDaysLabel } from '@/features/catalog/delivery-days';
+import { Analytics } from '@/features/shell/analytics';
 import { DaysProvider, type ShellDays } from '@/features/shell/days';
 import { DemoBanner } from '@/features/shell/demo-banner';
 import { FirstOrderAd } from '@/features/shell/first-order-ad';
@@ -13,6 +14,7 @@ import { Motion } from '@/features/shell/motion';
 import { SiteFooter } from '@/features/shell/site-footer';
 import { SiteHeader } from '@/features/shell/site-header';
 import { TopHeight } from '@/features/shell/top-height';
+import { metrics } from '@/lib/env';
 
 /**
  * Storefront shell: server-rendered, no session reads (pages stay static, PR-1).
@@ -68,6 +70,7 @@ export default async function StoreLayout({
       <Motion />
       <TopHeight />
       <IndiaSymbol />
+      <Analytics {...metrics()} />
     </>
   );
 }

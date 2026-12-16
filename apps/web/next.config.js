@@ -96,6 +96,20 @@ function shortAddresses() {
   ];
 }
 
+/**
+ * D-223: short addresses for the social profiles and posts, each landing with its platform written in the link, so a tap
+ * from a bio is counted as that platform and never as "direct": /ig is Home, /ig/food the Food page. No page cache and
+ * no function. The same list as SHORT_LINKS (lib/platform.ts; tests/analytics.test.ts holds them together).
+ */
+function platformAddresses() {
+  const platforms = { ig: 'instagram', tt: 'tiktok', fb: 'facebook', x: 'x', yt: 'youtube', wa: 'whatsapp', pin: 'pinterest' };
+  return Object.entries(platforms).map(([short, name]) => ({
+    source: `/${short}/:path*`,
+    destination: `/:path*?utm_source=${name}&utm_medium=social`,
+    permanent: false,
+  }));
+}
+
 // React Fast Refresh needs eval in development only.
 const devEval = process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'";
 
@@ -136,18 +150,35 @@ const STRIPE = {
   img: 'https://*.link.com',
 };
 
+/**
+ * D-228: Google Analytics, on only where its measurement ID is set (production). What Google's CSP guide lists for GA4
+ * without its ads features. A wrong ID would record nothing without a word, so the build stops instead.
+ */
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
+if (gaId && !/^G-[A-Z0-9]+$/.test(gaId)) {
+  throw new Error('NEXT_PUBLIC_GA_ID must be the GA4 measurement ID, like G-XXXXXXXXXX (not a GTM- container or the stream ID)');
+}
+const NO_ANALYTICS = { script: '', img: '', connect: '' };
+const ANALYTICS = gaId
+  ? {
+      script: ' https://*.googletagmanager.com',
+      img: ' https://*.google-analytics.com https://*.googletagmanager.com',
+      connect: ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com',
+    }
+  : NO_ANALYTICS;
+
 const supabaseWs = supabaseOrigin.replace(/^http/, 'ws');
 
 /** The Content-Security-Policy of every page but the importer; `connectExtra`: what else it may connect to. */
-const siteCsp = (connectExtra) =>
+const siteCsp = (connectExtra, analytics) =>
   [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${devEval} ${STRIPE.script}`,
+    `script-src 'self' 'unsafe-inline'${devEval} ${STRIPE.script}${analytics.script}`,
     `frame-src 'self' ${STRIPE.frame}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
-    `img-src 'self' data: blob: ${supabaseOrigin} ${STRIPE.img}`,
-    `connect-src 'self' ${supabaseOrigin}${connectExtra} ${STRIPE.connect}`,
+    `img-src 'self' data: blob: ${supabaseOrigin} ${STRIPE.img}${analytics.img}`,
+    `connect-src 'self' ${supabaseOrigin}${connectExtra} ${STRIPE.connect}${analytics.connect}`,
     ...LOCKED_DOWN,
     ...REPORTING,
   ].join('; ');
@@ -182,7 +213,7 @@ const nextConfig = {
   },
   // D-110: Spices became Food; old links keep working.
   async redirects() {
-    return [{ source: '/spices', destination: '/food', permanent: true }, ...oldAddresses(), ...shortAddresses()];
+    return [{ source: '/spices', destination: '/food', permanent: true }, ...oldAddresses(), ...shortAddresses(), ...platformAddresses()];
   },
   async headers() {
     return [
@@ -199,12 +230,12 @@ const nextConfig = {
         // Every page but the importer, whose preview shows the source site's photos before they are copied (D-110).
         // No websocket here: store pages open no live connection (§10 Y-3).
         source: '/((?!admin/import).*)',
-        headers: [{ key: 'Content-Security-Policy', value: siteCsp('') }, REPORTING_ENDPOINTS, ...SECURITY_HEADERS],
+        headers: [{ key: 'Content-Security-Policy', value: siteCsp('', ANALYTICS) }, REPORTING_ENDPOINTS, ...SECURITY_HEADERS],
       },
       {
         // Later rules win. Only the admin's live Today (features/admin/live-feed.tsx) may open the Supabase socket.
         source: '/admin/:path*',
-        headers: [{ key: 'Content-Security-Policy', value: siteCsp(` ${supabaseWs}`) }],
+        headers: [{ key: 'Content-Security-Policy', value: siteCsp(` ${supabaseWs}`, NO_ANALYTICS) }],
       },
       {
         source: '/admin/import',

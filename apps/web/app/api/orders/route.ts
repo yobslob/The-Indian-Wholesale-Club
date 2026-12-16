@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { finalizeOrder } from '@/features/checkout/finalize';
+import { tellPurchase } from '@/features/checkout/tell-purchase';
 import { errorMessage, logger } from '@/lib/logger';
 import { limitRequest } from '@/lib/rate-limit';
 import { isStripeConfigured } from '@/lib/stripe';
@@ -28,7 +29,11 @@ export async function POST(
 
   try {
     const result = await finalizeOrder(serviceClient(), parsed.data.paymentIntentId, 'browser');
-    if (result.ok) return NextResponse.json({ orderNumber: result.orderNumber });
+    if (result.ok) {
+      // D-223: after the answer, so counting an order never delays the customer
+      after(() => tellPurchase(request.headers, result.orderNumber));
+      return NextResponse.json({ orderNumber: result.orderNumber });
+    }
     switch (result.reason) {
       case 'payment_not_complete':
         return NextResponse.json(

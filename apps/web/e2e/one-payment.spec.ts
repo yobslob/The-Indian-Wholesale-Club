@@ -34,6 +34,10 @@ test('editing the delivery and coming back three times: one PaymentIntent (A-5)'
   const starts = watchCheckoutStarts(page);
   await reachPayment(page);
   for (let i = 0; i < 3; i += 1) {
+    // Scrolled there first, then pressed, as a person does. Pressed within about 30 ms of a scroll, Chrome still has
+    // Stripe's frame where it was and gives it the press: 14 of 100 were lost, 0 of 150 with the pause (2026-12-16).
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(250);
     await page.getByRole('button', { name: 'Edit delivery' }).click();
     await continueToPayment(page).click();
     await expect(payButton(page)).toBeVisible({ timeout: 30_000 });

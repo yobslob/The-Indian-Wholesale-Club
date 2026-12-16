@@ -3,7 +3,7 @@ import { siteUrl } from '@/lib/env';
 import { errorMessage, logger } from '@/lib/logger';
 import { storeClient } from '@/lib/supabase/store';
 
-import { listingPart, productPart, SITEMAP_HEADERS, STATIC_PATHS, urlsetXml, type SitemapEntry } from '../sitemap-data';
+import { CATEGORY_PATHS, GUIDE_ENTRIES, listingPart, productPart, SITEMAP_HEADERS, statePaths, STATIC_PATHS, urlsetXml, WHO_PATHS, type SitemapEntry } from '../sitemap-data';
 
 // Built per request, never at build time or into the page cache; the CDN keeps it a day (sitemap-data.ts).
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ par
       const [{ regions }, recipes] = await Promise.all([getHomeCached(), getRecipesCached()]);
       entries = [
         ...STATIC_PATHS.map((p) => ({ loc: `${base}${p}` })),
-        ...regions.map((r) => ({ loc: `${base}/states/${r.slug}` })),
+        ...[...CATEGORY_PATHS, ...WHO_PATHS].map((p) => ({ loc: `${base}${p}` })),
+        ...GUIDE_ENTRIES.map((g) => ({ ...g, loc: `${base}${g.path}` })),
+        ...regions.flatMap((r) => statePaths(r.slug, r.is_live).map((p) => ({ loc: `${base}${p}` }))),
         // D-203: the shelf and each live recipe, once there is one
         ...(recipes.length ? [{ loc: `${base}/recipes` }, ...recipes.map((r) => ({ loc: `${base}/recipes/${r.slug}` }))] : []),
       ];

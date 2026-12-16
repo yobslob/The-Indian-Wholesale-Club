@@ -53,12 +53,13 @@ export function BrowseView({
   initialQuery: BrowseQuery;
   initial: BrowsePage;
 }): React.JSX.Element {
-  const { query, meta, products, loading, stuck, apply, showMore } = useBrowse(
+  const { query, meta, products, loading, stuck, failed, apply, showMore, retry } = useBrowse(
     productType,
     initialQuery,
     initial,
   );
   const results = useRef<HTMLDivElement>(null);
+  const count = failed ? 'Not loaded' : counted(meta);
 
   // D-157: on a state's own page the state is the page's: no State filter, chip or name in the heading
   const inState = Boolean(query.inState);
@@ -125,7 +126,7 @@ export function BrowseView({
       {faiths ? <FaithTiles query={query} meta={meta} onChange={change} /> : null}
       <PhoneFilter
         chosen={`${whoName ? `${whoName} · ` : ''}${inState ? '' : `${stateName ?? 'All states'} · `}${subName ?? categoryName ?? 'Everything'}${price ? ` · ${price}` : ''}`}
-        count={counted(meta)}
+        count={count}
         onClear={chosen ? () => change(clearAll) : null}
       >
         {panel}
@@ -143,7 +144,7 @@ export function BrowseView({
         <div ref={results} className="min-w-0 scroll-mt-24">
           <div className="mb-[clamp(18px,2vw,28px)] flex flex-wrap items-center gap-x-4 gap-y-3">
             <p className="font-ui text-ink-muted m-0 hidden text-sm lg:block" aria-live="polite">
-              {loading === 'replace' ? 'Finding pieces…' : counted(meta)}
+              {loading === 'replace' ? 'Finding pieces…' : count}
             </p>
             {chosen ? (
               <div className={`${styles.chips} order-last w-full md:order-none md:w-auto`}>
@@ -180,7 +181,13 @@ export function BrowseView({
               </select>
             </label>
           </div>
-          {products.length === 0 && meta.drawer.length === 0 && !loading ? (
+          {failed ? (
+            // the filter's own cards never came: the last filter's would be wrong here
+            <div role="alert">
+              <p className="text-ink-muted m-0 text-center">These pieces did not load.</p>
+              <MoreOnScroll onNear={retry} busy={false} stuck count={0} />
+            </div>
+          ) : products.length === 0 && meta.drawer.length === 0 && !loading ? (
             <p className="text-ink-muted">
               Nothing matches all of these.{' '}
               {chosen ? (
@@ -223,7 +230,7 @@ export function BrowseView({
               })}
             </div>
           )}
-          {products.length < meta.total && loading !== 'replace' ? (
+          {products.length < meta.total && loading !== 'replace' && !failed ? (
             // 2026-10-30: the endless scroll; the next cards come as the last row comes into view
             <MoreOnScroll
               onNear={showMore}

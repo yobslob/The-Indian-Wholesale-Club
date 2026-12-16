@@ -34,33 +34,35 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 1. **D-220 is live (2026-12-12):** the Deploy workflow applied `20261210090000`; `pnpm home:markups` set 2,319 markups
    and archived the sheet's 33 unclear pieces (4,161 prices equal the sheet's final price, 3 a cent under; 4 rows renamed
    on the site keep today's price). Prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
-2. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
+2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, built 2026-12-16 on
+   branch `feat/metrics-maps-logo`, in its pull request, not live: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9.
+3. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
-3. **D-213, food truth:** `pnpm sourcing verify --type food` (stock only) is running since 2026-12-12 (about 18 hours
+4. **D-213, food truth:** `pnpm sourcing verify --type food` (stock only) is running since 2026-12-12 (about 18 hours
    a pass; resumes after a stop). Not `--fix-weights` while the food sheet's weights should stay (D-221): it would
    replace a shop-or-estimated weight that differs on the page. **D-221:** `20261212090000` is deployed (food goes
    live only with a weight its page shows); the Deploy workflow for `20261214090100` (every option of a listing with
    several; the product page shows the picked option's); food verify done 2026-12-14
    (`tools/sourcing-runner/out/verify-food-combined-2026-12-14.csv`); 2,105 food listings archived for showing none can come back
    once a weight is read for them (`_local/claude-outputs/food-no-weight-shown-2026-12-12.csv`).
-4. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
+5. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
    `-47.json` not yet added; **Publish all**; check a few cheapest picks; pin the dish that leads Home's row (Q-63);
    **Add photos by name** with `credits.csv` once `pnpm photos:recipes` (Ollama running) has filled
    `tools/recipe-photos/out`. 2026-12-14: every recipe was picked again after the food stock run (1,573 lines; none
    sold out; 87 maida lines to the local shop, no real maida in stock); **Pick again by relevance** after each stock
    run keeps kits buyable. Deploy `20261214090000` (no "No Added Maida" or "0% Maida" for maida).
-5. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
+6. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
    `pnpm weights prices`; answer Q-62.
-6. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
+7. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
    (`tools/sourcing-runner/README.md`).
-7. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
+8. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
    `tools/photo-redo/README.md`), the description redo (D-178), Savana then NEWME (D-171, Q-51 first), fast-shop sources
    (D-162, `pnpm quick:sources`), Admin's backlog (Weights to check, Drafts, Categories to check, For: not set yet), Names
    to tidy (plan Y-11), and a new Android build (EAS builds are back from 2026-12-01) carrying D-191's bill and Popular.
-8. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
+9. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
    when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
-9. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
+10. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
 
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;
@@ -102,4 +104,5 @@ rebuilding, slow See all reads, the public repository, `/recipes`' weight, photo
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
+| 2026-12-16 | branch `feat/metrics-maps-logo` (D-223 – D-226, D-228), run in the working folder with the uncommitted recipe work beside it | Claude Code, the founder's Windows machine | `node scripts/check.mjs docs typecheck lint test db build http e2e`: all OK; db 52.1 s (a fresh **local** database), build 73.6 s, http (first-load JS 137 – 150 KB), e2e 127 passed, 1 skipped in 10.6 min. `bundle` (the app) not run; no real card payment with the metrics on. |
 | 2026-12-13 | `feat/coupons-back` (D-222), before its commit | Claude Code, the founder's Windows machine (Docker down) | `node scripts/check.mjs docs typecheck lint test`: docs OK 1.3 s, typecheck OK 46.3 s, lint OK 46.3 s, test OK 10.9 s. SQL tests on a scratch PostgreSQL 17 with the stub (not Supabase's 15): 78 of 81 passed, then the 3 rerun; `send_home`, `save_five` and `coupons_coins` pass, `customer_messages` and `rupee_rate_markups` need `vault` and `cron`, which the stub lacks; the migration's gift-to-Coins block checked on a real gift (scratch file). Not run: db, build, http, e2e (`coupons.spec.ts`, `first-order-ad.spec.ts`, `send-home.spec.ts` updated, unrun), no browser look. |

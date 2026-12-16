@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { productPath } from '@repo/shared/domain';
 
 import { LinePhoto } from '@/features/cart/bag-lines';
+import { track } from '@/features/shell/track';
 
 import { submitReviewAction, type ReviewPiece } from './actions';
 import { MAX_REVIEW_PHOTOS } from './limits';
@@ -95,7 +96,10 @@ export function ReviewForm({
           void submitReviewAction(piece.id, form).then((result) => {
             setBusy(false);
             if ('error' in result) setError(result.error);
-            else setSent({ note: result.note });
+            else {
+              setSent({ note: result.note });
+              track('review_sent', { rating: String(rating) });
+            }
           });
         }}
       >

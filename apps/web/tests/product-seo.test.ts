@@ -65,17 +65,26 @@ describe('product metadata and JSON-LD (E-2a, E-2b)', () => {
     assert.ok(og.includes('$16.30'));
   });
 
-  it('prices offers from integer cents with availability, and an aggregate when options differ', () => {
+  it('prices offers from integer cents with availability, and the lowest in stock when options differ (D-223)', () => {
     assert.equal(centsToDecimal(1630), '16.30');
     assert.equal(centsToDecimal(5), '0.05');
     const one = JSON.parse(productJsonLdText(page(), BASE));
     const offer = one['@graph'][0].offers;
     assert.deepEqual([offer['@type'], offer.price, offer.priceCurrency, offer.availability], ['Offer', '16.30', 'USD', 'https://schema.org/InStock']);
     const two = JSON.parse(
-      productJsonLdText(page({}, [variant('a1b2c3d4-0000-4000-8000-000000000001', 1630, 0), variant('a1b2c3d4-0000-4000-8000-000000000002', 2100, 0)]), BASE),
+      productJsonLdText(page({}, [variant('a1b2c3d4-0000-4000-8000-000000000001', 1630, 0), variant('a1b2c3d4-0000-4000-8000-000000000002', 2100, 4)]), BASE),
     );
-    const agg = two['@graph'][0].offers;
-    assert.deepEqual([agg['@type'], agg.lowPrice, agg.highPrice, agg.availability], ['AggregateOffer', '16.30', '21.00', 'https://schema.org/OutOfStock']);
+    const from = two['@graph'][0].offers;
+    assert.deepEqual([from['@type'], from.price, from.availability], ['Offer', '21.00', 'https://schema.org/InStock']);
+  });
+
+  it('gives a rating only from real approved reviews (D-223)', () => {
+    const item = { id: P, rating: 5, body: 'Like home.', display_name: 'Asha', is_verified_buyer: true, created_at: '2026-12-01T10:00:00Z', is_demo: false, photos: [] };
+    const rated = (is_demo: boolean) =>
+      JSON.parse(productJsonLdText({ ...page(), reviews: { count: 1, average: 5, histogram: {}, items: [{ ...item, is_demo }] } } as ProductPage, BASE))['@graph'][0];
+    assert.deepEqual(rated(false).aggregateRating, { '@type': 'AggregateRating', ratingValue: 5, reviewCount: 1 });
+    assert.equal(rated(true).aggregateRating, undefined);
+    assert.equal(JSON.parse(productJsonLdText(page(), BASE))['@graph'][0].aggregateRating, undefined);
   });
 
   it('says the origin only as the page does, and an all-India piece has no state in its breadcrumb', () => {

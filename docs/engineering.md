@@ -79,6 +79,8 @@ Baseline numbers come from the founder's first `node scripts/check.mjs` run and 
   The India map's paths are written compactly (each point relative to the one before, `scripts/build-india-map.mjs`):
   the same points in 44 KB instead of 76 KB, which counts twice on Home and States (the HTML and React's copy of it). (D-099)
 - **PR-7 Realtime only where it matters:** the admin's orders feed (`features/admin/live-feed.tsx`, the app's Today). Since D-187 no store page opens a live connection (plan Y-3).
+  **Metrics (D-223)** follow the same rule: a page only calls `track()` (a list in memory); the engine is a plain `import()` after the page is
+  interactive (`next/dynamic` there cost every page 2 KB), Google's 558 KB tag waits for an idle browser, private pages never run it.
 - **PR-8 Dependencies cost:** every new dependency is justified in its commit message (size + reason).
 
 - **PR-9 Checkout concurrency (D-068):** `create_order` runs orders side by side and reserves pieces in variant-id order (no deadlocks between two bags holding the same

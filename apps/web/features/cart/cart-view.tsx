@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { SendHomeCard } from '@/features/send-home/bag-card';
 import { CheckoutLink, SavingBillLine } from '@/features/send-home/bill-line';
 import { useMoney } from '@/features/shell/market';
+import { track } from '@/features/shell/track';
+import { worth } from '@/lib/analytics';
 
 import { BagGoalLine } from './bag-goal-line';
 import { BagLines } from './bag-lines';
@@ -111,6 +113,7 @@ export function CartView({ empty }: { empty: React.ReactNode }): React.JSX.Eleme
 
 function FilledBag(): React.JSX.Element {
   const bag = useBagBill();
+  useEffect(() => track('view_cart', worth(useCart.getState().lines)), []);
   return (
     <div data-plain="">
       <div className="grid items-start gap-3 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:gap-8">

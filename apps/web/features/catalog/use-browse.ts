@@ -4,7 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { PRODUCT_TYPE_PATH, type ProductType } from '@repo/shared/domain';
 
-import { browseHref, browseSearch, inStatePage, PAGE, parseBrowseQuery, sameQuery, type BrowseQuery } from './browse-query';
+import { track } from '@/features/shell/track';
+
+import { browseHref, browseSearch, hasExtraFilters, inStatePage, PAGE, parseBrowseQuery, sameQuery, type BrowseQuery } from './browse-query';
 
 import type { BrowsePage } from '@repo/db/store';
 
@@ -25,6 +27,22 @@ function metaOf(page: BrowsePage): BrowseMeta {
   delete meta.products;
   return meta as BrowseMeta;
 }
+/** One set of cards, asked for once more a moment later when refused (a busy database, a shared connection's limit). */
+async function readCards(url: string, signal: AbortSignal): Promise<BrowsePage | null> {
+  for (const again of [true, false]) {
+    try {
+      const res = await fetch(url, { signal });
+      if (res.ok) return (await res.json()) as BrowsePage;
+    } catch {
+      // offline, or a newer filter stopped this read
+    }
+    if (again && !signal.aborted) await new Promise((done) => setTimeout(done, AGAIN_MS));
+    if (signal.aborted) return null;
+  }
+  return null;
+}
+const AGAIN_MS = 1_000;
+
 const here = (): string => window.location.pathname + window.location.search;
 const KEY = 'iwc-browse';
 const store = (id: string): string => `${KEY}:${id}`;
@@ -75,7 +93,8 @@ const entryOf = (snap: Snapshot): Entry => ({ id: (window.history.state as Recor
  * See all's results without page loads (D-136): a filter fetches only the cards and counts (/api/browse) and puts
  * the filters in the address (pushState, so Back steps through them); Show more appends the next 24 where they are.
  * Each history entry keeps a snapshot in sessionStorage (cards, counts, scroll), so coming back from a product puts
- * the reader exactly where they were, cards and all. Any failed read falls back to an ordinary page load.
+ * the reader exactly where they were, cards and all. A read that fails twice opens the address as an ordinary page when
+ * the server has it built, else says so (`failed`) with Try again; the last filter's cards never stand under a new one.
  */
 export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, initial: BrowsePage) {
   const [query, setQuery] = useState(initialQuery);
@@ -89,6 +108,8 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
   // first render's 24 cards would overwrite it; React's development double mount does exactly that).
   const restoreTo = useRef<{ y: number; products: Cards } | null>(null);
   const settled = useRef(false);
+  // whether the cards drawn are the query's own: not from a filter's tap until its cards land, and nothing is saved then
+  const matched = useRef(true);
   const saveRef = useRef<(y: number) => void>(() => undefined);
   // the endless scroll's state (showMore, below)
   const queryRef = useRef(query);
@@ -98,46 +119,40 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
   );
   const appending = useRef(false);
   const [stuck, setStuck] = useState(false);
-
-  const load = useCallback(
-    async (q: BrowseQuery, offset: number, limit: number): Promise<BrowsePage | null> => {
-      abort.current?.abort();
-      const ctrl = new AbortController();
-      abort.current = ctrl;
-      const search = browseSearch(q);
-      const url = `/api/browse?type=${productType}&offset=${offset}&limit=${limit}${search ? `&${search}` : ''}`;
-      try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        if (!res.ok) throw new Error(String(res.status));
-        return (await res.json()) as BrowsePage;
-      } catch (error) {
-        if (ctrl.signal.aborted) return null;
-        window.location.assign(browseHref(productType, q));
-        throw error;
-      } finally {
-        if (abort.current === ctrl) setLoading(false);
-      }
-    },
-    [productType],
-  );
+  const [failed, setFailed] = useState(false);
 
   const replace = useCallback(
     async (q: BrowseQuery): Promise<void> => {
+      abort.current?.abort();
+      const ctrl = new AbortController();
+      abort.current = ctrl;
       ahead.current = null;
+      matched.current = false;
       setQuery(q);
+      setFailed(false);
+      setStuck(false);
       setLoading('replace');
-      const page = await load(q, 0, PAGE).catch(() => null);
-      if (!page) return;
+      const search = browseSearch(q);
+      const page = await readCards(`/api/browse?type=${productType}&offset=0&limit=${PAGE}${search ? `&${search}` : ''}`, ctrl.signal);
+      if (ctrl.signal.aborted) return;
+      // The server has this address built with its cards, so opening it needs no answer. Any other filter's page would
+      // only ask here again, and load itself over and over while refused.
+      if (!page && !q.inState && !hasExtraFilters(q)) return window.location.assign(browseHref(productType, q));
+      setLoading(false);
+      if (!page) return setFailed(true);
+      matched.current = true;
       setMeta(metaOf(page));
       setProducts(page.products);
     },
-    [load],
+    [productType],
   );
+  const retry = useCallback((): void => void replace(queryRef.current), [replace]);
 
   /** A filter chosen: the address first (instant), then the cards. */
   const apply = useCallback(
     (q: BrowseQuery): void => {
       entry.current = tagEntry(browseHref(productType, q), true);
+      track('filter_results', { product_type: productType, filters: browseSearch(q) || 'none' });
       void replace(q);
     },
     [productType, replace],
@@ -163,8 +178,9 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
   );
 
   const showMore = useCallback(async (): Promise<void> => {
-    if (appending.current || loading === 'replace' || products.length >= meta.total) return;
+    if (appending.current || loading === 'replace' || failed || products.length >= meta.total) return;
     appending.current = true;
+    track('load_more', { product_type: productType, shown: products.length });
     const q = query;
     const from = products.length;
     setStuck(false);
@@ -190,7 +206,7 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
     });
     const next = from + page.products.length;
     if (page.products.length > 0 && next < page.total) void nextPage(q, next);
-  }, [loading, meta.total, nextPage, products.length, query]);
+  }, [failed, loading, meta.total, nextPage, productType, products.length, query]);
 
   // On arrival: a snapshot of this entry (Back from a product) wins; else filters only the address has (the cached
   // page knows the state and category only) are read now.
@@ -222,7 +238,11 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
       saveRef.current(scrollY.current); // the entry being left
       const snap = readSnapshot(productType);
       if (snap) {
+        abort.current?.abort(); // a filter's cards still on their way belong to the entry left
+        matched.current = true;
         entry.current = entryOf(snap);
+        setLoading(false);
+        setFailed(false);
         setQuery(snap.query);
         setMeta(snap.meta);
         setProducts(snap.products);
@@ -249,7 +269,7 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
 
   const save = useCallback(
     (y: number): void => {
-      if (!entry.current || !settled.current) return;
+      if (!entry.current || !settled.current || !matched.current) return;
       try {
         const snap: Snapshot = { href: entry.current.href, type: productType, query, meta, products, scrollY: y };
         sessionStorage.setItem(store(entry.current.id), JSON.stringify(snap));
@@ -280,5 +300,5 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
     });
   }, [products]);
 
-  return { query, meta, products, loading, stuck, apply, showMore };
+  return { query, meta, products, loading, stuck, failed, apply, showMore, retry };
 }

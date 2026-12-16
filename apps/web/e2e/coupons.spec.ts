@@ -10,6 +10,17 @@ import { DEMO_PRODUCT, E2E_CUSTOMER, serviceClient, stripeTestKeysPresent } from
  */
 test.use({ reducedMotion: 'reduce' });
 
+// Checkout answers one address 20 times a minute (the bag's coupons are read through it too), and these tests alone come
+// near that: on a fast machine the coupons "didn't load" or the price step said "Too many requests" (2026-12-16). Each
+// test is its own caller; only our own checkout sees the address, so Stripe's frames are untouched.
+let caller = 0;
+test.beforeEach(async ({ page }) => {
+  const address = `10.77.${process.pid % 250}.${(caller += 1)}`;
+  await page.route('**/api/checkout**', (route) =>
+    route.continue({ headers: { ...route.request().headers(), 'x-forwarded-for': address } }),
+  );
+});
+
 const totalOf = async (bill: Locator): Promise<number> => {
   const words = await bill.locator('div', { hasText: /^(Bag total|Total)/ }).last().innerText();
   return Math.round(Number(/\$([\d,.]+)/.exec(words)![1]!.replace(',', '')) * 100);
@@ -106,7 +117,7 @@ test("Home: no Gifts tile, and the founder's photos on the tiles", async ({ page
 test('a signed-in order uses the wallet, shows it on the bill and refills it by 1 to 8', async ({ page }) => {
   test.skip(!stripeTestKeysPresent(), 'Stripe test keys are not set in apps/web/.env.local');
   const db = serviceClient();
-  const { data: user } = await db.from('profiles').select('id, coins').eq('email', E2E_CUSTOMER.email).single();
+  const { data: user } = await db.from('profiles').select('id, coins, saved_coins').eq('email', E2E_CUSTOMER.email).single();
   expect(user).not.toBeNull();
   await db.from('addresses').delete().eq('user_id', user!.id); // the checkout's first step is the phone
 
@@ -127,8 +138,10 @@ test('a signed-in order uses the wallet, shows it on the bill and refills it by 
   expect(order!.discount_cents).toBeGreaterThanOrEqual(user!.coins);
   expect(order!.total_cents).toBe(order!.subtotal_cents - order!.discount_cents + order!.shipping_cents + order!.tax_cents);
   const { data: after } = await db.from('profiles').select('coins').eq('id', user!.id).single();
-  expect(after!.coins - user!.coins).toBeGreaterThanOrEqual(1);
-  expect(after!.coins - user!.coins).toBeLessThanOrEqual(8);
+  // Coins kept from an order's saving are spent for good (D-208; send-home.spec.ts leaves some); the rest stays, refilled
+  const refill = after!.coins - (user!.coins - user!.saved_coins);
+  expect(refill).toBeGreaterThanOrEqual(1);
+  expect(refill).toBeLessThanOrEqual(8);
 });
 
 test('a first-order coupon on a returning email comes off at checkout, says why and shows greyed in the bag', async ({ page }) => {

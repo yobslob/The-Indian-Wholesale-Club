@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { buyDemoProduct, openOrderAsGuest } from './buy';
 import { DEMO_PRODUCT, E2E_ADMIN, E2E_CUSTOMER, serviceClient, stripeTestKeysPresent } from './env';
+import { ownCaller } from './pay';
 
 /**
  * Flow 6 (C4, C5): what a customer may decide on their order.
@@ -33,6 +34,7 @@ const shortDay = (days: number): string =>
 
 test('before its pieces are collected, a customer cancels and gets everything back (D-072)', async ({ page }) => {
   test.skip(!stripeTestKeysPresent(), 'Stripe test keys are not set in apps/web/.env.local');
+  await ownCaller(page); // each test its own visitor: checkout allows one only so many a minute
   const orderNumber = await buyDemoProduct(page);
   await openOrderAsGuest(page, orderNumber);
 
@@ -55,6 +57,7 @@ test('before its pieces are collected, a customer cancels and gets everything ba
 
 test('after a later delivery date, the customer keeps the order (D-008)', async ({ page }) => {
   test.skip(!stripeTestKeysPresent(), 'Stripe test keys are not set in apps/web/.env.local');
+  await ownCaller(page); // each test its own visitor: checkout allows one only so many a minute
   const orderNumber = await buyDemoProduct(page);
   const { id } = await orderRow(orderNumber);
 
@@ -85,6 +88,7 @@ test('after a later delivery date, the customer keeps the order (D-008)', async 
 
 test('a delivered piece is returned: asked on the order page, received and refunded by an admin (D-071)', async ({ page }) => {
   test.skip(!stripeTestKeysPresent(), 'Stripe test keys are not set in apps/web/.env.local');
+  await ownCaller(page); // each test its own visitor: checkout allows one only so many a minute
   const orderNumber = await buyDemoProduct(page);
   const { id } = await orderRow(orderNumber);
   // Delivered two days ago (the steps in between are covered in SQL, simple_store.test.sql).

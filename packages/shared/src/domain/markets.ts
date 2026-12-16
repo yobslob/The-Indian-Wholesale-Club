@@ -77,6 +77,29 @@ export function formatWas(usdCents: number, type: ProductType | null | undefined
   return rate === null ? usdFor(wasCents(usdCents, type), market) : withPrefix(wasCents(convert(usdCents, rate), type), market);
 }
 
+/** Countries English puts "the" before in a sentence. */
+const WITH_THE = new Set('ae bq bs cc cf ck do fk fo gb gm im io km ky mh mp mv nl ph ps sb sc tc us va vg vi'.split(' '));
+
+/** The two the browser's list names like labels ("Congo - Kinshasa"). */
+const OWN_WORDS: Record<string, string> = { cd: 'the Democratic Republic of the Congo', cg: 'the Republic of the Congo' };
+
+/**
+ * A country as a sentence says it (D-224): "the United States", "Canada", "the Netherlands". `name`: the store's own name
+ * for it, used where the device has no list of countries (the app).
+ */
+export function countryWords(code: Market, name?: string): string {
+  if (code in OWN_WORDS) return OWN_WORDS[code]!;
+  let said = name ?? '';
+  try {
+    said = new Intl.DisplayNames(['en'], { type: 'region' }).of(code.toUpperCase()) ?? said;
+  } catch {
+    // no list here, or not a country's code
+  }
+  // "Hong Kong SAR China", "Myanmar (Burma)", "St. Lucia"
+  said = (said || code.toUpperCase()).replace(/ SAR China$/, '').replace(/ \(.*\)$/, '').replace(/^The /, '');
+  return WITH_THE.has(code) ? `the ${said}` : said;
+}
+
 /** Canada's IANA time zones (the `Canada/*` aliases are matched by their prefix). */
 export const CANADA_ZONES: readonly string[] = [
   'America/St_Johns',
