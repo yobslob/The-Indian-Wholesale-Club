@@ -23,3 +23,15 @@ export const HERO = {
   /** The button with no free line. */
   shop: 'Shop the store',
 } as const;
+
+/**
+ * The hero's four doors, each a picture with its words on it (D-224, founder 2026-12-16: "instead of simple text change it
+ * to images clothing, food, home decor and order from your state"). The pictures: public/images/door-<picture>.{avif,webp},
+ * 4:5, made from the category photos; the state one is the store's own map of India in colours.
+ */
+export const DOORS = [
+  { picture: 'clothing', words: 'Clothing' },
+  { picture: 'food', words: 'Food' },
+  { picture: 'home', words: 'Home decor' },
+  { picture: 'state', words: 'Order from your state' },
+] as const;

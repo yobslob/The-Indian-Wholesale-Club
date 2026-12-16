@@ -20,8 +20,8 @@ for (const [width, height] of [
     const links = [
       hero.getByRole('link', { name: 'Clothing', exact: true }),
       hero.getByRole('link', { name: 'Food', exact: true }),
-      hero.getByRole('link', { name: 'Home & gifts', exact: true }),
-      hero.getByRole('link', { name: 'States', exact: true }),
+      hero.getByRole('link', { name: 'Home decor', exact: true }),
+      hero.getByRole('link', { name: 'Order from your state', exact: true }),
       hero.getByRole('link', { name: /Dear Santa/ }),
     ];
     for (const link of links) {
@@ -118,4 +118,23 @@ test("D-187: Home's sections in the founder's order, with no second store", asyn
   expect(text).not.toMatch(/7-day/i);
   expect(text).not.toMatch(/order by/i);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--days-food'))).toContain('7 – 12 delivery days');
+});
+
+test('D-224: the flight lands on the shopper’s country, and one map is fetched', async ({ page }) => {
+  const maps: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/maps/')) maps.push(new URL(r.url()).pathname);
+  });
+  for (const [code, words] of [
+    ['gb', 'the United Kingdom'],
+    ['jp', 'Japan'],
+  ] as const) {
+    maps.length = 0;
+    await page.goto(`/?market=${code}`);
+    await page.mouse.wheel(0, 300);
+    await page.locator('.flight-band').scrollIntoViewIfNeeded();
+    await expect(page.locator('.flight-home')).toHaveAttribute('href', `/maps/${code}.svg`);
+    await expect(page.locator('.flight-band')).toContainText(`from India to your door in ${words}`);
+    expect(maps).toEqual([`/maps/${code}.svg`]);
+  }
 });
