@@ -306,6 +306,45 @@ select tests.assert(
    where i.recipe_id = tests.id('r_naan') and i.label = 'Maida') = 'test-maida-a',
   'D-216: Pick again keeps a relevant hand-picked piece');
 reset role;
+-- D-227: a line moved to the local shop comes back once the store sells it (an import); one it still lacks stays local
+do $$
+declare v_id uuid;
+begin
+  insert into public.products (slug, name, product_type, region_id, category_id, price_cents, status)
+  values ('test-kalonji', 'Zzz Kalonji 100 g', 'food', tests.id('region'), tests.id('cat_food'), 210, 'live') returning id into v_id;
+  insert into public.product_variants (product_id, sku, label, qty_listed, weight_g, weight_source)
+  values (v_id, 'TEST-KALONJI', '100 g', 5, 100, 'shop');
+  insert into public.recipe_ingredients (recipe_id, sort, label, source, match_words) values
+    (tests.id('r_naan'), 3, 'Zzz never sold', 'local', 'zzz neversold'), (tests.id('r_naan'), 4, 'Yogurt', 'local', '');
+end $$;
+set local role authenticated;
+select tests.act_as(tests.id('admin'));
+create temp table back_run on commit drop as select public.admin_recipes_pick_again(null, 50) as j;
+reset role;
+select tests.assert(
+  (select i.source = 'iwc' and p.slug = 'test-kalonji' from public.recipe_ingredients i
+   left join public.products p on p.id = i.product_id
+   where i.recipe_id = tests.id('r_naan') and i.label = 'Kalonji seeds'),
+  'D-227: Pick again brings a line back from the local shop once the store sells it');
+select tests.assert(
+  (select bool_and(source = 'local' and variant_id is null) and count(*) = 2 from public.recipe_ingredients
+   where recipe_id = tests.id('r_naan') and label in ('Zzz never sold', 'Yogurt')),
+  'D-227: a line the store still lacks, and one never sold here, stay local');
+select tests.assert((select (j ->> 'local')::int = 0 from back_run), 'D-227: `local` counts only the lines that left the kit');
+-- D-229: the page offers every relevant listing of a line besides its own piece, cheapest first
+update public.recipes set status = 'live', content_status = 'approved' where id = tests.id('r_naan');
+set local role anon;
+select tests.assert(
+  (select jsonb_agg(c ->> 'product_slug') = '["test-maida-b"]'::jsonb
+     and bool_and(c ? 'variant_id' and c ? 'price_cents' and c ? 'image_path')
+   from jsonb_array_elements(public.store_recipe('test-naan') -> 'lines') l,
+        jsonb_array_elements(l -> 'choices') c
+   where l ->> 'label' = 'Maida'),
+  'D-229: a line''s choices are the other relevant pieces (no "No-Maida" flakes, no long-named snack)');
+select tests.assert(
+  not exists (select 1 from tests.json_keys(public.store_recipe('test-naan')) k where k = any (tests.forbidden_keys())),
+  'INV-1: no operations fields in a recipe''s choices');
+reset role;
 -- the shelf's cards carry their ingredients' words for search
 update public.recipes set status = 'archived' where id = tests.id('r_naan');
 update public.recipes set status = 'live' where id = tests.id('r_all');
