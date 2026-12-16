@@ -219,8 +219,9 @@ const nextConfig = {
     return [
       {
         // D-140: photos from the site's own address, kept by Vercel's CDN for a year (mediaRewrites). Supabase's answers
-        // set a cookie, which Vercel never caches (checked 2026-10-20); R2's public address sets none.
-        source: '/media/:path*',
+        // set a cookie, which Vercel never caches (checked 2026-10-20); R2's public address sets none. Not the JPEG route,
+        // which says itself what may be kept: this line kept its "not found" for a year too (D-231).
+        source: '/media/:path((?!jpeg/).*)',
         headers: [
           { key: 'x-vercel-enable-rewrite-caching', value: '1' },
           { key: 'CDN-Cache-Control', value: 'max-age=31536000' },

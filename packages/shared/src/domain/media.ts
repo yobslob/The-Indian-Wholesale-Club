@@ -63,11 +63,12 @@ export function photoSrcSet(url: string): string {
 }
 
 /**
- * The same copy as a JPEG, for the few places that can't show AVIF (an email client, an old browser): made on demand
- * by the website (app/media/jpeg) and kept by the CDN. `url` is a stored photo's address from `mediaPath`.
+ * The same copy as a JPEG, for the few places that can't show AVIF (an email client, an old browser, Google's shopping
+ * pages): made on demand by the website (app/media/jpeg) and kept by the CDN. `url` is a stored photo's address from
+ * `mediaPath`. It ends in .jpg, what it is: Google's Merchant Center goes by the ending and takes no AVIF (D-231).
  */
 export function photoJpegUrl(url: string, width: number): string {
-  return `${copyFor(url, width).replace('/media/s/', '/media/jpeg/')}?w=${jpegWidth(width)}`;
+  return `${copyFor(url, width).replace('/media/s/', '/media/jpeg/').replace(/\.avif$/, '.jpg')}?w=${jpegWidth(width)}`;
 }
 
 /**

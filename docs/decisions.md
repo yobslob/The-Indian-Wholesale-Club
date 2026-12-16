@@ -402,3 +402,16 @@ What it means for the build:
 - **The trolley** is 1.2 times the name's type size, from 1.75: 26 px beside 22 px type on wide screens, 18 px beside 15 px on a 375 px phone. Checkout and the emails' logo follow.
 - **The doors:** Clothing, Food, Home decor and the state map are cut from the founder's files to 4:5 at 320 × 400 (`public/images/door-*`). The map is cut to India alone, without the list and the cloth beside it, its thin lines thickened so they show at door size. The files as given stay on the founder's machine in `_local/door-originals/`.
 - **Cost:** 51 KB of hero pictures, from 38 KB; no page-cache writes, database size or R2 storage.
+
+**D-231 · 2026-12-17 · founder: Merchant Center's three errors: only countries IWC wants, prices in the right currency, photos Google can read; within the hosting budget** · Changes D-223's Merchant file
+
+Founder, verbatim: "In merchants.google.com, these are the issues I am facing, as solutions I will just remove all the problamatic countries where I don't even want to sell like pakistan afghanistan, korea, etc etc, for unsupported currency we can just put the exhange rate convertor of everything which updates daily, I don;t know how to solve broken image issue. Also while fixing all this keep budget of hosting in mind"
+
+What it means for the build:
+- **Currency: no converter of ours.** Google converts US dollars itself, at its own daily rates, in every country it lists except South Korea (its help pages, read 2026-12-17), so one country it can't convert for flags every product. Leaving South Korea out should clear the error.
+- **Countries:** the file carries the US price. On 200 listings the store's own price differed from it in all 14 other countries checked (median: Singapore -50%, UK and UAE -34%, Canada, Australia, Germany and Japan -17%, Saudi Arabia, South Africa, Mexico and Brazil +34%, New Zealand +50%, Kenya +67%), because each carries its own freight (D-208). Google asks for the price on the page to be the file's, so a converted US price would be a wrong price.
+- **Photos:** a stored photo's JPEG address ends in `.jpg` (it ended in `.avif`, which Google does not take; old addresses still work). The route reads the photo signed from the bucket, then through the public address. A refusal is a 503 "come back in 2 minutes" and kept by nobody: before, it was a "not found" that the CDN was told to keep for a year.
+- **Why Google failed is not proven:** 200 of the photos opened from India and 10 from the US on 2026-12-17. The likeliest cause is Cloudflare's r2.dev address refusing thousands of photos at once; from now on a refusal is in Vercel's logs (`photo.read_failed`).
+- **Cost:** no new storage, database reads or page-cache writes. The new addresses mean each photo is converted once more per CDN region: about 15,600 conversions and 1.8 GB for Google's next reading (`monitoring.md` §1).
+
+*Interpretation (proposed, confirm when convenient):* Merchant Center set to the United States only, until another country has a file with its own prices.

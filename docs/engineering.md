@@ -70,7 +70,7 @@ Baseline numbers come from the founder's first `node scripts/check.mjs` run and 
   storing it, `photos:move` while moving. Pages draw
   `/media/s/<bucket>/<path>`, rewritten to R2's public address and kept by Vercel's CDN a year; `StorePhoto`
   (`features/catalog/store-photo.tsx`) is a `<picture>` with the AVIF `srcset` and, for a browser without AVIF, the
-  same copy as a JPEG from `app/media/jpeg` (made once, then cached; only at the widths in `JPEG_WIDTHS`, 160 – 1200, any other width or query is a cached redirect to the next one up, so a script can't make the server convert one photo at a thousand widths); emails use that JPEG at 160 px. A photo still in
+  same copy as a JPEG from `app/media/jpeg` (an address ending in .jpg; made once per CDN region, then cached; read signed from the bucket, then through its public address; a busy store answers 503 and is never cached, D-231; only at the widths in `JPEG_WIDTHS`, 160 – 1200, any other width or query is a cached redirect to the next one up, so a script can't make the server convert one photo at a thousand widths); emails use that JPEG at 160 px. A photo still in
   Supabase's storage shows as it is from `/media/<bucket>/…` (Supabase sets a cookie, so the CDN never keeps those).
   Every upload gets a new random path and is never overwritten, so a year's cache is always right. Removing a photo
   removes its copies (`removePhotos`). The home hero is a static AVIF (120 KB) with the WebP as fallback. With

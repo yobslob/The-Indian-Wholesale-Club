@@ -61,7 +61,7 @@ describe('product metadata and JSON-LD (E-2a, E-2b)', () => {
     assert.equal(m.description, 'Handwoven cotton with a gold border.');
     assert.deepEqual(m.alternates, { canonical: '/states/kerala/kasavu-saree' });
     const og = JSON.stringify(m.openGraph);
-    assert.ok(og.includes('/media/jpeg/product-media/products/p1/s/abc.w1200.avif?w=1200'));
+    assert.ok(og.includes('/media/jpeg/product-media/products/p1/s/abc.w1200.jpg?w=1200'));
     assert.ok(og.includes('$16.30'));
   });
 

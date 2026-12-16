@@ -112,7 +112,8 @@ secrets the prices still move; the pages catch up on their daily refresh.
    `rating`: without them reports keep the events and hide these details. Product links: Search Console, Merchant Center.
 5. **Search Console** → Sitemaps: `sitemap.xml`. Then URL inspection → Request indexing for `/`, `/food`, `/clothing`, `/home-and-gifts`, `/guides`.
 6. **Merchant Center** → Data sources → Add product source → from a file at a link: `https://indianwholesaleclub.com/feeds/google.tsv`,
-   fetched daily (country US, English, free listings). Shipping: two services by the feed's `shipping_label` (`food`, `standard`) with Settings'
+   fetched daily (**country: United States only**, English, free listings; D-231: the file carries the US price, and abroad the
+   store's prices differ by the country's freight, so any other country is a wrong price to Google). Shipping: two services by the feed's `shipping_label` (`food`, `standard`) with Settings'
    delivery days; free from the free-shipping line, and below it the **most** a small order pays (Google allows more, never less; the
    retailer charge counts). Returns: as `/shipping-returns` says.
 7. **Bing Webmaster Tools** → Import from Search Console (Bing's index also feeds ChatGPT's search and Copilot).
@@ -331,6 +332,9 @@ then 402 on 2026-10-18). R2 is on its paid tier past 10 GB stored (D-215), with 
 1. Cloudflare dashboard → R2 → subscribe (a card or PayPal; nothing is charged under 10 GB
    a month) → Create bucket `iwc-photos` (Standard storage).
 2. The bucket → Settings → Public access → R2.dev subdomain → Allow. Copy its address, `https://pub-<id>.r2.dev`.
+   **Better (D-231, not done yet):** Custom Domains → Add `photos.indianwholesaleclub.com` and use that address in step 4:
+   Cloudflare calls r2.dev a test address and refuses (429) when hundreds of photos a second are asked for. Free; its DNS record
+   is proxied (orange), which is right for this one name only.
 3. R2 → Manage API tokens → Create API token: Object Read & Write, this bucket only. Copy the Access Key ID, the
    Secret Access Key and the S3 address, `https://<account-id>.r2.cloudflarestorage.com`.
 4. Vercel → the project → Settings → Environment Variables, Production: `PHOTO_STORE_S3_URL` =
