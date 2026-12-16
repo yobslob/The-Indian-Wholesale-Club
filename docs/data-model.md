@@ -492,6 +492,8 @@ Migration 20261204090000 (D-216): `_recipe_fill_cheapest` is gone. `_recipe_rank
 
 Migration 20261214090000 (D-221): `store_recipe` gives each IWC line `choices`: the other relevant in-stock listings for its match words (`_recipe_ranked`), cheapest first, at most 9 besides the line's own piece, each with only the bag line's fields. Cards and the kit price are unchanged (the picks). `_recipe_ranked` gives the same rows, each step worked out once (12,000 food listings, four ingredients: 0.11 s, was 1.6 s). Test: `recipes`.
 
+Migration 20261216090000 (D-227): `admin_recipes_pick_again` also tries the local lines that still have match words (a line Publish all or Pick again moved; a drafted local line has none): one takes a relevant piece when the store sells it now, else stays local; `local` counts only lines that left the kit in this run. Match words "cornflour" become "corn flour". Test: `recipes`.
+
 Migration 20261204090100 (D-218): Thaali & Serveware is named Cookware & Kitchen and Pooja & Essentials Spiritual (slugs kept); Spiritual's sub-categories are the faiths (`faith-muslim` … `faith-jewish`, `faith-hindu` the rest); Cookware's start with `cookware` (Pots, Pans & Cookers) and `kitchen-tools`; `_refresh_places()` runs once. Test: `cookware_spiritual`.
 
 ## Business functions (the only way to do these things)

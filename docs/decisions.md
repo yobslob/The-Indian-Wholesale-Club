@@ -363,6 +363,8 @@ Asked: "Importing all of Blinkit's would add thousands of listings to a database
 
 What it means for the build:
 - A recipe ingredient with enough options on IWC gets nothing more. One with few or none gets Blinkit's own products for it, through the sourcing runner's usual targets (`tools/sourcing-runner/targets/`), prices and checks (D-128, D-213), never a straight copy of the scraped rows. The founder adds the targets and runs the runner.
+- **The short list** (`tools/sourcing-runner/targets/recipe-short.csv`): 47 of the 177 pantry items, counted on 2026-12-16 from the live site's sitemap (15,551 products) by the recipe page's own word rule; 30 of them had no listing at all (desiccated coconut, corn flour, baking soda …). At most 5 listings each, so at most 235; the other 130 items get none. The rows are `recipe-pantry.csv`'s own.
+- **Lines come back** (migration `20261216090000_recipes_lines_come_back`): an ingredient moved to the local shop had no way back into the kit; Admin → Recipes → Pick again now brings it back once the store sells it. "cornflour" never matched "Corn Flour" (80 drafted recipes) and is now "corn flour".
 - Q-76 keeps its other parts: Blinkit's dishes themselves, fresh items, dishes IWC already has.
 
 *Interpretation (proposed, confirm before the import runs):* "few" is under 3 listings to choose from in the store; fresh, chilled and frozen items are left out until Q-76 answers them, as they don't survive a 7 – 12 day trip.
