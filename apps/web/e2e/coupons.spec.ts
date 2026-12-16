@@ -117,7 +117,7 @@ test("Home: no Gifts tile, and the founder's photos on the tiles", async ({ page
 test('a signed-in order uses the wallet, shows it on the bill and refills it by 1 to 8', async ({ page }) => {
   test.skip(!stripeTestKeysPresent(), 'Stripe test keys are not set in apps/web/.env.local');
   const db = serviceClient();
-  const { data: user } = await db.from('profiles').select('id, coins').eq('email', E2E_CUSTOMER.email).single();
+  const { data: user } = await db.from('profiles').select('id, coins, saved_coins').eq('email', E2E_CUSTOMER.email).single();
   expect(user).not.toBeNull();
   await db.from('addresses').delete().eq('user_id', user!.id); // the checkout's first step is the phone
 
@@ -138,8 +138,10 @@ test('a signed-in order uses the wallet, shows it on the bill and refills it by 
   expect(order!.discount_cents).toBeGreaterThanOrEqual(user!.coins);
   expect(order!.total_cents).toBe(order!.subtotal_cents - order!.discount_cents + order!.shipping_cents + order!.tax_cents);
   const { data: after } = await db.from('profiles').select('coins').eq('id', user!.id).single();
-  expect(after!.coins - user!.coins).toBeGreaterThanOrEqual(1);
-  expect(after!.coins - user!.coins).toBeLessThanOrEqual(8);
+  // Coins kept from an order's saving are spent for good (D-208; send-home.spec.ts leaves some); the rest stays, refilled
+  const refill = after!.coins - (user!.coins - user!.saved_coins);
+  expect(refill).toBeGreaterThanOrEqual(1);
+  expect(refill).toBeLessThanOrEqual(8);
 });
 
 test('a first-order coupon on a returning email comes off at checkout, says why and shows greyed in the bag', async ({ page }) => {
