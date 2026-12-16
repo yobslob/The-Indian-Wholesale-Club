@@ -30,7 +30,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    workflow (migration `20261210090000`), then `pnpm home:markups -- --env=C:\iwc\move.env --allow-remote`, read its
    report beside `_local/claude-outputs/home-decor-v1.csv`, then the same with `--apply` (`ops.md` §Sourcing runner 6).
    Frankfurter read ₹92.50 on 2026-12-09, so prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
-2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-222 – D-226)**, built 2026-12-16 on
+2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, built 2026-12-16 on
    branch `feat/metrics-maps-logo`, not pushed or live: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9.
 3. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
@@ -118,4 +118,4 @@ rebuilding, slow See all reads, the public repository, `/recipes`' weight, photo
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
-| 2026-12-16 | branch `feat/metrics-maps-logo` (D-222 – D-226), run in the working folder with the uncommitted recipe work beside it | Claude Code, the founder's Windows machine | `node scripts/check.mjs docs typecheck lint test db build http e2e`: all OK; db 52.1 s (a fresh **local** database), build 73.6 s, http (first-load JS 137 – 150 KB), e2e 127 passed, 1 skipped in 10.6 min. `bundle` (the app) not run; no real card payment with the metrics on. |
+| 2026-12-16 | branch `feat/metrics-maps-logo` (D-223 – D-226, D-228), run in the working folder with the uncommitted recipe work beside it | Claude Code, the founder's Windows machine | `node scripts/check.mjs docs typecheck lint test db build http e2e`: all OK; db 52.1 s (a fresh **local** database), build 73.6 s, http (first-load JS 137 – 150 KB), e2e 127 passed, 1 skipped in 10.6 min. `bundle` (the app) not run; no real card payment with the metrics on. |

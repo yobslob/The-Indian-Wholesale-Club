@@ -151,7 +151,7 @@ const STRIPE = {
 };
 
 /**
- * D-222: Google Analytics, on only where its measurement ID is set (production). What Google's CSP guide lists for GA4
+ * D-228: Google Analytics, on only where its measurement ID is set (production). What Google's CSP guide lists for GA4
  * without its ads features. A wrong ID would record nothing without a word, so the build stops instead.
  */
 const gaId = process.env.NEXT_PUBLIC_GA_ID;

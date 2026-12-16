@@ -128,7 +128,7 @@ function onVital(m: { name: string; value: number; rating?: string }): void {
   track('web_vitals', { metric: m.name, value: Math.round(m.name === 'CLS' ? m.value * 1000 : m.value), rating: m.rating, landing_page: landedOn });
 }
 
-/** The engine (D-222, D-223): the only place that knows Google and Vercel. Pages only call `track`. */
+/** The engine (D-228, D-223): the only place that knows Google and Vercel. Pages only call `track`. */
 export default function AnalyticsRun({ google, vercel }: Metrics): React.JSX.Element | null {
   const path = usePathname();
   const [counted] = useState(browserIsCounted);

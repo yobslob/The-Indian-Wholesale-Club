@@ -10,7 +10,7 @@ export interface Metrics {
 }
 
 /**
- * The store's metrics (D-222, D-223), drawn by the store and checkout layouts only, never the admin. Nothing of it is
+ * The store's metrics (D-228, D-223), drawn by the store and checkout layouts only, never the admin. Nothing of it is
  * in a page's first script: the engine is fetched once the page is interactive, Google's tag later still. A plain
  * import, not next/dynamic: that adds 2 KB to every page, and a failed fetch would reach the page's error screen.
  */

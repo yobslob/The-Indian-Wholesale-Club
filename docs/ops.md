@@ -13,7 +13,7 @@ an account is a set of values, never a code change.
 | **Resend** + **Google Workspace** | the store's emails from the domain (`RESEND_FROM_EMAIL`, Supabase Auth's SMTP through Resend); the team's mailboxes and the support address (`NEXT_PUBLIC_CONTACT_EMAIL`) on Workspace | Resend's plan limits per day and month (Resend → Usage) | go-live |
 | **GitHub** `yobslob/The-Indian-Wholesale-Club` | the code, CI (`ci.yml`), the Deploy and Daily website deploy workflows | Actions minutes of the account's plan (2,000 a month free for a private repository) | 2026-09-23 |
 | **Stripe**, **EAS** | payments (live keys); the Android build (EAS free plan: builds run out monthly) | per use | 2026-10-06 |
-| **Google Analytics** | the website's visits, shopping steps and sales (property tag `GTM-P2KNV8Q9` = measurement ID `G-TKZ5N5G5KC`, web stream 16551275228); its tag never runs on the admin, sign-in, account, bag, checkout or order pages (D-222, D-223; §Search and metrics) | free | once `NEXT_PUBLIC_GA_ID` is set |
+| **Google Analytics** | the website's visits, shopping steps and sales (property tag `GTM-P2KNV8Q9` = measurement ID `G-TKZ5N5G5KC`, web stream 16551275228); its tag never runs on the admin, sign-in, account, bag, checkout or order pages (D-228, D-223; §Search and metrics) | free | once `NEXT_PUBLIC_GA_ID` is set |
 | **Vercel Web Analytics, Speed Insights** (free tier) | the same visits without cookies, Europe included (D-223) | $0.03 per 1,000 events from the Pro credit; Speed Insights 10,000 events a month, then it pauses | once `NEXT_PUBLIC_VERCEL_ANALYTICS` is `on` |
 | **Google Merchant Center, Search Console** | free listings from `/feeds/google.tsv`; how Google sees the site (D-223) | free | setting up, 2026-12 |
 
@@ -58,7 +58,7 @@ Reading `process.env.X` for a variable not listed here = add it here in the same
 | `LEGACY_HOSTS` | web middleware (run time) | optional, comma separated host names (e.g. `the-indian-wholesale-club.vercel.app,<new project>.vercel.app`): their **pages** send GET/HEAD with 308 to `NEXT_PUBLIC_SITE_URL`, carrying the bag (E-1, `docs/archive/ops-runbooks-done.md` §Going live on the domain); `/api/*`, `/media/*`, `/auth/*`, `/_next/*`, files and every POST are served there as they are. Only `*.vercel.app` names reach the middleware; never list a preview address. Unset: nothing moves |
 | `NEXT_PUBLIC_LOOK_PHOTOS` | web | optional; `off` turns off each look's own photos (D-194). Read at build time, so it needs a redeploy |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | web | support address shown on /contact and in emails (D-215: on Google Workspace). `CONTACT_EMAIL` is no longer read since R5 |
-| `NEXT_PUBLIC_GA_ID` | web (build) | Google Analytics' measurement ID, `G-…` (D-222). Vercel's **Production** environment only: unset, there is no tag, no Google in the Content-Security-Policy and the privacy page says so. Anything but a `G-` ID stops the build. Read at build time, so it needs a redeploy |
+| `NEXT_PUBLIC_GA_ID` | web (build) | Google Analytics' measurement ID, `G-…` (D-228). Vercel's **Production** environment only: unset, there is no tag, no Google in the Content-Security-Policy and the privacy page says so. Anything but a `G-` ID stops the build. Read at build time, so it needs a redeploy |
 | `GA_API_SECRET` | web server | Google Analytics' Measurement Protocol API secret (D-223): checkout steps and paid orders told by our server (`lib/measure.ts`). Production only. Unset: Google sees visits and the bag up to the bag page, no checkout and no sales |
 | `NEXT_PUBLIC_VERCEL_ANALYTICS` | web (build) | `on` = Vercel Web Analytics and Speed Insights (D-223). Production only, after both are enabled in the Vercel project (else every visit asks for a script that is not there). Read at build time |
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | app | app clients |
@@ -101,7 +101,7 @@ rupee, `pricing_settings.price_inr_per_usd` takes it (10% away: held, Admin → 
 last step calls `/api/internal/prices-moved` (the same secrets), which refreshes the store's pages once. Without the
 secrets the prices still move; the pages catch up on their daily refresh.
 
-## Search and metrics: the Google and Vercel set-up (D-222, D-223; the founder, once)
+## Search and metrics: the Google and Vercel set-up (D-228, D-223; the founder, once)
 1. **Google Analytics** → Admin → Data streams → the web stream: *Configure tag settings* → automatic collection of user-provided data **off**;
    *Measurement Protocol API secrets* → Create → its value is `GA_API_SECRET`.
 2. **Vercel** → the project → Analytics → Enable, and Speed Insights → Enable (the free tier, not Plus). Then Settings → Environment

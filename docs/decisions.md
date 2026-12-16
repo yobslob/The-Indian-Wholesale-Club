@@ -285,7 +285,7 @@ What it means for the build:
 
 *Interpretation (proposed, confirm when the first whole-number change comes):* "whole number" is the rate with its fraction dropped (₹92.50 → 92, ₹93.01 → 93); the rate moves every automatic price, food and clothing too, not only home & gifts; the 10% hold on the price rate is Claude's addition to D-206's barrier, for a price rate left unchanged longer than its week; Frankfurter read ₹92.50 on 2026-12-09, so the first check changes nothing.
 
-**D-222 · 2026-12-15 · founder: Google Analytics on the website** · Changes the privacy page's "no advertising or analytics trackers" (its new words wait on Q-77) · its "nothing recorded on the bag, checkout or sales" extended by D-223
+**D-228 · 2026-12-15 · founder: Google Analytics on the website** · Changes the privacy page's "no advertising or analytics trackers" (its new words wait on Q-77) · its "nothing recorded on the bag, checkout or sales" extended by D-223
 
 Founder, verbatim: "I was integrating google analytics in my website, after integrating insta, tiktok, x and facebook then after connecting website it gave this code", with Google's snippet (`GTM-P2KNV8Q9`), the web stream's name, address and ID, and the measurement ID.
 
@@ -297,7 +297,7 @@ What it means for the build (`apps/web/features/shell/analytics.tsx`, `apps/web/
 - **No ads:** consent for ads storage, user data and personalisation is denied.
 
 *Interpretation (proposed, confirm when convenient):* no tag on European time zones (the law there asks first, and the store has no consent question) or for a browser sending Global Privacy Control; the private pages are Claude's list, so Google shows visits and pages but not the bag, checkout or sales.
-**D-223 · 2026-12-16 · founder: every platform's visitor counted and everything tracked, without the shopper feeling it; pages for search engines and AI assistants; Vercel's metrics too** · Extends D-222 (its "nothing recorded on the bag, checkout or sales"); changes D-189's crawler list and D-161's "no blog" (guides, linked from the footer only) · its crawler list and "in the US" titles SUPERSEDED by D-224
+**D-223 · 2026-12-16 · founder: every platform's visitor counted and everything tracked, without the shopper feeling it; pages for search engines and AI assistants; Vercel's metrics too** · Extends D-228 (its "nothing recorded on the bag, checkout or sales"); changes D-189's crawler list and D-161's "no blog" (guides, linked from the footer only) · its crawler list and "in the US" titles SUPERSEDED by D-224
 
 Founder, verbatim: "I literally want every platform's visitor that we can count, our metrics system should be crazy. everything should be tracked. These things shouldn't affect the user's experience, write however much you want in hidden pages for seo or aeo or geo or whatever. I have logged in google workspace, analytics, search console, merchant setup 4 out of 5 tasks, data studio. do whatever is needed from our codebase, also is vercel metrics safe? if yes then add that too."
 

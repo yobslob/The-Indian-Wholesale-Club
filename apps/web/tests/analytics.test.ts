@@ -7,14 +7,14 @@ import { infoBlocks } from '@repo/shared/info';
 import { bagChanges, cleanHref, gaIds, isPrivatePath, mayMeasure, safeReferrer, scrub, worth, type Piece } from '../lib/analytics';
 import { platformOf, SHORT_LINKS, withPlatform } from '../lib/platform';
 
-describe('where Google Analytics records nothing (D-222)', () => {
+describe('where Google Analytics records nothing (D-228)', () => {
   for (const path of ['/login', '/signup', '/account', '/account/addresses', '/cart', '/checkout', '/checkout/success', '/orders/lookup', '/orders/IWC-1'])
     it(`${path}: private`, () => assert.equal(isPrivatePath(path), true));
   for (const path of ['/', '/food', '/states/kerala/a-piece', '/recipes', '/search', '/privacy', '/cartoons'])
     it(`${path}: counted`, () => assert.equal(isPrivatePath(path), false));
 });
 
-describe('the referrer Google gets (D-222)', () => {
+describe('the referrer Google gets (D-228)', () => {
   const us = 'https://shop.test';
   it('a private page of ours is only the site, its address never sent', () => {
     assert.equal(safeReferrer(`${us}/checkout/success?payment_intent_client_secret=x`, us), `${us}/`);
@@ -25,7 +25,7 @@ describe('the referrer Google gets (D-222)', () => {
   });
 });
 
-describe('who it never loads for (D-222)', () => {
+describe('who it never loads for (D-228)', () => {
   it('loads in the US, India, Canada and Australia', () => {
     for (const zone of ['America/New_York', 'Asia/Kolkata', 'America/Toronto', 'Australia/Sydney', ''])
       assert.equal(mayMeasure(zone, false), true, zone);
@@ -37,7 +37,7 @@ describe('who it never loads for (D-222)', () => {
   it('stays off for Global Privacy Control', () => assert.equal(mayMeasure('America/New_York', true), false));
 });
 
-describe('the privacy page says what the site does (D-222)', () => {
+describe('the privacy page says what the site does (D-228)', () => {
   const text = (google = false, vercel = false): string => JSON.stringify(infoBlocks('privacy', { metrics: { google, vercel } }));
   it('with neither (the app): no analytics trackers', () => {
     for (const t of [text(), JSON.stringify(infoBlocks('privacy', {}))]) {
@@ -128,7 +128,7 @@ describe('the visitor numbers Google set (D-223)', () => {
   });
 });
 
-describe('the Content-Security-Policy opens to Google only with an ID (D-222)', () => {
+describe('the Content-Security-Policy opens to Google only with an ID (D-228)', () => {
   const require_ = createRequire(__filename);
   interface Rule {
     source: string;
