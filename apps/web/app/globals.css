@@ -535,8 +535,49 @@
     letter-spacing: 0.02em;
   }
   .site-logo {
-    padding: 8px 0 8px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 8px 0;
+    /* a phone's row also holds four 44 px icons: the name is as large as what they leave, 13 px at 360 wide, 16 px from 396 */
+    font-size: min(16px, calc((100vw - 198px) / 12.4));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: normal;
     white-space: nowrap;
+  }
+  @media (max-width: 359px) {
+    .site-logo {
+      font-size: 13px;
+    }
+    .site-logo > span {
+      width: 7.2em;
+      line-height: 1.1;
+      white-space: normal;
+    }
+  }
+  @media (min-width: 768px) {
+    .site-logo {
+      font-size: 22px;
+    }
+  }
+  /* D-226: the founder's two colours: wine on light, cream on dark (Home's photo, the footer) */
+  .site-mark {
+    flex: none;
+    width: auto;
+    height: 1.75em;
+    fill: #57141b;
+    transition: fill 0.35s;
+  }
+  body:has([data-home-hero]) .site-logo .site-mark,
+  .site-footer .site-mark {
+    fill: #f5efe7;
+  }
+  html[data-hero-passed] body:has([data-home-hero]) .site-logo .site-mark {
+    fill: #57141b;
+  }
+  .site-footer .site-mark {
+    height: 34px;
   }
   .site-links {
     display: flex;

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { INFO_LINKS, isInfoPath, SITE_NAME } from '@/lib/site';
 
 import { IntentLink } from './intent-link';
+import { LogoMark } from './logo';
 import { MarketSwitch } from './market';
 
 const COLUMNS = [
@@ -75,7 +76,8 @@ export function SiteFooter(): React.JSX.Element {
       <div className="hidden pb-10 pt-[clamp(40px,4vw,64px)] text-sm md:block">
         <div className="grid grid-cols-4 gap-x-[var(--gap)] gap-y-8">
           <div>
-            <p className="text-canvas mb-2.5 text-lg">{SITE_NAME}</p>
+            <LogoMark again />
+            <p className="text-canvas mb-2.5 mt-3 text-lg">{SITE_NAME}</p>
             {/* TODO(founder): approve the footer line (storefront.md voice, D-019). */}
             <p className="max-w-[30ch]">Clothing, food and gifts from all of India, delivered in the US.</p>
           </div>

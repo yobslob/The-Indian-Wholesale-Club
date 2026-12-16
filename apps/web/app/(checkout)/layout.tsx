@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { isDemoStoreCached } from '@/features/catalog/data';
 import { DemoBanner } from '@/features/shell/demo-banner';
-import { LogoText } from '@/features/shell/logo';
+import { Logo } from '@/features/shell/logo';
 import { Motion } from '@/features/shell/motion';
 import { TopHeight } from '@/features/shell/top-height';
 import { SITE_NAME } from '@/lib/site';
@@ -20,8 +20,8 @@ export default async function CheckoutLayout({ children }: { children: React.Rea
         {demo ? <DemoBanner /> : null}
         <header className="site-header">
           <div className="site-bar font-ui justify-between">
-            <Link href="/" prefetch={false} aria-label="Indian Wholesale Club, home" className="site-logo font-logo text-[16px] font-normal leading-none tracking-normal md:text-[22px]">
-              <LogoText />
+            <Link href="/" prefetch={false} aria-label="Indian Wholesale Club, home" className="site-logo font-logo">
+              <Logo />
             </Link>
             <Link href="/cart" prefetch={false} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
