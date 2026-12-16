@@ -165,5 +165,9 @@ export const SEND_HOME_WORDS = {
     failedBodySaving: (coins: string) =>
       `We couldn't send your 5% saving home: the UPI didn't take it. It went into your Coins instead: ${coins} Coins off your next order.`,
     kept: (coins: string) => `Your 5% saving: ${coins} Coins, off your next order.`,
+    // D-222: the gifts not yet sent when Send home went off (Claude's draft, D-012)
+    pausedSubjectSaving: 'Your saving is in your Coins',
+    pausedBodySaving: (coins: string) =>
+      `We've stopped sending savings home, so this order's 5% saving went into your Coins instead: ${coins} Coins off your next order.`,
   },
 } as const;

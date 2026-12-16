@@ -22,7 +22,7 @@ customer orders ──► we buy it from the online shop ──► at the hub �
 ## 2. Listing a product
 Listings come from the importer and the sourcing runner (`admin.md` §Import from shops, §Auto-sourcing); there is no
 listing with the camera any more (plan §10 Y-4). Editing a listing stays. A listing goes live only when every option has a
-weight (D-129); clothing also needs who it is for and its care. Food follows its status.
+weight (D-129), food only when its page shows one (D-221); clothing also needs who it is for and its care. Food follows its status.
 
 ## 2b. An imported listing (D-110)
 1. The admin imports a product page (`admin.md` §Import from shops): photos, words and the shop's price come from the
@@ -34,7 +34,7 @@ weight (D-129); clothing also needs who it is for and its care. Food follows its
 
 ## 3. Placing an order (customer)
 1. The cart holds variants. At checkout, the server computes totals from the catalog (never from the browser): subtotal,
-   coins (D-191; coupons are off since D-208, and the 5% saving is worked out here but never in the total), each piece at its price in the address's country (D-208; a closed country is refused; no US sales tax abroad), the bag's charges (`product.md` §Prices and numbers: free shipping from $49.99, bulk saving and the heavy-item discount from
+   coins (D-191; the coupons, off with D-208, are back with D-222; a 5% saving, none since D-222, would be worked out here but never in the total), each piece at its price in the address's country (D-208; a closed country is refused; no US sales tax abroad), the bag's charges (`product.md` §Prices and numbers: free shipping from $49.99, bulk saving and the heavy-item discount from
    $99.99) and sales tax by the delivery state (D-073: only where IWC is registered, New Jersey, and only on taxed
    classes; clothing and food are exempt there, so most orders carry none). Standard is the only shipping; an order
    placed with Express before D-187 keeps its dates and its label.

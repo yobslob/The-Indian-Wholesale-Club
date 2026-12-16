@@ -13,6 +13,7 @@ import {
   optionPriceLabel,
   priceRange,
   selectionOf,
+  shownPack,
 } from '@repo/shared/domain';
 
 import { flyToBag } from '@/features/cart/fly-to-bag';
@@ -115,6 +116,7 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
   };
   const inBagNow = mounted && picked ? (lines.find((l) => l.variantId === variant.id)?.quantity ?? 0) : 0;
   const price = optionPriceLabel(variants, picked ? variant : null, money.format);
+  const pack = shownPack(product.pack, variants.length, picked ? variant : null);
   // D-190: follows the price shown, the picked option's or the lowest
   const was = product.offer ? (picked ? variant.price_cents : (priceRange(variants)?.fromCents ?? variant.price_cents)) : null;
 
@@ -160,10 +162,10 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
         >
           {price}
         </p>
-        {/* D-191: its weight, like the cards; a piece with several packs says it on each */}
-        {product.pack && variants.length === 1 ? (
+        {/* D-191, D-221: its weight, like the cards; with several options the picked one's, unless its name says it */}
+        {pack ? (
           <span data-testid="product-pack" className="text-ink-muted ml-2.5 text-sm font-normal">
-            {product.pack}
+            {pack}
           </span>
         ) : null}
       </div>

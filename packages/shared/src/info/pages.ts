@@ -16,7 +16,7 @@ export interface InfoInputs {
   countries?: number | null;
   /** The support address, or null until it is set (D-215). */
   email?: string | null;
-  /** Privacy: what counts visits here (D-222, D-223: the website only, each once it is switched on; the app has neither). */
+  /** Privacy: what counts visits here (D-228, D-223: the website only, each once it is switched on; the app has neither). */
   metrics?: { google: boolean; vercel: boolean };
 }
 
@@ -141,7 +141,7 @@ const contact = (email: string | null): Block[] =>
 /**
  * Privacy. A DRAFT written by Claude from what the code actually does (checked 2026-10-06; the ZIP lookup and the
  * required phone added 2026-10-08, D-087, D-098). Keep it true when any of that changes.
- * The Google Analytics and Vercel words (D-222, D-223) show only where each is on and say what apps/web/lib/analytics.ts does.
+ * The Google Analytics and Vercel words (D-228, D-223) show only where each is on and say what apps/web/lib/analytics.ts does.
  * TODO(founder): approve with a lawyer; how long records are kept (B-23) and the company contact details.
  */
 const privacy = (email: string | null, { google, vercel }: { google: boolean; vercel: boolean }): Block[] => [

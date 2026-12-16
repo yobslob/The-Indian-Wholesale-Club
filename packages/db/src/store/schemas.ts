@@ -117,6 +117,8 @@ export const variantSchema = z.object({
   net_qty: z.string().nullable().optional(),
   /** Heavy-item shipping for one, added in the bag (founder 2026-10-24; 0 = none); absent before 20261028100000. */
   heavy_cents: z.number().int().min(0).default(0),
+  /** D-221: a food option's own weight as its page shows it (pack, net quantity or a read weight); absent before 20261214090100. */
+  pack: z.string().nullable().optional(),
 });
 
 export const mediaSchema = z.object({

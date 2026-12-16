@@ -94,3 +94,21 @@ export function unusualWeight(
   if (type === 'food' || !categoryWeightG) return false;
   return grams * 4 < categoryWeightG || grams > categoryWeightG * 4;
 }
+
+/** An option name that already says its weight ("400 g", "Mango Pickle (500 Grams)"): its button shows it. */
+const WEIGHT_IN_WORDS = /\d+(\.\d+)?\s*(kg|kgs|kilograms?|g|gm|gms|gr|grams?|ml|l|litres?|liters?)\b/i;
+
+/**
+ * The weight a food page shows next to its price (D-191, D-221). One option: the listing's own (the cards' weight).
+ * Several: the picked one's, from store_variants.pack (its pack, net quantity or a weight someone read), unless its name
+ * already says it; before a pick, or when the option has none, the listing's.
+ */
+export function shownPack(
+  listingPack: string | null | undefined,
+  options: number,
+  picked: { label: string; pack?: string | null } | null,
+): string | null {
+  if (options <= 1 || !picked) return listingPack ?? null;
+  if (WEIGHT_IN_WORDS.test(picked.label)) return null;
+  return picked.pack ?? listingPack ?? null;
+}

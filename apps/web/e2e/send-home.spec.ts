@@ -4,7 +4,7 @@ import { clickPay, ORDER_NUMBER } from './buy';
 import { DEMO_PRODUCT, E2E_CUSTOMER, serviceClient, stripeTestKeysPresent } from './env';
 
 /**
- * D-208, the 5% saving (Send home's card): Send home open for these tests only (Settings' switch and a fresh rate),
+ * D-208, the 5% saving (Send home's card, off since D-222): the saving and Send home on for these tests only (Settings, a fresh rate),
  * closed again after, so every other spec sees the store as it was. One worker runs the files one after another
  * (playwright.config.ts).
  */
@@ -17,7 +17,8 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  await serviceClient().from('pricing_settings').update({ send_home_open: null }).eq('id', 1);
+  // D-222: no saving outside these tests
+  await serviceClient().from('pricing_settings').update({ send_home_open: null, save_pct: null }).eq('id', 1);
 });
 
 async function bagWithSaree(page: Page): Promise<void> {

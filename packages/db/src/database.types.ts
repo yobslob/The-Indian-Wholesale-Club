@@ -1627,7 +1627,7 @@ isOneToOne: false
                   ]
                 },"store_variants": {
                   Row: {
-                    "available": number | null,"heavy_cents": number | null,"id": string,"label": string,"net_qty": string | null,"options": NonNullable<Json>,"price_cents": number | null,"product_id": string,"sort_order": number
+                    "available": number | null,"heavy_cents": number | null,"id": string,"label": string,"net_qty": string | null,"options": NonNullable<Json>,"pack": string | null,"price_cents": number | null,"product_id": string,"sort_order": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1711,6 +1711,9 @@ isOneToOne: false
                            },
 "_food_bought":
 { Args: { "p_order": string }; Returns: boolean
+                           },
+"_food_weight_shown":
+{ Args: { "p_name": string,"p_product": string }; Returns: string
                            },
 "_gift_customer_status":
 { Args: { "p_status": string }; Returns: string

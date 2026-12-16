@@ -1,6 +1,6 @@
 'use client';
 
-import { billOf, bulkSavingCents, quoteCheckout, type Bill, type CheckoutOffers, type PublicCoupon } from '@repo/shared/domain';
+import { billOf, bulkSavingCents, couponStanding, quoteCheckout, type Bill, type CheckoutOffers, type PublicCoupon } from '@repo/shared/domain';
 
 import { useMoney } from '@/features/shell/market';
 
@@ -18,33 +18,38 @@ export interface BagBill {
   offers: CheckoutOffers | null;
   failed: boolean;
   retry: () => void;
-  /** D-208: coupons are gone; always null (kept for the panel and checkout's older reads). */
+  /** The code the customer picked, whether or not it counts on this bag right now. */
   picked: string | null;
+  /** The picked coupon, when it counts on this bag. */
   coupon: PublicCoupon | null;
   /** The bulk saving this bag has without a coupon: a coupon has to beat it. */
   bulkCents: number;
   /** The bag's total; null until the charges are in. */
   goodsTotalCents: number | null;
-  /** D-208: the goods the 5% saving is worked out on (after the bulk saving); null until the charges are in. */
+  /** D-208: the goods the 5% saving is worked out on (after the coupon or bulk saving); null until the charges are in. */
   saveBaseCents: number | null;
 }
 
 /**
- * D-192: the bag's bill, worked out by quoteCheckout: the same sum the server does, with the same charges, so the only
- * thing checkout adds is the state's sales tax. D-208: no coupon, and the 5% saving is never in the bill.
+ * D-192: the bag's bill, worked out by quoteCheckout: the same sum the server does, with the same charges and coupon, so
+ * the only thing checkout adds is the state's sales tax. Applying a coupon is therefore instant and needs no request.
+ * The coupons, off with D-208, are back with D-222; the 5% saving (when Settings has one) is never in the bill.
  */
 export function useBagBill(fetchOffers = true): BagBill {
   const lines = useCart((s) => s.lines);
+  const picked = useCart((s) => s.promoCode);
   const { market } = useMoney();
   const charges = useBagCharges();
   const { offers, failed, retry } = useOffers(fetchOffers);
   const subtotalCents = cartSubtotalCents(lines);
   const bulkCents = charges ? bulkSavingCents(subtotalCents, charges.bulkFromCents, charges.bulk) : 0;
+  const found = picked ? offers?.coupons.find((c) => c.code === picked) : undefined;
+  const coupon = found && offers && couponStanding(found, offers, subtotalCents, bulkCents).kind === 'usable' ? found : null;
   const breakdown =
     charges && lines.length > 0
       ? quoteCheckout(
           lines.map((l) => ({ unitPriceCents: l.unitPriceCents, quantity: l.quantity })),
-          null,
+          coupon,
           {
             flatCents: 0,
             freeMinCents: charges.freeMinCents,
@@ -59,16 +64,16 @@ export function useBagBill(fetchOffers = true): BagBill {
       : null;
   return {
     subtotalCents,
-    bill: breakdown ? billOf(breakdown, null, false) : null,
+    bill: breakdown ? billOf(breakdown, coupon?.code ?? null, false) : null,
     // D-208: also while a line is still priced for another country (country-bag.ts is pricing it)
     updating: Boolean(charges && charges.key !== chargesKey(lines, market)) || lines.some((l) => !linePricedFor(l, market)),
     offers,
     failed,
     retry,
-    picked: null,
-    coupon: null,
+    picked,
+    coupon,
     bulkCents,
     goodsTotalCents: breakdown?.totalCents ?? null,
-    saveBaseCents: breakdown ? breakdown.subtotalCents - breakdown.bulkSavingCents : null,
+    saveBaseCents: breakdown ? breakdown.subtotalCents - breakdown.discountCents - breakdown.bulkSavingCents : null,
   };
 }

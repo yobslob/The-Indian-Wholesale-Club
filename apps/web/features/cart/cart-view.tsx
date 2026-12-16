@@ -12,6 +12,8 @@ import { worth } from '@/lib/analytics';
 import { BagGoalLine } from './bag-goal-line';
 import { BagLines } from './bag-lines';
 import { BillCard, billTotalLabel } from './bill-card';
+import { useBagCharges } from './charges';
+import { CouponCard } from './coupon-card';
 import { useCart } from './store';
 import { useBagBill, type BagBill } from './use-bag-bill';
 
@@ -31,13 +33,16 @@ export function EmptyLine(): React.JSX.Element {
 }
 
 /**
- * D-192: the goal and the bill, on the bag page and in the panel alike (D-208: coupons gone). On the bag page only, the
- * 5% saving's card (D-208, in D-205's place) sits above the bill.
+ * D-192: the goal, the coupons and the bill, in that order, on the bag page and in the panel alike (the coupons back with
+ * D-222). On the bag page only, the 5% saving's card (D-208) sits above the bill while Settings has a saving (none since D-222).
  */
 export function BagExtras({ bag, onShop, gift = false }: { bag: BagBill; onShop?: () => void; gift?: boolean }): React.JSX.Element {
+  const charges = useBagCharges();
+  const free = charges?.freeMinCents ?? null;
   return (
     <div className="grid gap-3">
-      <BagGoalLine onShop={onShop} />
+      <BagGoalLine couponOn={bag.coupon !== null} onShop={onShop} />
+      <CouponCard bag={bag} freeGap={free !== null && bag.subtotalCents < free} onShop={onShop} />
       {gift ? <SendHomeCard goodsCents={bag.saveBaseCents} /> : null}
       <BillCard
         bill={bag.bill}

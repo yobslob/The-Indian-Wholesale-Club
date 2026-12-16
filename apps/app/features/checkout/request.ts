@@ -14,7 +14,7 @@ export interface Details {
   state: string;
   zipCode: string;
   phone: string;
-  /** D-208: coupons are gone; kept so older saved details still parse, never sent. */
+  /** D-191: a coupon typed behind "Add a promo code" (off with D-208, back with D-222); empty = none. */
   promoCode: string;
   /** D-208: the address's country (lower-case code; empty = the US). */
   country: string;
@@ -65,7 +65,7 @@ export function toCheckoutRequest(
       email: email.data,
       address: address.data,
       lines: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
-      promoCode: null, // D-208: no coupons
+      promoCode: details.promoCode.trim().toUpperCase() || null, // D-222: the coupons are back
       useCoins: true, // D-191: this bill draws their line
     },
   };

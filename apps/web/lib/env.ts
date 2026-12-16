@@ -31,7 +31,7 @@ export function legacyHostsValue(): string | undefined {
   return process.env.LEGACY_HOSTS;
 }
 
-/** Google Analytics' measurement ID (D-222); null when not set: no tag at all. next.config.js checks its form. */
+/** Google Analytics' measurement ID (D-228); null when not set: no tag at all. next.config.js checks its form. */
 export function analyticsId(): string | null {
   return process.env.NEXT_PUBLIC_GA_ID || null;
 }

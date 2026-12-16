@@ -1,7 +1,7 @@
 import { displayTitle } from '@repo/shared/domain';
 
 /**
- * The metrics' rules (D-222, D-223), apart from the browser so they can be tested: what is never sent, for whom Google's
+ * The metrics' rules (D-228, D-223), apart from the browser so they can be tested: what is never sent, for whom Google's
  * tag never loads, where a visitor came from (platform.ts) and what changed in the bag. The engine itself:
  * features/shell/analytics-run.tsx.
  */
