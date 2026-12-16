@@ -49,6 +49,21 @@ const localLineSchema = z.object({
   amount: z.string(),
 });
 
+/** D-229: another listing a line can take, in stock: what the bag's line needs. */
+const choiceSchema = z.object({
+  variant_id: z.string().uuid(),
+  product_id: z.string().uuid(),
+  product_name: z.string(),
+  product_slug: z.string(),
+  region_slug: z.string().nullable(),
+  region_name: z.string().nullable(),
+  variant_label: z.string().nullable(),
+  net_qty: z.string().nullable(),
+  price_cents: z.number().int(),
+  image_path: z.string().nullable(),
+  product_type: z.string().nullable(),
+});
+
 /** An IWC line: what the bag's line needs (bagLine), plus whether it can be bought. */
 const iwcLineSchema = z.object({
   source: z.literal('iwc'),
@@ -69,6 +84,8 @@ const iwcLineSchema = z.object({
   image_path: z.string().nullable(),
   product_type: z.string().nullable(),
   option_count: z.number().int().nullable(),
+  /** D-229: the other relevant listings in stock, cheapest first (the line's own piece is IWC's pick). */
+  choices: z.array(choiceSchema).default([]),
 });
 
 export const recipeLineSchema = z.discriminatedUnion('source', [localLineSchema, iwcLineSchema]);
@@ -86,6 +103,7 @@ export type RecipeCard = z.infer<typeof recipeCardSchema>;
 export type RecipeStep = z.infer<typeof recipeStepSchema>;
 export type RecipeLine = z.infer<typeof recipeLineSchema>;
 export type RecipeIwcLine = z.infer<typeof iwcLineSchema>;
+export type RecipeChoice = z.infer<typeof choiceSchema>;
 export type RecipePage = z.infer<typeof recipePageSchema>;
 
 /** /recipes: the live recipes as cards, shelf order (1 round trip). */

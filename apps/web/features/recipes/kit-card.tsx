@@ -14,7 +14,9 @@ import { Money, useMoney } from '@/features/shell/market';
 import { track } from '@/features/shell/track';
 import { mediaUrl } from '@/lib/site';
 
-import type { RecipeIwcLine } from '@repo/db/store';
+import { KitChoices } from './kit-choices';
+
+import type { RecipeChoice, RecipeIwcLine } from '@repo/db/store';
 
 const noop = (): (() => void) => () => undefined;
 const useHydrated = (): boolean =>
@@ -24,7 +26,17 @@ const useHydrated = (): boolean =>
     () => false,
   );
 
-type Piece = RecipeIwcLine & { variantId: string | null; priceCents: number | null };
+type Piece = RecipeIwcLine & { variantId: string | null; priceCents: number | null; line: number };
+
+/** D-229: a line's listings to choose from: its own piece (IWC's pick) when in stock, then its choices. */
+const optionsOf = (l: RecipeIwcLine): RecipeChoice[] => [
+  ...(l.available && l.variant_id && l.product_id && l.product_name && l.product_slug && l.price_cents !== null
+    ? [{ ...l, variant_id: l.variant_id, product_id: l.product_id, product_name: l.product_name, product_slug: l.product_slug, price_cents: l.price_cents }]
+    : []),
+  ...l.choices,
+];
+/** A line's piece to start with: its own when in stock, else its cheapest choice (a sold-out pick no longer empties it). */
+const firstChoice = (l: RecipeIwcLine): string | null => optionsOf(l)[0]?.variant_id ?? l.variant_id;
 
 /**
  * The kit from IWC (D-203, plan §4.3): every piece starts ticked (answer 6); untick what's already in the kitchen. Dry
@@ -47,18 +59,24 @@ export function KitCard({
 }): React.JSX.Element {
   const hydrated = useHydrated();
   const money = useMoney();
+  // D-229: the listing each line uses, by line; IWC's pick until the customer chooses another
+  const [chosen, setChosen] = useState<(string | null)[]>(() => lines.map(firstChoice));
+  const [open, setOpen] = useState<number | null>(null);
   // D-208: each piece at its price in the visitor's country (the US: as the page has it), so the total and Add follow
-  const pieces: Piece[] = lines.map((l) => {
-    const local = l.variant_id && l.price_cents !== null ? money.cents(l.price_cents, { variant: l.variant_id }) : null;
-    return { ...l, variantId: l.variant_id, priceCents: local ?? l.price_cents };
+  const pieces: Piece[] = lines.map((l, line) => {
+    const pick = l.choices.find((c) => c.variant_id === chosen[line]);
+    const base = pick ? { ...l, ...pick, available: true } : l;
+    const local = base.variant_id && base.price_cents !== null ? money.cents(base.price_cents, { variant: base.variant_id }) : null;
+    return { ...base, variantId: base.variant_id, priceCents: local ?? base.price_cents, line };
   });
-  // D-204: a swap starts unticked: it stands in for something fresh the customer may have
+  // Ticks belong to the line, not the listing: another choice keeps its line's tick, and two lines that share a listing
+  // don't untick each other. D-204: a swap starts unticked: it stands in for something fresh the customer may have
   const [ticked, setTicked] = useState(
-    () =>
-      new Set(
-        pieces.filter((p) => p.available && p.variantId && !p.instead_of).map((p) => p.variantId!),
-      ),
+    () => new Set(pieces.filter((p) => p.available && p.variantId && !p.instead_of).map((p) => p.line)),
   );
+  const tickedIds = new Set(pieces.flatMap((p) => (p.variantId && ticked.has(p.line) ? [p.variantId] : [])));
+  const choose = (line: number, variantId: string): void =>
+    setChosen((c) => c.map((v, i) => (i === line ? variantId : v)));
   const [added, setAdded] = useState(false);
   const bag = useCart(useShallow((s) => s.lines));
   const add = useCart((s) => s.add);
@@ -69,7 +87,7 @@ export function KitCard({
   const shownBag = hydrated ? bag : [];
   const held = new Map(shownBag.map((l) => [l.variantId, l.quantity]));
   const inBag = new Set(held.keys());
-  const toAdd = kitPiecesToAdd(pieces, ticked, inBag);
+  const toAdd = kitPiecesToAdd(pieces, tickedIds, inBag);
   const total = kitTotal(toAdd);
   // the kit's pieces already in the bag: what the foot says once there is nothing left to add (never "0 pieces $0.00")
   const kitInBag = new Set(pieces.flatMap((p) => (p.variantId && held.has(p.variantId) ? [p.variantId] : []))).size;
@@ -112,11 +130,11 @@ export function KitCard({
     setAdded(true);
     track('kit_added', { recipe: name, pieces: toAdd.length, value: total.cents / 100 });
   };
-  const toggle = (id: string): void =>
+  const toggle = (line: number): void =>
     setTicked((s) => {
       const next = new Set(s);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(line)) next.delete(line);
+      else next.add(line);
       return next;
     });
 
@@ -159,7 +177,7 @@ export function KitCard({
               const firstSwap = p.instead_of && !all[i - 1]?.instead_of;
               return (
                 <li
-                  key={`${id ?? 'x'}-${i}`}
+                  key={p.line}
                   data-swap={p.instead_of ? '' : undefined}
                   className={`grid grid-cols-[44px_52px_minmax(0,1fr)_auto] items-center gap-x-3 py-3 ${p.available ? '' : 'opacity-60'}`}
                 >
@@ -176,9 +194,9 @@ export function KitCard({
                       <input
                         type="checkbox"
                         className="accent-brand size-5"
-                        checked={!!id && p.available && ticked.has(id)}
+                        checked={!!id && p.available && ticked.has(p.line)}
                         disabled={!id || !p.available}
-                        onChange={() => id && toggle(id)}
+                        onChange={() => toggle(p.line)}
                         aria-label={`${p.label} in the kit`}
                       />
                     </label>
@@ -219,14 +237,26 @@ export function KitCard({
                             .join(' · ')
                         : 'Not available right now'}
                     </span>
-                    {p.available && (p.option_count ?? 0) > 1 && href ? (
-                      <Link
-                        href={href}
-                        className="text-ink-muted text-[13px] underline underline-offset-2"
-                      >
-                        Other packs
-                      </Link>
-                    ) : null}
+                    <span className="flex flex-wrap items-center gap-x-3">
+                      {lines[p.line]!.choices.length > 0 ? (
+                        <button
+                          type="button"
+                          aria-expanded={open === p.line}
+                          onClick={() => setOpen((o) => (o === p.line ? null : p.line))}
+                          className="text-brand font-ui -my-1 min-h-9 text-[13px] font-semibold"
+                        >
+                          {open === p.line ? 'Hide choices' : `${optionsOf(lines[p.line]!).length} to choose from`}
+                        </button>
+                      ) : null}
+                      {p.available && (p.option_count ?? 0) > 1 && href ? (
+                        <Link
+                          href={href}
+                          className="text-ink-muted text-[13px] underline underline-offset-2"
+                        >
+                          Other packs
+                        </Link>
+                      ) : null}
+                    </span>
                   </span>
                   <span className="font-ui flex flex-col items-end gap-1.5 text-[15px] font-semibold">
                     {p.available && p.priceCents !== null ? (
@@ -260,6 +290,17 @@ export function KitCard({
                       </span>
                     ) : null}
                   </span>
+                  {open === p.line ? (
+                    <div className="col-span-full">
+                      <KitChoices
+                        label={p.label}
+                        options={optionsOf(lines[p.line]!)}
+                        chosen={chosen[p.line] ?? null}
+                        inBag={inBag}
+                        onChoose={(v) => choose(p.line, v)}
+                      />
+                    </div>
+                  ) : null}
                 </li>
               );
             },

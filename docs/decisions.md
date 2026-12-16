@@ -310,6 +310,15 @@ What it means for the build (migration `20261213090000_coupons_back.sql`):
 - **The ads:** Home's band says "Get 10% off on your first order" with 10% on the envelope's coin (D-193); the season's dusk flips to "Get 10% off on your first order."; the four ads under the navbar say "10% OFF / first order" again and hide once WELCOME10 is on the bag or the customer has a paid order. Home's product rows stay gone (D-212).
 *Interpretation (proposed, confirm when convenient):* "archive" read as off and kept, not deleted; the band's kicker "Bohni · first sale, good price" and the converted gifts' email are Claude's drafts (D-012); a gift a customer paid for before D-208 is left to the desk (none should still be open).
 
+**D-229 · 2026-12-14 · founder: Blinkit's recipes read whole, every product under each ingredient; IWC's recipes to offer every listing of an ingredient for the customer to choose, in IWC's own style** · Changes D-204/D-216's one pick per line: the pick is now the first of several; which Blinkit products are imported: D-227
+
+Founder, verbatim: "We are going to make a very new stable smart and efficient scraper. It will scrape reciepes from https://blinkit.com/recipe/ we have to mold our working like how they show all the listings of an item instead of picking one ourselves, so the user can choose accordingly, but we gotta design it in our own style and theme. I need every recipe scraped form this link with exact image name and details. also scrape these exact products with correct weights in each recipes."
+
+What it means for the build:
+- **The reader (built, `tools/blinkit-recipes`, `pnpm recipes:blinkit`):** Chrome in a window off-screen (D-151) opens Blinkit once and reads its own JSON from inside the page: the list (`/v1/usecases`, 1,084 dishes) and each recipe (`/v1/layout/usecase/<id>`), paced, backing off on refusals, carrying on where it stopped. Each recipe's name, photo file name and address, words, times, servings, steps, nutrition and tags; under each ingredient every product Blinkit offers, with its pack in grams, price, MRP, stock and other packs. Blinkit leaves out an ingredient its nearest store has none of, so a fill pass (`--fill`) takes those from Mumbai and Bengaluru, marked with the city. Local files only (`out/`); nothing reaches the store, the database or R2.
+- **Not done by the reader:** Blinkit's photos are not downloaded or pushed. They are Blinkit's, the store would use them commercially without leave (D-214's reason for Google and Pinterest), and a photo traced back to Blinkit names the shop (non-negotiable 1). Their file names are kept for reference.
+- **Every listing of an ingredient on IWC's recipe page (built, founder 2026-12-14: "meanwhile start building the recipe page that shows every listing"):** each kit line offers the relevant in-stock listings IWC already sells for it (D-216's ranking), up to 10 as Blinkit shows, IWC's pick first, as a sideways row of IWC's own small cards the customer taps to choose (`kit-choices.tsx`, migration `20261216080000_recipe_choices`). A choice's price or stock on the page can be up to a day old (a recipe page refreshes daily and when its own picks change, D-145); checkout prices on the server (D-038). Blinkit's products join only where IWC has few or none (D-227); Blinkit's dishes themselves wait on Q-76.
+
 **D-228 · 2026-12-15 · founder: Google Analytics on the website** · Changes the privacy page's "no advertising or analytics trackers" (its new words wait on Q-77) · its "nothing recorded on the bag, checkout or sales" extended by D-223
 
 Founder, verbatim: "I was integrating google analytics in my website, after integrating insta, tiktok, x and facebook then after connecting website it gave this code", with Google's snippet (`GTM-P2KNV8Q9`), the web stream's name, address and ID, and the measurement ID.
@@ -372,3 +381,15 @@ What it means for the build:
 - The gold outline of India stays on the free-delivery pill, the flight and the maps.
 
 *Interpretation (proposed, confirm when convenient):* the name "Indian Wholesale Club" stays beside the trolley in Georgia, since a new mark alone does not say whose store it is. The app has no icon of its own yet: it waits for its next build.
+
+**D-227 · 2026-12-16 · founder (was Q-76 a): Blinkit's products are imported only for the ingredients IWC has few or no options for** · Completes D-229's every listing to choose from
+
+Asked: "Importing all of Blinkit's would add thousands of listings to a database already over its size budget, so I suggest importing only for ingredients where we have few or no options. Should I import Blinkit products only for those ingredients?" Founder, verbatim: "Yes, only those"
+
+What it means for the build:
+- A recipe ingredient with enough options on IWC gets nothing more. One with few or none gets Blinkit's own products for it, through the sourcing runner's usual targets (`tools/sourcing-runner/targets/`), prices and checks (D-128, D-213), never a straight copy of the scraped rows. The founder adds the targets and runs the runner.
+- **The short list** (`tools/sourcing-runner/targets/recipe-short.csv`): 47 of the 177 pantry items, counted on 2026-12-16 from the live site's sitemap (15,551 products) by the recipe page's own word rule; 30 of them had no listing at all (desiccated coconut, corn flour, baking soda …). At most 5 listings each, so at most 235; the other 130 items get none. The rows are `recipe-pantry.csv`'s own.
+- **Lines come back** (migration `20261216090000_recipes_lines_come_back`): an ingredient moved to the local shop had no way back into the kit; Admin → Recipes → Pick again now brings it back once the store sells it. "cornflour" never matched "Corn Flour" (80 drafted recipes) and is now "corn flour".
+- Q-76 keeps its other parts: Blinkit's dishes themselves, fresh items, dishes IWC already has.
+
+*Interpretation (proposed, confirm before the import runs):* "few" is under 3 listings to choose from in the store; fresh, chilled and frozen items are left out until Q-76 answers them, as they don't survive a 7 – 12 day trip.
