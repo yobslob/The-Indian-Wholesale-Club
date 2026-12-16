@@ -9,20 +9,22 @@ import type { OrderDetail } from '@repo/db/store';
 /**
  * D-205, Send home's two emails (plan §5): it reached them, with the UPI reference's last four; or it could not be sent
  * and the gift's dollars are back on the card. Built only from the customer-safe order shape (D-003), every value escaped.
+ * `paused`: the saving's gift became Coins because Send home went off (D-222), not because the desk could not send it.
  */
 export function homeGiftEmail(
   kind: 'home_gift_sent' | 'home_gift_failed',
   order: OrderDetail,
   ctx: EmailContext,
+  paused = false,
 ): { subject: string; html: string } | null {
   const W = SEND_HOME_WORDS.emails;
   // D-208: a saving the desk could not send went into Coins (its gift no longer shows on the order)
   const saving = order.saving;
   if (kind === 'home_gift_failed' && saving?.gift_failed) {
-    const subject = W.failedSubjectSaving;
+    const subject = paused ? W.pausedSubjectSaving : W.failedSubjectSaving;
     const n = order.order.order_number;
     const body = [
-      paragraph(escapeHtml(W.failedBodySaving(saving.save_cents.toLocaleString('en-US')))),
+      paragraph(escapeHtml((paused ? W.pausedBodySaving : W.failedBodySaving)(saving.save_cents.toLocaleString('en-US')))),
       button(`${ctx.siteUrl}/orders/${encodeURIComponent(n)}`, 'See your order'),
     ].join('\n');
     return { subject, html: frame(ctx, { title: subject, orderLine: `Order ${n}`, heading: 'In your Coins', body }) };

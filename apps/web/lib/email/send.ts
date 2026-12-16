@@ -66,7 +66,11 @@ function compose(row: OutboxRow, order: OrderDetail): { subject: string; html: s
   }
   if (row.kind === 'admin_new_order') return { subject: adminNewOrderSubject(order), html: adminNewOrderHtml(order, ctx) };
   // D-205: Send home reached them, or came back to the card
-  if (row.kind === 'home_gift_sent' || row.kind === 'home_gift_failed') return homeGiftEmail(row.kind, order, ctx);
+  if (row.kind === 'home_gift_sent' || row.kind === 'home_gift_failed') {
+    // D-222: a gift turned into Coins when Send home went off says so, not that the UPI refused it
+    const paused = (row.payload as { paused?: unknown } | null)?.paused === true;
+    return homeGiftEmail(row.kind, order, ctx, paused);
+  }
   const { kind, shipment } = row.payload as { kind?: unknown; shipment?: unknown };
   if (row.kind !== 'order_update' || typeof kind !== 'string') throw new Error(`Unsupported outbox row (${row.kind})`);
   // D-154: an update about one of two shipments names it

@@ -3,9 +3,10 @@
 begin;
 select tests.setup();
 
--- D-206: open, today's rate 92 (checked now), IWC keeps 3%: a gift dollar promises ₹89.24
+-- D-206: open, today's rate 92 (checked now), IWC keeps 3%: a gift dollar promises ₹89.24. D-222 emptied the saving,
+-- which closes Send home's reads; the machinery stays, so it is tested with a saving on
 update public.pricing_settings
-   set send_home_open = 1, send_home_inr_per_usd = 92, send_home_rate_at = now(), send_home_keep_pct = 3,
+   set save_pct = 5, send_home_open = 1, send_home_inr_per_usd = 92, send_home_rate_at = now(), send_home_keep_pct = 3,
        send_home_hold_hours = null, cancel_fee_pct = 0
  where id = 1;
 with v as (insert into public.product_variants (product_id, sku, label, qty_listed, price_cents)
