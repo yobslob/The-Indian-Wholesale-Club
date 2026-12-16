@@ -12,6 +12,8 @@ import { useBagBill } from '@/features/cart/use-bag-bill';
 import { SavingLine } from '@/features/send-home/checkout-line';
 import { giftRequestBody } from '@/features/send-home/use-gift';
 import { CheckoutCurrencyNote } from '@/features/shell/market';
+import { track } from '@/features/shell/track';
+import { worth } from '@/lib/analytics';
 
 import { BagSummary, billOfQuote, QuoteDelivery } from './bag-summary';
 import { readCheckout, readDetails, takePaymentNotice } from './checkout-session';
@@ -104,15 +106,22 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
 
   async function go(body: CheckoutRequestBody, heldSecret: string | null = null): Promise<void> {
     const outcome = await payment.post(body, heldSecret);
-    if (outcome === 'ok') setAt(3);
+    if (outcome === 'ok') {
+      setAt(3);
+      track('add_shipping_info', worth(useCart.getState().lines));
+    }
     // the payment form closed: back to the step that holds Continue
-    else if (outcome === 'stock') setAt((n) => (n === 3 ? 2 : n));
+    else if (outcome === 'stock') {
+      setAt((n) => (n === 3 ? 2 : n));
+      track('checkout_problem', { problem: 'stock' });
+    } else track('checkout_problem', { problem: 'not_priced' });
   }
 
   useEffect(() => {
     setMounted(true);
     // A-8 / A-4: resume a checkout this tab started for this same bag, with any message from a failed payment.
     const state = useCart.getState();
+    if (state.lines.length > 0) track('begin_checkout', worth(state.lines));
     const resume = readCheckout(state.lines);
     const message = takePaymentNotice();
     if (!resume) {

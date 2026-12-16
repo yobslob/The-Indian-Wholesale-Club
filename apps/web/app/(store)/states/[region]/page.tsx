@@ -12,6 +12,7 @@ import { StorePhoto } from '@/features/catalog/store-photo';
 import { RegionAlbum } from '@/features/regions/region-album';
 import { ComingSoon, RegionTypeTabs } from '@/features/regions/region-type-tabs';
 import { scriptFontClass } from '@/features/regions/script-fonts';
+import { DELIVERED } from '@/lib/seo-categories';
 import { mediaUrl, SITE_NAME } from '@/lib/site';
 
 import { sharePhoto } from './[product]/product-seo';
@@ -62,15 +63,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!page) return {};
   // E-2a/E-2b: canonical on the domain, the state's line as its description, its main photo for link previews
   const { name, slug, tagline, hero_image_path } = page.region;
-  const description = tagline ?? undefined;
+  // D-223: what a search result says; the state's own line when it has one, else Claude's draft (D-019)
+  const title = `${name}: clothing, food and gifts`;
+  const description = tagline ?? `Clothing, food and gifts from ${name}. ${DELIVERED}`;
   const photo = sharePhoto(hero_image_path);
   const images = photo ? [{ url: photo, alt: name }] : undefined;
   return {
-    title: name,
+    title,
     description,
     alternates: { canonical: `/states/${slug}` },
-    openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US', url: `/states/${slug}`, title: name, description, images },
-    twitter: { card: photo ? 'summary_large_image' : 'summary', title: name, description, images: photo ? [photo] : undefined },
+    openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US', url: `/states/${slug}`, title, description, images },
+    twitter: { card: photo ? 'summary_large_image' : 'summary', title, description, images: photo ? [photo] : undefined },
   };
 }
 

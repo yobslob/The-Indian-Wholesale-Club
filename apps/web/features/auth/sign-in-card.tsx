@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { track } from '@/features/shell/track';
+
 import { sendCode, sendReset, signIn, signUp, verifyCode } from './auth-client';
 import {
   CodeBoxes,
@@ -48,6 +50,10 @@ export function SignInCard({
     setError(null);
     setStep(to);
   };
+  const signedIn = (method: string) => (): void => {
+    track('login', { method });
+    done();
+  };
   const done = (): void => {
     if (onDone) return onDone();
     if (next) router.replace(next);
@@ -72,14 +78,15 @@ export function SignInCard({
     const address = text('email') || email;
     const password = String(form.get('password') ?? '');
     setEmail(address);
-    if (step === 'signin') void run(() => signIn(address, password), done);
+    if (step === 'signin') void run(() => signIn(address, password), signedIn('password'));
     else if (step === 'forgot') void run(() => sendReset(address), go('forgot-sent'));
     else if (step === 'code') void run(() => sendCode(address), go('code-enter'));
-    else if (step === 'code-enter') void run(() => verifyCode(address, code), done);
+    else if (step === 'code-enter') void run(() => verifyCode(address, code), signedIn('code'));
     else if (step === 'create') {
       void run(async () => {
         const result = await signUp(text('fullName'), address, password, next ?? '/account');
         if (typeof result === 'object') return result.error;
+        track('sign_up', { method: 'password' });
         if (result === 'signed-in') done();
         else setStep('created');
         return null;

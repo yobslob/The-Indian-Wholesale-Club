@@ -8,22 +8,32 @@ type Rule = { userAgent?: string | string[]; allow?: string | string[]; disallow
 const rules = robots().rules as Rule[];
 const everyone = rules.find((r) => r.userAgent === '*');
 
-describe('robots.txt (D-189)', () => {
-  it('keeps crawlers off filter addresses, which are each a page in the page cache', () => {
-    for (const path of ['/clothing?', '/food?', '/home-and-gifts?', '/see-all/', '/states/*?']) {
-      assert.ok(everyone?.disallow?.includes(path), path);
-    }
+describe('robots.txt (D-224: everything but a person’s own pages)', () => {
+  /** Google's reading of the file: the longest rule that matches wins, and allow wins a tie. */
+  const may = (bot: string, path: string): boolean => {
+    const rule = rules.find((r) => r.userAgent !== '*' && [r.userAgent].flat().includes(bot)) ?? everyone!;
+    const longest = (list: string | string[] | undefined): number =>
+      Math.max(
+        -1,
+        ...[list ?? []].flat().flatMap((p) => {
+          const re = new RegExp(`^${p.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}`);
+          return re.test(path) ? [p.length] : [];
+        }),
+      );
+    return longest(rule.allow) >= longest(rule.disallow);
+  };
+  // search engines, assistants' search, AI training, SEO tools
+  const BOTS = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot', 'GPTBot', 'ClaudeBot', 'CCBot', 'AhrefsBot', 'PetalBot'];
+
+  it('opens every page of the store to every crawler', () => {
+    for (const bot of BOTS)
+      for (const path of ['/', '/llms.txt', '/faq', '/guides/chai-at-home', '/recipes/dal-makhani', '/states/kerala', '/states/kerala/a-piece', '/states/kerala?type=food', '/food', '/food?category=sweets&state=kerala', '/clothing?for=women', '/food?category=sweets&min=5', '/search?q=x', '/api/browse?type=food'])
+        assert.ok(may(bot, path), `${bot} ${path}`);
   });
 
-  it('leaves the pages that bring customers open to search engines', () => {
-    assert.equal(everyone?.allow, '/');
-    for (const path of ['/clothing', '/food', '/home-and-gifts', '/states/', '/']) {
-      assert.ok(!everyone?.disallow?.includes(path), path);
-    }
-    const blocked = rules.find((r) => r.userAgent !== '*')?.userAgent ?? [];
-    for (const bot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot']) {
-      assert.ok(!blocked.includes(bot), bot);
-    }
+  it('keeps a person’s own pages out, for every crawler', () => {
+    for (const bot of BOTS)
+      for (const path of ['/cart', '/checkout', '/account/saved', '/orders/IWC-1001', '/api/orders', '/api/measure']) assert.ok(!may(bot, path), `${bot} ${path}`);
   });
 
   it('never names the admin (D-006)', () => {

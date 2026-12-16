@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { useCart } from '@/features/cart/store';
+import { track } from '@/features/shell/track';
 
 import type { Relation } from '@repo/shared/domain';
 
@@ -55,8 +56,14 @@ export const useGiftStore = create<GiftState>()(
       close: () => set({ asking: null }),
       start: (lovedOneId, lovedOne) => set({ started: true, lovedOneId, lovedOne, keep: false }),
       setCents: (cents) => set({ cents }),
-      keepIt: () => set({ keep: true }),
-      sendIt: () => set({ keep: false }),
+      keepIt: () => {
+        set({ keep: true });
+        track('saving_choice', { choice: 'keep' });
+      },
+      sendIt: () => {
+        set({ keep: false });
+        track('saving_choice', { choice: 'send_home' });
+      },
       pickSaved: (id) => set({ lovedOneId: id, lovedOne: null, keep: false }),
       pickTyped: (one, save) => set({ lovedOne: one, lovedOneId: null, save, keep: false }),
       reset: () => set({ ...EMPTY, asking: null }),

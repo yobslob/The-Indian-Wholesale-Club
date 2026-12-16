@@ -5,6 +5,7 @@ import { cache } from 'react';
 
 import {
   browseProducts,
+  getCountries,
   getHome,
   getProductPage,
   getRecipe,
@@ -160,6 +161,9 @@ export const isDemoStoreCached = () => cached(['store-demo'], [], () => isDemoSt
 
 /** The Shipping & returns page's numbers (migration 27); a settings save refreshes it with STORE_TAG. */
 export const getStorePolicyCached = () => cached(['store-policy'], [], () => getStorePolicy(storeClient()));
+
+/** D-208: the countries IWC sells in, for the pages that say so (D-224); Admin → Countries refreshes it with STORE_TAG or the day does. */
+export const getCountriesCached = () => cached(['store-countries'], [], () => getCountries(storeClient()));
 
 export const listProductPathsCached = () =>
   cached(['store-product-paths'], [listingsTag], () => listProductPaths(storeClient()));

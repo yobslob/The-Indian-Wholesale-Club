@@ -1,10 +1,12 @@
 import Link from 'next/link';
 
 import { isDemoStoreCached } from '@/features/catalog/data';
+import { Analytics } from '@/features/shell/analytics';
 import { DemoBanner } from '@/features/shell/demo-banner';
 import { Logo } from '@/features/shell/logo';
 import { Motion } from '@/features/shell/motion';
 import { TopHeight } from '@/features/shell/top-height';
+import { metrics } from '@/lib/env';
 import { SITE_NAME } from '@/lib/site';
 
 /**
@@ -43,6 +45,7 @@ export default async function CheckoutLayout({ children }: { children: React.Rea
       </footer>
       <Motion />
       <TopHeight />
+      <Analytics {...metrics()} />
     </>
   );
 }

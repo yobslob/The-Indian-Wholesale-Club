@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { productPath } from '@repo/shared/domain';
+import { PRODUCT_TYPE_PATH, PRODUCT_TYPES, productPath } from '@repo/shared/domain';
+
+import { GUIDES } from '@/features/guides';
+import { CATEGORY_WORDS } from '@/lib/seo-categories';
 
 import type { IwcClient } from '@repo/db';
 
@@ -32,6 +35,13 @@ export const STATIC_PATHS = [
   '/shipping-returns',
   '/contact',
 ];
+
+/** D-223, D-224: each category's own list, clothing for women and men, and the guides. The state's own lists: statePaths. */
+export const CATEGORY_PATHS = PRODUCT_TYPES.flatMap((t) => Object.keys(CATEGORY_WORDS[t]).map((c) => `${PRODUCT_TYPE_PATH[t]}?category=${c}`));
+export const WHO_PATHS = ['/clothing?for=women', '/clothing?for=men'];
+/** A live state's page and its three lists ("Food from Kerala"). */
+export const statePaths = (slug: string, live: boolean): string[] => [`/states/${slug}`, ...(live ? PRODUCT_TYPES.map((t) => `${PRODUCT_TYPE_PATH[t]}?state=${slug}`) : [])];
+export const GUIDE_ENTRIES = [{ path: '/guides' }, ...GUIDES.map((g) => ({ path: `/guides/${g.slug}`, lastmod: g.updated }))];
 
 export interface SitemapEntry {
   loc: string;

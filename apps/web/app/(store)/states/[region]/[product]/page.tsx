@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { displayTitle, PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, usableSummary } from '@repo/shared/domain';
+import { displayTitle, priceRange, PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, usableSummary } from '@repo/shared/domain';
 
 import { SaveButton } from '@/features/account/save-button';
 import { AddToCart } from '@/features/catalog/add-to-cart';
@@ -14,7 +14,9 @@ import { photoNote, ProductDetails, sizeChart } from '@/features/catalog/product
 import { ProductGallery } from '@/features/catalog/product-gallery';
 import { ProductRow } from '@/features/catalog/product-row';
 import { ReviewsSection } from '@/features/reviews/reviews-section';
+import { Happened } from '@/features/shell/happened';
 import { PlainPage } from '@/features/shell/header-lights';
+import { worth } from '@/lib/analytics';
 
 import { productJsonLdText, productMetadata } from './product-seo';
 
@@ -62,8 +64,22 @@ export default async function ProductPage({
   return (
     <>
       <PlainPage />
+      <Happened
+        key={product.id}
+        name="view_item"
+        params={worth([{
+          variantId: '',
+          productId: product.id,
+          productName: name,
+          regionName: product.region_name,
+          variantLabel: '',
+          unitPriceCents: priceRange(variants)?.fromCents ?? product.price_cents,
+          quantity: 1,
+          productType: product.product_type,
+        }])}
+      />
       {/* E-2b: schema.org Product + offers and BreadcrumbList (product-seo.ts) */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLdText(page) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLdText(page, undefined, policy) }} />
       <div className="grid items-start gap-[var(--gap)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] min-[1100px]:grid-cols-[auto_minmax(0,1fr)]">
         <ProductGallery productId={product.id} media={media} variants={variants} name={name} />
         <aside

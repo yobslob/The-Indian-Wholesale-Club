@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { HeaderIcon } from '@/features/shell/header-icons';
+import { track } from '@/features/shell/track';
+import { worth } from '@/lib/analytics';
 
 import { rememberShopping } from './shopping-path';
 import { cartCount, useCart } from './store';
@@ -66,6 +68,7 @@ export function CartLink(): React.JSX.Element {
           e.preventDefault();
           setWanted(true);
           setOpen(true);
+          track('view_cart', worth(lines));
         }}
       >
         <HeaderIcon name="bag" />

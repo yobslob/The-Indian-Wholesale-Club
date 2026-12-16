@@ -60,6 +60,7 @@ export function BagLines({ compact = false }: { compact?: boolean }): React.JSX.
   const lines = useCart((s) => s.lines);
   const charges = useBagCharges();
   const days = useDays();
+  const { market } = useMoney();
   const facts = charges?.shipments ?? null;
   // a bag from India has retailer charges: pieces already in the US (D-072) have other days, and no line here
   const fromIndia = (charges?.small.retailerCents ?? 0) > 0;
@@ -82,7 +83,8 @@ export function BagLines({ compact = false }: { compact?: boolean }): React.JSX.
               {[g.seq ? `Shipment ${g.seq}` : null, food ? 'Food' : 'Clothing and home & gifts', deliveryDaysLabel(d?.min, d?.max)]
                 .filter(Boolean)
                 .join(' · ')}
-              {food ? <span className="text-ink-muted font-normal"> · for most US addresses</span> : null}
+              {/* Alaska, Hawaii and the territories; abroad there is no exception (D-209) */}
+              {food && market === 'us' ? <span className="text-ink-muted font-normal"> · for most US addresses</span> : null}
             </h3>
             <LineList lines={g.lines} compact={compact} />
           </section>

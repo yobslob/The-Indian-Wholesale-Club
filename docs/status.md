@@ -30,27 +30,29 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    workflow (migration `20261210090000`), then `pnpm home:markups -- --env=C:\iwc\move.env --allow-remote`, read its
    report beside `_local/claude-outputs/home-decor-v1.csv`, then the same with `--apply` (`ops.md` §Sourcing runner 6).
    Frankfurter read ₹92.50 on 2026-12-09, so prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
-2. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
+2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-222 – D-226)**, built 2026-12-16 on
+   branch `feat/metrics-maps-logo`, not pushed or live: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9.
+3. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
-3. **D-213, food truth** (2026-12-10 the first try stopped on a busy Supabase's "Gateway Timeout"; the runner now tries
+4. **D-213, food truth** (2026-12-10 the first try stopped on a busy Supabase's "Gateway Timeout"; the runner now tries
    the sign-in again): on the India PC, `pnpm sourcing verify --type food --dry --limit 100`, read
    `out/verify-food-*.csv`, then `pnpm sourcing verify --type food --fix-weights --fix-names` (resumes after a stop).
-4. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
+5. **Recipes (D-204, D-214):** Admin → Recipes → **Add drafts from a file** for any of `catalogue/recipes-drafts-1.json` …
    `-47.json` not yet added; **Publish all**; check a few cheapest picks; pin the dish that leads Home's row (Q-63);
    **Add photos by name** with `credits.csv` once `pnpm photos:recipes` (Ollama running) has filled
    `tools/recipe-photos/out`.
-5. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
+6. **Food weights (D-202):** after each import of new food, `pnpm weights labels` (Ollama at one slot), then
    `pnpm weights prices`; answer Q-62.
-6. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
+7. **Looks backfill (D-194):** `pnpm sourcing looks --type all --site amazon.in --until-done --photo-gb 10` on the hub PC
    (`tools/sourcing-runner/README.md`).
-7. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
+8. **When there is time** (each still open from the archived status, not re-checked): the photo redo (D-164,
    `tools/photo-redo/README.md`), the description redo (D-178), Savana then NEWME (D-171, Q-51 first), fast-shop sources
    (D-162, `pnpm quick:sources`), Admin's backlog (Weights to check, Drafts, Categories to check, For: not set yet), Names
    to tidy (plan Y-11), and a new Android build (EAS builds are back from 2026-12-01) carrying D-191's bill and Popular.
-8. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
+9. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
    when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
-9. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
+10. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
 
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;
@@ -116,4 +118,4 @@ rebuilding, slow See all reads, the public repository, `/recipes`' weight, photo
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
-| 2026-12-02 | `fix/after-34` at 7addcc1 + the lights' shared loop and the hero's shift fixes (committed next) | Claude Code, the founder's Windows machine | `node scripts/check.mjs` all: docs OK 1.5 s, typecheck OK 49.5 s, lint OK 35.3 s, test OK 10.3 s, db OK 87.5 s (the **local** database was reset), build OK 125.3 s, http OK 7.2 s, e2e OK 759.5 s (120 passed, 1 skipped of 121), bundle OK 71.5 s. Routes within budget (/search 196 ms is dynamic); / 137 KB JS. |
+| 2026-12-16 | branch `feat/metrics-maps-logo` (D-222 – D-226), run in the working folder with the uncommitted recipe work beside it | Claude Code, the founder's Windows machine | `node scripts/check.mjs docs typecheck lint test db build http e2e`: all OK; db 52.1 s (a fresh **local** database), build 73.6 s, http (first-load JS 137 – 150 KB), e2e 127 passed, 1 skipped in 10.6 min. `bundle` (the app) not run; no real card payment with the metrics on. |

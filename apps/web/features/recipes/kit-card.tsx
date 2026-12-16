@@ -11,6 +11,7 @@ import { MAX_QTY_PER_LINE } from '@/features/cart/limits';
 import { cartSubtotalCents, useCart } from '@/features/cart/store';
 import { StorePhoto } from '@/features/catalog/store-photo';
 import { Money, useMoney } from '@/features/shell/market';
+import { track } from '@/features/shell/track';
 import { mediaUrl } from '@/lib/site';
 
 import type { RecipeIwcLine } from '@repo/db/store';
@@ -109,6 +110,7 @@ export function KitCard({
     const first = toAdd.find((p) => p.image_path);
     flyToBag(from, first?.image_path ? mediaUrl(first.image_path) : null);
     setAdded(true);
+    track('kit_added', { recipe: name, pieces: toAdd.length, value: total.cents / 100 });
   };
   const toggle = (id: string): void =>
     setTicked((s) => {
@@ -308,7 +310,7 @@ export function KitCard({
       <div
         aria-hidden={!barShown}
         inert={!barShown}
-        className={`bg-canvas border-line fixed inset-x-0 bottom-0 z-[45] flex items-center gap-3 border-t px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 transition-transform duration-300 md:hidden ${
+        className={`bg-canvas border-line fixed inset-x-0 bottom-0 z-[35] flex items-center gap-3 border-t px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 transition-transform duration-300 md:hidden ${
           barShown ? 'translate-y-0' : 'translate-y-[105%]'
         }`}
       >

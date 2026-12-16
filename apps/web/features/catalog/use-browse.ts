@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { PRODUCT_TYPE_PATH, type ProductType } from '@repo/shared/domain';
 
+import { track } from '@/features/shell/track';
+
 import { browseHref, browseSearch, inStatePage, PAGE, parseBrowseQuery, sameQuery, type BrowseQuery } from './browse-query';
 
 import type { BrowsePage } from '@repo/db/store';
@@ -138,6 +140,7 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
   const apply = useCallback(
     (q: BrowseQuery): void => {
       entry.current = tagEntry(browseHref(productType, q), true);
+      track('filter_results', { product_type: productType, filters: browseSearch(q) || 'none' });
       void replace(q);
     },
     [productType, replace],
@@ -165,6 +168,7 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
   const showMore = useCallback(async (): Promise<void> => {
     if (appending.current || loading === 'replace' || products.length >= meta.total) return;
     appending.current = true;
+    track('load_more', { product_type: productType, shown: products.length });
     const q = query;
     const from = products.length;
     setStuck(false);
@@ -190,7 +194,7 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
     });
     const next = from + page.products.length;
     if (page.products.length > 0 && next < page.total) void nextPage(q, next);
-  }, [loading, meta.total, nextPage, products.length, query]);
+  }, [loading, meta.total, nextPage, productType, products.length, query]);
 
   // On arrival: a snapshot of this entry (Back from a product) wins; else filters only the address has (the cached
   // page knows the state and category only) are read now.

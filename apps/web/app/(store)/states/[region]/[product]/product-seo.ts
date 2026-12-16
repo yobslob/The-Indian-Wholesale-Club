@@ -3,6 +3,7 @@ import {
   hasCopies,
   optionPriceLabel,
   photoJpegUrl,
+  priceRange,
   PRODUCT_TYPE_LABEL,
   PRODUCT_TYPE_PATH,
   productPath,
@@ -10,9 +11,11 @@ import {
 } from '@repo/shared/domain';
 
 import { siteUrl } from '@/lib/env';
+import { jsonLdText, returnPolicy, type Json } from '@/lib/json-ld';
 import { mediaUrl, SITE_NAME } from '@/lib/site';
 
 import type { ProductPage } from '@repo/db/store';
+import type { InfoPolicy } from '@repo/shared/info';
 import type { Metadata } from 'next';
 
 /**
@@ -50,33 +53,47 @@ export function productMetadata(page: ProductPage): Metadata {
   };
 }
 
-type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
+/**
+ * One offer at the price the page opens with: the lowest in stock, "From $x" when the options differ (D-223). Google's
+ * shopping listings take no AggregateOffer for one shop's own options, and the Merchant file says this same price.
+ */
+function offer(page: ProductPage, url: string, policy: InfoPolicy | null): Json {
+  const price = priceRange(page.variants);
+  if (!price) return undefined;
+  return {
+    '@type': 'Offer',
+    url,
+    priceCurrency: 'USD',
+    price: centsToDecimal(price.fromCents),
+    availability: page.variants.some((v) => v.available > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    itemCondition: 'https://schema.org/NewCondition',
+    seller: { '@type': 'Organization', name: SITE_NAME },
+    hasMerchantReturnPolicy: policy ? returnPolicy(page.product.product_type, policy) : undefined,
+  };
+}
 
-function offers(page: ProductPage, url: string): Json | undefined {
-  const { variants } = page;
-  if (variants.length === 0) return undefined;
-  const prices = variants.map((v) => v.price_cents);
-  const low = Math.min(...prices);
-  const high = Math.max(...prices);
-  const availability = variants.some((v) => v.available > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
-  return low === high
-    ? { '@type': 'Offer', url, priceCurrency: 'USD', price: centsToDecimal(low), availability, itemCondition: 'https://schema.org/NewCondition' }
-    : {
-        '@type': 'AggregateOffer',
-        url,
-        priceCurrency: 'USD',
-        lowPrice: centsToDecimal(low),
-        highPrice: centsToDecimal(high),
-        offerCount: variants.length,
-        availability,
-      };
+/** Approved reviews, as the page shows them; nothing while there are none or in the demo round (D-078). */
+function reviews({ reviews: r }: ProductPage): { [key: string]: Json } {
+  const real = r.items.filter((i) => !i.is_demo);
+  if (r.count === 0 || r.average === null || real.length !== r.items.length) return {};
+  return {
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: r.average, reviewCount: r.count },
+    review: real.slice(0, 3).map((i) => ({
+      '@type': 'Review',
+      reviewRating: { '@type': 'Rating', ratingValue: i.rating },
+      author: { '@type': 'Person', name: i.display_name },
+      datePublished: i.created_at.slice(0, 10),
+      reviewBody: i.body,
+    })),
+  };
 }
 
 /** schema.org Product (with its offers) and BreadcrumbList, as absolute URLs on the domain. */
-export function productJsonLd(page: ProductPage, base: string = siteUrl()): Json {
+export function productJsonLd(page: ProductPage, base: string = siteUrl(), policy: InfoPolicy | null = null): Json {
   const { product, media } = page;
   const url = `${base}${productPath(product.region_slug, product.slug)}`;
   const title = displayTitle(product.name);
+  // the main photo alone: each JPEG is made on our server the first time a crawler asks for it
   const photo = sharePhoto(product.primary_image_path ?? media[0]?.storage_path);
   const parent = product.region_slug
     ? { name: product.region_name ?? product.region_slug, item: `${base}/states/${product.region_slug}` }
@@ -91,9 +108,11 @@ export function productJsonLd(page: ProductPage, base: string = siteUrl()): Json
         url,
         description: usableSummary(product.summary, product.description) ?? undefined,
         image: photo ? [`${base}${photo}`] : undefined,
+        sku: product.id,
         category: product.category_name,
         countryOfOrigin: product.made_in_india === false ? undefined : { '@type': 'Country', name: 'India' },
-        offers: offers(page, url),
+        offers: offer(page, url, policy),
+        ...reviews(page),
       },
       {
         '@type': 'BreadcrumbList',
@@ -108,6 +127,5 @@ export function productJsonLd(page: ProductPage, base: string = siteUrl()): Json
 }
 
 /** The JSON-LD element's text; `<` is escaped so no product text can close the script. */
-export function productJsonLdText(page: ProductPage, base?: string): string {
-  return JSON.stringify(productJsonLd(page, base)).replace(/</g, '\\u003c');
-}
+export const productJsonLdText = (page: ProductPage, base?: string, policy?: InfoPolicy): string =>
+  jsonLdText(productJsonLd(page, base, policy ?? null));

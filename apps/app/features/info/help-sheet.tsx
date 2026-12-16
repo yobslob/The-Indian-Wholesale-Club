@@ -5,10 +5,12 @@ import { Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getStorePolicy } from '@repo/db/store';
+import { countryWords } from '@repo/shared/domain';
 import { INFO_PAGES, infoBlocks, type Block, type InfoSlug, type Inline } from '@repo/shared/info';
 import tokens from '@repo/tokens';
 
 import { ErrorText, Loading } from '@/components/ui';
+import { countryNameOf, useCountry } from '@/features/shell/country';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@/lib/use-query';
 
@@ -27,6 +29,7 @@ function useFollow(setTab: (slug: InfoSlug) => void, close: () => void): (to: st
 }
 
 function Runs({ parts, follow, className }: { parts: Inline[]; follow: (to: string) => void; className: string }): React.JSX.Element {
+  const { country, countries } = useCountry();
   return (
     <Text className={className}>
       {parts.map((part, i) =>
@@ -36,6 +39,8 @@ function Runs({ parts, follow, className }: { parts: Inline[]; follow: (to: stri
           <Text key={i} className="font-body-semibold">
             {part.strong}
           </Text>
+        ) : 'here' in part ? (
+          countryWords(country, countryNameOf(countries, country))
         ) : (
           <Text key={i} accessibilityRole="link" onPress={() => follow(part.to)} className="underline">
             {part.link}
@@ -113,6 +118,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
   // Read only once the sheet is open (the key changes with it, so a closed sheet's empty answer is never reused).
   const policy = useQuery(open ? 'store-policy' : 'store-policy:closed', () => (open ? getStorePolicy(supabase) : Promise.resolve(null)));
   const follow = useFollow(setTab, onClose);
+  const { countries } = useCountry();
   const needsPolicy = tab === 'faq' || tab === 'shipping-returns';
   const title = INFO_PAGES.find((pg) => pg.slug === tab)?.title ?? '';
 
@@ -148,7 +154,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
             {needsPolicy && !policy.data ? (
               policy.error ? null : <Loading />
             ) : (
-              <Blocks blocks={infoBlocks(tab, { policy: policy.data ?? undefined })} follow={follow} />
+              <Blocks blocks={infoBlocks(tab, { policy: policy.data ?? undefined, countries: countries.length > 4 ? countries.length : null })} follow={follow} />
             )}
           </ScrollView>
         </SafeAreaView>

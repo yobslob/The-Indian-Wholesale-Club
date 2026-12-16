@@ -1,6 +1,6 @@
 import { formatUsd } from '@repo/shared/domain';
 
-import { getHomeCached, getStorePolicyCached } from '@/features/catalog/data';
+import { getCountriesCached, getHomeCached, getStorePolicyCached } from '@/features/catalog/data';
 import { CategoryTiles } from '@/features/home/category-tiles';
 import { CookAtHome } from '@/features/home/cook-at-home';
 import { DeliveryBand } from '@/features/home/delivery-band';
@@ -9,11 +9,17 @@ import { HomeHero } from '@/features/home/home-hero';
 import { HomecomingDusk } from '@/features/home/homecoming-windows';
 import { LazyAlbum, LazyPickHome } from '@/features/home/lazy-sections';
 import { ALBUM_MINIMUM } from '@/features/regions/region-album';
+import { jsonLdText, storeJsonLd } from '@/lib/json-ld';
+import { SITE_NAME } from '@/lib/site';
 
 import type { Metadata } from 'next';
 
 // E-2a: the domain's address for Home (metadataBase in app/layout.tsx), so the old vercel.app copy never competes
-export const metadata: Metadata = { alternates: { canonical: '/' } };
+// D-223: the title a search result shows; Claude's draft (D-019)
+export const metadata: Metadata = {
+  title: { absolute: `${SITE_NAME}: Indian clothing, food and gifts, delivered worldwide` },
+  alternates: { canonical: '/' },
+};
 
 /**
  * Home (D-187, the founder's order; dressed for Homecoming, D-196): the hero, Cook at home (D-204), the album of all of India (the drifting mosaic),
@@ -25,10 +31,11 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
  * the page stays one cached page.
  */
 export default async function HomePage(): Promise<React.JSX.Element> {
-  const [home, policy] = await Promise.all([getHomeCached(), getStorePolicyCached()]);
+  const [home, policy, countries] = await Promise.all([getHomeCached(), getStorePolicyCached(), getCountriesCached()]);
 
   return (
     <div data-bleed>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(storeJsonLd(countries.map((c) => c.code))) }} />
       <HomeHero
         foodDays={{ min: policy.food_delivery_days_min, max: policy.food_delivery_days_max }}
         storeDays={{ min: policy.delivery_days_min, max: policy.delivery_days_max }}

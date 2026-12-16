@@ -9,6 +9,8 @@ import {
 } from '@stripe/stripe-js';
 import { useEffect, useRef, useState } from 'react';
 
+import { track } from '@/features/shell/track';
+
 import { paymentErrorMessage } from './payment-errors';
 
 let stripePromise: Promise<Stripe | null> | null = null;
@@ -135,6 +137,7 @@ export function PaymentForm({
     if (!stripe || !elements || busy || paid) return;
     setBusy(true);
     setError(null);
+    track('add_payment_info', amountCents ? { currency: 'USD', value: amountCents / 100 } : {});
     try {
       const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
         elements,
@@ -151,6 +154,8 @@ export function PaymentForm({
         return;
       }
       setError(paymentErrorMessage(stripeError ?? {}));
+      // Stripe's own word for it (card_declined, expired_card …), never the card or the message
+      track('payment_problem', { problem: stripeError?.code ?? stripeError?.type ?? 'unknown' });
     } catch {
       setError('We could not reach the payment service. Please try again.');
     }

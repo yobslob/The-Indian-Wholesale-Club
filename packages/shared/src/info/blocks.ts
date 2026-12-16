@@ -3,8 +3,11 @@
  * panel) and the app (the "About us & help" sheet), each drawing them in its own way. No markup, no HTML.
  */
 
-/** A run of text: plain, bold, or a link. `to` is a site path (/faq) or a full address (mailto:, https:). */
-export type Inline = string | { strong: string } | { link: string; to: string };
+/**
+ * A run of text: plain, bold, a link (`to` is a site path (/faq) or a full address (mailto:, https:)), or the country the
+ * shopper is in (D-224), `here` standing in for it where nobody is asking (a search engine, llms.txt).
+ */
+export type Inline = string | { strong: string } | { link: string; to: string } | { here: string };
 
 export type Block =
   | { kind: 'h'; text: string }

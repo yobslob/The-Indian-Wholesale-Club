@@ -31,6 +31,22 @@ export function legacyHostsValue(): string | undefined {
   return process.env.LEGACY_HOSTS;
 }
 
+/** Google Analytics' measurement ID (D-222); null when not set: no tag at all. next.config.js checks its form. */
+export function analyticsId(): string | null {
+  return process.env.NEXT_PUBLIC_GA_ID || null;
+}
+
+/** Google Analytics' Measurement Protocol key (D-223, server only); null: our server tells Google nothing. */
+export function analyticsSecret(): string | null {
+  return process.env.GA_API_SECRET || null;
+}
+
+/** What the layouts give the metrics (features/shell/analytics.tsx). Both off unless set: local visits are never counted. */
+export const metrics = (): { google: string | null; vercel: boolean } => ({
+  google: analyticsId(),
+  vercel: process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === 'on',
+});
+
 /** Support address shown to customers (D-215: the domain and its mailboxes are live). */
 export function supportEmail(): string | null {
   return process.env.NEXT_PUBLIC_CONTACT_EMAIL || null;

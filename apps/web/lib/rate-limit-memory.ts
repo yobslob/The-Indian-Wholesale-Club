@@ -27,6 +27,8 @@ export const RULES = {
   bagCharges: { limit: 240, windowMs: 60_000 },
   /** The health check (/api/health): an uptime service asks every few minutes; one database read each; this server only. */
   health: { limit: 30, windowMs: 60_000 },
+  /** What happened on the bag, checkout and sign-in pages (/api/measure, D-223): a person makes a few a minute; this server only. */
+  measure: { limit: 120, windowMs: 60_000 },
 } satisfies Record<string, Rule>;
 
 const hits = new Map<string, number[]>();

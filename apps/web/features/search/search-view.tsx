@@ -6,6 +6,8 @@ import { getHomeCached } from '@/features/catalog/data';
 import { ProductCard, ProductGrid } from '@/features/catalog/product-card';
 import { ProductRow } from '@/features/catalog/product-row';
 import { StampGrid } from '@/features/regions/region-stamp';
+import { Happened } from '@/features/shell/happened';
+import { scrub } from '@/lib/analytics';
 import { isLimitedLocal } from '@/lib/rate-limit';
 
 import { SearchField } from './search-field';
@@ -72,6 +74,7 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
 
   return (
     <div className="space-y-8">
+      {q && !failed ? <Happened key={q} name="search" params={{ search_term: scrub(q), results: found ? page.total : 0 }} /> : null}
       <div>
         <h1 className="font-heading text-ink text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.03em]">
           Search

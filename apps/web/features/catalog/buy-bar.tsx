@@ -62,7 +62,7 @@ export function BuyBar({
     <div
       aria-hidden={!shown}
       inert={!shown}
-      className={`bg-canvas border-line fixed inset-x-0 bottom-0 z-[45] flex items-center gap-3 border-t px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] md:hidden ${
+      className={`bg-canvas border-line fixed inset-x-0 bottom-0 z-[35] flex items-center gap-3 border-t px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-2.5 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] md:hidden ${
         shown ? 'translate-y-0' : 'translate-y-[105%]'
       }`}
     >

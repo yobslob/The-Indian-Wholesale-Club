@@ -2,6 +2,8 @@
 
 import { create } from 'zustand';
 
+import { track } from '@/features/shell/track';
+
 /**
  * Saved pieces on this page (D-140, plan F6): every heart reads one small store, so a page asks the database once
  * (a signed-in visitor's saved ids, their own rows under RLS) instead of once per card. A tap changes the store at once
@@ -95,6 +97,7 @@ export const useSaved = create<SavedState>()((set, get) => ({
     if (on) ids.add(productId);
     else ids.delete(productId);
     set({ ids, failed: null });
+    track(on ? 'add_to_wishlist' : 'remove_from_wishlist', { items: [{ item_id: productId }] });
     // The heart answers at once; where the save goes waits for the session check. A tap while it is still running
     // (a signed-in customer's first second on a page) was kept on the device and then lost when the check cleared the
     // device's list (found 2026-10-24: saved.spec.ts).
