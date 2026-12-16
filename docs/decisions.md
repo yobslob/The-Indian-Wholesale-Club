@@ -393,3 +393,12 @@ What it means for the build:
 - Q-76 keeps its other parts: Blinkit's dishes themselves, fresh items, dishes IWC already has.
 
 *Interpretation (proposed, confirm before the import runs):* "few" is under 3 listings to choose from in the store; fresh, chilled and frozen items are left out until Q-76 answers them, as they don't survive a 7 – 12 day trip.
+
+**D-230 · 2026-12-16 · founder: the hero's doors in the founder's own photos; a smaller trolley beside the name** · Changes D-224's four pictures and D-226's size
+
+Founder, verbatim: "the logo looks too big in comparison to the text besides it, balance it, it should be smaller. Also I've updated the door photos that you're supposed to put on hero section in public/images, also the colorful indian map doesn't look good, so replace it with door-state, crop it accordingly as it has a lot of whitespace"
+
+What it means for the build:
+- **The trolley** is 1.2 times the name's type size, from 1.75: 26 px beside 22 px type on wide screens, 18 px beside 15 px on a 375 px phone. Checkout and the emails' logo follow.
+- **The doors:** Clothing, Food, Home decor and the state map are cut from the founder's files to 4:5 at 320 × 400 (`public/images/door-*`). The map is cut to India alone, without the list and the cloth beside it, its thin lines thickened so they show at door size. The files as given stay on the founder's machine in `_local/door-originals/`.
+- **Cost:** 51 KB of hero pictures, from 38 KB; no page-cache writes, database size or R2 storage.
