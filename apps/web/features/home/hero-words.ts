@@ -27,7 +27,7 @@ export const HERO = {
 /**
  * The hero's four doors, each a picture with its words on it (D-224, founder 2026-12-16: "instead of simple text change it
  * to images clothing, food, home decor and order from your state"). The pictures: public/images/door-<picture>.{avif,webp},
- * 4:5, made from the category photos; the state one is the store's own map of India in colours.
+ * 4:5, 320 × 400, cut from the founder's own photos (D-230).
  */
 export const DOORS = [
   { picture: 'clothing', words: 'Clothing' },

@@ -34,8 +34,8 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 1. **D-220 is live (2026-12-12):** the Deploy workflow applied `20261210090000`; `pnpm home:markups` set 2,319 markups
    and archived the sheet's 33 unclear pieces (4,161 prices equal the sheet's final price, 3 a cent under; 4 rows renamed
    on the site keep today's price). Prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
-2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, built 2026-12-16 on
-   branch `feat/metrics-maps-logo`, in its pull request, not live: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9.
+2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, merged
+   into `main` (#43) and deployed 2026-12-16: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9.
 3. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
@@ -63,6 +63,9 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 9. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
    when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
 10. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
+11. **Every listing to choose from on a recipe and the hero's new door photos (D-229, D-230, branch `feat/recipes-and-hero`, in its pull request into `main`, not live; #44 never reached `main`):** once merged, the Deploy workflow (migrations
+   `20261216080000`, `20261216090000`). Then the short ingredients (D-227): Admin → Import → Auto-sourcing → Add targets from a
+   CSV → `tools/sourcing-runner/targets/recipe-short.csv`, run the runner, publish, Admin → Recipes → **Pick again by relevance**. Blinkit's recipes are read into `tools/blinkit-recipes/out/`; its products are imported only for ingredients with few or no options (D-227); answer Q-76 for the dishes.
 
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;

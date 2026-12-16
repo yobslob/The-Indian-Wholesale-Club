@@ -588,6 +588,10 @@
   .kind {
     aspect-ratio: 1;
   }
+  /* a square loses its bottom, under the words, never a face or Kashmir */
+  .kind img {
+    object-position: top;
+  }
   .kind span {
     font-size: clamp(9.5px, 0.78vw, 12px);
   }

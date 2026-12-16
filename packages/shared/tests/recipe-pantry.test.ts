@@ -72,6 +72,7 @@ describe('the Blinkit pantry list (D-203)', () => {
   });
 
   it('finds the item by its other names and leaves out liquids, dairy and meat', () => {
+    assert.ok(fits('cornflour', 'Weikfield Corn Flour (Starch) 500 g'));
     assert.ok(fits('green cardamom', 'Catch Green Elaichi 50 g'));
     assert.ok(fits('kashmiri chilli powder', 'MDH Kashmiri Mirch Powder 100 g'));
     assert.ok(fits('tamarind', 'Tata Sampann Imli 200 g'));
@@ -91,5 +92,15 @@ describe('the Blinkit pantry list (D-203)', () => {
     assert.ok(fits('ragi flour', 'Pro Nature Ragi Atta 500 g'));
     assert.ok(fits('masoor dal', 'Tata Sampann Masoor Dal 1 kg'));
     assert.ok(!fits('dried apricots', 'Apricot Jam 450 g'));
+  });
+
+  it('the short list (D-227) is these same rows for the items the store had under 3 listings of, 5 listings each', () => {
+    const short = parseTargetsCsv(
+      readFileSync(new URL('tools/sourcing-runner/targets/recipe-short.csv', root), 'utf8'),
+    );
+    assert.deepEqual(short.errors, []);
+    assert.ok(short.rows.length > 0 && short.rows.length < rows.length / 2);
+    for (const r of short.rows)
+      assert.deepEqual(r, { ...rows.find((p) => p.name === r.name), listings: 5 }, r.name);
   });
 });

@@ -3,6 +3,7 @@ export * from './cluster';
 export * from './listing';
 export * from './looks';
 export * from './match';
+export * from './readers/blinkit-recipes';
 export * from './readers/grocery';
 export * from './readers/marketplaces';
 export * from './readers/newme';

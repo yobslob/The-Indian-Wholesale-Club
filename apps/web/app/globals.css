@@ -539,8 +539,8 @@
     align-items: center;
     gap: 0.5em;
     padding: 8px 0;
-    /* a phone's row also holds four 44 px icons: the name is as large as what they leave, 13 px at 360 wide, 16 px from 396 */
-    font-size: min(16px, calc((100vw - 198px) / 12.4));
+    /* a phone's row also holds four 44 px icons: the name is as large as what they leave, 13.6 px at 360 wide, 16 px from 389 */
+    font-size: min(16px, calc((100vw - 198px) / 11.9));
     font-weight: 400;
     line-height: 1;
     letter-spacing: normal;
@@ -565,7 +565,8 @@
   .site-mark {
     flex: none;
     width: auto;
-    height: 1.75em;
+    /* a little over the capitals' height: at 1.75em the trolley outweighed the name (founder, 2026-12-16) */
+    height: 1.2em;
     fill: #57141b;
     transition: fill 0.35s;
   }

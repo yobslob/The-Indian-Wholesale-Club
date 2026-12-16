@@ -32,7 +32,7 @@ const WIDE_MEDIA = '(min-aspect-ratio: 3/2) and (min-width: 900px)';
  * (Cormorant Garamond and Montserrat, hero-font.ts): the season's date (Christmas, D-219), the headline with its bow-red
  * italic, the delivery days, and a small pine button that is the free line; the whole poster is one link to Food. Under it
  * on phones, beside it on narrow landscape screens, and on the wall under the words on wide ones: Indian Wholesale Club
- * and its four doors, a picture each (D-224; public/images/door-*, 38 KB for the four). Delivery days and the free line come from Settings (non-negotiable 4). Server component; the only
+ * and its four doors, a picture each (D-224; public/images/door-*, 51 KB for the four). Delivery days and the free line come from Settings (non-negotiable 4). Server component; the only
  * script is HeroScroll, for the header's colour. The wreath's bulbs and the candles breathe (hero-glints.tsx), paused off
  * screen (`data-album`). The pictures are static files with no resizer in between (D-140): the
  * founder's Christmas posters (D-219), 16:9 on wide screens (AVIF 80 KB, WebP 127 KB) and 4:5 elsewhere (73 / 131 KB);
@@ -132,7 +132,7 @@ export function HomeHero({
               <picture>
                 <source srcSet={`/images/door-${picture}.avif`} type="image/avif" />
                 {/* eslint-disable-next-line @next/next/no-img-element -- static photo, already at its size (D-140) */}
-                <img src={`/images/door-${picture}.webp`} alt="" width={256} height={320} decoding="async" />
+                <img src={`/images/door-${picture}.webp`} alt="" width={320} height={400} decoding="async" />
               </picture>
               <span>{words}</span>
             </Link>
