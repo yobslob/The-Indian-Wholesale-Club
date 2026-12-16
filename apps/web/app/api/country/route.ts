@@ -12,7 +12,7 @@ import { storeClient } from '@/lib/supabase/store';
  * countries IWC sells in (code and name), the same for everyone, kept by the CDN a day.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const limited = limitRequestLocal(request.headers, 'browse');
+  const limited = limitRequestLocal(request.headers, 'country');
   if (limited) return limited;
   try {
     const countries = await getCountries(storeClient());
