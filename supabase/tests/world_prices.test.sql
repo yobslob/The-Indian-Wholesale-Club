@@ -8,10 +8,14 @@ with v as (insert into public.product_variants (product_id, sku, label, qty_list
            values (tests.id('p_live'), 'TEST-WORLD-1', 'World size', 40, 9000, 1000) returning id)
 select tests.remember('v_w', (select id from v));
 
-select tests.assert((select count(*) = 233 from public.ship_countries where open), '233 countries open');
+select tests.assert((select count(*) = 215 from public.ship_countries where open), '215 countries open (D-232 closed 18)');
 select tests.assert(
   (select bool_and(not open) from public.ship_countries where iso2 in ('CU', 'IR', 'KP', 'SY', 'RU', 'BY', 'PK', 'AQ', 'UM')),
   'sanctioned, empty and unserved places are closed (D-209)');
+select tests.assert(
+  (select count(*) = 18 and bool_and(not open) and bool_and(inr_per_kg is not null) from public.ship_countries
+    where iso2 in ('AF', 'KR', 'IQ', 'LB', 'LY', 'ML', 'MM', 'NI', 'SO', 'SS', 'SD', 'VE', 'YE', 'ZW', 'CF', 'CD', 'HT', 'PS')),
+  'Afghanistan, South Korea and the countries at war or under sanctions are closed, their freight kept (D-232)');
 select tests.assert((select inr_per_kg = 2000 and inr_quote_1kg = 1489 from public.ship_countries where iso2 = 'US'),
   'the US keeps ₹2,000 a kg (founder), with ShipGlobal''s quote beside it');
 
@@ -36,7 +40,8 @@ select tests.assert(
           and not (d::text ~ 'weight|_g"|inr')
    from (select public.store_country_prices('gb', array[tests.id('v_w')], array[tests.id('p_live')]) d) x),
   'the store reads the UK price, and nothing about weights or rupees');
-select tests.assert((select jsonb_array_length(public.store_countries()) = 233), 'the store lists the open countries');
+select tests.assert((select jsonb_array_length(public.store_countries()) = 215), 'the store lists the open countries');
+select tests.assert((select public.store_country_prices('kr', array[tests.id('v_w')]) is null), 'South Korea gets no prices (D-232)');
 reset role;
 
 -- ---------------------------------------------------------------- an order abroad

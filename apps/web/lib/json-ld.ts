@@ -38,9 +38,9 @@ export function faqJsonLd(blocks: readonly Block[]): Json {
 
 /**
  * D-225: returns are collected in every country. Google takes at most 50 here, so the ones most shoppers are in; the words on
- * Shipping & returns speak for the rest.
+ * Shipping & returns speak for the rest. Only open countries (South Korea closed, D-232).
  */
-const RETURN_COUNTRIES = 'US CA GB AU NZ IE SG AE QA KW OM BH SA DE FR NL BE AT CH IT ES PT SE NO DK FI PL CZ JP KR HK MY TH MU ZA KE FJ TT GY LK NP'.split(' ');
+const RETURN_COUNTRIES = 'US CA GB AU NZ IE SG AE QA KW OM BH SA DE FR NL BE AT CH IT ES PT SE NO DK FI PL CZ JP HK MY TH MU ZA KE FJ TT GY LK NP'.split(' ');
 
 /** Clothing can come back for a change of mind within the last return window; food can't (Shipping & returns says so). */
 export function returnPolicy(type: string, policy: InfoPolicy): Json {

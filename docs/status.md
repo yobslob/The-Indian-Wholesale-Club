@@ -10,7 +10,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 - **What it sells and how:** 36 states, clothing, food and home & gifts bought from Indian online shops and resold (made
   to order); food in 7 – 12 delivery days, the rest 12 – 16 (D-207); free shipping from $49.99; 5% of every bag saved,
   sent home by IWC or kept as Coins (D-208, D-211) until D-222 is deployed, then coupons again (WELCOME10 10% off a
-  first order up to $9, SAVE7, SAVE12, SAVE20) and the 10% on Home's band and the ads; open in 233 countries with each
+  first order up to $9, SAVE7, SAVE12, SAVE20) and the 10% on Home's band and the ads; open in 233 countries (215 once D-232 is deployed) with each
   country's freight (D-208, D-209); Cook at home, recipes with a one-tap kit (D-203,
   D-204, D-214).
 - **Checked on the live site 2026-12-02 (Claude, in a browser):** `/api/health` healthy; Home, Food, a state and
@@ -35,7 +35,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    and archived the sheet's 33 unclear pieces (4,161 prices equal the sheet's final price, 3 a cent under; 4 rows renamed
    on the site keep today's price). Prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
 2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, merged
-   into `main` (#43) and deployed 2026-12-16: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9. **Merchant Center's errors (D-231, branch `fix/google-photos`):** set the country to the United States only; merge and deploy; then Data sources → the file → Update, and look at Needs attention after 3 days. When there is time, the photos' own address (`ops.md` §Photos step 2).
+   into `main` (#43) and deployed 2026-12-16: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9. **Merchant Center's errors (D-231, branch `fix/google-photos`):** the file is set to the United States only (founder, 2026-12-17); merge, deploy, and run the Deploy workflow for `20261218090000` (D-232: 18 countries closed); then Data sources → the file → Update, and look at Needs attention after 3 days. When there is time, the photos' own address (`ops.md` §Photos step 2).
 3. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
    Then the Monday 15 minutes (§4) and the first row of §8.
@@ -107,4 +107,5 @@ rebuilding, slow See all reads, the public repository, `/recipes`' weight, photo
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
+| 2026-12-17 | branch `fix/google-photos` with D-232 (18 countries closed) | Claude Code, the founder's Windows machine | `node scripts/check.mjs typecheck lint test db`: all OK (a fresh **local** database; `world_prices` with 215 open); `build` OK; e2e `market`, `world-checkout`, `profile-country`, `home-hero`: 15 passed. Not run again: the full e2e (row below). |
 | 2026-12-17 | branch `fix/google-photos` (D-231), before its commit | Claude Code, the founder's Windows machine | `node scripts/check.mjs typecheck lint test` and `docs`: OK; `db build http e2e`: db, build and http (first-load JS 137 – 150 KB) OK; **e2e 136 passed, 1 failed, 1 skipped**: `one-payment` "a double click on Pay" timed out waiting for Stripe's card field, then passed 8 of 8 when repeated alone (cause not found). The JPEG route on the production build against a stand-in store that refuses (429): 503, never cached. Not checked: the live site, Merchant Center itself, `bundle` (the app). |

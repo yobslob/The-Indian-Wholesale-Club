@@ -414,4 +414,15 @@ What it means for the build:
 - **Why Google failed is not proven:** 200 of the photos opened from India and 10 from the US on 2026-12-17. The likeliest cause is Cloudflare's r2.dev address refusing thousands of photos at once; from now on a refusal is in Vercel's logs (`photo.read_failed`).
 - **Cost:** no new storage, database reads or page-cache writes. The new addresses mean each photo is converted once more per CDN region: about 15,600 conversions and 1.8 GB for Google's next reading (`monitoring.md` §1).
 
-*Interpretation (proposed, confirm when convenient):* Merchant Center set to the United States only, until another country has a file with its own prices.
+*Interpretation (proposed, confirm when convenient):* Merchant Center set to the United States only, until another country has a file with its own prices. (Done by the founder on 2026-12-17, D-232.)
+
+**D-232 · 2026-12-17 · founder: Merchant Center for the US only; the store closes Afghanistan, South Korea and the countries at war or under sanctions** · Changes D-209's open countries; follows D-231
+
+Founder, verbatim: "I went in data sources and turned the file to USA only, from backend you will have to turn off problamatic countries. do whatever is needed so these errors go away". Asked which (Pakistan was already closed; Afghanistan and South Korea open, and 16 countries at war or under US sanctions), the founder chose "War or sanctions too", after naming "pakistan afghanistan, korea" in D-231.
+
+What it means for the build:
+- **Closed (migration `20261218090000`):** Afghanistan, South Korea, Iraq, Lebanon, Libya, Mali, Myanmar, Nicaragua, Somalia, South Sudan, Sudan, Venezuela, Yemen, Zimbabwe, the Central African Republic, DR Congo, Haiti and the Palestinian Territory. Like D-209's closed countries: gone from the store's list, no prices, refused at checkout, a visitor there sees the US store. Their freight stays, so Admin → Countries can open one again. 215 countries stay open.
+- **Merchant Center is not changed by this:** Google reads the file's country from its own data source setting, which the founder set to the United States. The three errors clear after Google reads the file again (24 – 72 hours) and, for the photos, after D-231 is deployed.
+- **Structured data:** South Korea leaves the returns countries of the product pages.
+
+*Interpretation (proposed, confirm when convenient):* "korea" read as South Korea (North Korea was closed by D-209); "War or sanctions too" read as in addition to the two named, as the question put it.
