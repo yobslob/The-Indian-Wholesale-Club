@@ -4,6 +4,8 @@ import { AwsClient } from 'aws4fetch';
 
 import { PHOTO_CACHE_CONTROL } from '@repo/shared/domain';
 
+import { readFirst, type PhotoRead } from './photo-read';
+
 /**
  * The photo store (D-140, packages/shared media.ts): any S3-compatible bucket, Cloudflare R2 in production (10 GB free,
  * no charge for traffic). Written only by the server, with keys that never reach a browser (ops.md §Photos):
@@ -58,10 +60,27 @@ export async function removePhotoFiles(keys: string[]): Promise<void> {
   );
 }
 
-/** Reads a file through the bucket's public address (the JPEG route). */
-export async function readPhotoFile(key: string): Promise<Uint8Array | null> {
+/** Longer than any photo takes; a stuck read gives up in time for the next way. */
+const READ_MS = 8_000;
+
+/**
+ * Reads a file for the JPEG route: signed, from the bucket itself, and through the public address when that fails. The
+ * public r2.dev address alone is not enough: Cloudflare slows and refuses it (429) when many photos are asked for at once.
+ */
+export async function readPhotoFile(key: string): Promise<PhotoRead> {
+  const s = store();
   const pub = process.env.PHOTO_STORE_PUBLIC_URL?.replace(/\/+$/, '');
-  if (!pub) return null;
-  const res = await fetch(keyUrl(pub, key), { cache: 'no-store' });
-  return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+  const get = (url: string, headers?: Headers): Promise<Response> =>
+    fetch(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(READ_MS) });
+  return readFirst([
+    ...(s
+      ? [
+          async () => {
+            const signed = await s.s3.sign(keyUrl(s.base, key));
+            return get(signed.url, signed.headers);
+          },
+        ]
+      : []),
+    ...(pub ? [() => get(keyUrl(pub, key))] : []),
+  ]);
 }
