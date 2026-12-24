@@ -231,3 +231,10 @@ Every line should say 200 and an empty list at the end (no operations words, D-0
 | 2026-12-02 | **Slow See all reads:** `store_browse` averages 390 – 960 ms (about 8,000 calls since 3 Nov), `store_region_head` 388 ms; one admin read of `product_media` storage paths averages 2 s | a slow first visit to a See all or state page; near the 3 s limit when memory is short | `explain analyze` on the local copy, then an index or a narrower read (Claude) |
 | 2026-12-02 | **Timers stalled once:** `iwc-email-outbox` and `iwc-payment-sweep` failed with "job startup timeout" on 29 Nov 01:40 – 01:52 UTC; memory commitment still 1.4 GB ("severe") | the database briefly not answering, as on 4 Nov | as the first row of this list |
 | 2026-12-02 | **Database over its budget** (263 – 291 MB of 500): `products` 102 MB (17,823 live, 3,306 drafts, 252 archived; 4,065 dead rows), `product_media` 36 MB, `product_variants` 33 MB, `product_sources` 23 MB, `stock_movements` 16 MB (82,265 rows) | the 500 MB limit within a few big imports | archive or delete drafts that will never go live (founder); a clean-up of old `stock_movements` (Claude, with the founder's yes) |
+
+## 10. State by state (D-240): what to watch
+- **Page-cache writes:** each closing or opening refreshes the whole store once (§1's ISR row): close all in one sitting, open the week's states in one sitting, never state by state through a day.
+- **R2:** a city's shelf is thousands of listings at about 0.5 MB each; `--photo-gb` caps a run. Read §1's R2 row after each import.
+- **Database:** `state_closures` about 100 bytes a waiting listing. Rehearsed on 6,000 listings: closing 0.3 s a batch at worst, opening 0.4 s, against the 8 s limit.
+- **Email:** the outbox sends 20 a minute: 1,000 emails take about an hour, order emails among them; past customers (D-241) are the bigger list. Resend's daily limit is in `ops.md` §Accounts.
+

@@ -32,6 +32,12 @@ weight (D-129), food only when its page shows one (D-221); clothing also needs w
 3. Importing the page again before an order updates the price and the sizes in stock; a size the shop no longer has
    stops selling, and pieces already ordered stay reserved.
 
+## 2c. A closed state (D-240)
+Admin → States closes a state: its own listings and recipes are archived and remembered, and nothing of it can go on sale by any
+door; a piece published meanwhile passes the gates and waits. Its product pages say Sold out with "Tell me when it opens"; checkout
+refuses it as any sold-out piece. Open brings back exactly what waited; a piece a gate refuses by then stays away with the reason
+(the state's page lists them). The pieces from all of India are never touched.
+
 ## 3. Placing an order (customer)
 1. The cart holds variants. At checkout, the server computes totals from the catalog (never from the browser): subtotal,
    coins (D-191; the coupons, off with D-208, are back with D-222; a 5% saving, none since D-222, would be worked out here but never in the total), each piece at its price in the address's country (D-208; a closed country is refused; no US sales tax abroad), the bag's charges (`product.md` §Prices and numbers: free shipping from $49.99, bulk saving and the heavy-item discount from
@@ -103,6 +109,16 @@ already in the US, D-072). The shop comes from the piece's source, the pickup's 
    piece of an order refunds everything left (D-042). The customer message never mentions shops (D-003).
 A piece ends At the hub and ships from there. The "In the US" chip stays only for old rows: nothing sets `pickups.arrived_at`
 any more (it was so in the pilot too; the old setter went with cycles).
+
+## 4b. A state's own store (D-240)
+A listing with `products.ships_from` is bought, packed and shipped by that state's store in India, straight to the customer's door:
+it never passes the hub, and the hub's To order leaves it out. An everyday piece shows on the state's page only, or everywhere (D-241).
+1. The order is made as always; then each shipment whose pieces leave from two places becomes one per place, with the same dates
+   and the same Shipping, shared by weight. The customer sees Shipment 1, 2 (and 3), never a place.
+2. The store's people open `/admin/desk` (their email, confirmed, in Admin → States → the state): each parcel's pieces with the shop's
+   page, **Bought**, **Packed**, then the carrier's tracking number and **Shipped**. The customer gets the usual email. The list reads itself again each minute.
+3. **Not in the shop** tells the founder: Admin → To order → The states' stores shows it first; the refund is the order page's, as in §4.4.
+The declared value for customs is still open (Q-89).
 
 ## 6. Shipping (`ship_shipment`, `ship_order`)
 1. Every shipment leaves from the hub once its pieces are picked; `pieces_not_picked` otherwise. The desk picks the carrier
