@@ -1,22 +1,23 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-
-import tokens from '@repo/tokens';
 
 import { CodeBoxes, PasswordField } from './fields';
 
 import { Button, ErrorText, Field } from '@/components/ui';
-import { API_BASE_URL } from '@/lib/api';
+import { apiPost } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 
 
-type Step = 'signin' | 'create' | 'created' | 'forgot' | 'forgot-sent' | 'code' | 'code-enter';
+type Step = 'signin' | 'create' | 'forgot' | 'code' | 'code-enter';
+type Ask = { purpose: 'signin' | 'reset'; email: string } | { purpose: 'signup'; email: string; password: string; fullName: string };
 
-/** Supabase answers "too many requests" with 429; say it plainly. Draft wording (D-091), as on the website. */
-function friendly(error: { status?: number } | null, fallback: string): string | null {
+const OFFLINE = "We can't reach the store just now. Check your connection and try again.";
+
+/** As on the website (features/auth/auth-client.ts, D-234): `wrong` only for an answer that means it. */
+function friendly(error: { status?: number } | null, wrong: string): string | null {
   if (!error) return null;
-  return error.status === 429 ? 'Please wait a minute, then try again.' : fallback;
+  if (error.status === 429) return 'Too many tries. Please wait a few minutes, then try again.';
+  return !error.status || error.status >= 500 ? OFFLINE : wrong;
 }
 
 function Link({ label, onPress }: { label: string; onPress: () => void }): React.JSX.Element {
@@ -28,10 +29,10 @@ function Link({ label, onPress }: { label: string; onPress: () => void }): React
 }
 
 /**
- * The sign-in card in the app (D-089, D-091, D-095), the website's card in the app's controls: sign in with an eye on
- * the password, "Forgot password?" (the link opens the website's "Set a new password"), "Email me a sign-in code"
- * (six digits), and Create an account as built. One card for everyone: admin mode is decided by the server after
- * sign-in (lib/session.tsx), never by anything typed here (D-006). `onDone` runs once signed in.
+ * The sign-in card in the app (D-089, D-091, D-095, D-234), the website's card in the app's controls: email and password,
+ * or a code by email; "Forgot password?" and Create an account use the same emailed code, which our own server sends
+ * (/api/auth/code) and is typed here. One card for everyone: admin mode is decided by the server after sign-in
+ * (lib/session.tsx), never by anything typed here (D-006). `onDone` runs once signed in.
  */
 export function SignInCard({
   why = 'To see your orders, saved pieces and addresses.',
@@ -47,6 +48,8 @@ export function SignInCard({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
+  /** The code asked for (to send it again) and how many digits it has. */
+  const [asked, setAsked] = useState<{ ask: Ask; digits: number; again: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const address = email.trim().toLowerCase();
@@ -55,43 +58,52 @@ export function SignInCard({
     setStep(to);
   };
 
-  async function run(call: () => Promise<string | null>, then?: () => void): Promise<void> {
+  async function run(call: () => Promise<string | null>): Promise<void> {
     setBusy(true);
     setError(null);
-    const problem = await call();
+    const problem = await call().catch(() => OFFLINE);
     setBusy(false);
-    if (problem) setError(problem);
-    else then?.();
+    setError(problem);
   }
-  const sendReset = async (): Promise<string | null> =>
-    friendly(
-      (await supabase.auth.resetPasswordForEmail(address, { redirectTo: `${API_BASE_URL}/auth/callback?next=/account/password` })).error,
-      'We could not send the link. Check the email and try again.',
-    );
-  const sendCode = async (): Promise<string | null> =>
-    friendly(
-      (await supabase.auth.signInWithOtp({ email: address, options: { shouldCreateUser: false } })).error,
-      'We could not send a code to that email. Is it the one you signed up with?',
-    );
+  /** Emails a code and opens the screen to type it. */
+  const askCode = async (ask: Ask): Promise<string | null> => {
+    const res = await apiPost<{ digits: number }>('/api/auth/code', ask);
+    if (!res.ok) return res.status === 0 ? OFFLINE : res.error;
+    setCode('');
+    setAsked((was) => ({ ask, digits: res.data.digits, again: (was?.again ?? -1) + 1 }));
+    setStep('code-enter');
+    return null;
+  };
+
+  const withPassword = async (): Promise<string | null> => {
+    const { error: e } = await supabase.auth.signInWithPassword({ email: address, password });
+    // signed up once, never confirmed: the password was right, so the code finishes the account
+    if (e?.code === 'email_not_confirmed') return askCode({ purpose: 'signup', email: address, password, fullName: '' });
+    const problem = friendly(e, 'Wrong email or password.');
+    if (!problem) onDone?.();
+    return problem;
+  };
+
+  const enter = async (): Promise<string | null> => {
+    if (!asked) return null;
+    const { error: e } = await supabase.auth.verifyOtp({ email: asked.ask.email, token: code, type: 'email' });
+    const problem = friendly(e, "That code didn't work. Check it, or send a new one.");
+    if (problem) return problem;
+    if (asked.ask.purpose === 'reset') {
+      const { error: set } = await supabase.auth.updateUser({ password });
+      if (set && set.code !== 'same_password') return friendly(set, 'We could not save that password. Try a longer one.');
+    }
+    onDone?.();
+    return null;
+  };
 
   const submit = (): void => {
-    if (step === 'signin') {
-      if (!address || password.length < 8) return setError('Enter your email and a password of at least 8 characters.');
-      void run(async () => friendly((await supabase.auth.signInWithPassword({ email: address, password })).error, 'Wrong email or password.'), onDone);
-    } else if (step === 'create') {
-      if (!address || password.length < 8) return setError('Enter your email and a password of at least 8 characters.');
-      void run(async () => {
-        const { data, error: e } = await supabase.auth.signUp({ email: address, password, options: { data: { full_name: fullName.trim() } } });
-        if (e) return friendly(e, e.message);
-        if (data.session) onDone?.();
-        else setStep('created');
-        return null;
-      });
-    } else if (step === 'forgot') void run(sendReset, go('forgot-sent'));
-    else if (step === 'code') void run(sendCode, go('code-enter'));
-    else if (step === 'code-enter') {
-      void run(async () => friendly((await supabase.auth.verifyOtp({ email: address, token: code, type: 'email' })).error, "That code didn't work. Check it, or send a new one."), onDone);
-    }
+    if (step === 'code-enter') return void run(enter);
+    if (!address) return setError('Enter your email.');
+    if (step !== 'code' && password.length < 8) return setError('Enter a password of at least 8 characters.');
+    if (step === 'signin') void run(withPassword);
+    else if (step === 'create') void run(() => askCode({ purpose: 'signup', email: address, password, fullName: fullName.trim() }));
+    else void run(() => askCode({ purpose: step === 'forgot' ? 'reset' : 'signin', email: address }));
   };
 
   const heading = (text: string): React.JSX.Element => (
@@ -103,12 +115,6 @@ export function SignInCard({
   const emailField = (
     <Field label="Email" value={email} onChangeText={setEmail} autoComplete="email" textContentType="emailAddress" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
   );
-  const done = (
-    <View className="bg-[rgba(22,101,52,0.12)] h-12 w-12 items-center justify-center rounded-full">
-      <Ionicons name="checkmark" size={24} color={tokens.colors.positive} />
-    </View>
-  );
-
   return (
     <View className="bg-surface gap-4 rounded-lg p-[22px]">
       {step === 'signin' ? (
@@ -145,32 +151,14 @@ export function SignInCard({
             Already have an account? <Link label="Sign in" onPress={go('signin')} />
           </Text>
         </>
-      ) : step === 'created' || step === 'forgot-sent' ? (
-        <>
-          {done}
-          {heading(step === 'created' ? 'Almost there' : 'Check your email')}
-          {lead(
-            step === 'created' ? (
-              'Check your inbox to confirm your email, then sign in.'
-            ) : (
-              <>
-                We sent a reset link to <Text className="font-ui-semibold text-ink">{address}</Text>.
-              </>
-            ),
-          )}
-          {error ? <ErrorText>{error}</ErrorText> : null}
-          {step === 'forgot-sent' ? <Button kind="secondary" label="Send it again" onPress={() => void run(sendReset)} disabled={busy} /> : null}
-          <Text className="font-body text-ink-muted text-center text-sm">
-            <Link label="Back to sign in" onPress={go('signin')} />
-          </Text>
-        </>
       ) : step === 'forgot' || step === 'code' ? (
         <>
           {heading(step === 'forgot' ? 'Forgot password' : 'Sign in with a code')}
-          {lead(step === 'forgot' ? "We'll email you a link to set a new one." : "We'll email you a 6-digit code. No password needed.")}
+          {lead(step === 'forgot' ? "Choose a new password. We'll email you a code to confirm it." : "We'll email you a code. No password needed.")}
           {emailField}
+          {step === 'forgot' ? <PasswordField label="New password (8 or more characters)" value={password} onChangeText={setPassword} isNew /> : null}
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Button label={step === 'forgot' ? 'Send reset link' : 'Send code'} onPress={submit} disabled={busy} />
+          <Button label="Send code" onPress={submit} disabled={busy} />
           <Text className="font-body text-ink-muted text-center text-sm">
             <Link label={step === 'forgot' ? 'Back to sign in' : 'Use a password instead'} onPress={go('signin')} />
           </Text>
@@ -180,14 +168,14 @@ export function SignInCard({
           {heading('Enter the code')}
           {lead(
             <>
-              Sent to <Text className="font-ui-semibold text-ink">{address}</Text>.
+              We sent it to <Text className="font-ui-semibold text-ink">{address}</Text>. It can take a minute; look in spam too.
             </>,
           )}
-          <CodeBoxes onChange={setCode} />
+          <CodeBoxes key={asked?.again} length={asked?.digits} onChange={setCode} />
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Button label="Sign in" onPress={submit} disabled={busy || code.length !== 6} />
+          <Button label="Sign in" onPress={submit} disabled={busy || code.length !== (asked?.digits ?? 6)} />
           <Text className="font-body text-ink-muted text-center text-sm">
-            <Link label="Resend code" onPress={() => void run(sendCode)} /> · <Link label="Use a password instead" onPress={go('signin')} />
+            <Link label="Send a new code" onPress={() => asked && void run(() => askCode(asked.ask))} /> · <Link label="Go back" onPress={go('signin')} />
           </Text>
         </>
       )}

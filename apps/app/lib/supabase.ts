@@ -41,9 +41,3 @@ export function mediaUrl(storagePath: string): string {
   const clean = storagePath.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
   return `${url ?? ''}/storage/v1/object/public/product-media/${clean}`;
 }
-
-/** Public URL of a review photo (review-media; only approved reviews' photos are ever shown, D-056). */
-export function reviewPhotoUrl(storagePath: string): string {
-  const clean = storagePath.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
-  return `${url ?? ''}/storage/v1/object/public/review-media/${clean}`;
-}
