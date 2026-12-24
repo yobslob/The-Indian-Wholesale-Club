@@ -21,7 +21,8 @@ comment on column public.reviews.order_item_id is 'D-239: the delivered piece th
 -- nobody writes to the table but rate_piece(): no words, no photos
 drop policy reviews_own_insert on public.reviews;
 drop policy review_photos_own_insert on public.review_photos;
-drop policy "iwc review photo insert" on storage.objects;
+-- if exists: production lost it with its first Supabase project, and the deploy of 2026-12-24 stopped here
+drop policy if exists "iwc review photo insert" on storage.objects;
 revoke insert on public.reviews, public.review_photos from anon, authenticated;
 
 create or replace function public._reviews_before_insert() returns trigger

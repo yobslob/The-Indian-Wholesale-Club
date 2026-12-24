@@ -20,7 +20,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   D-221 archived 2,522 (no weight, the sheet's unclear pieces, no weight shown); R2 at 10.44 GB on 2026-11-17.
 
 ## Next for the founder
-0. **D-233 – D-239 (merged 2026-12-24, #47, NOT live):** the daily deploy is switched off, so run the **Deploy workflow** (seven migrations,
+0. **D-233 – D-242 (merged 2026-12-24, #47, #48, NOT live):** Deploy stopped twice at `20261224090400` (six migrations before it are in, the website is still the old one); merge `fix/deploy-star-ratings`, then run the **Deploy workflow** again (seven migrations,
    `20261223090000` – `20261224090400`, 10 seconds on a copy of the catalogue; the website needs them, and the daily deploy
    ships it at 09:00 UTC). Then: sign up once with your own email and a code; Products → **Check before live** (464 foods
    not on finance's sheets, about 100 others: 55 are prices or weights finance's check missed); Admin → Recipes → **Pick again by relevance** (some kits lose a piece); **finance's prices:** `pnpm finance:prices --env=C:\iwc\move.env --allow-remote`, read the report, then again with
