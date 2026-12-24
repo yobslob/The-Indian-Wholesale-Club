@@ -103,6 +103,10 @@ test('a delivered piece is replaced: asked on the order page, marked sent by an 
   });
   if (eventError) throw eventError;
 
+  // a customer rates a piece once: the stars an earlier run on this database gave it go first
+  const { data: bought } = await service.from('order_items').select('product_id').eq('order_id', id).single();
+  await service.from('reviews').delete().eq('product_id', bought!.product_id!);
+
   await openOrderAsGuest(page, orderNumber);
   await expect(page.getByRole('heading', { name: 'Need a replacement?' })).toBeVisible();
   await expect(page.getByText(/\breturn/i)).toHaveCount(0); // D-235: nothing on the page offers a return
