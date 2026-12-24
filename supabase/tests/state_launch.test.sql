@@ -2,6 +2,7 @@
 -- closed state, once, removable, emailed once and only with a postal address; the runner's shelf row ships from its store.
 begin;
 select tests.setup();
+update public.business_details set value = 'TO FILL', is_placeholder = true where key = 'postal_address';
 insert into public.regions (slug, name) values ('sl-state', 'Launch State');
 select tests.remember('st', (select id from public.regions where slug = 'sl-state'));
 
@@ -84,6 +85,9 @@ select tests.assert_fails($$select public.worker_shelf_add('nowhere', 'own', 'fo
 reset role;
 select tests.assert((select count(*) = 3 and bool_and(p.status = 'draft' and sp.slug = 'sl-city') and count(p.region_id) = 1 and count(*) filter (where p.state_page_only) = 1
                        from public.products p join public.ship_places sp on sp.id = p.ships_from where p.slug like 'shelf-khakhra%'), 'drafts, from the store, only the state''s own says the state');
+-- D-242: priced as finance's sheet does, at 20%: (90 / 0.90 + 200 g x 2) / 0.80 / the price rate
+select tests.assert((select bool_and(p.price_cents = round((90 / 0.90 + 400) / 0.80 / (select price_inr_per_usd from public.pricing_settings where id = 1) * 100))
+                       from public.products p where p.slug like 'shelf-khakhra%'), 'a new food from the store sells at 20%');
 select tests.assert(not exists (select 1 from public.sourcing_targets where status in ('queued', 'searching') and name like 'Shelf sl-city%'), 'the runner''s searches never see the shelf''s target');
 set local role authenticated;
 select tests.act_as(tests.id('worker'));

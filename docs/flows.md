@@ -118,7 +118,7 @@ it never passes the hub, and the hub's To order leaves it out. An everyday piece
 2. The store's people open `/admin/desk` (their email, confirmed, in Admin → States → the state): each parcel's pieces with the shop's
    page, **Bought**, **Packed**, then the carrier's tracking number and **Shipped**. The customer gets the usual email. The list reads itself again each minute.
 3. **Not in the shop** tells the founder: Admin → To order → The states' stores shows it first; the refund is the order page's, as in §4.4.
-The declared value for customs is still open (Q-89).
+The courier clears customs and its freight pays the duty (D-242), so the desk shows no value.
 
 ## 6. Shipping (`ship_shipment`, `ship_order`)
 1. Every shipment leaves from the hub once its pieces are picked; `pieces_not_picked` otherwise. The desk picks the carrier

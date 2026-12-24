@@ -473,7 +473,18 @@ What it means for the build:
 - **Some of the everyday shelf in the whole store (Q-86):** each everyday piece is either on its state's page only (`products.state_page_only`) or everywhere. In the shelf's CSV the founder types `everywhere` for the ones for the whole store; a listing's own page in Admin switches it later. Search finds both; no page says where a piece ships from.
 - **Everyone is emailed (Q-87):** on an open state's page in Admin, "Email all past customers too", once a state, with a box that says how many. Every such email has a one-press way out; whoever uses it is never added again (`email_optouts`). The email never says a past customer asked for it. The privacy page says we do this.
 - **Fresh, chilled and frozen food stays out (Q-88)**, as built.
-- **Customs value (Q-89), "0": not built.** The pieces are sold, so a parcel declared at 0 is a false customs declaration, made by the store on IWC's behalf. The desk shows no value; the question stays open for what the store should be given instead.
+- **"0" (Q-89):** first read as a declared value of 0, which was not built; it meant that customs adds nothing to a price: D-242.
 - **Cost:** one yes/no column; one lookup by key a piece in the store's lists (all pages inside their budgets); one small table.
 
 *Interpretation (proposed, confirm when convenient):* an everyday piece the founder does not mark shows only on the state's page, as D-240's plan put it ("the rest joins Gujarat's page"). A past customer is anyone with a paid order, refunded ones too; an account that never ordered is not one. Past customers in the EU and UK gave no consent, which the law there asks for first: a lawyer should look before the button is pressed for them.
+
+**D-242 · 2026-12-24 · founder (was Q-46, Q-89): the freight pays the duty, and new foods sell at 20%** · Confirms D-161's and D-209's "Duties paid", D-128's food margin; corrects D-241's reading of "0"
+
+Founder, verbatim, asked whether the courier's ₹2 a gram includes US duty, how new foods from Ahmedabad are priced, and whether the store's desk should show a customs value: "customs is cleared already and duty is in rs 2 per gram and yes 20%"
+
+What it means for the build:
+- "Duties paid. Nothing to pay at your door." stays on every page: the duty is inside the ₹2 a gram every price carries. `DUTIES_PAID` (`packages/shared/src/domain/homesick.ts`) stays the one switch, should that change.
+- The state store's desk shows no customs value: the courier clears customs.
+- A new food is priced as finance's sheet does, at 20% on the selling price: (shop price ÷ 0.90 + grams × ₹2) ÷ 0.80, then the price rate. It is what the rule already gave (`supabase/tests/state_launch.test.sql` holds it for a store's shelf). A food finance puts under 25% or 30% follows D-238 once `pnpm finance:prices` has set it.
+
+*Interpretation (proposed, confirm when convenient):* "yes" is read as yes to 20%, not to a value on the desk, since customs is cleared already. Should the courier's form ask the store's people what a parcel is worth, the true figure is what the customer paid (invoice A, from the order page), never 0.

@@ -309,7 +309,7 @@ region images, C2), mockups and dev pages use clearly marked placeholders, never
   pages; the jokes stay in the emails, the pill, the empty bag and the thank-you page. The founder's photos go in the slots of
   `features/visuals/slots.ts` (each with its size and what it wants; a slot with no photo is removed until it has one, plan
   Y-8): the empty bag, Page not found (`picture-beside.tsx`) and each of Home's season windows.
-- Say "Duties paid. Nothing to pay at your door.", never "no tariffs"; every such line follows `DUTIES_PAID` (Q-46).
+- Say "Duties paid. Nothing to pay at your door.", never "no tariffs"; every such line follows `DUTIES_PAID` (D-242: the freight pays the duty).
   Shops are "India's own shops", never named (D-003).
 - The words are Claude's drafts until the founder approves them (D-019, D-059).
 

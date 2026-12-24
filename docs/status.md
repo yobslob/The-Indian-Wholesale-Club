@@ -26,7 +26,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    not on finance's sheets, about 100 others: 55 are prices or weights finance's check missed); Admin → Recipes → **Pick again by relevance** (some kits lose a piece); **finance's prices:** `pnpm finance:prices --env=C:\iwc\move.env --allow-remote`, read the report, then again with
    `--apply` (D-237, D-238); Settings → After the sale → the overseas handling fee (Q-82); Merchant Center's return policy; GitHub → Actions →
    **Live audit** green the next day.
-0b. **State by state (D-240, D-241, branch `feat/state-launch`):** merge, Deploy workflow (five migrations, `20261225090000` – `20261225090400`); nothing changes until Admin → States → Close. Then `ops.md` §Opening a state, Gujarat's shelf in by 19 Jan, open 26 Jan 9:00 am ET. **Type the postal address in Settings → Business details → Emails** (D-241); answer Q-89, or Ahmedabad cannot ship.
+0b. **State by state (D-240 – D-242, branch `feat/state-launch`):** merge, Deploy workflow (five migrations, `20261225090000` – `20261225090400`); nothing changes until Admin → States → Close. Then `ops.md` §Opening a state, Gujarat's shelf in by 19 Jan, open 26 Jan 9:00 am ET. **Type the postal address in Settings → Business details → Emails** (D-241).
 1. The price rate stays at ₹92 until the rupee reaches 91 or 93 (D-220). Q-75 is open.
 2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, merged
    into `main` (#43) and deployed 2026-12-16: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9. **Merchant Center's errors (D-231, branch `fix/google-photos`):** the file is set to the United States only (founder, 2026-12-17); merge, deploy, and run the Deploy workflow for `20261218090000` (D-232: 18 countries closed); then Data sources → the file → Update, and look at Needs attention after 3 days. When there is time, the photos' own address (`ops.md` §Photos step 2).
@@ -56,7 +56,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    to tidy (plan Y-11), and a new Android build (EAS builds are back from 2026-12-01) carrying D-191's bill and Popular.
 9. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
    when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
-10. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
+10. **Answer when convenient:** `questions.md`, above all Q-63, Q-67, Q-73 and Q-74.
 11. **The short ingredients (D-227, D-229, D-230):** the Deploy workflow for `20261216080000` and `20261216090000` if not yet run; Admin → Import → Auto-sourcing → Add targets from a CSV → `tools/sourcing-runner/targets/recipe-short.csv`, run the runner, publish, Admin → Recipes → **Pick again**; answer Q-76.
 
 ## Not built yet
