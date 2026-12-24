@@ -13,6 +13,7 @@ export * from './auth-code';
 export * from './checkout';
 export * from './order-pages';
 export * from './send-home';
+export * from './state-waitlist';
 
 export interface CreateOrderItemInput {
   variantId: string;

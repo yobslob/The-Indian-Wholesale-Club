@@ -19,6 +19,8 @@ import { errorText, log, setLogTag, ShopStats } from './log';
 import { heapFull, heapText, isChild, keepRunning, RESTART_CODE } from './memory';
 import { describeNetError, resolveOverHttps } from './net';
 import { Redo } from './redo';
+import { readShelves } from './shelf';
+import { importShelf } from './shelf-import';
 import {
   emptyTotals,
   progressOf,
@@ -30,8 +32,10 @@ import {
 } from './verify';
 import { fillWeights } from './weights';
 
+import type { Env } from './env';
 import type { ProductType } from '@repo/shared/domain';
 import type { SourcingPlan } from '@repo/shared/sourcing/auto';
+import type { BrowserContext } from 'playwright';
 
 /**
  * The sourcing runner (D-118). On a PC in India:
@@ -563,9 +567,13 @@ async function verify(args: string[]): Promise<number> {
     fixNames: args.includes('--fix-names') && type === 'food',
     csv: verifyCsv(site ? `${type}-${site}` : type),
   };
-  const key = site ? `${type}:${site}` : type;
+  // D-240: --state gujarat: that state's pieces and its store's, also the ones waiting for its opening, read at the store's spot
+  const state = flag(args, '--state');
+  const key = [type, site, state].filter(Boolean).join(':');
   setLogTag(`verify ${key}`);
   const db = await Db.signIn(env);
+  const place = state ? (await db.places()).find((p) => p.state === state) : undefined;
+  if (state && !place?.lat) log(`verify: ${state} has no store with a spot saved (Admin → States): read at the hub's address`);
   let after = flag(args, '--after') ?? (args.includes('--from-start') ? null : progressOf(key));
   log(
     `verify: ${key}${after ? `, going on after ${after}` : ', from the start'}; ` +
@@ -584,7 +592,8 @@ async function verify(args: string[]): Promise<number> {
     log('verify: stopping after this page (Ctrl+C again stops at once); the same command goes on from here');
   });
   while (!ended && !stopping && seen < limit) {
-    const context = await openBrowser(env, { images: false, profile: profileFor(env, type) });
+    const context = await openBrowser(env, { images: false, profile: profileFor(env, place ? `shelf-${place.slug}` : type) });
+    if (place?.lat && place.lon) await standAt(context, { city: place.slug, state: place.state, lat: String(place.lat), lon: String(place.lon) });
     const ctx: RunContext = {
       db,
       plan: {
@@ -610,7 +619,7 @@ async function verify(args: string[]): Promise<number> {
     };
     try {
       for (let n = 0; n < 200 && !stopping && seen < limit; ) {
-        const page = await db.verifyPlan(type, after, Math.min(50, limit - seen), drafts);
+        const page = await db.verifyPlan(type, after, Math.min(50, limit - seen), drafts, state);
         if (!page.length) {
           ended = true;
           break;
@@ -635,6 +644,113 @@ async function verify(args: string[]): Promise<number> {
   return 0;
 }
 
+/** Where a run that names no --lat and --lon stands when the store has none saved either: the city's middle, said in the log. */
+const CITY_MIDDLE: Record<string, { state: string; lat: string; lon: string }> = {
+  ahmedabad: { state: 'gujarat', lat: '23.0225', lon: '72.5714' },
+};
+interface Spot {
+  city: string;
+  state: string;
+  lat: string;
+  lon: string;
+}
+/** D-240: a store's own spot: --lat and --lon, else Admin → States' saved ones, else the city's middle. */
+function spotOf(args: string[], places: Awaited<ReturnType<Db['places']>>): Spot {
+  const city = (flag(args, '--city') ?? '').toLowerCase();
+  if (!/^[a-z0-9-]{2,40}$/.test(city)) throw new Error('--city is the store\'s city, such as ahmedabad');
+  const saved = places.find((p) => p.slug === city);
+  const middle = CITY_MIDDLE[city];
+  const state = saved?.state ?? flag(args, '--state') ?? middle?.state;
+  if (!state) throw new Error(`which state is ${city} in? add --state (or save its store in Admin → States)`);
+  const [lat, lon] = [flag(args, '--lat'), flag(args, '--lon')];
+  if (lat && lon && Number(lat) && Number(lon)) return { city, state, lat, lon };
+  if (saved?.lat && saved.lon) return { city, state, lat: String(saved.lat), lon: String(saved.lon) };
+  if (!middle) throw new Error(`no spot for ${city}: add --lat and --lon, or save them in Admin → States`);
+  log(`${city}: no spot saved for its store: reading at the city's middle. Pass --lat and --lon for its own.`);
+  return { city, state, lat: middle.lat, lon: middle.lon };
+}
+/** Blinkit answers for the place its cookies name: the store's, not the hub's this profile was set up with. */
+async function standAt(context: BrowserContext, spot: Spot): Promise<void> {
+  const cookie = (name: string, value: string) => ({ name, value, domain: 'blinkit.com', path: '/' });
+  await context.clearCookies({ name: 'gr_1_locality' });
+  await context.addCookies([cookie('gr_1_lat', spot.lat), cookie('gr_1_lon', spot.lon)]);
+}
+
+/** D-240: a city's whole shelf into a CSV sorted for its state (shelf.ts). Needs no database: with the worker's sign-in it knows the store's spot. */
+async function shelf(args: string[]): Promise<number> {
+  if ((flag(args, '--shop') ?? 'blinkit') !== 'blinkit') throw new Error('--shop: only blinkit has a shelf reader so far');
+  // the database is asked only for the store's saved spot, so with --lat and --lon it is not opened at all
+  const asked = flag(args, '--lat') && flag(args, '--lon');
+  const places = asked
+    ? []
+    : await Db.signIn(loadEnv(true))
+        .then((db) => db.places())
+        .catch((error: unknown) => {
+          log(`shelf: the store's spot could not be read from the database (${errorText(error).slice(0, 120)})`);
+          return [];
+        });
+  const spot = spotOf(args, places);
+  await readShelves(profileFor(loadEnv(false), `shelf-${spot.city}`), {
+    city: spot.city,
+    state: spot.state,
+    where: { lat: spot.lat, lon: spot.lon, locality: null },
+    allAisles: args.includes('--all-aisles'),
+    again: args.includes('--again'),
+    limit: Number(flag(args, '--limit')) || Number.POSITIVE_INFINITY,
+    pace: Math.max(800, Number(flag(args, '--pace')) || 1500),
+  });
+  return 0;
+}
+
+/** D-240: the CSV the founder went through, as drafts of that store (shelf-import.ts). `--dry`: reads the pages, writes nothing. */
+async function shelfImport(args: string[]): Promise<number> {
+  const file = flag(args, '--file');
+  if (!file || !args.includes('--reviewed'))
+    throw new Error('Usage: pnpm sourcing shelf-import --city ahmedabad --file tools/sourcing-runner/out/shelf-….csv --reviewed [--photo-gb 2] [--limit 20] [--dry]; --reviewed says the founder went through the file');
+  const env: Env = loadEnv(true);
+  const dry = args.includes('--dry');
+  const gb = flag(args, '--photo-gb');
+  if (!dry && gb === null) throw new Error('--photo-gb is required: the photo store space this run may use, in GB');
+  const db = await Db.signIn(env);
+  const places = await db.places();
+  const spot = spotOf(args, places);
+  if (!places.some((p) => p.slug === spot.city)) throw new Error(`save the store in ${spot.city} first (Admin → States): its pieces must say where they ship from`);
+  startBudget(dry || gb === null ? null : Number(gb));
+  const context = await openBrowser(env, { images: false, profile: profileFor(env, `shelf-${spot.city}`) });
+  try {
+    await standAt(context, spot);
+    const ctx: RunContext = {
+      db: dry ? null : db,
+      // its own plan: asking the database for one would claim the queued targets of the ordinary runs
+      plan: {
+        settings: {
+          max_delivery_days: 3,
+          listings_per_target: 1,
+          check_every_days: 7,
+          qty_per_variant: 10,
+          targets_per_run: 1,
+          max_rise_pct: 60,
+          max_drop_pct: 50,
+          auto_publish: false,
+        },
+        shops: DEFAULT_SHOPS,
+        targets: [],
+        checks: [],
+        known: [],
+      },
+      lanes: new Lanes(context),
+      stats: new ShopStats(),
+      known: new Set(),
+      now: new Date(),
+      redo: null,
+      budget: PhotoBudget.load(),
+    };
+    return await importShelf(ctx, file, { slug: spot.city, state: spot.state }, Number(flag(args, '--limit')) || Number.POSITIVE_INFINITY);
+  } finally {
+    await context.close();
+  }
+}
+
 /** `run` in this process: the photo budget it starts with (D-171), then its runners one after another (memory.ts). */
 function supervise(runArgs: string[]): Promise<number> {
   const gb = flag(runArgs, '--photo-gb');
@@ -643,7 +759,11 @@ function supervise(runArgs: string[]): Promise<number> {
 }
 
 const main =
-  command === 'verify'
+  command === 'shelf'
+    ? shelf(args)
+    : command === 'shelf-import'
+    ? shelfImport(args)
+    : command === 'verify'
     ? verify(args)
     : command === 'looks'
     ? looks()
@@ -668,7 +788,7 @@ const main =
                   : null;
 if (!main) {
   console.log(
-    'Usage: pnpm sourcing setup [--type clothing|food|home] | verify --type food [--dry] [--fix-weights] [--fix-names] [--limit N] [--site amazon.in] [--drafts] [--from-start] | looks --type clothing|food|home | doctor | classes | food [--all] | home [--dry] [--all] [--limit N] | liquids [--dry] [--all] | run [--checks|--targets] [--type clothing|food|home [--shops nishorama.com]] | try "<query>" --type food|clothing|home [--match "regex"]',
+    'Usage: pnpm sourcing setup [--type clothing|food|home] | verify --type food [--dry] [--fix-weights] [--fix-names] [--limit N] [--site amazon.in] [--drafts] [--from-start] [--state gujarat] | shelf --city ahmedabad [--lat --lon] [--limit N] [--all-aisles] [--again] | shelf-import --city ahmedabad --file <csv> --reviewed --photo-gb 2 | looks --type clothing|food|home | doctor | classes | food [--all] | home [--dry] [--all] [--limit N] | liquids [--dry] [--all] | run [--checks|--targets] [--type clothing|food|home [--shops nishorama.com]] | try "<query>" --type food|clothing|home [--match "regex"]',
   );
   process.exit(2);
 }

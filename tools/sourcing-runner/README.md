@@ -244,3 +244,16 @@ last good run and last error. A shop that fails can be switched off in the admin
 (`src/pages.ts`, `src/shops.ts`, or the parsers in `packages/shared/src/sourcing/auto/readers`). Zepto and Instamart
 are read from their search answer and their item pages' data (D-152, `readers/quick.ts`): a shop that renames those
 fields shows 0 results on every search, a sign to look there first.
+
+## A city's whole shelf (D-240)
+For a state's own store (Admin → States). Its own browser profile per city; Blinkit answers for the store's spot, not the hub's.
+
+| Command | What it does |
+|---|---|
+| `pnpm sourcing shelf --shop blinkit --city ahmedabad --limit 2` | a first try: two shelves |
+| `pnpm sourcing shelf --shop blinkit --city ahmedabad` | the aisles IWC can sell from (about 125 of 305 shelves, about an hour), one call every 1.5 – 2.25 s; goes on after a stop. `--again` starts over, `--all-aisles` reads everything, `--lat`/`--lon` another spot (then no database is opened) |
+| `pnpm sourcing shelf-import --city ahmedabad --file <csv> --reviewed --photo-gb 2` | the rows marked own or everyday become drafts that ship from that store; `--dry` only reads their pages, `--limit 5` tries a few |
+| `pnpm sourcing verify --type food --state gujarat` | stock and prices of that state's pieces and its store's, also those waiting for the opening |
+
+`out/shelf-blinkit-<city>-<date>.csv`: `mark` (own: the state's, listed with its state; everyday: no state, on that state's page only; skip) with `why`, and an empty `founder` column that wins over it (`everywhere`: no state, in the whole store, D-241). `targets/<state>-brands.csv`: a brand
+counts only with yes in `approved`. The rules: `packages/shared/src/sourcing/auto/shelf.ts` (tests: `packages/shared/tests/blinkit-shelf.test.ts`).

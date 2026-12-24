@@ -121,6 +121,32 @@ describe('the 925 drafted recipes (D-203, D-204, D-214)', () => {
   });
 });
 
+describe("a state's own dishes, added after the 925 (D-240)", () => {
+  const more: RecipeDraft[] = [48].flatMap((n) => recipeDraftFileSchema.parse(JSON.parse(read(`catalogue/recipes-drafts-${n}.json`))));
+  const plain = (name: string): string => name.toLowerCase().replace(/[^a-z]/g, '');
+
+  it('new dishes of a state the store has, ranked on from the lists', () => {
+    const names = new Set(drafts.flatMap((d) => [d.slug, plain(d.name)]));
+    for (const [i, d] of more.entries()) {
+      assert.ok(regions.has(d.state), d.state);
+      assert.ok(!names.has(d.slug) && !names.has(plain(d.name)), `${d.name} is already on the lists`);
+      assert.equal(d.rank, TOTAL + 1 + i);
+    }
+  });
+
+  it('kits hold only pantry items the lists already source, and nothing fresh or oily', () => {
+    const pantry = new Set(drafts.flatMap((d) => d.ingredients.flatMap((l) => (l.source === 'iwc' ? [l.match_words] : []))));
+    for (const d of more) {
+      const kit = d.ingredients.filter((l) => l.source === 'iwc');
+      assert.ok(kit.length > 0, d.slug);
+      for (const l of kit) {
+        assert.ok(pantry.has(l.match_words), `${d.slug}: ${l.match_words}`);
+        assert.doesNotMatch(l.label, NOT_IN_A_KIT, d.slug);
+      }
+    }
+  });
+});
+
 describe('D-214: photo credits from the runner credits.csv', () => {
   const csv = [
     'slug,name,source,id,title,author,page,licences',

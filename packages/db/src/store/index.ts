@@ -39,6 +39,7 @@ export * from './schemas';
 export * from './search';
 export * from './send-home';
 export * from './countries';
+export * from './launch';
 
 /** Home + /states: all 36 regions, the tiles and Home's rows (1 round trip). */
 export async function getHome(client: IwcClient): Promise<HomeData> {
