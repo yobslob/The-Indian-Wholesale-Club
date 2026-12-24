@@ -159,7 +159,7 @@ export const homeSchema = z.object({
   /** D-187: the twelve newest of Clothing and of Home & gifts (Just listed). */
   just_listed_types: z.record(z.array(regionProductCardSchema)),
   /** D-140 (L7): Home's band, from the store's policy. */
-  band: z.object({ free_min_cents: z.number().int().nullable(), return_claim_days: z.number().int().nullable() }).nullable(),
+  band: z.object({ free_min_cents: z.number().int().nullable() }).nullable(),
   /** D-204: Home's Cook at home row (the pinned recipe first); empty hides the section. */
   recipes: z.array(recipeCardSchema).default([]),
 });
@@ -193,25 +193,11 @@ export const regionHeadSchema = regionPageSchema.pick({ region: true, album: tru
   type_counts: z.object({ clothing: z.number().int(), food: z.number().int(), home: z.number().int() }),
 });
 
-/** Approved reviews only (store_reviews): never who wrote them beyond the chosen display name (INV-1). */
-export const reviewSchema = z.object({
-  id: z.string().uuid(),
-  rating: z.number().int().min(1).max(5),
-  body: z.string(),
-  display_name: z.string(),
-  is_verified_buyer: z.boolean(),
-  created_at: isoDateTime,
-  /** A demo review (D-078): shown only in the demo round, always labelled. */
-  is_demo: z.boolean().default(false),
-  photos: z.array(z.string()),
-});
-
+/** Stars from customers who received the piece (store_reviews, D-239): no words and nothing of who gave them (INV-1). */
 export const reviewsSummarySchema = z.object({
   count: z.number().int(),
   average: z.number().nullable(),
   histogram: z.record(z.enum(['1', '2', '3', '4', '5']), z.number().int()),
-  /** The six newest approved reviews. */
-  items: z.array(reviewSchema),
 });
 
 export const productPageSchema = z.object({
@@ -224,7 +210,6 @@ export const productPageSchema = z.object({
   curated: z.array(regionProductCardSchema),
   /** A US piece's window: today + the US delivery days (null for pieces coming from India). */
   ships_from_us: z.object({ est_delivery_from: isoDate, est_delivery_to: isoDate }).nullable().default(null),
-  /** Approved reviews: summary over all of them and the six newest (D-051, D-056). */
   reviews: reviewsSummarySchema,
 });
 
@@ -309,19 +294,23 @@ export const orderShipmentSchema = z.object({
   item_ids: z.array(z.string().uuid()),
 });
 
-/** A delivered piece's return options (D-071): the refund for a damage or mistake claim and for a change of mind. */
-export const orderReturnOptionSchema = z.object({
+/** A piece that arrived (D-239): the stars its customer gave it, or null while they can still give them. */
+export const orderRatingSchema = z.object({ item_id: z.string().uuid(), stars: z.number().int().min(1).max(5).nullable() });
+
+/** A delivered piece's replacement (D-235): whether it can be asked for now, and how the one asked for stands. */
+export const orderReplacementSchema = z.object({
   item_id: z.string().uuid(),
-  /** Wrong or damaged, within the claim window: everything back. Null when too late. */
-  claim_refund_cents: z.number().int().nullable(),
-  /** Unworn clothing, by days since delivery. Null when it can't be returned (food, too late). */
-  change_of_mind_refund_cents: z.number().int().nullable(),
-  requested: z.boolean(),
+  /** Damaged, or not what they ordered. */
+  can_ask: z.boolean(),
+  /** Also for another size or colour (not food). */
+  other_option: z.boolean(),
+  /** Null: not asked for yet. The old kinds (a return, D-071) still have their own. */
+  status: z.enum(['requested', 'received', 'refunded', 'rejected', 'replaced']).nullable(),
 });
 
 /**
  * What the customer may do now, with the refunds: cancel until the order leaves India (D-072), keep or cancel after
- * a delay (D-008), return delivered pieces (D-071).
+ * a delay (D-008), ask for a delivered piece to be replaced (D-235).
  */
 export const orderActionsSchema = z.object({
   can_cancel: z.boolean(),
@@ -330,7 +319,10 @@ export const orderActionsSchema = z.object({
   delay_refund_cents: z.number().int().nullable(),
   /** D-154: the delay is about this shipment only (1 or 2); null for the whole order. */
   delay_shipment: z.number().int().nullable().optional(),
-  returns: z.array(orderReturnOptionSchema).default([]),
+  ratings: z.array(orderRatingSchema).default([]),
+  replacements: z.array(orderReplacementSchema).default([]),
+  /** D-235: the overseas handling fee; null: it is emailed before anything is charged. */
+  replace_fee_cents: z.number().int().nullable().default(null),
 });
 
 export const orderDetailSchema = z.object({
@@ -401,7 +393,6 @@ export const browsePageSchema = z.object({
 export type BrowsePage = z.infer<typeof browsePageSchema>;
 export type QuickAdd = z.infer<typeof quickAddSchema>;
 export type CardOption = z.infer<typeof cardOptionSchema>;
-export type Review = z.infer<typeof reviewSchema>;
 export type ReviewsSummary = z.infer<typeof reviewsSummarySchema>;
 export type Product = z.infer<typeof productSchema>;
 export type Variant = z.infer<typeof variantSchema>;
@@ -438,11 +429,21 @@ export const storePolicySchema = z.object({
     .object({ ca: z.coerce.number().nullable(), au: z.coerce.number().nullable(), nz: z.coerce.number().nullable() })
     .default({ ca: null, au: null, nz: null }),
   cancel_fee_pct: z.coerce.number().nullable(),
-  return_claim_days: z.number().int().nullable(),
-  return_tiers: z.array(z.object({ days: z.number().int(), kept_pct: z.coerce.number() })),
+  replace_days: z.number().int().nullable().default(null),
+  replace_fee_cents: z.number().int().nullable().default(null),
   tax: z.array(
     z.object({ state: z.string(), rate_pct: z.coerce.number(), clothing: z.boolean(), food: z.boolean(), general: z.boolean() }),
   ),
+  /** D-233: the saving on every order, while there is one, and the business details customers see, those filled in. */
+  save_pct: z.coerce.number().nullable().default(null),
+  business: z
+    .object({
+      support_email: z.string(),
+      about_text: z.string(),
+    })
+    .partial()
+    .default({}),
 });
 export type StorePolicy = z.infer<typeof storePolicySchema>;
-export type OrderReturnOption = z.infer<typeof orderReturnOptionSchema>;
+export type OrderRating = z.infer<typeof orderRatingSchema>;
+export type OrderReplacement = z.infer<typeof orderReplacementSchema>;

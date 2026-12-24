@@ -132,11 +132,14 @@ const SAVED_CARD_COLUMNS =
  * dynamic). The second read returns the cards in no particular order, so they are put back in the saved order.
  */
 export async function listSavedProducts(client: IwcClient): Promise<ProductCard[]> {
-  const ids = await listSavedProductIds(client);
+  return cardsByIds(client, await listSavedProductIds(client));
+}
+
+/** The cards of these pieces that are still in the store, in the order given (D-234: also those saved on a device). */
+export async function cardsByIds(client: IwcClient, ids: readonly string[]): Promise<ProductCard[]> {
   if (ids.length === 0) return [];
-  const data = unwrap(await client.from('store_products').select(SAVED_CARD_COLUMNS).in('id', ids));
+  const data = unwrap(await client.from('store_products').select(SAVED_CARD_COLUMNS).in('id', [...ids]));
   const cards = new Map(z.array(productCardSchema).parse(data).map((card) => [card.id, card]));
   return ids.flatMap((id) => cards.get(id) ?? []);
 }
 
-export * from './reviews';

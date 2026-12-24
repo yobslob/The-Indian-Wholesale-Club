@@ -11,7 +11,6 @@ export * from './categories';
 export * from './commerce';
 export * from './operations';
 export * from './refunds';
-export * from './reviews';
 export * from './sourcing';
 export * from './supply';
 export * from './shop-orders';
