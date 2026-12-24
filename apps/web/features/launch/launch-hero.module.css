@@ -1,0 +1,166 @@
+/*
+ * D-240: the launch in the hero's frame (home-hero.module.css): the drawing fills the picture's place, the words sit on its
+ * evening sky at the left. On wide screens the panel (the store's name and the four doors) stays under the words, as with
+ * the season's poster, in cream.
+ */
+.poster {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #1d1a38, #45224a 62%, #8a4a4a 88%);
+  color: #f6eee3;
+  container-type: size;
+}
+/* a phone: only the salt, its huts and the last glow, under the form; the words keep a clear sky */
+.art {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: max(26cqh, 92px);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+.art [data-sky] {
+  display: none;
+}
+.kite {
+  position: absolute;
+  top: calc(var(--top-h, 102px) + 24px);
+  left: 62%;
+  width: 50px;
+  overflow: visible;
+}
+.words {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1.7cqh, 16px);
+  max-width: 600px;
+  padding: calc(var(--top-h, 102px) + clamp(6px, 2cqh, 28px)) var(--gut) 12px;
+}
+.kicker,
+.line,
+.count,
+.moment,
+.button {
+  font-family: var(--font-hero-sans), system-ui, sans-serif;
+}
+.kicker {
+  margin: 0;
+  font-size: clamp(10.5px, 2.9cqw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f3c26b;
+}
+.headline {
+  margin: 0;
+  font-family: var(--font-hero-serif), Georgia, serif;
+  font-size: clamp(30px, min(10.4cqw, 11cqh), 78px);
+  font-weight: 500;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.headline em {
+  display: block;
+  color: #f3c26b;
+}
+.line {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(12px, 3.3cqw, 16px);
+  line-height: 1.4;
+}
+.count {
+  display: flex;
+  gap: clamp(12px, 4cqw, 26px);
+  font-size: 11px;
+  font-weight: 500;
+}
+.count > span {
+  display: grid;
+}
+.count b {
+  font-size: clamp(22px, 6.6cqw, 36px);
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.moment {
+  font-size: 18px;
+  font-weight: 600;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: #f3c26b;
+  color: #2a130d;
+  font-size: 16px;
+  font-weight: 600;
+}
+.button:hover {
+  background: #ffd587;
+}
+/* a small phone: the promise line gives its room to the sign-up */
+@container (max-height: 440px) {
+  .line {
+    display: none;
+  }
+}
+@media (min-width: 700px) {
+  .kite {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .poster {
+    order: 2;
+  }
+}
+@media (min-aspect-ratio: 3/2) and (min-width: 900px) {
+  .poster {
+    grid-area: 1 / 1;
+    order: 0;
+    background: #1d1a38;
+  }
+  .art {
+    inset: 0;
+    height: 100%;
+    mask-image: none;
+  }
+  .art [data-sky] {
+    display: inline;
+  }
+  /* the words' side of the sky, so the text keeps its contrast over the glow and the salt */
+  .poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      rgb(24 18 44 / 0.72),
+      rgb(24 18 44 / 0.5) 34%,
+      transparent 62%
+    );
+  }
+  .words {
+    max-width: min(46cqw, 640px);
+  }
+  .kicker {
+    font-size: 13px;
+  }
+  .headline {
+    font-size: clamp(38px, min(4.6cqw, 8.4cqh), 82px);
+  }
+  .line {
+    font-size: 15px;
+  }
+  .count b {
+    font-size: clamp(24px, 3.4cqh, 36px);
+  }
+}

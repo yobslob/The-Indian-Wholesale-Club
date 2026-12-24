@@ -12,7 +12,7 @@ export async function listRegionsAdmin(client: IwcClient) {
     await client
       .from('regions')
       .select(
-        `id, slug, name, sort_order, is_live, greeting_native, greeting_script, greeting_latin, greeting_meaning,
+        `id, slug, name, sort_order, is_live, closed_at, customers_told_at, greeting_native, greeting_script, greeting_latin, greeting_meaning,
           languages, tagline, story, hero_image_path, accent_color, content_status, updated_at`,
       )
       .order('sort_order'),
@@ -30,7 +30,7 @@ export async function getRegionAdmin(client: IwcClient, id: string) {
     await client
       .from('regions')
       .select(
-        `id, slug, name, sort_order, is_live, greeting_native, greeting_script, greeting_latin, greeting_meaning,
+        `id, slug, name, sort_order, is_live, closed_at, customers_told_at, greeting_native, greeting_script, greeting_latin, greeting_meaning,
           languages, tagline, story, hero_image_path, accent_color, content_status, updated_at`,
       )
       .eq('id', id)
@@ -210,7 +210,7 @@ export async function getAdminProduct(client: IwcClient, id: string) {
       .from('products')
       .select(
         `id, slug, name, product_type, region_id, category_id, summary, description, story, craft, attributes,
-          price_cents, price_auto, markup_pct, price_margin_pct, shop_price_paise, origin_town, has_origin_label, status, coming_soon, coming_soon_note, is_placeholder, published_at, is_curated, heavy_item, held_for, held_at,
+          price_cents, price_auto, markup_pct, price_margin_pct, shop_price_paise, origin_town, has_origin_label, status, coming_soon, coming_soon_note, state_page_only, store:ship_places(city, region:regions(name)), is_placeholder, published_at, is_curated, heavy_item, held_for, held_at,
           source_url, source_site, source_checked_at,
           created_at, updated_at,
           variants:product_variants!product_variants_product_id_fkey(id, sku, label, options, price_cents, weight_g,

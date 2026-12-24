@@ -6,12 +6,15 @@ import { PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, PRODUCT_TYPES, type ProductType 
 import { inStatePage, PAGE, parseBrowseQuery, toBrowseFilter } from '@/features/catalog/browse-query';
 import { BrowseView } from '@/features/catalog/browse-view';
 import { CuratedCard } from '@/features/catalog/curated-card';
-import { browseStateCached, getHomeCached, getRegionHeadCached } from '@/features/catalog/data';
+import { browseStateCached, getHomeCached, getLaunchCached, getRegionHeadCached } from '@/features/catalog/data';
 import { ProductRow } from '@/features/catalog/product-row';
 import { StorePhoto } from '@/features/catalog/store-photo';
+import { ClosedState } from '@/features/launch/closed-state';
+import { CLOSED, LAUNCH, openingTime } from '@/features/launch/words';
 import { RegionAlbum } from '@/features/regions/region-album';
 import { ComingSoon, RegionTypeTabs } from '@/features/regions/region-type-tabs';
 import { scriptFontClass } from '@/features/regions/script-fonts';
+import { Happened } from '@/features/shell/happened';
 import { DELIVERED } from '@/lib/seo-categories';
 import { mediaUrl, SITE_NAME } from '@/lib/site';
 
@@ -23,17 +26,20 @@ type Params = Promise<{ region: string }>;
 
 /** A state page's reads, all cached: its head and its first type's first 24 cards (D-157). */
 async function regionReads(slug: string) {
-  const page = await getRegionHeadCached(slug);
+  const [page, { closed, launch }] = await Promise.all([getRegionHeadCached(slug), getLaunchCached()]);
   if (!page) return null;
+  // D-240: closed by an admin: its own pieces wait, the ones from all of India stay
+  const isClosed = closed.includes(slug);
+  const opensAt = launch?.slug === slug && !launch.open ? launch.opens_at : null;
   const counts = page.type_counts;
   // Clothing, or the first type the state has
   const firstType = PRODUCT_TYPES.find((t) => counts[t] > 0) ?? 'clothing';
   const query = inStatePage(parseBrowseQuery({}), slug);
   const initial =
-    page.region.is_live && counts[firstType] > 0
+    (page.region.is_live || isClosed) && counts[firstType] > 0
       ? await browseStateCached({ ...toBrowseFilter(firstType, query, 0, PAGE), regionSlug: slug })
       : null;
-  return { page, firstType, query, initial };
+  return { page, firstType, query, initial, isClosed, opensAt };
 }
 
 /** The 36 region pages are built ahead of time and refreshed from the cache (PR-1). */
@@ -59,14 +65,19 @@ export async function generateStaticParams(): Promise<{ region: string }[]> {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const page = await getRegionHeadCached((await params).region);
+  const [page, { closed, launch }] = await Promise.all([getRegionHeadCached((await params).region), getLaunchCached()]);
   if (!page) return {};
   // E-2a/E-2b: canonical on the domain, the state's line as its description, its main photo for link previews
   const { name, slug, tagline, hero_image_path } = page.region;
   // D-223: what a search result says; the state's own line when it has one, else Claude's draft (D-019)
-  const title = `${name}: clothing, food and gifts`;
-  const description = tagline ?? `Clothing, food and gifts from ${name}. ${DELIVERED}`;
-  const photo = sharePhoto(hero_image_path);
+  const isClosed = closed.includes(slug);
+  const opens = launch?.slug === slug && !launch.open ? LAUNCH.opens(openingTime(launch.opens_at)) : null;
+  const title = isClosed ? `${name}: coming soon` : `${name}: clothing, food and gifts`;
+  const description = isClosed
+    ? [CLOSED.head(name), opens ? `${opens}.` : null, tagline].filter(Boolean).join(' ')
+    : (tagline ?? `Clothing, food and gifts from ${name}. ${DELIVERED}`);
+  // D-240: the link a state's opening is shared by has a picture of its own; any other state its main photo
+  const photo = launch?.slug === slug ? `/share/states/${slug}?v=${launch.open ? 'open' : 'soon'}` : sharePhoto(hero_image_path);
   const images = photo ? [{ url: photo, alt: name }] : undefined;
   return {
     title,
@@ -80,7 +91,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function RegionPage({ params }: { params: Params }): Promise<React.JSX.Element> {
   const reads = await regionReads((await params).region);
   if (!reads) notFound();
-  const { page, firstType, query, initial } = reads;
+  const { page, firstType, query, initial, isClosed, opensAt } = reads;
   const { region, album, most_wanted: mostWanted, curated, type_counts: counts } = page;
   const slugOf = (type: ProductType): string => PRODUCT_TYPE_PATH[type].slice(1);
   const tabs = PRODUCT_TYPES.map((t) => ({ slug: slugOf(t), label: PRODUCT_TYPE_LABEL[t], count: counts[t] }));
@@ -99,10 +110,15 @@ export default async function RegionPage({ params }: { params: Params }): Promis
       <ComingSoon type={firstType} regionName={region.name} />
     );
 
+  const inventory = (
+    <RegionTypeTabs tabs={tabs} first={slugOf(firstType)} region={region.slug} regionName={region.name} firstView={firstView} />
+  );
+
   return (
     <div
       style={region.accent_color ? ({ '--region-accent': region.accent_color } as React.CSSProperties) : undefined}
     >
+      <Happened key={region.slug} name="view_state" params={{ state: region.slug, open: region.is_live }} />
       <section className="grid gap-x-[var(--gap)] gap-y-8 pb-[clamp(24px,4vw,64px)] md:grid-cols-2">
         <div className="font-body md:pt-[clamp(16px,5vw,80px)]">
           <p className="font-ui text-ink-muted mb-7 text-[13px] font-medium">
@@ -139,7 +155,18 @@ export default async function RegionPage({ params }: { params: Params }): Promis
         </div>
       </section>
 
-      {!region.is_live ? (
+      {isClosed ? (
+        <>
+          <ClosedState slug={region.slug} name={region.name} opensAt={opensAt} />
+          <RegionAlbum photos={album} regionName={region.name} />
+          {initial && initial.total > 0 ? (
+            <section aria-label={CLOSED.meanwhile}>
+              <h2 className="font-heading mb-4 text-[clamp(22px,1.8vw,30px)] font-medium tracking-[-0.02em]">{CLOSED.meanwhile}</h2>
+              {inventory}
+            </section>
+          ) : null}
+        </>
+      ) : !region.is_live ? (
         <p className="bg-surface font-body mb-8 rounded-lg p-[clamp(18px,2vw,32px)] text-[clamp(20px,1.8vw,28px)]">
           {region.name} is coming soon. We are adding its clothing, food and gifts.
         </p>
@@ -153,13 +180,7 @@ export default async function RegionPage({ params }: { params: Params }): Promis
             products={mostWanted}
           />
           <CuratedCard id="curated" products={curated} regionName={region.name} />
-          <RegionTypeTabs
-            tabs={tabs}
-            first={slugOf(firstType)}
-            region={region.slug}
-            regionName={region.name}
-            firstView={firstView}
-          />
+          {inventory}
         </>
       )}
     </div>

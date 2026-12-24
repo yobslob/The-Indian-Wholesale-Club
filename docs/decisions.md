@@ -444,3 +444,47 @@ What it means for the build:
 - The product page shows **Ratings**, the average and the count of each star "from customers who received it", and nothing until there is one. Search engines get the same numbers.
 - Reviews written before stay in the table, unseen; their stars count only when their writer had received the piece.
 - **Cost:** one short column and its index; a rating rebuilds the piece's own page once.
+
+**D-240 · 2026-12-24 · founder: state by state, Gujarat first** · Extends D-187 (one hub) with one store a state, D-118 (the runner) with a city's whole shelf, D-019 (words shown only once approved) to the campaign
+
+Founder, verbatim, from their plan "State by state: Gujarat first": "Gujarat opens on 26 January 2027 at 9:00 am New Jersey time (7:30 pm in India, Republic Day). Until then the store shows only the global feed; every state's own pieces and recipes are archived until their turn." · "IWC's own dark store in Ahmedabad receives, packs and ships each order through ShipGlobal straight to the customer's door" · "'Sold out' unless it is in the global feed" · "One to three states a week after Gujarat". And: "implemented, without disturbing the current flow of website."
+
+What it means for the build:
+- **Nothing changes until a button is pressed.** "Closed" is its own mark (`regions.closed_at`), apart from `is_live`, which was off for most states whose pieces sell all the same. Deploying the four migrations and the website leaves every page and every order as they were.
+- **Close and Open (Admin → States):** closing archives a state's own listings and recipes in batches and remembers each (`state_closures`); opening brings back exactly those, at the age they had, twins included. A piece the gates refuse by then (D-129, D-221, D-233) stays away with the reason and stops nothing else. The store refreshes once, at the end.
+- **One rule at every door:** nothing of a closed state goes on sale, whoever publishes it: it is judged, then waits for the opening. So Gujarat's new shelf is published while Gujarat is closed, and 26 January is one press.
+- **Sold out, not gone:** a closed piece's address says Sold out with the state's sign-up, `noindex`; the sitemap and the Merchant file list only what is on sale. A closed state's page keeps its greeting, story and album, asks for the sign-up and shows the pieces from all of India.
+- **A state's own store:** a listing says where its order goes (`products.ships_from`; none = the hub). An order from two places becomes a shipment each, with the same dates and the same Shipping, split by weight. The store's people work at `/admin/desk`: their own pieces, the address until it ships, never a price, a margin or an email. No customer surface names a store or a city (D-003).
+- **Honest origin (D-004):** the state is on a listing only by the food's own name or a brand the founder approved; the rest of the shelf has no state.
+- **The campaign** (Home's picture, the navbar kite, the map, the share picture, the email) shows only once an admin approves its words, and follows the state, not the clock.
+- **Sign-ups:** an email and a state, for one email; deleted two months after it.
+- **The runner:** `pnpm sourcing shelf` reads a city's Blinkit whole into a sorted CSV; `shelf-import` makes the reviewed rows drafts of that store; `verify --state` keeps them true. Every state uses the same commands.
+- **Tried:** 6,000 made-up listings closed in 30 batches (0.3 s the slowest) and opened in 60 (0.4 s); 305 Blinkit shelves found at Ahmedabad's middle and two read whole.
+- **Cost:** a whole-store refresh per closing or opening; about 100 bytes a waiting listing; one small cached read more (`store_launch`); the shelf's photos about 0.5 MB a listing in R2.
+
+Fresh, chilled and frozen food is skipped too (D-241). Where the everyday shelf shows, and who is emailed: D-241.
+
+**D-241 · 2026-12-24 · founder (was Q-85, Q-86, Q-87, Q-88): a state's opening: the address in its email, some everyday pieces in the whole store, every past customer emailed, fresh and frozen food left out** · Follows D-240; narrows Q-89
+
+Founder, verbatim, answering D-240's questions in order: "1. [a postal address in New Jersey, given in full; kept out of this public repository]" · "2. some of them" · "3. no send everyone" · "4. yes" · "5. 0"
+
+What it means for the build:
+- **The address (Q-85)** goes under the opening's email from Admin → Settings → Business details → Emails, typed there by the founder. It is never written in the code or the docs: the repository is public, and D-234 makes only "New Jersey, USA" public on the site.
+- **Some of the everyday shelf in the whole store (Q-86):** each everyday piece is either on its state's page only (`products.state_page_only`) or everywhere. In the shelf's CSV the founder types `everywhere` for the ones for the whole store; a listing's own page in Admin switches it later. Search finds both; no page says where a piece ships from.
+- **Everyone is emailed (Q-87):** on an open state's page in Admin, "Email all past customers too", once a state, with a box that says how many. Every such email has a one-press way out; whoever uses it is never added again (`email_optouts`). The email never says a past customer asked for it. The privacy page says we do this.
+- **Fresh, chilled and frozen food stays out (Q-88)**, as built.
+- **"0" (Q-89):** first read as a declared value of 0, which was not built; it meant that customs adds nothing to a price: D-242.
+- **Cost:** one yes/no column; one lookup by key a piece in the store's lists (all pages inside their budgets); one small table.
+
+*Interpretation (proposed, confirm when convenient):* an everyday piece the founder does not mark shows only on the state's page, as D-240's plan put it ("the rest joins Gujarat's page"). A past customer is anyone with a paid order, refunded ones too; an account that never ordered is not one. Past customers in the EU and UK gave no consent, which the law there asks for first: a lawyer should look before the button is pressed for them.
+
+**D-242 · 2026-12-24 · founder (was Q-46, Q-89): the freight pays the duty, and new foods sell at 20%** · Confirms D-161's and D-209's "Duties paid", D-128's food margin; corrects D-241's reading of "0"
+
+Founder, verbatim, asked whether the courier's ₹2 a gram includes US duty, how new foods from Ahmedabad are priced, and whether the store's desk should show a customs value: "customs is cleared already and duty is in rs 2 per gram and yes 20%"
+
+What it means for the build:
+- "Duties paid. Nothing to pay at your door." stays on every page: the duty is inside the ₹2 a gram every price carries. `DUTIES_PAID` (`packages/shared/src/domain/homesick.ts`) stays the one switch, should that change.
+- The state store's desk shows no customs value: the courier clears customs.
+- A new food is priced as finance's sheet does, at 20% on the selling price: (shop price ÷ 0.90 + grams × ₹2) ÷ 0.80, then the price rate. It is what the rule already gave (`supabase/tests/state_launch.test.sql` holds it for a store's shelf). A food finance puts under 25% or 30% follows D-238 once `pnpm finance:prices` has set it.
+
+*Interpretation (proposed, confirm when convenient):* "yes" is read as yes to 20%, not to a value on the desk, since customs is cleared already. Should the courier's form ask the store's people what a parcel is worth, the true figure is what the customer paid (invoice A, from the order page), never 0.

@@ -7,16 +7,20 @@ import {
   browseProducts,
   getCountries,
   getHome,
+  getLaunch,
   getProductPage,
   getRecipe,
   getRecipes,
   getRegionHead,
   getStorePolicy,
+  getWaitingPiece,
   isDemoStore,
   listProductPaths,
+  NO_LAUNCH,
   searchPage,
   type BrowseFilter,
   type SearchFilter,
+  type StoreLaunch,
 } from '@repo/db/store';
 
 import { storeClient } from '@/lib/supabase/store';
@@ -158,6 +162,21 @@ export const browseStateCached = (filter: BrowseFilter & { regionSlug: string })
     [listingsTag, regionsTag, regionTag(filter.regionSlug)],
     () => browseRead(filter),
   );
+
+/**
+ * D-240: the closed states and the state that opens next: one small answer every page shares, refreshed with STORE_TAG (closing
+ * or opening a state, saving the launch). A failed read (a database without the migration yet) is "none", never a broken page.
+ */
+export const getLaunchCached = cache(
+  (): Promise<StoreLaunch> => cached(['store-launch'], [], () => getLaunch(storeClient())).catch(() => NO_LAUNCH),
+);
+
+/** D-240: asked only when a product page finds no piece on sale: one that waits for its state says Sold out. */
+export const getWaitingPieceCached = cache((regionSlug: string, productSlug: string) =>
+  cached(['store-waiting-piece', regionSlug, productSlug], [productTag(regionSlug, productSlug)], () =>
+    getWaitingPiece(storeClient(), regionSlug, productSlug),
+  ).catch(() => null),
+);
 
 /** Demo mode (D-078): the banner on every store page. Refreshed with STORE_TAG or within the day (STORE_REVALIDATE_SECONDS). */
 export const isDemoStoreCached = () => cached(['store-demo'], [], () => isDemoStore(storeClient()));

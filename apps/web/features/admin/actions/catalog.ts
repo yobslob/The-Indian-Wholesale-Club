@@ -91,6 +91,14 @@ export async function setProductHeavyAction(productId: string, heavy: boolean): 
   revalidatePath(`/admin/catalog/${productId}`);
 }
 
+/** D-241: an everyday piece of a state's own store: in the whole store, or on that state's page only. */
+export async function setStatePageOnlyAction(productId: string, only: boolean): Promise<void> {
+  const { client } = await requireAdminAction();
+  await updateProduct(client, id.parse(productId), { state_page_only: z.boolean().parse(only) });
+  await refreshListings(client, [productId], true);
+  revalidatePath(`/admin/catalog/${productId}`);
+}
+
 /** Publishing makes it visible in the store. */
 export async function setProductStatusAction(
   productId: string,

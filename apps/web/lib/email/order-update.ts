@@ -36,7 +36,8 @@ function shipmentParts(kind: string, order: OrderDetail, orderUrl: string, seq: 
   const n = order.order.order_number;
   const view = { href: orderUrl, label: 'See your order' };
   const show = piecesOf(order, sh);
-  const other = order.shipments.find((s) => s.seq !== sh.seq);
+  // D-240: an order may leave in more than two shipments
+  const others = order.shipments.filter((s) => s.seq !== sh.seq);
   const name = shipmentName(sh);
   const actions = order.actions;
   switch (kind) {
@@ -46,7 +47,7 @@ function shipmentParts(kind: string, order: OrderDetail, orderUrl: string, seq: 
         show,
         paragraphs: [
           `Out the door and headed to yours.${arrives(sh) ? ` It ${strong(arrives(sh)!.replace(/^Arrives/, 'arrives'))}.` : ''}`,
-          other?.status === 'open' ? `The rest travels on its own; we'll email you when it ships.` : '',
+          others.some((s) => s.status === 'open') ? `The rest travels on its own; we'll email you when it ships.` : '',
         ],
         link: { href: orderUrl, label: 'Track your order' },
       };
@@ -82,7 +83,7 @@ function shipmentParts(kind: string, order: OrderDetail, orderUrl: string, seq: 
           order.order.refunded_cents > 0
             ? `We've refunded ${strong(formatUsd(order.order.refunded_cents))} to your card so far. Banks usually take 5 to 10 days to show it.`
             : '',
-          other && other.status !== 'cancelled' ? `The rest of your order is still coming.` : '',
+          others.some((s) => s.status !== 'cancelled') ? `The rest of your order is still coming.` : '',
         ],
         link: view,
       };

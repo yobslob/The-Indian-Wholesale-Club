@@ -2,9 +2,10 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { getHomeCached } from '@/features/catalog/data';
+import { getHomeCached, getLaunchCached } from '@/features/catalog/data';
 import { ProductCard, ProductGrid } from '@/features/catalog/product-card';
 import { ProductRow } from '@/features/catalog/product-row';
+import { CLOSED, LAUNCH, openingDay, SIGN_UP } from '@/features/launch/words';
 import { StampGrid } from '@/features/regions/region-stamp';
 import { Happened } from '@/features/shell/happened';
 import { scrub } from '@/lib/analytics';
@@ -48,7 +49,7 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
   const retryHref = searchHref(base, { ...s, retry: true });
   const limited = q ? isLimitedLocal(await headers(), 'search') : false;
   if (limited && !s.retry) redirect(retryHref);
-  const home = await getHomeCached();
+  const [home, { closed, launch }] = await Promise.all([getHomeCached(), getLaunchCached()]);
   const filtered = Boolean(type || category || state || sort);
   // "Show more" and the filters read from the first result again, so only the first unfiltered page is recorded
   const filter = {
@@ -65,7 +66,9 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
   const regions =
     q ? home.regions.filter((r) => page.named_regions.includes(r.slug) || r.name.toLowerCase().includes(q)) : [];
   const open = regions.filter((r) => r.is_live);
-  const soon = regions.filter((r) => !r.is_live);
+  // D-240: a state an admin closed says so in words, with the way to hear of its opening; the rest as before
+  const shut = regions.filter((r) => closed.includes(r.slug));
+  const soon = regions.filter((r) => !r.is_live && !shut.includes(r));
   const found = page.mode !== 'none' && page.mode !== 'some';
   const nothing = !q || (!found && regions.length === 0);
   const ideas = q && !limited && !failed && !found && regions.length === 0 ? await loadSearchIdeas() : null;
@@ -127,6 +130,15 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
               <StampGrid regions={open} />
             </div>
           ) : null}
+          {shut.map((r) => (
+            <p key={r.slug} className="m-0 text-[15px]">
+              {CLOSED.head(r.name)}{' '}
+              {launch?.slug === r.slug && !launch.open ? `${LAUNCH.opens(openingDay(launch.opens_at))}. ` : null}
+              <Link href={`/states/${r.slug}`} className={link}>
+                {SIGN_UP.label(r.name)}
+              </Link>
+            </p>
+          ))}
           {soon.length > 0 ? (
             <p className="font-ui text-ink-muted m-0 text-sm">
               Coming soon:{' '}

@@ -6,13 +6,14 @@ import { displayTitle, priceRange, PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, usable
 import { SaveButton } from '@/features/account/save-button';
 import { AddToCart } from '@/features/catalog/add-to-cart';
 import { CuratedCard } from '@/features/catalog/curated-card';
-import { getProductPageCached, getStorePolicyCached } from '@/features/catalog/data';
+import { getProductPageCached, getStorePolicyCached, getWaitingPieceCached } from '@/features/catalog/data';
 import { deliveryDaysLabel } from '@/features/catalog/delivery-days';
 import { DeliveryNote } from '@/features/catalog/delivery-note';
 import { Disclosure } from '@/features/catalog/disclosure';
 import { photoNote, ProductDetails, sizeChart } from '@/features/catalog/product-details';
 import { ProductGallery } from '@/features/catalog/product-gallery';
 import { ProductRow } from '@/features/catalog/product-row';
+import { WaitingPieceView } from '@/features/launch/waiting-piece';
 import { ReviewsSection } from '@/features/reviews/reviews-section';
 import { Happened } from '@/features/shell/happened';
 import { PlainPage } from '@/features/shell/header-lights';
@@ -33,7 +34,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { region, product } = await params;
   const page = await getProductPageCached(region, product);
   // E-2a/E-2b: title, summary, canonical, share card (product-seo.tsx)
-  return page ? productMetadata(page) : {};
+  if (page) return productMetadata(page);
+  // D-240: put away with its state: the page stays for whoever has the link, not for search engines
+  const waiting = await getWaitingPieceCached(region, product);
+  return waiting ? { title: displayTitle(waiting.name), robots: { index: false } } : {};
 }
 
 /**
@@ -49,7 +53,11 @@ export default async function ProductPage({
   const { region, product: productSlug } = await params;
   // the policy (STORE_TAG only) carries the delivery days
   const [page, policy] = await Promise.all([getProductPageCached(region, productSlug), getStorePolicyCached()]);
-  if (!page) notFound();
+  if (!page) {
+    const waiting = await getWaitingPieceCached(region, productSlug);
+    if (!waiting) notFound();
+    return <WaitingPieceView piece={waiting} />;
+  }
   const { product, variants, media, similar, curated, reviews, ships_from_us } = page;
   const chart = sizeChart(product, variants);
   // launch QA B-9: an all lower-case shop title reads in title case (display only; the row is unchanged)

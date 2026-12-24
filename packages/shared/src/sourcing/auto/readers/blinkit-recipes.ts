@@ -157,8 +157,8 @@ function packOf(item: Obj): BlinkitPack | null {
   };
 }
 
-/** One product card (`product_card_type_unbounded`) with its other packs. */
-function productOf(card: Obj): BlinkitProduct | null {
+/** One product card with its other packs: a recipe's (`product_card_type_unbounded`) or a shelf's (blinkit-shelf.ts). */
+export function blinkitProductOf(card: Obj): BlinkitProduct | null {
   const data = isObj(card.data) ? card.data : null;
   const main = data && packOf(data);
   if (!data || !main) return null;
@@ -172,7 +172,7 @@ function productOf(card: Obj): BlinkitProduct | null {
 const productsIn = (list: unknown[]): BlinkitProduct[] => {
   const seen = new Set<string>();
   return list
-    .map((c) => (isObj(c) && c.widget_type === 'product_card_type_unbounded' ? productOf(c) : null))
+    .map((c) => (isObj(c) && c.widget_type === 'product_card_type_unbounded' ? blinkitProductOf(c) : null))
     .filter((p): p is BlinkitProduct => !!p && !seen.has(p.productId) && !!seen.add(p.productId));
 };
 

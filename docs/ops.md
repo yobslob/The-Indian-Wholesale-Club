@@ -283,6 +283,23 @@ setup and running). For production, once:
    writes a report CSV beside the sheets with each listing's price now and the one it gets. Then the same with `--apply`:
    each listing re-priced at once, 100 a call, and the store's pages refreshed once. Safe to run again.
 
+### Opening a state (D-240; the founder runs every step on production)
+One to three states a week, the same list each time; Gujarat's dates in brackets.
+1. **Deploy** the five migrations of 2026-12-25 with the website. Nothing changes for customers.
+2. **Admin → States → Close all** (once, for Gujarat), at a quiet US hour; keep the page open until it says so. Then Recipes → **Pick again**.
+3. **Its store:** Admin → States → the state: city, latitude and longitude, carrier, its people's emails, Ready.
+4. **Read the shelf** on the India PC: `pnpm sourcing shelf --shop blinkit --city ahmedabad` (about an hour for 125 shelves; goes on after a stop). First type yes beside the true brands in
+   `tools/sourcing-runner/targets/gujarat-brands.csv`. Another state: its foods' words in `packages/shared/src/sourcing/auto/shelf.ts` and its own brand list.
+5. **Go through the CSV:** in the founder column type `everywhere` beside the everyday pieces for the whole store (the others show on the state's page only, D-241), and own, everyday or skip where the mark is wrong.
+6. **Import:** `pnpm sourcing shelf-import --city ahmedabad --file <the CSV> --reviewed --photo-gb 2` (try `--limit 5` first), then `pnpm sourcing food`, Products → **Check before live**
+   (finance's check, D-236, holds every new food until it is approved) and **Publish all**: they wait for the opening. [by 19 January]
+7. **Recipes:** Admin → Recipes → Add drafts from a file (`catalogue/recipes-drafts-48.json` and any not yet added), Publish all: a closed state's wait too.
+8. **The site:** Admin → States: the state, the day and hour, read the words, **Approve these words and show them**.
+9. **Every night from two days before:** `pnpm sourcing verify --type food --state gujarat` [from 24 January].
+10. **On the hour:** **Open** [26 January, 9:00 am New York time; a few minutes for thousands of pieces, so press it about five minutes early], look at the state's page, then **Email the n who asked** and **Email all past customers too**
+    (first the postal address in Settings → Business details → Emails, typed there and nowhere in this public repository, D-241). Take the announcement off, or set the next state, a week later.
+Going back: Close puts the state away again as it was; **Take it off the site** brings the season's picture back.
+
 ### Weight estimator, clothing classes, food and home weights, liquids (D-131 – D-135; the founder runs them on production)
 `tools/weight-estimator` gives listings a packed weight on the founder's laptop GPU (its README has setup and running).
 It uses the worker account and reads `tools/sourcing-runner/.env` when it has no `.env` of its own, so on a laptop with

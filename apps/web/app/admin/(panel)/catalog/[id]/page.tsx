@@ -11,6 +11,7 @@ import {
   setQtyAction,
   setProductCuratedAction,
   setProductHeavyAction,
+  setStatePageOnlyAction,
   updateProductAction,
 } from '@/features/admin/actions/catalog';
 import { PRODUCT_STATUS, StatusChip } from '@/features/admin/chips';
@@ -146,6 +147,23 @@ export default async function AdminProductPage({
           {product.heavy_item ? 'Price it on its whole weight' : 'Make it a heavy item'}
         </button>
       </form>
+      {product.store ? (
+        <form action={setStatePageOnlyAction.bind(null, product.id, !product.state_page_only)} className="flex items-center gap-3">
+          <span>
+            Ships from the store in <strong>{product.store.city}</strong>.{' '}
+            {product.region_id ? null : (
+              <>
+                Shows <strong>{product.state_page_only ? `on ${product.store.region?.name ?? 'its state'}'s page only` : 'in the whole store'}</strong>.
+              </>
+            )}
+          </span>
+          {product.region_id ? null : (
+            <button type="submit" className="min-h-11 underline">
+              {product.state_page_only ? 'Show it in the whole store' : `Only on ${product.store.region?.name ?? 'its state'}'s page`}
+            </button>
+          )}
+        </form>
+      ) : null}
 
       <ProductPhotos
         productId={product.id}

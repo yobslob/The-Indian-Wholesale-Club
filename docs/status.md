@@ -20,18 +20,19 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   D-221 archived 2,522 (no weight, the sheet's unclear pieces, no weight shown); R2 at 10.44 GB on 2026-11-17.
 
 ## Next for the founder
-0. **D-233 – D-239 (branch `fix/store-truth`):** merge, then the **Deploy workflow the same day** (seven migrations,
+0. **D-233 – D-239 (merged 2026-12-24, #47, NOT live):** the daily deploy is switched off, so run the **Deploy workflow** (seven migrations,
    `20261223090000` – `20261224090400`, 10 seconds on a copy of the catalogue; the website needs them, and the daily deploy
    ships it at 09:00 UTC). Then: sign up once with your own email and a code; Products → **Check before live** (464 foods
    not on finance's sheets, about 100 others: 55 are prices or weights finance's check missed); Admin → Recipes → **Pick again by relevance** (some kits lose a piece); **finance's prices:** `pnpm finance:prices --env=C:\iwc\move.env --allow-remote`, read the report, then again with
    `--apply` (D-237, D-238); Settings → After the sale → the overseas handling fee (Q-82); Merchant Center's return policy; GitHub → Actions →
    **Live audit** green the next day.
-1. The price rate stays at ₹92 until the rupee reaches 91 or 93 (D-220). Answer Q-75.
+0b. **State by state (D-240 – D-242, branch `feat/state-launch`):** merge, Deploy workflow (five migrations, `20261225090000` – `20261225090400`); nothing changes until Admin → States → Close. Then `ops.md` §Opening a state, Gujarat's shelf in by 19 Jan, open 26 Jan 9:00 am ET. **Type the postal address in Settings → Business details → Emails** (D-241).
+1. The price rate stays at ₹92 until the rupee reaches 91 or 93 (D-220). Q-75 is open.
 2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, merged
    into `main` (#43) and deployed 2026-12-16: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9. **Merchant Center's errors (D-231, branch `fix/google-photos`):** the file is set to the United States only (founder, 2026-12-17); merge, deploy, and run the Deploy workflow for `20261218090000` (D-232: 18 countries closed); then Data sources → the file → Update, and look at Needs attention after 3 days. When there is time, the photos' own address (`ops.md` §Photos step 2).
 3. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
    `CHECK_LIVE_SITE`, the alert webhook, Stripe's webhook events, **make the GitHub repository private**, Resend DMARC.
-   Then the Monday 15 minutes (§4) and the first row of §8.
+   Then the Monday 15 minutes (§4).
 4. **D-213, food truth:** `pnpm sourcing verify --type food` (stock only) is running since 2026-12-12 (about 18 hours
    a pass; resumes after a stop). Not `--fix-weights` while the food sheet's weights should stay (D-221): it would
    replace a shop-or-estimated weight that differs on the page. **D-221:** `20261212090000` is deployed (food goes
@@ -55,10 +56,8 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    to tidy (plan Y-11), and a new Android build (EAS builds are back from 2026-12-01) carrying D-191's bill and Popular.
 9. **Christmas (D-219):** merge the branch `season/new-year` and deploy on **Dec 30** (fireworks, "New Year"); say
    when the dress comes off (Q-73). A Kerala plum cake, achappam or kulkuls recipe marked **On Home** leads Cook at home.
-10. **Answer when convenient:** `questions.md`, above all Q-46 (nothing to pay at the door?), Q-63, Q-67, Q-73 and Q-74.
-11. **Every listing to choose from on a recipe and the hero's new door photos (D-229, D-230, branch `feat/recipes-and-hero`, in its pull request into `main`, not live; #44 never reached `main`):** once merged, the Deploy workflow (migrations
-   `20261216080000`, `20261216090000`). Then the short ingredients (D-227): Admin → Import → Auto-sourcing → Add targets from a
-   CSV → `tools/sourcing-runner/targets/recipe-short.csv`, run the runner, publish, Admin → Recipes → **Pick again by relevance**. Blinkit's recipes are read into `tools/blinkit-recipes/out/`; its products are imported only for ingredients with few or no options (D-227); answer Q-76 for the dishes.
+10. **Answer when convenient:** `questions.md`, above all Q-63, Q-67, Q-73 and Q-74.
+11. **The short ingredients (D-227, D-229, D-230):** the Deploy workflow for `20261216080000` and `20261216090000` if not yet run; Admin → Import → Auto-sourcing → Add targets from a CSV → `tools/sourcing-runner/targets/recipe-short.csv`, run the runner, publish, Admin → Recipes → **Pick again**; answer Q-76.
 
 ## Not built yet
 - **Recipes (D-203, D-204):** `admin.spec.ts` covers only Publish all; the pick (D-216) reads listing names and categories only;
@@ -90,4 +89,4 @@ The production weak spots, each with its risk and fix, are `monitoring.md` §9. 
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
-| 2026-12-24 | branch `fix/store-truth` (D-233 – D-239), its pull request into `main` | Claude Code, the founder's Windows machine | `node scripts/check.mjs`, every step in parts: docs, typecheck, lint, test, build, http, bundle OK; `db` on a fresh **local** database 86 files passed; e2e 139 passed, 1 skipped, 2 failed (a rating left by an earlier run, the test corrected; Stripe's card box did not load), then both 3 of 3. The seven migrations rehearsed on the live feed's 15,574 listings (10 s) and every sheet price compared (20,602 of 20,604). Not checked: production's database and Supabase dashboard, a code sent by Resend, the live audit on GitHub, the live site with this branch, the app on a phone. |
+| 2026-12-24 | branch `feat/state-launch` (D-240, D-241), on `main` (#47) | Claude Code, the founder's Windows machine | Every step in parts: docs, typecheck, lint, test, build, http, bundle OK; `db` on a fresh **local** database 89 files passed; e2e 142 passed, 1 skipped, 1 failed by its own early click (`account.spec.ts`, corrected, then 4 of 4). By hand on the local copy: states closed and opened, an order at the store's desk, each kind of everyday piece, the email to past customers queued. **Live site**, read only: Home to checkout works; `pnpm live:audit` 14 to fix, all but the catalogue's names waiting for #47's Deploy. Not checked: a real email, `shelf-import` against a database, the whole shelf, the app on a phone. |

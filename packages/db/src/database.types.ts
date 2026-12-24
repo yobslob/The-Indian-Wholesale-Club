@@ -110,6 +110,20 @@ isOneToOne: false
       referencedColumns: ["id","product_type"]
     }
                   ]
+                },"email_optouts": {
+                  Row: {
+                    "created_at": string,"email": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"email_outbox": {
                   Row: {
                     "attempts": number,"created_at": string,"id": string,"kind": string,"last_error": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"provider_message_id": string | null,"recipient": string,"sent_at": string | null,"status": string
@@ -368,14 +382,14 @@ isOneToOne: false
                   ]
                 },"order_shipments": {
                   Row: {
-                    "carrier": string | null,"created_at": string,"est_delivery_from": string | null,"est_delivery_to": string | null,"id": string,"kind": string,"order_id": string,"promised_to": string | null,"seq": number,"shipped_at": string | null,"shipping_cents": number,"status": string,"tracking_number": string | null
+                    "carrier": string | null,"created_at": string,"est_delivery_from": string | null,"est_delivery_to": string | null,"id": string,"kind": string,"order_id": string,"promised_to": string | null,"seq": number,"shipped_at": string | null,"shipping_cents": number,"ships_from": string | null,"status": string,"tracking_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "carrier"?: string | null,"created_at"?: string,"est_delivery_from"?: string | null,"est_delivery_to"?: string | null,"id"?: string,"kind": string,"order_id": string,"promised_to"?: string | null,"seq": number,"shipped_at"?: string | null,"shipping_cents"?: number,"status"?: string,"tracking_number"?: string | null
+                    "carrier"?: string | null,"created_at"?: string,"est_delivery_from"?: string | null,"est_delivery_to"?: string | null,"id"?: string,"kind": string,"order_id": string,"promised_to"?: string | null,"seq": number,"shipped_at"?: string | null,"shipping_cents"?: number,"ships_from"?: string | null,"status"?: string,"tracking_number"?: string | null
                   }
                   Update: {
-                    "carrier"?: string | null,"created_at"?: string,"est_delivery_from"?: string | null,"est_delivery_to"?: string | null,"id"?: string,"kind"?: string,"order_id"?: string,"promised_to"?: string | null,"seq"?: number,"shipped_at"?: string | null,"shipping_cents"?: number,"status"?: string,"tracking_number"?: string | null
+                    "carrier"?: string | null,"created_at"?: string,"est_delivery_from"?: string | null,"est_delivery_to"?: string | null,"id"?: string,"kind"?: string,"order_id"?: string,"promised_to"?: string | null,"seq"?: number,"shipped_at"?: string | null,"shipping_cents"?: number,"ships_from"?: string | null,"status"?: string,"tracking_number"?: string | null
                   }
                   Relationships: [
                     {
@@ -389,6 +403,12 @@ isOneToOne: false
       columns: ["order_id"]
 isOneToOne: false
       referencedRelation: "store_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_shipments_ships_from_fkey"
+      columns: ["ships_from"]
+isOneToOne: false
+      referencedRelation: "ship_places"
       referencedColumns: ["id"]
     }
                   ]
@@ -460,14 +480,14 @@ isOneToOne: false
                   ]
                 },"pickups": {
                   Row: {
-                    "arrived_at": string | null,"arrived_by": string | null,"created_at": string,"id": string,"note": string | null,"order_item_id": string,"ordered_at": string | null,"ordered_by": string | null,"paid_paise": number | null,"photo_path": string | null,"picked_at": string | null,"picked_by": string | null,"quantity": number,"shop_bill_path": string | null,"shop_order_ref": string | null,"shop_price_paise": number | null,"site": string | null,"source_id": string | null,"status": Database["public"]['Enums']["pickup_status"],"updated_at": string,"variant_id": string,"weigh_note": string | null,"weighed_g": number | null
+                    "arrived_at": string | null,"arrived_by": string | null,"created_at": string,"id": string,"note": string | null,"order_item_id": string,"ordered_at": string | null,"ordered_by": string | null,"paid_paise": number | null,"photo_path": string | null,"picked_at": string | null,"picked_by": string | null,"problem": string | null,"quantity": number,"ships_from": string | null,"shop_bill_path": string | null,"shop_order_ref": string | null,"shop_price_paise": number | null,"site": string | null,"source_id": string | null,"status": Database["public"]['Enums']["pickup_status"],"updated_at": string,"variant_id": string,"weigh_note": string | null,"weighed_g": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "arrived_at"?: string | null,"arrived_by"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"order_item_id": string,"ordered_at"?: string | null,"ordered_by"?: string | null,"paid_paise"?: number | null,"photo_path"?: string | null,"picked_at"?: string | null,"picked_by"?: string | null,"quantity": number,"shop_bill_path"?: string | null,"shop_order_ref"?: string | null,"shop_price_paise"?: number | null,"site"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["pickup_status"],"updated_at"?: string,"variant_id": string,"weigh_note"?: string | null,"weighed_g"?: number | null
+                    "arrived_at"?: string | null,"arrived_by"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"order_item_id": string,"ordered_at"?: string | null,"ordered_by"?: string | null,"paid_paise"?: number | null,"photo_path"?: string | null,"picked_at"?: string | null,"picked_by"?: string | null,"problem"?: string | null,"quantity": number,"ships_from"?: string | null,"shop_bill_path"?: string | null,"shop_order_ref"?: string | null,"shop_price_paise"?: number | null,"site"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["pickup_status"],"updated_at"?: string,"variant_id": string,"weigh_note"?: string | null,"weighed_g"?: number | null
                   }
                   Update: {
-                    "arrived_at"?: string | null,"arrived_by"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"order_item_id"?: string,"ordered_at"?: string | null,"ordered_by"?: string | null,"paid_paise"?: number | null,"photo_path"?: string | null,"picked_at"?: string | null,"picked_by"?: string | null,"quantity"?: number,"shop_bill_path"?: string | null,"shop_order_ref"?: string | null,"shop_price_paise"?: number | null,"site"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["pickup_status"],"updated_at"?: string,"variant_id"?: string,"weigh_note"?: string | null,"weighed_g"?: number | null
+                    "arrived_at"?: string | null,"arrived_by"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"order_item_id"?: string,"ordered_at"?: string | null,"ordered_by"?: string | null,"paid_paise"?: number | null,"photo_path"?: string | null,"picked_at"?: string | null,"picked_by"?: string | null,"problem"?: string | null,"quantity"?: number,"ships_from"?: string | null,"shop_bill_path"?: string | null,"shop_order_ref"?: string | null,"shop_price_paise"?: number | null,"site"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["pickup_status"],"updated_at"?: string,"variant_id"?: string,"weigh_note"?: string | null,"weighed_g"?: number | null
                   }
                   Relationships: [
                     {
@@ -501,6 +521,12 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "pickups_ships_from_fkey"
+      columns: ["ships_from"]
+isOneToOne: false
+      referencedRelation: "ship_places"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "pickups_source_id_fkey"
       columns: ["source_id"]
 isOneToOne: false
@@ -517,6 +543,26 @@ isOneToOne: false
       columns: ["variant_id"]
 isOneToOne: false
       referencedRelation: "store_variants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"place_staff": {
+                  Row: {
+                    "added_at": string,"email": string,"place_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"email": string,"place_id": string
+                  }
+                  Update: {
+                    "added_at"?: string,"email"?: string,"place_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "place_staff_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "ship_places"
       referencedColumns: ["id"]
     }
                   ]
@@ -734,14 +780,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "attributes": NonNullable<Json>,"category_id": string,"coming_soon": boolean,"coming_soon_note": string | null,"craft": string | null,"created_at": string,"created_by": string | null,"description": string | null,"description_redo": string | null,"has_origin_label": boolean,"heavy_item": boolean,"held_at": string | null,"held_for": (string)[] | null,"id": string,"is_curated": boolean,"is_placeholder": boolean,"is_us_stock": boolean,"label_tried_at": string | null,"liquid_checked_at": string | null,"made_in": string,"markup_pct": number | null,"name": string,"origin_town": string | null,"price_auto": boolean,"price_cents": number,"price_margin_pct": number | null,"product_type": Database["public"]['Enums']["product_type"],"published_at": string | null,"quality_ok": string | null,"region_id": string | null,"search": unknown,"shop_price_paise": number | null,"shop_title": string | null,"slug": string,"source_checked_at": string | null,"source_in_stock": boolean | null,"source_site": string | null,"source_url": string | null,"sourcing_target_id": string | null,"status": Database["public"]['Enums']["product_status"],"story": string | null,"summary": string | null,"updated_at": string,"wears": string | null,"weight_tried_at": string | null,"_listing_problems": (string)[] | null,"_standing_problems": (string)[] | null
+                    "attributes": NonNullable<Json>,"category_id": string,"coming_soon": boolean,"coming_soon_note": string | null,"craft": string | null,"created_at": string,"created_by": string | null,"description": string | null,"description_redo": string | null,"has_origin_label": boolean,"heavy_item": boolean,"held_at": string | null,"held_for": (string)[] | null,"id": string,"is_curated": boolean,"is_placeholder": boolean,"is_us_stock": boolean,"label_tried_at": string | null,"liquid_checked_at": string | null,"made_in": string,"markup_pct": number | null,"name": string,"origin_town": string | null,"price_auto": boolean,"price_cents": number,"price_margin_pct": number | null,"product_type": Database["public"]['Enums']["product_type"],"published_at": string | null,"quality_ok": string | null,"region_id": string | null,"search": unknown,"ships_from": string | null,"shop_price_paise": number | null,"shop_title": string | null,"slug": string,"source_checked_at": string | null,"source_in_stock": boolean | null,"source_site": string | null,"source_url": string | null,"sourcing_target_id": string | null,"state_page_only": boolean,"status": Database["public"]['Enums']["product_status"],"story": string | null,"summary": string | null,"updated_at": string,"wears": string | null,"weight_tried_at": string | null,"_listing_problems": (string)[] | null,"_standing_problems": (string)[] | null
                   }
                   ComputedFields: "_listing_problems" | "_standing_problems"
                   Insert: {
-                    "attributes"?: NonNullable<Json>,"category_id": string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"held_at"?: string | null,"held_for"?: (string)[] | null,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"markup_pct"?: number | null,"name": string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents": number,"price_margin_pct"?: number | null,"product_type": Database["public"]['Enums']["product_type"],"published_at"?: string | null,"quality_ok"?: string | null,"region_id"?: string | null,"search"?: never,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug": string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
+                    "attributes"?: NonNullable<Json>,"category_id": string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"held_at"?: string | null,"held_for"?: (string)[] | null,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"markup_pct"?: number | null,"name": string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents": number,"price_margin_pct"?: number | null,"product_type": Database["public"]['Enums']["product_type"],"published_at"?: string | null,"quality_ok"?: string | null,"region_id"?: string | null,"search"?: never,"ships_from"?: string | null,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug": string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"state_page_only"?: boolean,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
                   }
                   Update: {
-                    "attributes"?: NonNullable<Json>,"category_id"?: string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"held_at"?: string | null,"held_for"?: (string)[] | null,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"markup_pct"?: number | null,"name"?: string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents"?: number,"price_margin_pct"?: number | null,"product_type"?: Database["public"]['Enums']["product_type"],"published_at"?: string | null,"quality_ok"?: string | null,"region_id"?: string | null,"search"?: never,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug"?: string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
+                    "attributes"?: NonNullable<Json>,"category_id"?: string,"coming_soon"?: boolean,"coming_soon_note"?: string | null,"craft"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"description_redo"?: string | null,"has_origin_label"?: boolean,"heavy_item"?: boolean,"held_at"?: string | null,"held_for"?: (string)[] | null,"id"?: string,"is_curated"?: boolean,"is_placeholder"?: boolean,"is_us_stock"?: boolean,"label_tried_at"?: string | null,"liquid_checked_at"?: string | null,"made_in"?: string,"markup_pct"?: number | null,"name"?: string,"origin_town"?: string | null,"price_auto"?: boolean,"price_cents"?: number,"price_margin_pct"?: number | null,"product_type"?: Database["public"]['Enums']["product_type"],"published_at"?: string | null,"quality_ok"?: string | null,"region_id"?: string | null,"search"?: never,"ships_from"?: string | null,"shop_price_paise"?: number | null,"shop_title"?: string | null,"slug"?: string,"source_checked_at"?: string | null,"source_in_stock"?: boolean | null,"source_site"?: string | null,"source_url"?: string | null,"sourcing_target_id"?: string | null,"state_page_only"?: boolean,"status"?: Database["public"]['Enums']["product_status"],"story"?: string | null,"summary"?: string | null,"updated_at"?: string,"wears"?: string | null,"weight_tried_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -773,6 +819,12 @@ isOneToOne: false
       columns: ["region_id"]
 isOneToOne: false
       referencedRelation: "store_regions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_ships_from_fkey"
+      columns: ["ships_from"]
+isOneToOne: false
+      referencedRelation: "ship_places"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "products_sourcing_target_id_fkey"
@@ -962,14 +1014,14 @@ isOneToOne: false
                   ]
                 },"regions": {
                   Row: {
-                    "accent_color": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"greeting_latin": string | null,"greeting_meaning": string | null,"greeting_native": string | null,"greeting_script": string | null,"hero_image_path": string | null,"id": string,"is_live": boolean,"languages": (string)[],"name": string,"slug": string,"sort_order": number,"story": string | null,"tagline": string | null,"updated_at": string
+                    "accent_color": string | null,"closed_at": string | null,"content_status": Database["public"]['Enums']["content_status"],"created_at": string,"customers_told_at": string | null,"greeting_latin": string | null,"greeting_meaning": string | null,"greeting_native": string | null,"greeting_script": string | null,"hero_image_path": string | null,"id": string,"is_live": boolean,"languages": (string)[],"name": string,"slug": string,"sort_order": number,"story": string | null,"tagline": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"greeting_latin"?: string | null,"greeting_meaning"?: string | null,"greeting_native"?: string | null,"greeting_script"?: string | null,"hero_image_path"?: string | null,"id"?: string,"is_live"?: boolean,"languages"?: (string)[],"name": string,"slug": string,"sort_order"?: number,"story"?: string | null,"tagline"?: string | null,"updated_at"?: string
+                    "accent_color"?: string | null,"closed_at"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"customers_told_at"?: string | null,"greeting_latin"?: string | null,"greeting_meaning"?: string | null,"greeting_native"?: string | null,"greeting_script"?: string | null,"hero_image_path"?: string | null,"id"?: string,"is_live"?: boolean,"languages"?: (string)[],"name": string,"slug": string,"sort_order"?: number,"story"?: string | null,"tagline"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "accent_color"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"greeting_latin"?: string | null,"greeting_meaning"?: string | null,"greeting_native"?: string | null,"greeting_script"?: string | null,"hero_image_path"?: string | null,"id"?: string,"is_live"?: boolean,"languages"?: (string)[],"name"?: string,"slug"?: string,"sort_order"?: number,"story"?: string | null,"tagline"?: string | null,"updated_at"?: string
+                    "accent_color"?: string | null,"closed_at"?: string | null,"content_status"?: Database["public"]['Enums']["content_status"],"created_at"?: string,"customers_told_at"?: string | null,"greeting_latin"?: string | null,"greeting_meaning"?: string | null,"greeting_native"?: string | null,"greeting_script"?: string | null,"hero_image_path"?: string | null,"id"?: string,"is_live"?: boolean,"languages"?: (string)[],"name"?: string,"slug"?: string,"sort_order"?: number,"story"?: string | null,"tagline"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1143,6 +1195,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"ship_places": {
+                  Row: {
+                    "carrier": string,"city": string,"created_at": string,"id": string,"is_ready": boolean,"lat": number | null,"lon": number | null,"region_id": string,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "carrier"?: string,"city": string,"created_at"?: string,"id"?: string,"is_ready"?: boolean,"lat"?: number | null,"lon"?: number | null,"region_id": string,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "carrier"?: string,"city"?: string,"created_at"?: string,"id"?: string,"is_ready"?: boolean,"lat"?: number | null,"lon"?: number | null,"region_id"?: string,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ship_places_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: true
+      referencedRelation: "regions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ship_places_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: true
+      referencedRelation: "store_regions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"shop_bill_lines": {
                   Row: {
@@ -1326,6 +1404,102 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sourcing_targets_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "store_regions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"state_closures": {
+                  Row: {
+                    "closed_at": string,"home_rank": number | null,"id": number,"kept_back": string | null,"product_id": string | null,"recipe_id": string | null,"region_id": string,"tried_at": string | null,"was_on_sale": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string,"home_rank"?: number | null,"id"?: never,"kept_back"?: string | null,"product_id"?: string | null,"recipe_id"?: string | null,"region_id": string,"tried_at"?: string | null,"was_on_sale": boolean
+                  }
+                  Update: {
+                    "closed_at"?: string,"home_rank"?: number | null,"id"?: never,"kept_back"?: string | null,"product_id"?: string | null,"recipe_id"?: string | null,"region_id"?: string,"tried_at"?: string | null,"was_on_sale"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "state_closures_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "state_closures_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "store_products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "state_closures_recipe_id_fkey"
+      columns: ["recipe_id"]
+isOneToOne: true
+      referencedRelation: "recipes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "state_closures_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "state_closures_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "store_regions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"state_launch": {
+                  Row: {
+                    "id": number,"opens_at": string | null,"region_id": string | null,"shown": boolean,"updated_at": string,"words_approved_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"opens_at"?: string | null,"region_id"?: string | null,"shown"?: boolean,"updated_at"?: string,"words_approved_at"?: string | null
+                  }
+                  Update: {
+                    "id"?: number,"opens_at"?: string | null,"region_id"?: string | null,"shown"?: boolean,"updated_at"?: string,"words_approved_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "state_launch_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "state_launch_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "store_regions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"state_waitlist": {
+                  Row: {
+                    "consent": string | null,"created_at": string,"email": string,"emailed_at": string | null,"id": string,"leave_token": string,"region_id": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent"?: string | null,"created_at"?: string,"email": string,"emailed_at"?: string | null,"id"?: string,"leave_token"?: string,"region_id": string,"source"?: string
+                  }
+                  Update: {
+                    "consent"?: string | null,"created_at"?: string,"email"?: string,"emailed_at"?: string | null,"id"?: string,"leave_token"?: string,"region_id"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "state_waitlist_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "state_waitlist_region_id_fkey"
       columns: ["region_id"]
 isOneToOne: false
       referencedRelation: "store_regions"
@@ -1731,6 +1905,9 @@ isOneToOne: false
 "_claim_guest_orders":
 { Args: { "p_email": string,"p_user": string }; Returns: number
                            },
+"_closed_state":
+{ Args: { "p_region": string,"p_ships_from": string }; Returns: string
+                           },
 "_country_heavy_cents":
 { Args: { "p_country": string,"p_variant": string }; Returns: number
                            },
@@ -1829,8 +2006,14 @@ isOneToOne: false
 "_main_photo":
 { Args: { "p_product": string }; Returns: string
                            },
+"_mark_pickup":
+{ Args: { "p_note"?: string,"p_photo_path"?: string,"p_pickup": string,"p_status": Database["public"]['Enums']["pickup_status"] }; Returns: undefined
+                           },
 "_mask_upi":
 { Args: { "p_upi": string }; Returns: string
+                           },
+"_my_place":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "_name_weight":
 { Args: { "p_name": string }; Returns: string
@@ -1858,6 +2041,11 @@ isOneToOne: false
                            },
 "_pack_by_weight":
 { Args: { "p_product": string,"p_type": Database["public"]['Enums']["product_type"] }; Returns: string
+                           },
+"_past_customers":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "email": string
+            }[]
                            },
 "_price_rate":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -1971,6 +2159,9 @@ isOneToOne: false
 "_settle_order":
 { Args: { "p_order": string }; Returns: undefined
                            },
+"_ship_shipment":
+{ Args: { "p_carrier": string,"p_shipment": string,"p_tracking": string }; Returns: undefined
+                           },
 "_shipment_bought":
 { Args: { "p_shipment": string }; Returns: boolean
                            },
@@ -1985,6 +2176,9 @@ isOneToOne: false
                            },
 "_sourcing_settle":
 { Args: { "p_product": string }; Returns: Json
+                           },
+"_split_by_place":
+{ Args: { "p_order": string }; Returns: undefined
                            },
 "_standing_problems":
 { Args: { "p": Omit<Database["public"]['Tables']["products"]['Row'], Database["public"]['Tables']["products"]['ComputedFields']> }; Returns: (string)[]
@@ -2014,6 +2208,9 @@ isOneToOne: false
                            },
 "_tidy_name":
 { Args: { "p_food": boolean,"p_name": string }; Returns: string
+                           },
+"_tidy_waitlist":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "_to_clearance":
 { Args: { "p_item": string,"p_why": string }; Returns: string
@@ -2075,11 +2272,17 @@ isOneToOne: false
 "admin_cancel_shipment":
 { Args: { "p_amount_cents": number,"p_reason": string,"p_refund_ref": string,"p_shipment": string }; Returns: undefined
                            },
+"admin_close_state":
+{ Args: { "p_limit"?: number,"p_region": string }; Returns: Json
+                           },
 "admin_create_listing":
 { Args: { "p_listing": Json }; Returns: string
                            },
 "admin_demand":
 { Args: { "p_since"?: string }; Returns: Json
+                           },
+"admin_email_state_open":
+{ Args: { "p_customers"?: boolean,"p_limit"?: number,"p_region": string }; Returns: Json
                            },
 "admin_food_watch":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -2090,8 +2293,14 @@ isOneToOne: false
 "admin_home_gift_sent":
 { Args: { "p_gift": string,"p_utr": string }; Returns: undefined
                            },
+"admin_kept_back":
+{ Args: { "p_region": string }; Returns: Json
+                           },
 "admin_mark_ordered":
 { Args: { "p_bill_path"?: string,"p_lines": Json,"p_shop_order_ref"?: string }; Returns: number
+                           },
+"admin_open_state":
+{ Args: { "p_limit"?: number,"p_region": string,"p_run"?: string }; Returns: Json
                            },
 "admin_order_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -2099,8 +2308,14 @@ isOneToOne: false
 "admin_order_home_photos":
 { Args: { "p_ids": (string)[] }; Returns: undefined
                            },
+"admin_past_customers":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "admin_pin_recipe":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_place_pieces":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_price_preview":
 { Args: { "p_shop_paise": number,"p_type": Database["public"]['Enums']["product_type"],"p_weight_g": number }; Returns: number
@@ -2186,6 +2401,9 @@ isOneToOne: false
               "label": string,"product_id": string,"product_name": string,"qty_confirmed_at": string,"qty_listed": number,"site": string,"variant_id": string
             }[]
                            },
+"admin_states":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_to_order":
 { Args: Record<PropertyKey, never>; Returns: {
               "buy_by": string,"delivery_days": number,"image_path": string,"in_stock": boolean,"item_key": string,"item_url": string,"now_paise": number,"order_id": string,"order_number": string,"ordered_on": string,"pickup_id": string,"product_id": string,"product_name": string,"quantity": number,"ship_by": string,"site": string,"sold_paise": number,"variant_label": string
@@ -2196,6 +2414,9 @@ isOneToOne: false
                            },
 "admin_use_price_rate":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"admin_waitlist_counts":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_weigh_pickup":
 { Args: { "p_grams": number,"p_pickup": string }; Returns: Json
@@ -2252,6 +2473,18 @@ isOneToOne: false
 "deliver_shipment":
 { Args: { "p_shipment": string }; Returns: undefined
                            },
+"desk_orders":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"desk_place":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"desk_ship":
+{ Args: { "p_shipment": string,"p_tracking": string }; Returns: undefined
+                           },
+"desk_step":
+{ Args: { "p_note"?: string,"p_pickup": string,"p_step": string }; Returns: undefined
+                           },
 "dev_preview":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -2276,8 +2509,14 @@ isOneToOne: false
 "item_refund_cents":
 { Args: { "p_item": string }; Returns: number
                            },
+"join_state_waitlist":
+{ Args: { "p_consent": string,"p_email": string,"p_region_slug": string }; Returns: boolean
+                           },
 "keep_after_delay":
 { Args: { "p_order": string }; Returns: undefined
+                           },
+"leave_state_waitlist":
+{ Args: { "p_token": string }; Returns: undefined
                            },
 "mark_pickup":
 { Args: { "p_note"?: string,"p_photo_path"?: string,"p_pickup": string,"p_status": Database["public"]['Enums']["pickup_status"] }; Returns: undefined
@@ -2337,6 +2576,9 @@ isOneToOne: false
 { Args: { "p_country": string,"p_products"?: (string)[],"p_recipes"?: (string)[],"p_variants"?: (string)[] }; Returns: Json
                            },
 "store_home":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"store_launch":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "store_my_order":
@@ -2411,6 +2653,9 @@ isOneToOne: false
 "store_type_rows":
 { Args: { "p_type": string }; Returns: Json
                            },
+"store_waiting_piece":
+{ Args: { "p_product_slug": string,"p_region_slug": string }; Returns: Json
+                           },
 "worker_clothing_plan":
 { Args: { "p_after"?: string,"p_all"?: boolean,"p_limit"?: number }; Returns: Json
                            },
@@ -2468,6 +2713,9 @@ isOneToOne: false
 "worker_photo_stems_in_use":
 { Args: { "p_stems": (string)[] }; Returns: (string)[]
                            },
+"worker_places":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "worker_product_wears":
 { Args: { "p_product": string }; Returns: string
                            },
@@ -2498,6 +2746,9 @@ isOneToOne: false
 "worker_set_weights":
 { Args: { "p_weights": Json }; Returns: number
                            },
+"worker_shelf_add":
+{ Args: { "p_category": string,"p_listing": Json,"p_place": string,"p_shows": string,"p_type": Database["public"]['Enums']["product_type"] }; Returns: Json
+                           },
 "worker_sourcing_add":
 { Args: { "p_listing": Json,"p_target": string }; Returns: Json
                            },
@@ -2520,7 +2771,7 @@ isOneToOne: false
 { Args: { "p_note"?: string,"p_target": string }; Returns: undefined
                            },
 "worker_verify_plan":
-{ Args: { "p_after"?: string,"p_drafts"?: boolean,"p_limit"?: number,"p_type"?: Database["public"]['Enums']["product_type"] }; Returns: Json
+{ Args: { "p_after"?: string,"p_drafts"?: boolean,"p_limit"?: number,"p_state"?: string,"p_type"?: Database["public"]['Enums']["product_type"] }; Returns: Json
                            },
 "worker_weight_plan":
 { Args: { "p_limit"?: number,"p_types"?: (Database["public"]['Enums']["product_type"])[] }; Returns: Json

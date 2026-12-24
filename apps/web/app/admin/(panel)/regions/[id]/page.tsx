@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { getRegionAdmin, listRegionPhotos } from '@repo/db/admin';
+import { countPastCustomers, getPlaceOfState, getRegionAdmin, getWaitlistCounts, listKeptBack, listRegionPhotos } from '@repo/db/admin';
 
 import {
   approveRegionAction,
@@ -10,6 +11,8 @@ import {
   uploadRegionImageAction,
 } from '@/features/admin/actions/regions';
 import { requireAdminPage } from '@/features/admin/guard';
+import { EmailOpening } from '@/features/admin/states/email-opening';
+import { PlaceForm, StaffList } from '@/features/admin/states/forms';
 import { button, Field, input, linkButton, PageHead } from '@/features/admin/ui';
 import { StorePhoto } from '@/features/catalog/store-photo';
 import { mediaUrl } from '@/lib/site';
@@ -39,15 +42,59 @@ export default async function RegionEditPage({
   const { id } = await params;
   const region = await getRegionAdmin(client, id);
   if (!region) notFound();
-  const album = await listRegionPhotos(client, region.id);
+  const [album, place, signUps, kept, customers] = await Promise.all([
+    listRegionPhotos(client, region.id),
+    getPlaceOfState(client, region.id),
+    getWaitlistCounts(client),
+    listKeptBack(client, region.id),
+    countPastCustomers(client),
+  ]);
+  const asked = signUps[region.id] ?? { waiting: 0, told: 0 };
 
   return (
     <div className="space-y-6">
-      <PageHead back={{ href: '/admin/regions', label: 'Regions' }} title={region.name} />
+      <PageHead back={{ href: '/admin/regions', label: 'States' }} title={region.name} />
       <p>
         Content: <strong>{region.content_status}</strong>
         {region.greeting_script ? ` · script ${region.greeting_script}` : ''}
+        {' · '}
+        {region.closed_at ? 'closed: its pieces wait for its opening' : region.is_live ? 'open' : 'coming soon, still selling'}
       </p>
+
+      {kept.length > 0 ? (
+        <section className="border-line max-w-2xl space-y-3 rounded-[14px] border bg-paper px-[18px] py-4">
+          <h2 className="font-heading text-[15px] font-semibold">Did not come back when it opened ({kept.length}{kept.length === 100 ? '+' : ''})</h2>
+          <p className="text-ink-muted text-sm">Fix what is wrong on its page and set it live; it goes on sale at once when the state is open.</p>
+          <ul className="space-y-2 text-[13px]">
+            {kept.map((k) => (
+              <li key={k.product_id ?? k.recipe_id}>
+                <Link href={k.product_id ? `/admin/catalog/${k.product_id}` : `/admin/recipes/${k.recipe_id}`} className="font-semibold underline">
+                  {k.name}
+                </Link>
+                <span className="text-ink-muted block">{k.why}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="border-line max-w-2xl space-y-3 rounded-[14px] border bg-paper px-[18px] py-4">
+        <h2 className="font-heading text-[15px] font-semibold">Who asked to hear of its opening</h2>
+        <p className="text-ink-muted text-sm">
+          {asked.waiting} waiting{asked.told ? `, ${asked.told} told` : ''}. The email says {region.name} is open, once; it can go only when it is.
+        </p>
+        {region.is_live ? <EmailOpening stateId={region.id} name={region.name} waiting={asked.waiting} customers={customers} told={region.customers_told_at !== null} /> : null}
+      </section>
+
+      <section className="border-line max-w-2xl space-y-4 rounded-[14px] border bg-paper px-[18px] py-4">
+        <h2 className="font-heading text-[15px] font-semibold">Its own store in India</h2>
+        <p className="text-ink-muted text-sm">
+          Buys, packs and ships the pieces brought in for it, straight to the customer. Customers never see it. While {region.name} is
+          closed, those pieces wait too. Its people sign in with a confirmed email at /admin/desk and see only their own orders.
+        </p>
+        <PlaceForm stateId={region.id} place={place} />
+        {place ? <StaffList stateId={region.id} place={place} /> : null}
+      </section>
 
       <section className="border-line max-w-2xl space-y-3 rounded-[14px] border bg-paper px-[18px] py-4">
         <h2 className="font-heading text-[15px] font-semibold">Main photo</h2>
@@ -133,10 +180,12 @@ export default async function RegionEditPage({
         <Field label="Accent colour (#RRGGBB, dark enough for text: at least 4.5 : 1 on the page backgrounds)">
           <input name="accentColor" defaultValue={region.accent_color ?? ''} className={input} />
         </Field>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="isLive" defaultChecked={region.is_live} /> Live (products can
-          be browsed)
-        </label>
+        {region.closed_at ? null : (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="isLive" defaultChecked={region.is_live} /> Live (products can
+            be browsed)
+          </label>
+        )}
         <button type="submit" className={button}>
           Save (needs approval again)
         </button>

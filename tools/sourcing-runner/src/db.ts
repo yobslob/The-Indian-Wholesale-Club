@@ -46,6 +46,10 @@ const liquidPlanSchema = z.array(
 );
 type LiquidListing = z.infer<typeof liquidPlanSchema>[number];
 
+const placesSchema = z.array(
+  z.object({ slug: z.string(), city: z.string(), lat: z.number().nullable(), lon: z.number().nullable(), state: z.string() }),
+);
+
 /** D-134: one home option's weight read from its page (or another option's: similar). */
 export interface HomeWrite {
   variant_id: string;
@@ -135,6 +139,16 @@ export class Db implements FoodPassDb {
 
   add(target: string, listing: unknown): Promise<{ product_id: string; created: boolean }> {
     return this.rpc('worker_sourcing_add', { p_target: target, p_listing: listing });
+  }
+
+  /** D-240: the states' own stores and where they stand. */
+  async places(): Promise<{ slug: string; city: string; lat: number | null; lon: number | null; state: string }[]> {
+    return placesSchema.parse(await this.rpc('worker_places', {}));
+  }
+
+  /** D-240: one reviewed row of a store's shelf, as a draft that ships from that store. */
+  shelfAdd(place: string, shows: 'own' | 'state_page' | 'everywhere', type: ProductType, category: string, listing: unknown): Promise<{ product_id: string; created: boolean }> {
+    return this.rpc('worker_shelf_add', { p_place: place, p_shows: shows, p_type: type, p_category: category, p_listing: listing });
   }
 
   media(
@@ -252,10 +266,11 @@ export class Db implements FoodPassDb {
     after: string | null,
     limit: number,
     drafts: boolean,
+    state: string | null = null,
   ): Promise<VerifyListing[]> {
     try {
       return verifyPlanSchema.parse(
-        await this.rpc('worker_verify_plan', { p_type: type, p_after: after, p_limit: limit, p_drafts: drafts }),
+        await this.rpc('worker_verify_plan', { p_type: type, p_after: after, p_limit: limit, p_drafts: drafts, ...(state ? { p_state: state } : {}) }),
       );
     } catch (error) {
       if (!/could not find the function|schema cache/i.test(String(error))) throw error;

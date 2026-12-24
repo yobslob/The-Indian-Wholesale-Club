@@ -2,6 +2,7 @@ import 'server-only';
 
 import {
   claimEmail,
+  getStateOpenEmail,
   listDueEmails,
   lookupGuestOrder,
   markEmailFailed,
@@ -18,6 +19,7 @@ import { homeGiftEmail } from './home-gift';
 import { orderConfirmationHtml, orderConfirmationSubject } from './order-confirmation';
 import { orderUpdateEmail } from './order-update';
 import { isReservedAddress } from './reserved';
+import { stateOpenEmail } from './state-open';
 import { mailer } from './transport';
 
 import type { EmailContext } from './frame';
@@ -66,6 +68,30 @@ function compose(row: OutboxRow, order: OrderDetail): { subject: string; html: s
   return orderUpdateEmail(kind, order, ctx, typeof shipment === 'number' ? shipment : null);
 }
 
+/** What goes to Resend for a row; null: nothing to send (it is marked sent and skipped). */
+async function build(
+  service: IwcClient,
+  row: OutboxRow,
+): Promise<{ subject: string; html: string; headers?: Record<string, string> } | null> {
+  if (row.kind === 'state_open') {
+    // D-240: about a state, not an order
+    const { state, leave, customer } = row.payload as { state?: unknown; leave?: unknown; customer?: unknown };
+    if (typeof state !== 'string' || typeof leave !== 'string') throw new Error('Outbox row without a state');
+    const about = await getStateOpenEmail(service, state);
+    if (!about) throw new Error('No state or no postal address for the opening email');
+    const { subject, html, leaveUrl } = stateOpenEmail({ slug: state, leave, customer: customer === true, ...about }, emailContext());
+    // the email app's own Unsubscribe button (RFC 8058)
+    return { subject, html, headers: { 'List-Unsubscribe': `<${leaveUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+  }
+  const payload = row.payload as { orderNumber?: unknown; email?: unknown };
+  if (typeof payload.orderNumber !== 'string') throw new Error(`Outbox row without an order (${row.kind})`);
+  // D-140: an admin's copy is looked up with the customer's email, which the row keeps
+  const orderEmail = row.kind === 'admin_new_order' && typeof payload.email === 'string' ? payload.email : row.recipient;
+  const order = await lookupGuestOrder(service, payload.orderNumber, orderEmail);
+  if (!order) throw new Error('Order not found for outbox row');
+  return compose(row, order);
+}
+
 /**
  * Sends one email_outbox row after claiming it (so two runs never send it twice).
  * Unconfigured email (no RESEND_API_KEY / RESEND_FROM_EMAIL) leaves the row
@@ -87,13 +113,7 @@ export async function deliverOutboxRow(
     return 'skipped';
   }
   try {
-    const payload = row.payload as { orderNumber?: unknown; email?: unknown };
-    if (typeof payload.orderNumber !== 'string') throw new Error(`Outbox row without an order (${row.kind})`);
-    // D-140: an admin's copy is looked up with the customer's email, which the row keeps
-    const orderEmail = row.kind === 'admin_new_order' && typeof payload.email === 'string' ? payload.email : row.recipient;
-    const order = await lookupGuestOrder(service, payload.orderNumber, orderEmail);
-    if (!order) throw new Error('Order not found for outbox row');
-    const email = compose(row, order);
+    const email = await build(service, row);
     if (!email) {
       await markEmailSent(service, row.id, null);
       return 'skipped';
@@ -103,6 +123,7 @@ export async function deliverOutboxRow(
       to: [row.recipient],
       subject: email.subject,
       html: email.html,
+      ...(email.headers ? { headers: email.headers } : {}),
     });
     if (result.error) throw new Error(result.error.message);
     await markEmailSent(service, row.id, result.data?.id ?? null);

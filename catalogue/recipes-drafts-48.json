@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "gor-keri",
+    "name": "Gor Keri",
+    "kind": "sweets",
+    "state": "Gujarat",
+    "rank": 926,
+    "blurb": "Raw mango pickled in jaggery and chilli, sweet first and hot after. It keeps for months.",
+    "minutes": 45,
+    "soak_hours": 12,
+    "serves": 20,
+    "effort": "weekend",
+    "ingredients": [
+      { "label": "Jaggery", "amount": "500 g", "source": "iwc", "match_words": "jaggery" },
+      { "label": "Red chilli powder", "amount": "2 tbsp", "source": "iwc", "match_words": "red chilli powder" },
+      { "label": "Turmeric", "amount": "1 tsp", "source": "iwc", "match_words": "turmeric" },
+      { "label": "Hing", "amount": "¼ tsp", "source": "iwc", "match_words": "hing" },
+      { "label": "Raw mangoes", "amount": "1 kg", "source": "local" },
+      { "label": "Salt", "amount": "2 tbsp", "source": "local" }
+    ],
+    "steps": [
+      { "text": "Peel the mangoes and cut them small. Toss with the salt and turmeric and leave overnight.", "minutes": 15 },
+      { "text": "Drain well and spread on a cloth until dry to the touch.", "minutes": null },
+      { "text": "Mix with grated jaggery, chilli powder and hing in a steel or glass bowl.", "minutes": 10 },
+      { "text": "Cover and stir twice a day until the jaggery melts and thickens, about a week in a sunny spot.", "minutes": null },
+      { "text": "Pack into a clean, dry jar.", "minutes": 5 }
+    ]
+  },
+  {
+    "slug": "gujarati-dalvada",
+    "name": "Gujarati Dalvada",
+    "kind": "snacks",
+    "state": "Gujarat",
+    "rank": 927,
+    "blurb": "Moong dal fritters with ginger and green chilli, eaten standing up when it rains.",
+    "minutes": 35,
+    "soak_hours": 4,
+    "serves": 4,
+    "effort": "medium",
+    "ingredients": [
+      { "label": "Moong dal", "amount": "1 cup", "source": "iwc", "match_words": "moong dal" },
+      { "label": "Cumin seeds", "amount": "1 tsp", "source": "iwc", "match_words": "cumin seeds" },
+      { "label": "Hing", "amount": "a pinch", "source": "iwc", "match_words": "hing" },
+      { "label": "Ginger", "amount": "1 inch", "source": "local" },
+      { "label": "Green chillies", "amount": "3", "source": "local" },
+      { "label": "Onion", "amount": "1", "source": "local" },
+      { "label": "Oil, for frying", "amount": "2 cups", "source": "local" }
+    ],
+    "steps": [
+      { "text": "Soak the dal for 4 hours and drain it well.", "minutes": null },
+      { "text": "Grind coarsely with the ginger, chillies and cumin, with no water or almost none.", "minutes": 5 },
+      { "text": "Add hing and salt and beat with your hand until the batter is light.", "minutes": 5 },
+      { "text": "Drop small lumps into medium-hot oil and fry until brown and crisp.", "minutes": 20 },
+      { "text": "Serve hot with sliced onion and fried chillies.", "minutes": null }
+    ]
+  },
+  {
+    "slug": "sambharo",
+    "name": "Sambharo",
+    "kind": "snacks",
+    "state": "Gujarat",
+    "rank": 928,
+    "blurb": "Cabbage and carrot turned in hot mustard seeds for two minutes. It belongs beside fafda and gathiya.",
+    "minutes": 15,
+    "soak_hours": null,
+    "serves": 4,
+    "effort": "easy",
+    "ingredients": [
+      { "label": "Mustard seeds", "amount": "1 tsp", "source": "iwc", "match_words": "mustard seeds" },
+      { "label": "Turmeric", "amount": "¼ tsp", "source": "iwc", "match_words": "turmeric" },
+      { "label": "Hing", "amount": "a pinch", "source": "iwc", "match_words": "hing" },
+      { "label": "Cabbage", "amount": "2 cups, shredded", "source": "local" },
+      { "label": "Carrot", "amount": "1, in thin sticks", "source": "local" },
+      { "label": "Green chillies", "amount": "3, slit", "source": "local" },
+      { "label": "Lemon", "amount": "½", "source": "local" },
+      { "label": "Oil", "amount": "1 tbsp", "source": "local" }
+    ],
+    "steps": [
+      { "text": "Heat the oil and let the mustard seeds pop. Add the hing and chillies.", "minutes": 2 },
+      { "text": "Add the cabbage, carrot, turmeric and salt. Turn on high heat until bright and still crisp.", "minutes": 3 },
+      { "text": "Take off the heat and squeeze the lemon over.", "minutes": null }
+    ]
+  },
+  {
+    "slug": "dudhi-thepla",
+    "name": "Dudhi Thepla",
+    "kind": "breakfast",
+    "state": "Gujarat",
+    "rank": 929,
+    "blurb": "Soft flatbreads with grated bottle gourd in the dough. They stay soft for a day's travel.",
+    "minutes": 40,
+    "soak_hours": null,
+    "serves": 4,
+    "effort": "easy",
+    "ingredients": [
+      { "label": "Atta", "amount": "2 cups", "source": "iwc", "match_words": "atta" },
+      { "label": "Red chilli powder", "amount": "½ tsp", "source": "iwc", "match_words": "red chilli powder" },
+      { "label": "Turmeric", "amount": "½ tsp", "source": "iwc", "match_words": "turmeric" },
+      { "label": "Cumin seeds", "amount": "½ tsp", "source": "iwc", "match_words": "cumin seeds" },
+      { "label": "Bottle gourd", "amount": "1½ cups, grated", "source": "local" },
+      { "label": "Ginger", "amount": "1 tsp, grated", "source": "local" },
+      { "label": "Green chillies", "amount": "2", "source": "local" },
+      { "label": "Oil", "amount": "3 tbsp", "source": "local" }
+    ],
+    "steps": [
+      { "text": "Mix the grated gourd with the atta, spices, ginger, chillies, salt and 1 tbsp oil. Its own water makes the dough; add more only if it needs it.", "minutes": 10 },
+      { "text": "Rest the dough, then divide it into twelve.", "minutes": 10 },
+      { "text": "Roll each thin, dusting with atta.", "minutes": null },
+      { "text": "Cook on a hot tawa with a little oil until brown spots show on both sides.", "minutes": 20 }
+    ]
+  }
+]

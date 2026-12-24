@@ -32,7 +32,7 @@ function groups(): [string, Item[]][] {
       [
         { href: '/admin/catalog', label: 'Products', count: 'drafts', hint: 'Drafts' },
         { href: '/admin/import', label: 'Import from shops' },
-        { href: '/admin/regions', label: 'Regions' },
+        { href: '/admin/regions', label: 'States' },
         { href: '/admin/home-photos', label: 'Home photos' },
       { href: '/admin/recipes', label: 'Recipes' },
         { href: '/admin/promotions', label: 'Promotions' },

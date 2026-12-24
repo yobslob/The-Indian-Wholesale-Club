@@ -109,6 +109,7 @@ export async function listOrderedPieces(client: IwcClient) {
       .eq('status', 'pending')
       .not('ordered_at', 'is', null)
       .eq('item.status', 'active')
+      .is('ships_from', null) // D-240: a state's own store has its own desk
       .order('ordered_at')
       .limit(500),
   );
@@ -123,6 +124,7 @@ export async function listToWeigh(client: IwcClient) {
       .eq('status', 'picked')
       .is('weighed_g', null)
       .is('arrived_at', null)
+      .is('ships_from', null)
       .order('picked_at')
       .limit(500),
   );
@@ -134,8 +136,8 @@ export type PipelinePiece = Awaited<ReturnType<typeof listToWeigh>>[number];
 export async function pilotPipelineCounts(client: IwcClient): Promise<{ ordered: number; toWeigh: number; held: number }> {
   const head = { count: 'exact', head: true } as const;
   const [ordered, toWeigh, held] = await Promise.all([
-    client.from('pickups').select('id, item:order_items!inner(status)', head).eq('status', 'pending').not('ordered_at', 'is', null).eq('item.status', 'active'),
-    client.from('pickups').select('id', head).eq('status', 'picked').is('weighed_g', null).is('arrived_at', null),
+    client.from('pickups').select('id, item:order_items!inner(status)', head).eq('status', 'pending').not('ordered_at', 'is', null).eq('item.status', 'active').is('ships_from', null),
+    client.from('pickups').select('id', head).eq('status', 'picked').is('weighed_g', null).is('arrived_at', null).is('ships_from', null),
     client.from('product_sources').select('id', head).not('review', 'is', null),
   ]);
   for (const r of [ordered, toWeigh, held]) if (r.error) throw new Error(r.error.message);

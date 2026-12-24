@@ -66,7 +66,10 @@ export async function updateRegionAction(regionId: string, form: FormData): Prom
       isLive: z.literal('on').optional(),
     })
     .parse(Object.fromEntries(form));
-  await updateRegion(client, id.parse(regionId), {
+  const regionIdOk = id.parse(regionId);
+  // D-240: a closed state opens with Open (Admin → States), never with this form
+  const closed = Boolean((await getRegionAdmin(client, regionIdOk))?.closed_at);
+  await updateRegion(client, regionIdOk, {
     greeting_native: input.greetingNative,
     greeting_script: input.greetingScript,
     greeting_latin: input.greetingLatin,
@@ -74,7 +77,7 @@ export async function updateRegionAction(regionId: string, form: FormData): Prom
     tagline: input.tagline,
     story: input.story,
     accent_color: input.accentColor,
-    is_live: input.isLive === 'on',
+    ...(closed ? {} : { is_live: input.isLive === 'on' }),
     // Any text edit needs a fresh approval before customers see it (D-019).
     content_status: 'draft',
   });

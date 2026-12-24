@@ -1,6 +1,6 @@
 import { formatUsd } from '@repo/shared/domain';
 
-import { getCountriesCached, getHomeCached, getStorePolicyCached } from '@/features/catalog/data';
+import { getCountriesCached, getHomeCached, getLaunchCached, getStorePolicyCached } from '@/features/catalog/data';
 import { CategoryTiles } from '@/features/home/category-tiles';
 import { CookAtHome } from '@/features/home/cook-at-home';
 import { DeliveryBand } from '@/features/home/delivery-band';
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
  * the page stays one cached page.
  */
 export default async function HomePage(): Promise<React.JSX.Element> {
-  const [home, policy, countries] = await Promise.all([getHomeCached(), getStorePolicyCached(), getCountriesCached()]);
+  const [home, policy, countries, launch] = await Promise.all([getHomeCached(), getStorePolicyCached(), getCountriesCached(), getLaunchCached()]);
 
   return (
     <div data-bleed>
@@ -41,6 +41,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         foodDays={{ min: policy.food_delivery_days_min, max: policy.food_delivery_days_max }}
         storeDays={{ min: policy.delivery_days_min, max: policy.delivery_days_max }}
         freeCents={policy.free_shipping_min_cents}
+        launch={launch.launch}
       />
 
       <div className="px-[var(--gut)]">
@@ -76,6 +77,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           </p>
         </div>
         <LazyPickHome
+          launch={launch}
           // only what the map and stamps read: the greetings and taglines stay out of the page
           regions={home.regions.map(({ slug, name, is_live, accent_color, hero_image_path }) => ({
             slug,

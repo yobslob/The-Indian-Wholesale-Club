@@ -167,6 +167,8 @@ const privacy = (email: string | null, { google, vercel }: { google: boolean; ve
     [{ strong: 'Your order' }, ': your email, name, delivery address and what you bought. If you make an account, also your saved addresses, saved items and, if you add one, your phone number.'],
     [{ strong: 'Payment' }, ': handled by Stripe. We never see or store your full card number.'],
     [{ strong: 'Ratings' }, ': the stars you give a piece you received. They are shown without your name.'],
+    // D-240: Claude's words (D-019)
+    [{ strong: 'A state you wait for' }, ': if you ask us to tell you when a state opens, your email and that state, for that one email. We delete them two months after it, or as soon as you use the link in it.'],
     [{ strong: 'Searches' }, ': the words searched on the site and how many results they found, without who searched, so we know what to stock.'],
     [{ strong: 'Protection against abuse' }, ': a scrambled form of your internet address (never the address itself), counted for a minute to stop too many requests in a row and cleared out after about an hour.'],
   ),
@@ -182,7 +184,8 @@ const privacy = (email: string | null, { google, vercel }: { google: boolean; ve
     ? [p('Vercel, which runs the website, also counts visits and how fast pages load. It uses no cookies and does not keep who you are.')]
     : []),
   h('Why we use it'),
-  p('To take your payment, deliver your order, email you about it, handle cancels, replacements and refunds, answer you when you write to us, and keep the site safe. We do not sell your information.'),
+  // D-241: past customers hear of a state's opening; Claude's words (D-019)
+  p('To take your payment, deliver your order, email you about it, tell you when a new state opens in the shop (every such email has a link that stops them), handle cancels, replacements and refunds, answer you when you write to us, and keep the site safe. We do not sell your information.'),
   h('Who else sees it'),
   p(`Only the companies that help us run the shop, for that job: Stripe (payments), Supabase (our database), Vercel (the website), Resend (our emails)${google ? ', Google (counting visits)' : ''} and the couriers who deliver your order, who get your name, address and phone number.`),
   p('When you type your ZIP code at checkout, we fill in the city and state from our own copy of the ', { link: 'GeoNames', to: 'https://www.geonames.org/' }, ' postal code list (CC BY 4.0), so your ZIP code goes to no one else.'),
