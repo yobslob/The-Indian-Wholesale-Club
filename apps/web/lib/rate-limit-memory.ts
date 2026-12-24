@@ -36,6 +36,8 @@ export const RULES = {
   health: { limit: 30, windowMs: 60_000 },
   /** Checkout's ZIP to city and state (/api/zip, D-233): one per ZIP typed; this server only. */
   zip: { limit: 60, windowMs: 60_000 },
+  /** "Tell me when Punjab opens" and its way out (/api/state-signup, D-240): a person asks for a state or two. */
+  stateSignUp: { limit: 10, windowMs: 600_000 },
   /** What happened on the bag, checkout and sign-in pages (/api/measure, D-223): a person makes a few a minute; this server only. */
   measure: { limit: 120, windowMs: 60_000 },
 } satisfies Record<string, Rule>;

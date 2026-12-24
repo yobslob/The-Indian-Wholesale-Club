@@ -1,8 +1,9 @@
-import { listOrderedPieces, listToOrder, listToWeigh, pilotPipelineCounts } from '@repo/db/admin';
+import { listOrderedPieces, listPlacePieces, listToOrder, listToWeigh, pilotPipelineCounts } from '@repo/db/admin';
 
 import { requireAdminPage } from '@/features/admin/guard';
 import { groupByShop } from '@/features/admin/to-order/group';
 import { PipelineList } from '@/features/admin/to-order/pipeline';
+import { PlacePieces } from '@/features/admin/to-order/place-pieces';
 import { ToOrderList } from '@/features/admin/to-order/to-order-list';
 import { Empty, PageHead, SectionTitle, Tabs } from '@/features/admin/ui';
 
@@ -18,11 +19,12 @@ type SearchParams = Promise<{ view?: string }>;
 export default async function ToOrderPage({ searchParams }: { searchParams: SearchParams }): Promise<React.JSX.Element> {
   const { client } = await requireAdminPage();
   const wanted = (await searchParams).view;
-  const view = wanted === 'ordered' || wanted === 'weigh' ? wanted : 'order';
-  const [toOrder, counts, pieces] = await Promise.all([
+  const view = wanted === 'ordered' || wanted === 'weigh' || wanted === 'stores' ? wanted : 'order';
+  const [toOrder, counts, pieces, atStores] = await Promise.all([
     listToOrder(client),
     pilotPipelineCounts(client),
     view === 'ordered' ? listOrderedPieces(client) : view === 'weigh' ? listToWeigh(client) : Promise.resolve([]),
+    listPlacePieces(client), // D-240: what the states' own stores buy and ship; never the hub's to order
   ]);
   const groups = groupByShop(toOrder);
   const foodGroups = groupByShop(toOrder.filter((r) => r.buy_by));
@@ -32,6 +34,7 @@ export default async function ToOrderPage({ searchParams }: { searchParams: Sear
     { key: 'order', href: '/admin/to-order', label: 'To order', count: toOrder.length },
     { key: 'ordered', href: '/admin/to-order?view=ordered', label: 'On the way to the hub', count: counts.ordered },
     { key: 'weigh', href: '/admin/to-order?view=weigh', label: 'At the hub, to weigh', count: counts.toWeigh },
+    ...(atStores.length || view === 'stores' ? [{ key: 'stores', href: '/admin/to-order?view=stores', label: "The states' stores", count: atStores.length }] : []),
   ];
 
   return (
@@ -39,7 +42,9 @@ export default async function ToOrderPage({ searchParams }: { searchParams: Sear
       <PageHead
         title="To order"
         sub={
-          view !== 'order'
+          view === 'stores'
+            ? 'Bought, packed and shipped by a state\'s own store at its desk. A piece it cannot get waits here for you: refund it from its order.'
+            : view !== 'order'
             ? 'Mark a piece at the hub when it arrives, with its weight (one piece, packed) if you can.'
             : waiting
               ? `${toOrder.length} to order${waiting !== toOrder.length ? ` (${waiting} pieces)` : ''} from ${groups.length} shop${groups.length === 1 ? '' : 's'}, oldest first. Order each to the hub, then mark it ordered.`
@@ -47,7 +52,9 @@ export default async function ToOrderPage({ searchParams }: { searchParams: Sear
         }
       />
       <Tabs items={tabs} current={view} />
-      {view !== 'order' ? (
+      {view === 'stores' ? (
+        <PlacePieces rows={atStores} />
+      ) : view !== 'order' ? (
         <PipelineList rows={pieces} view={view} />
       ) : groups.length === 0 ? (
         <Empty>Nothing to order. Every sold piece is on its way to the hub.</Empty>

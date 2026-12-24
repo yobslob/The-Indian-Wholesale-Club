@@ -596,3 +596,9 @@
     font-size: clamp(9.5px, 0.78vw, 12px);
   }
 }
+
+/* D-240: a state's opening in the picture's place (features/launch): the panel sits on its evening, so its words are cream */
+.launch {
+  --wall: #1d1a38;
+  --on-wall: #f6eee3;
+}

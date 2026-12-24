@@ -12,6 +12,8 @@ interface RegionRef {
   slug: string;
   name: string;
   live: boolean;
+  /** D-240: a closed state: what its tip says; a tap opens its page, where the sign-up is. */
+  hint?: string;
 }
 
 /**
@@ -62,7 +64,7 @@ export function PickHomeInteractive({
       const r = bySlug.get(slug);
       if (!r) return;
       tip.replaceChildren(r.name, Object.assign(document.createElement('small'), {
-        textContent: r.live ? 'Open now · click to enter' : 'Coming soon',
+        textContent: r.live ? 'Open now · click to enter' : (r.hint ?? 'Coming soon'),
       }));
       tip.style.left = `${x}px`;
       tip.style.top = `${y}px`;
@@ -112,7 +114,8 @@ export function PickHomeInteractive({
     };
     const onClick = (e: MouseEvent): void => {
       const hit = slugOf(e.target);
-      if (!hit || !onMap(hit.el) || !bySlug.get(hit.slug)?.live) return;
+      const to = hit ? bySlug.get(hit.slug) : undefined;
+      if (!hit || !onMap(hit.el) || !(to?.live || to?.hint)) return;
       navStart();
       router.push(`/states/${hit.slug}`);
     };

@@ -1,10 +1,8 @@
 import Link from 'next/link';
 
-import {
-  dayDate,
-  formatUsd,
-  PRODUCT_TYPE_PATH,
-} from '@repo/shared/domain';
+import { dayDate, formatUsd, PRODUCT_TYPE_PATH } from '@repo/shared/domain';
+
+import { LaunchPoster } from '@/features/launch/launch-hero';
 
 import { heroSans, heroSerif } from './hero-font';
 import { HeroGlints } from './hero-glints';
@@ -12,6 +10,8 @@ import { HeroScroll } from './hero-scroll';
 import { DOORS, HERO } from './hero-words';
 import styles from './home-hero.module.css';
 import { SEASON } from './homecoming-hooks';
+
+import type { Launch } from '@repo/db/store';
 
 /** "7", or "12 – 16" when the days are a window. */
 const span = (min: number | null, max: number | null): string | null =>
@@ -36,12 +36,14 @@ const WIDE_MEDIA = '(min-aspect-ratio: 3/2) and (min-width: 900px)';
  * script is HeroScroll, for the header's colour. The wreath's bulbs and the candles breathe (hero-glints.tsx), paused off
  * screen (`data-album`). The pictures are static files with no resizer in between (D-140): the
  * founder's Christmas posters (D-219), 16:9 on wide screens (AVIF 80 KB, WebP 127 KB) and 4:5 elsewhere (73 / 131 KB);
- * each device downloads one.
+ * each device downloads one. D-240: while an admin shows a state's opening, LaunchPoster stands in the picture's place and the
+ * panel under it stays as it is.
  */
 export function HomeHero({
   foodDays,
   storeDays,
   freeCents,
+  launch = null,
 }: {
   /** Food's delivery days (Settings). */
   foodDays: { min: number | null; max: number | null };
@@ -49,6 +51,8 @@ export function HomeHero({
   storeDays: { min: number | null; max: number | null };
   /** The free line (Settings); null when there is none. */
   freeCents: number | null;
+  /** The state's opening the site shows (D-240); null: the season's poster. */
+  launch?: Launch | null;
 }): React.JSX.Element {
   const food = span(foodDays.min, foodDays.max);
   const days = food ?? span(storeDays.min, storeDays.max);
@@ -56,69 +60,73 @@ export function HomeHero({
   const free = freeCents ? formatUsd(freeCents) : null;
   return (
     <section
-      className={`${styles.hero} ${heroSerif.variable} ${heroSans.variable}`}
+      className={`${styles.hero} ${launch ? styles.launch : ''} ${heroSerif.variable} ${heroSans.variable}`}
       data-home-hero
       data-album=""
     >
-      <Link href="/food" prefetch={false} className={styles.poster}>
-        {/* the stage covers the poster as the photo does, so the words sit in the photo's own coordinates */}
-        <span className={styles.stage}>
-          <picture>
-            <source
-              media={WIDE_MEDIA}
-              srcSet="/images/home-hero-christmas-desktop.avif"
-              type="image/avif"
-            />
-            <source
-              media={WIDE_MEDIA}
-              srcSet="/images/home-hero-christmas-desktop.webp"
-              type="image/webp"
-            />
-            <source srcSet="/images/home-hero-christmas-mobile.avif" type="image/avif" />
-            {/* eslint-disable-next-line @next/next/no-img-element -- static photo, already at its size (D-140) */}
-            <img
-              src="/images/home-hero-christmas-mobile.webp"
-              alt=""
-              width={1122}
-              height={1402}
-              fetchPriority="high"
-              decoding="sync"
-              className={styles.photo}
-            />
-          </picture>
-          <HeroGlints />
-          <span className={styles.offer}>
-            {/* the date names the season; screen readers hear the store's own words first */}
-            {SEASON.day ? <span className="sr-only">{HERO.storeClosed}. </span> : null}
-            <span className={styles.kicker}>
-              {SEASON.day ? `${SEASON.name} · ${dayDate(SEASON.day)}` : HERO.storeClosed}
-            </span>
-            <span className={styles.headline}>
-              {HERO.lines.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-              <em>{HERO.accent}</em>
-            </span>
-            {days ? (
-              <span className={styles.when}>
-                {HERO.when} <b>{days}&nbsp;delivery days</b>
-                {food ? <small> {HERO.onFood}</small> : null}.
+      {launch ? (
+        <LaunchPoster launch={launch} />
+      ) : (
+        <Link href="/food" prefetch={false} className={styles.poster}>
+          {/* the stage covers the poster as the photo does, so the words sit in the photo's own coordinates */}
+          <span className={styles.stage}>
+            <picture>
+              <source
+                media={WIDE_MEDIA}
+                srcSet="/images/home-hero-christmas-desktop.avif"
+                type="image/avif"
+              />
+              <source
+                media={WIDE_MEDIA}
+                srcSet="/images/home-hero-christmas-desktop.webp"
+                type="image/webp"
+              />
+              <source srcSet="/images/home-hero-christmas-mobile.avif" type="image/avif" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- static photo, already at its size (D-140) */}
+              <img
+                src="/images/home-hero-christmas-mobile.webp"
+                alt=""
+                width={1122}
+                height={1402}
+                fetchPriority="high"
+                decoding="sync"
+                className={styles.photo}
+              />
+            </picture>
+            <HeroGlints />
+            <span className={styles.offer}>
+              {/* the date names the season; screen readers hear the store's own words first */}
+              {SEASON.day ? <span className="sr-only">{HERO.storeClosed}. </span> : null}
+              <span className={styles.kicker}>
+                {SEASON.day ? `${SEASON.name} · ${dayDate(SEASON.day)}` : HERO.storeClosed}
               </span>
-            ) : null}
-            {/* D-185: the button is the free line, two short lines; with no free line it just opens the store */}
-            <span className={styles.cta}>
-              {free ? (
-                <span>
-                  <small>{HERO.free}</small> from {free}
+              <span className={styles.headline}>
+                {HERO.lines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+                <em>{HERO.accent}</em>
+              </span>
+              {days ? (
+                <span className={styles.when}>
+                  {HERO.when} <b>{days}&nbsp;delivery days</b>
+                  {food ? <small> {HERO.onFood}</small> : null}.
                 </span>
-              ) : (
-                <span>{HERO.shop}</span>
-              )}
-              <i>{ARROW}</i>
+              ) : null}
+              {/* D-185: the button is the free line, two short lines; with no free line it just opens the store */}
+              <span className={styles.cta}>
+                {free ? (
+                  <span>
+                    <small>{HERO.free}</small> from {free}
+                  </span>
+                ) : (
+                  <span>{HERO.shop}</span>
+                )}
+                <i>{ARROW}</i>
+              </span>
             </span>
           </span>
-        </span>
-      </Link>
+        </Link>
+      )}
       <div className={styles.panel}>
         <h1 className={styles.brand}>Indian Wholesale Club</h1>
         <nav aria-label="Shop the Indian Wholesale Club" className={styles.kinds}>
@@ -132,7 +140,13 @@ export function HomeHero({
               <picture>
                 <source srcSet={`/images/door-${picture}.avif`} type="image/avif" />
                 {/* eslint-disable-next-line @next/next/no-img-element -- static photo, already at its size (D-140) */}
-                <img src={`/images/door-${picture}.webp`} alt="" width={320} height={400} decoding="async" />
+                <img
+                  src={`/images/door-${picture}.webp`}
+                  alt=""
+                  width={320}
+                  height={400}
+                  decoding="async"
+                />
               </picture>
               <span>{words}</span>
             </Link>

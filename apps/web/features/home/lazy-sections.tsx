@@ -2,7 +2,7 @@
 
 import { useNear, useNearComponent } from './use-near';
 
-import type { HomeData, RegionCard } from '@repo/db/store';
+import type { HomeData, RegionCard, StoreLaunch } from '@repo/db/store';
 
 /**
  * Home's parts below the first screen, drawn in the browser as they come near (launch QA C-2): the album and Pick your
@@ -18,7 +18,7 @@ type StampRegion = Pick<RegionCard, 'slug' | 'name' | 'is_live' | 'accent_color'
 
 const loadAlbum = (): Promise<React.ComponentType<{ photos: AlbumPhoto[]; regionName: string; reveal?: boolean }>> =>
   import('@/features/regions/region-album').then((m) => m.RegionAlbum);
-const loadPick = (): Promise<React.ComponentType<{ regions: RegionCard[] }>> =>
+const loadPick = (): Promise<React.ComponentType<{ regions: RegionCard[]; launch?: StoreLaunch }>> =>
   import('@/features/regions/pick-home').then((m) => m.PickHome);
 /** At the first scroll every part's code starts loading, so the album right under the photo is ready in time. */
 const warm = (): void => {
@@ -50,14 +50,14 @@ export function LazyAlbum({ photos }: { photos: AlbumPhoto[] }): React.JSX.Eleme
  * Pick your home (pick-home.tsx): the map and its 44 KB of outlines come with its code instead of twice in the page.
  * Its box is about the section's height: two panels side by side from 1101 px, one above the other below.
  */
-export function LazyPickHome({ regions }: { regions: StampRegion[] }): React.JSX.Element {
+export function LazyPickHome({ regions, launch }: { regions: StampRegion[]; launch: StoreLaunch }): React.JSX.Element {
   const [ref, near] = useNear<HTMLDivElement>(warm);
   const [Pick, box] = useNearComponent(near, loadPick);
   if (Pick) {
     return (
       <div ref={box}>
         {/* the fields PickHome reads; the greetings and taglines stay out of the page */}
-        <Pick regions={regions as RegionCard[]} />
+        <Pick regions={regions as RegionCard[]} launch={launch} />
       </div>
     );
   }

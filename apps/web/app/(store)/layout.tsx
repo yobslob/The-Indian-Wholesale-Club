@@ -2,7 +2,7 @@ import { NO_RATES } from '@repo/shared/domain';
 
 import { CountryBag } from '@/features/cart/country-bag';
 import { FreeDeliveryBar } from '@/features/cart/free-delivery-bar';
-import { getStorePolicyCached, isDemoStoreCached } from '@/features/catalog/data';
+import { getLaunchCached, getStorePolicyCached, isDemoStoreCached } from '@/features/catalog/data';
 import { deliveryDaysLabel } from '@/features/catalog/delivery-days';
 import { Analytics } from '@/features/shell/analytics';
 import { DaysProvider, type ShellDays } from '@/features/shell/days';
@@ -33,9 +33,10 @@ export default async function StoreLayout({
   children: React.ReactNode;
   info: React.ReactNode;
 }): Promise<React.JSX.Element> {
-  const [demo, policy] = await Promise.all([
+  const [demo, policy, { launch }] = await Promise.all([
     isDemoStoreCached().catch(() => false),
     getStorePolicyCached().catch(() => null),
+    getLaunchCached(),
   ]);
   const days: ShellDays = {
     food:
@@ -59,7 +60,7 @@ export default async function StoreLayout({
       <div className="site-top">
         {demo ? <DemoBanner /> : null}
         <SiteHeader />
-        <FirstOrderAd />
+        <FirstOrderAd launch={launch} />
       </div>
       <main id="main" className="store-main">
         {children}

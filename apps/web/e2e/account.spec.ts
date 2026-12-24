@@ -192,7 +192,8 @@ test('a member’s pages answer where they are: from the bag and back, details, 
   await expect(page.getByRole('heading', { name: 'Confirm your email' })).toBeVisible({ timeout: 20_000 });
   await typeCode(page, await codeFrom(email, asked));
   await page.getByRole('button', { name: 'Finish' }).click();
-  await expect(page).toHaveURL(/\/cart$/, { timeout: 20_000 }); // back at the bag, signed in: the wallet is used
+  // the bag itself: /login?next=/cart ends the same, and leaving it early cut the sign-in off (2026-12-24)
+  await expect(page).toHaveURL((u) => u.pathname === '/cart', { timeout: 20_000 }); // back at the bag, signed in: the wallet is used
   await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toHaveCount(0, { timeout: 20_000 });
 
   await page.goto('/account/details');
