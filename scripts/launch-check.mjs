@@ -43,8 +43,8 @@ try {
   const unset = ['food_delivery_days_min', 'food_delivery_days_max', 'delivery_days_min', 'delivery_days_max',
     'free_shipping_min_cents', 'bulk_saving_from_cents',
     'domestic_days_min', 'domestic_days_max', 'shipping_flat_cents', 'stale_listing_days',
-    'export_cancel_deduction_pct', 'return_claim_days', 'return_tier1_days', 'return_tier1_pct', 'return_tier2_days',
-    'return_tier2_pct', 'return_tier3_days', 'return_tier3_pct', 'clearance_discount_pct'].filter((k) => s[k] === null);
+    'export_cancel_deduction_pct', 'replace_fee_cents',
+    'clearance_discount_pct'].filter((k) => s[k] === null);
   check(unset.length === 0, 'Every delivery, shipping and after-sale setting is set (D-069, D-187)', unset.join(', '));
   const tax = await one('select count(*)::int as n from public.tax_rates');
   check(tax.n > 0, 'Sales tax is set up for the states where IWC is registered (D-073)', 'no tax_rates row');
@@ -72,10 +72,11 @@ try {
     "select to_regclass('cron.job') is not null as present",
   );
   const jobs = cron.present
-    ? (await all("select jobname from cron.job where jobname in ('iwc-email-outbox', 'iwc-tidy')")).map((j) => j.jobname)
+    ? (await all("select jobname from cron.job where jobname in ('iwc-email-outbox', 'iwc-tidy', 'iwc-quality')")).map((j) => j.jobname)
     : [];
   check(jobs.includes('iwc-email-outbox'), 'The email outbox is sent every minute (pg_cron job)', 'iwc-email-outbox missing');
   check(jobs.includes('iwc-tidy'), 'Old logs are cleared every day (pg_cron job, D-187)', 'iwc-tidy missing');
+  check(jobs.includes('iwc-quality'), 'Every live listing is checked again each night (pg_cron job, D-233)', 'iwc-quality missing');
   const vault = await one(
     "select to_regclass('vault.secrets') is not null as present",
   );

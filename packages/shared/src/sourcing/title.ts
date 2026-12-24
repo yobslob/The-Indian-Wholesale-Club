@@ -25,11 +25,35 @@ const tidy = (s: string): string =>
     .replace(/^[\s,:|&–-]+|[\s,:|&–-]+$/g, '')
     .trim();
 
+/** The marketplaces, whose names are never part of any piece's name, a food's brand included. */
+const MARKETS = '(?:amazon(?:\\.in)?|flipkart|myntra|ajio|meesho|nykaa|blinkit|zepto|swiggy instamart|instamart|bigbasket|jiomart|snapdeal)';
+const EMPTY_LABEL = (food: boolean): RegExp =>
+  new RegExp(
+    `[\\s,|(–-]+(?:(?:net\\s+)?(?:weight|wt|qty|quantity)\\s*${food ? '[:.–-]*' : '[:–-]'}|(?:pack|set|box|combo) of\\s*[:.–-]*)\\s*$`,
+    'i',
+  );
+
+/**
+ * D-233: what is certain to be wrong in any name: a marketplace's name ("… by Flipkart Grocery", "Amazon Brand …") and a
+ * label with nothing after it ("… Weight:", "… Pack of"). The database does the same to every name it is given
+ * (_tidy_name, migration 20261223090000); one list of cases holds the two together (tests/fixtures/quality-words.json).
+ */
+export function tidyName(name: string, food: boolean): string {
+  const out = tidy(
+    name
+      .replace(/^\s*amazon (?:brand|basics)\b\s*[-–:]?\s*/i, '')
+      .replace(new RegExp(`\\s+(?:by|from|on)\\s+${MARKETS}(?:\\s+grocery)?\\b`, 'gi'), '')
+      .replace(new RegExp(`\\s*[|–-]\\s*${MARKETS}\\s*$`, 'i'), '')
+      .replace(EMPTY_LABEL(food), ''),
+  );
+  return out.length >= 3 ? out : name;
+}
+
 export function cleanTitle(title: string, opts: { brand?: string | null; productType?: ProductType | null } = {}): string {
   // launch QA B-9: a shop's misspellings ("Cotten") are fixed as the name is made; saved names stay as they are
-  const original = fixSpelling(tidy(title));
+  const original = fixSpelling(tidy(tidyName(title, opts.productType === 'food')));
   if (opts.productType === 'food') return original;
-  let t = original.replace(/^\s*amazon brand\s*[-–:]\s*/i, '');
+  let t = original;
   const brand = opts.brand?.trim();
   if (brand && brand.length >= 2) {
     const b = escape(brand);

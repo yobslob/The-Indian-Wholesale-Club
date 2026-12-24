@@ -1,37 +1,39 @@
 #!/usr/bin/env node
 /**
- * scripts/home-markups.mjs (D-220): the founder's home decor sheet (`home_decor_v1.xlsx`, saved as CSV) onto the store.
- * Each row's markup goes on the listing it came from (only `products.markup_pct`: no name, photo or word changes); the
- * database re-prices each listing at once, as the sheet prices it. The sheet's "Unclear" rows are archived. Matching is
- * by name, then shop ₹, then weight (the sheet has no id): scripts/lib/home-markups-match.mjs.
- * Read-only unless --apply; it always writes a report CSV first (every row: what it matched and the price it gets).
+ * scripts/finance-prices.mjs (D-220, D-237): finance's prices for home & gifts, clothing and food onto the store. Each row's
+ * markup (food: its margin, D-238) goes on the listing it came from (no name, photo or word changes); the database
+ * re-prices each listing at once, as the sheet prices it, and keeps doing so when the shop's price or the rupee moves.
+ * Matching is by name, then shop ₹, then weight (a sheet has no id): scripts/lib/finance-prices-match.mjs.
+ * Read-only unless --apply; it always writes a report CSV first (every row: what it matched, the price now and the new one).
  *
- *   pnpm home:markups -- --env=<file> [--sheet=<csv>] [--allow-remote]           the report only (nothing written)
- *   pnpm home:markups -- --env=<file> --apply [--allow-remote]                    set the markups, archive the unclear
+ *   pnpm finance:prices --env=<file> --allow-remote            the report only (nothing written)
+ *   pnpm finance:prices --env=<file> --allow-remote --apply    set the prices
  *
  * --env: a file with NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (default apps/web/.env.local, usually the
- * local database). --sheet: default _local/claude-outputs/home-decor-v1.csv. Reads 250 listings a page and writes
- * --batch listings a call (default 100, D-146); a call the database answers with a timeout is tried again after 10, 30
- * and 90 s (a busy free project, 2026-12-10).
- * The hosted database needs migration 20261210090000 first (the Deploy workflow). At the end the store's pages are
- * refreshed once (each written again on its next visit, as a settings save does).
+ * local database). Sheets: _local/claude-outputs/finance-home.csv, -clothing.csv and -food.csv (never in the repository: they
+ * hold shop prices and margins, D-003); --type=home|clothing|food for one. Reads 250 listings a page and writes --batch
+ * listings a call (default 100, D-146); a call the database answers with a timeout is tried again after 10, 30 and 90 s.
+ * Running it again writes nothing new. At the end the store's pages are refreshed once (each written again on its next
+ * visit, as a settings save does).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 import { createClient } from '@supabase/supabase-js';
 
-import { matchRows, parseCsv, plan, previewCents, sheetRows } from './lib/home-markups-match.mjs';
+import { FIELD, matchRows, parseCsv, plan, previewCents, sheetRows } from './lib/finance-prices-match.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const envFile = flag('env') ?? 'apps/web/.env.local';
-const sheetFile = flag('sheet') ?? '_local/claude-outputs/home-decor-v1.csv';
+const types = flag('type') ? [flag('type')] : ['home', 'clothing', 'food'];
+if (!types.every((t) => t in FIELD)) throw new Error('--type is home, clothing or food');
+const sheetFile = (type) => `_local/claude-outputs/finance-${type}.csv`;
 const apply = args.includes('--apply');
 const BATCH = Math.min(Math.max(Number(flag('batch') ?? 100) || 100, 10), 500);
 const PAGE = 250;
 if (!existsSync(envFile)) throw new Error(`No ${envFile}`);
-if (!existsSync(sheetFile)) throw new Error(`No ${sheetFile}`);
+for (const t of types) if (!existsSync(sheetFile(t))) throw new Error(`No ${sheetFile(t)}`);
 process.loadEnvFile(envFile);
 
 const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '');
@@ -63,14 +65,14 @@ async function retry(what, call) {
   }
 }
 
-// the home listings not archived, a page at a time, with each active option's shop ₹ and weight
+// the listings of these types not archived, a page at a time, with each active option's shop ₹ and weight
 const listings = [];
 for (let from = 0; ; from += PAGE) {
   const page = await retry(`listings from ${from}`, () =>
     db
       .from('products')
-      .select('id, name, status, price_auto, markup_pct, heavy_item, shop_price_paise, price_cents, product_variants!product_variants_product_id_fkey(shop_price_paise, weight_g, is_active)')
-      .eq('product_type', 'home')
+      .select('id, name, product_type, status, price_auto, markup_pct, price_margin_pct, heavy_item, shop_price_paise, price_cents, product_variants!product_variants_product_id_fkey(shop_price_paise, weight_g, is_active)')
+      .in('product_type', types)
       .neq('status', 'archived')
       .order('id')
       .range(from, from + PAGE - 1),
@@ -81,19 +83,23 @@ for (let from = 0; ; from += PAGE) {
 const rate = (await retry('price rate', () => db.from('pricing_settings').select('price_inr_per_usd').eq('id', 1).single()))
   .price_inr_per_usd;
 
-const rows = sheetRows(parseCsv(readFileSync(sheetFile, 'utf8')));
-const { lines, setMarkups, archive } = plan(matchRows(rows, listings));
+const matches = types.flatMap((t) =>
+  matchRows(sheetRows(parseCsv(readFileSync(sheetFile(t), 'utf8')), t), listings.filter((l) => l.product_type === t)),
+);
+const { lines, setMarkups, setAuto } = plan(matches);
 
-const count = (v) => lines.filter((x) => x.verdict === v).length;
-console.log(`Sheet: ${rows.length} rows · listings: ${listings.length} home, not archived · price rate ₹${rate}`);
-for (const v of ['match', 'match, shop ₹ moved', 'archive', 'priced by hand', 'ambiguous', 'not found'])
-  console.log(`  ${v.padEnd(20)} ${count(v)}`);
-console.log(`To write: ${setMarkups.length} markups, ${archive.length} listings to archive.`);
+const VERDICTS = ['match', 'match, shop ₹ moved', 'match, was set by hand', 'no final price', 'ambiguous', 'not found'];
+console.log(`Sheets: ${lines.length} rows · listings: ${listings.length} not archived · price rate ₹${rate}`);
+for (const t of types)
+  console.log(`  ${t}: ${VERDICTS.map((v) => `${v} ${lines.filter((x) => x.row.type === t && x.verdict === v).length}`).join(' · ')}`);
+const onSheet = new Set(lines.flatMap((x) => x.listings.map((l) => l.id)));
+console.log(`  live listings on no sheet: ${listings.filter((l) => l.status === 'live' && !onSheet.has(l.id)).length}`);
+console.log(`To write: ${setMarkups.length} listings (${setAuto.length} of the prices were set by hand).`);
 
 const cell = (v) => (v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 const usd = (c) => (c == null ? '' : (c / 100).toFixed(2));
 const report = [
-  'sheet_row,name,verdict,listing_ids,status,sheet_shop_inr,listing_shop_inr,markup_pct,price_now,price_new,sheet_final',
+  'type,sheet_row,name,verdict,listing_ids,status,sheet_shop_inr,listing_shop_inr,pct,price_now,price_new,sheet_final',
   ...lines.map(({ row, listings: l, verdict }) => {
     const first = l[0];
     const shop = first?.shop_price_paise ?? null;
@@ -101,15 +107,15 @@ const report = [
     const heaviest = first ? Math.max(0, ...first.options.map((o) => o.weight_g ?? 0)) || null : null;
     const prices = (first?.options ?? [])
       .filter((o) => o.shop_price_paise != null)
-      .map((o) => previewCents(o.shop_price_paise, o.weight_g ?? heaviest, first.heavy_item, row.markup, rate))
+      .map((o) => previewCents(o.shop_price_paise, o.weight_g ?? heaviest, first.heavy_item, row.markup, rate, row.type))
       .filter((c) => c != null);
     const next = first && verdict.startsWith('match') && prices.length ? Math.min(...prices) : null;
-    return [row.row, row.name, verdict, l.map((x) => x.id).join(' '), first?.status, row.shopPaise / 100,
-      shop == null ? '' : shop / 100, row.markup ?? (row.unclear ? '' : 100), usd(first?.price_cents), usd(next),
+    return [row.type, row.row, row.name, verdict, l.map((x) => x.id).join(' '), first?.status, row.shopPaise / 100,
+      shop == null ? '' : shop / 100, row.none ? '' : (row.markup ?? 'as it is'), usd(first?.price_cents), usd(next),
       usd(row.finalCents)].map(cell).join(',');
   }),
 ].join('\n');
-const out = flag('out') ?? `_local/claude-outputs/home-markups-${new Date().toISOString().replace(/[:.]/g, '-')}.csv`;
+const out = flag('out') ?? `_local/claude-outputs/finance-prices-${new Date().toISOString().replace(/[:.]/g, '-')}.csv`;
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, report + '\n', 'utf8');
 console.log(`Report: ${out}`);
@@ -118,16 +124,15 @@ if (!apply) {
   console.log('\nNothing written. Look at the report, then run again with --apply.');
   process.exit(0);
 }
+// finance's price replaces one set by hand: first back to automatic, then its markup prices it with its options
+for (let i = 0; i < setAuto.length; i += BATCH)
+  await retry('automatic', () => db.from('products').update({ price_auto: true }).in('id', setAuto.slice(i, i + BATCH)));
 let changed = 0;
 for (let i = 0; i < setMarkups.length; i += BATCH) {
   changed += await retry('markups', () => db.rpc('ops_set_markups', { p_items: setMarkups.slice(i, i + BATCH) }));
   console.log(`Markups: ${Math.min(i + BATCH, setMarkups.length)} of ${setMarkups.length} sent, ${changed} changed and re-priced.`);
 }
-if (archive.length) {
-  await retry('archive', () => db.from('products').update({ status: 'archived' }).in('id', archive).neq('status', 'archived'));
-  console.log(`Archived ${archive.length} listings (the sheet's unclear rows).`);
-}
-if (changed || archive.length) {
+if (changed || setAuto.length) {
   await retry('refresh', () => db.rpc('ops_prices_changed'));
   console.log("Asked the website to refresh the store's pages once.");
 }
