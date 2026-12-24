@@ -9,6 +9,7 @@ import { homeGiftPayload, savingPayload, type HomeGiftInput, type SavingInput } 
 
 import type { Json } from '../database.types';
 
+export * from './auth-code';
 export * from './checkout';
 export * from './order-pages';
 export * from './send-home';
@@ -211,27 +212,43 @@ export async function customerCancel(
   );
 }
 
-export type ReturnReason = 'damaged' | 'wrong' | 'changed_mind';
-
 /**
- * D-071: the customer asks to return a delivered piece. The refund is fixed now by the database's rule; the money
- * goes back once the piece is received. Refuses ('not_returnable') when the piece can't be returned (anymore).
+ * D-235: the customer asks for a delivered piece to be replaced. No money moves: a person answers by email with the
+ * overseas handling fee. Refuses ('not_replaceable') when the piece can't be asked about (anymore).
  */
-export async function requestReturn(
+export async function requestReplacement(
   service: IwcClient,
-  input: { orderId: string; itemId: string; reason: ReturnReason },
-): Promise<{ ok: true } | { ok: false; reason: 'not_returnable' }> {
-  const { error } = await service.rpc('request_return', {
+  input: { orderId: string; itemId: string; reason: 'damaged' | 'wrong' | 'other_option'; wish: string },
+): Promise<{ ok: true } | { ok: false; reason: 'not_replaceable' }> {
+  const { error } = await service.rpc('request_replacement', {
     p_order: input.orderId,
     p_item: input.itemId,
     p_reason: input.reason,
+    p_wish: input.wish,
   });
   if (!error) return { ok: true };
   const dbError = toDbError(error);
-  if (dbError.code === 'not_returnable' || dbError.code === 'item_not_in_order') {
-    return { ok: false, reason: 'not_returnable' };
+  if (dbError.code === 'not_replaceable' || dbError.code === 'item_not_in_order') {
+    return { ok: false, reason: 'not_replaceable' };
   }
   throw dbError;
+}
+/**
+ * D-239: a customer's stars for a piece they received. Answers with the piece's page (to rebuild), or null when it can't be
+ * rated: not delivered, not in this order, or rated already.
+ */
+export async function ratePiece(
+  service: IwcClient,
+  input: { orderId: string; itemId: string; stars: number },
+): Promise<{ regionSlug: string | null; productSlug: string } | null> {
+  const { data, error } = await service.rpc('rate_piece', { p_order: input.orderId, p_item: input.itemId, p_stars: input.stars });
+  if (error) {
+    const dbError = toDbError(error);
+    if (['not_received', 'already_rated'].includes(dbError.code) || error.code === '23505') return null;
+    throw dbError;
+  }
+  const page = data as { region_slug: string | null; slug: string };
+  return { regionSlug: page.region_slug, productSlug: page.slug };
 }
 export * from './reconciliation';
 export * from './stripe-events';

@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { FIRST_ORDER_WORDS } from '@repo/shared/domain';
+
 import { FIRST_ORDER } from './first-order';
 import { Bauble, Burst } from './homecoming-art';
 import { SEASON } from './homecoming-hooks';
@@ -25,7 +27,7 @@ export function FirstOrderBand(): React.JSX.Element {
               <rect width="96" height="68" rx="6" fill="#7a2e23" />
               <path d="M0 5 48 38 96 5" fill="none" stroke="#c9962f" strokeWidth="1.5" />
             </svg>
-            <b className="fo-coin font-heading">10%</b>
+            <b className="fo-coin font-heading">{FIRST_ORDER_WORDS.pct}</b>
           </span>
           <span className="fo-words">
             <span className="fo-kick font-ui">{FIRST_ORDER.kicker}</span>

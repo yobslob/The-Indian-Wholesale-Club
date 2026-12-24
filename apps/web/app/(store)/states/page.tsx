@@ -1,9 +1,14 @@
 import { getHomeCached } from '@/features/catalog/data';
 import { PickHome } from '@/features/regions/pick-home';
+import { DELIVERED } from '@/lib/seo-categories';
 
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Pick your home', alternates: { canonical: '/states' } };
+export const metadata: Metadata = {
+  title: 'Pick your home',
+  description: `All 28 states and 8 union territories of India: pick the one you miss and shop its clothing, food and gifts. ${DELIVERED}`,
+  alternates: { canonical: '/states' },
+};
 
 /**
  * All 36 regions, states and UTs together (D-002): the same "Pick your home" section as Home (map, open regions as

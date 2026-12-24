@@ -1,0 +1,54 @@
+name: Live audit
+
+# D-233: every night, after the daily deploy, the live store is read as a customer sees it: the pages, their promises, the
+# whole catalogue (one read of the product feed), the headers and the old addresses. Read-only, no secrets, about two
+# minutes. A failed run emails whoever GitHub notifies for this repository; the run's summary lists what to fix
+# (docs/monitoring.md §Live audit).
+
+on:
+  schedule:
+    - cron: '30 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: The live store, as a customer sees it
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm (version from package.json "packageManager")
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Pages, promises and the whole catalogue
+        id: audit
+        continue-on-error: true
+        run: pnpm live:audit
+
+      # both always run, so one night's email names everything
+      - name: The domain, the old addresses, search and the payment webhook
+        run: node scripts/domain-check.mjs --legacy=the-indian-wholesale-club.vercel.app
+
+      - name: Fail when the audit did
+        if: always() && steps.audit.outcome == 'failure'
+        run: |
+          echo 'The live audit found something to fix: see its step above, or this run'"'"'s summary.'
+          exit 1

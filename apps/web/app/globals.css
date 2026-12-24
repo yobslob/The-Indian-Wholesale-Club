@@ -1014,10 +1014,6 @@
     padding: 0;
     overflow: hidden;
   }
-  /* The review panel (D-090): the same panel, a little wider for the form. */
-  .review-panel {
-    width: min(94%, 480px);
-  }
   .site-panel-market {
     display: flex;
     align-items: center;
@@ -3318,5 +3314,13 @@ s.was::before {
   }
   .hc-burst {
     display: none;
+  }
+}
+
+/* D-234: an iPhone zooms the whole page in when a box with letters under 16 px is tapped, and leaves it zoomed (sign-in,
+   checkout, addresses, search). On touch screens every box types at 16 px. */
+@media (pointer: coarse) {
+  :is(input, select, textarea):is(.text-xs, .text-sm, .text-\[13px\], .text-\[14px\], .text-\[15px\]) {
+    font-size: 16px;
   }
 }

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { listReturns, RETURN_STATUSES, type ReturnStatus } from '@repo/db/admin';
 import { formatUsd } from '@repo/shared/domain';
 
-import { returnReceivedAction, returnRefundAction, returnRejectAction } from '@/features/admin/actions/after-sales';
+import { replacementSentAction, returnReceivedAction, returnRefundAction, returnRejectAction } from '@/features/admin/actions/after-sales';
 import { Chip } from '@/features/admin/chips';
 import { ConfirmButton } from '@/features/admin/confirm';
 import { requireAdminPage } from '@/features/admin/guard';
@@ -18,12 +18,13 @@ const REASON: Record<string, string> = {
   damaged: 'Damaged (check the handover photos)',
   wrong: 'Wrong piece',
   changed_mind: 'Changed their mind',
+  other_option: 'Another size or colour',
 };
 
 /**
- * Returns (D-071), oldest first. The refund was fixed by the rule when the customer asked: a damage or mistake claim
- * gets everything back, a change of mind keeps the tier's share. Book a courier pickup from the customer's door (D-076); when
- * it arrives, mark it received (it becomes a US clearance draft, D-072), then refund (Stripe first). Or reject it.
+ * Replacements (D-235), oldest first: what the customer asked for and why. Email them the next steps (a fee only for another
+ * size or colour); once the new piece left, mark it sent (they are emailed). Or say no with a reason. A
+ * return asked for before D-235 is still received and refunded here (D-071).
  */
 export default async function ReturnsPage({
   searchParams,
@@ -38,21 +39,21 @@ export default async function ReturnsPage({
 
   return (
     <div className="space-y-4">
-      <PageHead title="Returns" />
+      <PageHead title="Replacements" />
       <Tabs
         items={RETURN_STATUSES.map((s) => ({ key: s, href: `/admin/returns?status=${s}`, label: s[0]!.toUpperCase() + s.slice(1) }))}
         current={status}
       />
       {status === 'requested' ? (
         <p className="text-ink-muted text-[14px]">
-          Book a courier to collect each piece from the customer's door (handover photos, as at delivery, D-076). Mark it
-          received once it is at the US warehouse.
+          Email the customer the next steps. Damaged or wrong: they pay nothing. Another size or colour: tell them the overseas
+          handling fee (Settings → After the sale) and charge it only once they say yes. When the new piece leaves, mark it sent: they get an email.
         </p>
       ) : null}
       {rows.length === 0 ? (
         <Empty>Nothing here.</Empty>
       ) : (
-        <Table head={['Asked', 'Order', 'Piece', 'Reason', 'Refund', 'Next']}>
+        <Table head={['Asked', 'Order', 'Piece', 'What they need', 'Refund', 'Next']}>
           {rows.map((r) => (
             <tr key={r.id}>
               <Cell><When iso={r.requested_at} /></Cell>
@@ -67,13 +68,24 @@ export default async function ReturnsPage({
               <Cell>
                 {r.item ? `${r.item.product_name} (${r.item.variant_label})${r.item.region_name ? ` · ${r.item.region_name}` : ''}` : '—'}
               </Cell>
-              <Cell>{REASON[r.reason] ?? r.reason}</Cell>
               <Cell>
-                {formatUsd(r.refund_cents)}
+                {REASON[r.reason] ?? r.reason}
+                {r.wish ? <Sub>“{r.wish}”</Sub> : null}
+              </Cell>
+              <Cell>
+                {r.kind === 'return' ? formatUsd(r.refund_cents) : '—'}
                 {Number(r.kept_pct) > 0 ? <Sub>{Number(r.kept_pct)}% kept</Sub> : null}
               </Cell>
               <Cell>
-                {r.status === 'requested' ? (
+                {r.status === 'requested' && r.kind === 'replacement' ? (
+                  <form action={replacementSentAction.bind(null, r.id)} className="flex gap-2">
+                    <input name="note" placeholder="Parcel, fee paid (internal)" className={input} />
+                    <button type="submit" className={button}>
+                      Sent
+                    </button>
+                  </form>
+                ) : null}
+                {r.status === 'requested' && r.kind === 'return' ? (
                   <form action={returnReceivedAction.bind(null, r.id)}>
                     <button type="submit" className={button}>
                       Received
@@ -107,6 +119,12 @@ export default async function ReturnsPage({
                 {r.status === 'refunded' ? (
                   <>
                     <Chip tone="ok">Refunded</Chip> <When iso={r.decided_at} inline />
+                  </>
+                ) : null}
+                {r.status === 'replaced' ? (
+                  <>
+                    <Chip tone="ok">Sent</Chip> <When iso={r.decided_at} inline />
+                    {r.note ? `: ${r.note}` : ''}
                   </>
                 ) : null}
                 {r.status === 'rejected' ? (

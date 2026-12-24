@@ -41,11 +41,16 @@ export function OrderChoices({
   async function decide(choice: Choice): Promise<void> {
     setBusy(true);
     setMessage(null);
+    // no answer: it may or may not have gone through, so the order itself is the one to ask (D-234)
     const res = await fetch('/api/orders/choice', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ orderNumber, email, choice }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setBusy(false);
+      return setMessage('We did not hear back. Check your connection, then open your order again to see if it went through.');
+    }
     const data = (await res.json().catch(() => ({}))) as { error?: string };
     setBusy(false);
     if (!res.ok) return setMessage(data.error ?? 'Something went wrong. Please try again.');

@@ -11,11 +11,10 @@ import {
 } from '@repo/shared/domain';
 
 import { siteUrl } from '@/lib/env';
-import { jsonLdText, returnPolicy, type Json } from '@/lib/json-ld';
+import { jsonLdText, type Json } from '@/lib/json-ld';
 import { mediaUrl, SITE_NAME } from '@/lib/site';
 
 import type { ProductPage } from '@repo/db/store';
-import type { InfoPolicy } from '@repo/shared/info';
 import type { Metadata } from 'next';
 
 /**
@@ -57,7 +56,7 @@ export function productMetadata(page: ProductPage): Metadata {
  * One offer at the price the page opens with: the lowest in stock, "From $x" when the options differ (D-223). Google's
  * shopping listings take no AggregateOffer for one shop's own options, and the Merchant file says this same price.
  */
-function offer(page: ProductPage, url: string, policy: InfoPolicy | null): Json {
+function offer(page: ProductPage, url: string): Json {
   const price = priceRange(page.variants);
   if (!price) return undefined;
   return {
@@ -68,28 +67,15 @@ function offer(page: ProductPage, url: string, policy: InfoPolicy | null): Json 
     availability: page.variants.some((v) => v.available > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     itemCondition: 'https://schema.org/NewCondition',
     seller: { '@type': 'Organization', name: SITE_NAME },
-    hasMerchantReturnPolicy: policy ? returnPolicy(page.product.product_type, policy) : undefined,
   };
 }
 
-/** Approved reviews, as the page shows them; nothing while there are none or in the demo round (D-078). */
-function reviews({ reviews: r }: ProductPage): { [key: string]: Json } {
-  const real = r.items.filter((i) => !i.is_demo);
-  if (r.count === 0 || r.average === null || real.length !== r.items.length) return {};
-  return {
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: r.average, reviewCount: r.count },
-    review: real.slice(0, 3).map((i) => ({
-      '@type': 'Review',
-      reviewRating: { '@type': 'Rating', ratingValue: i.rating },
-      author: { '@type': 'Person', name: i.display_name },
-      datePublished: i.created_at.slice(0, 10),
-      reviewBody: i.body,
-    })),
-  };
-}
+/** The stars the page shows (D-239: IWC's own customers' only, as Google asks); nothing while there are none. */
+const ratings = ({ reviews: r }: ProductPage): { [key: string]: Json } =>
+  r.count === 0 || r.average === null ? {} : { aggregateRating: { '@type': 'AggregateRating', ratingValue: r.average, ratingCount: r.count } };
 
 /** schema.org Product (with its offers) and BreadcrumbList, as absolute URLs on the domain. */
-export function productJsonLd(page: ProductPage, base: string = siteUrl(), policy: InfoPolicy | null = null): Json {
+export function productJsonLd(page: ProductPage, base: string = siteUrl()): Json {
   const { product, media } = page;
   const url = `${base}${productPath(product.region_slug, product.slug)}`;
   const title = displayTitle(product.name);
@@ -111,8 +97,8 @@ export function productJsonLd(page: ProductPage, base: string = siteUrl(), polic
         sku: product.id,
         category: product.category_name,
         countryOfOrigin: product.made_in_india === false ? undefined : { '@type': 'Country', name: 'India' },
-        offers: offer(page, url, policy),
-        ...reviews(page),
+        offers: offer(page, url),
+        ...ratings(page),
       },
       {
         '@type': 'BreadcrumbList',
@@ -127,5 +113,5 @@ export function productJsonLd(page: ProductPage, base: string = siteUrl(), polic
 }
 
 /** The JSON-LD element's text; `<` is escaped so no product text can close the script. */
-export const productJsonLdText = (page: ProductPage, base?: string, policy?: InfoPolicy): string =>
-  jsonLdText(productJsonLd(page, base, policy ?? null));
+export const productJsonLdText = (page: ProductPage, base?: string): string =>
+  jsonLdText(productJsonLd(page, base));

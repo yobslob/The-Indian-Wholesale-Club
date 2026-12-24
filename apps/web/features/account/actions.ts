@@ -15,6 +15,7 @@ import {
 } from '@repo/db/account';
 import { shippingAddressSchema } from '@repo/shared/domain';
 
+import { errorMessage, logger } from '@/lib/logger';
 import { currentUser, sessionClient } from '@/lib/supabase/server';
 
 async function signedIn() {
@@ -30,38 +31,48 @@ export async function signOutAction(): Promise<void> {
   redirect('/');
 }
 
-export async function updateProfileAction(form: FormData): Promise<void> {
+/** What a profile form hears back (profile-forms.tsx): the problem with what was typed kept, or that it is saved. */
+export interface FormAnswer {
+  error?: string;
+  saved?: boolean;
+  typed?: Record<string, string>;
+}
+
+const typedIn = (form: FormData): Record<string, string> =>
+  Object.fromEntries([...form].flatMap(([k, v]) => (typeof v === 'string' && !k.startsWith('$') ? [[k, v]] : [])));
+
+const NOT_SAVED = 'We could not save it just now. Please try again in a minute.';
+
+export async function updateProfileAction(_was: FormAnswer, form: FormData): Promise<FormAnswer> {
   const { client, user } = await signedIn();
-  const parsed = z
-    .object({ fullName: z.string().trim().max(120), phone: z.string().trim().max(40) })
-    .parse({ fullName: form.get('fullName') ?? '', phone: form.get('phone') ?? '' });
-  await updateMyProfile(client, user.id, {
-    full_name: parsed.fullName || null,
-    phone: parsed.phone || null,
-  });
+  const typed = typedIn(form);
+  const parsed = z.object({ fullName: z.string().trim().max(120), phone: z.string().trim().max(40) }).safeParse({ fullName: '', phone: '', ...typed });
+  if (!parsed.success) return { error: 'That is too long. Please shorten it.', typed };
+  try {
+    await updateMyProfile(client, user.id, { full_name: parsed.data.fullName || null, phone: parsed.data.phone || null });
+  } catch (error) {
+    logger.error('account.details_failed', { error: errorMessage(error) });
+    return { error: NOT_SAVED, typed };
+  }
   revalidatePath('/account/details');
+  return { saved: true, typed };
 }
 
-function addressFrom(form: FormData) {
-  const address = shippingAddressSchema.parse(Object.fromEntries(form));
-  const label =
-    String(form.get('label') ?? '')
-      .trim()
-      .slice(0, 40) || null;
-  return { ...address, label };
-}
-
-export async function addAddressAction(form: FormData): Promise<void> {
+/** "Add an address" (no id) and the pencil on a card (D-089): the same form; a problem is said under it. */
+export async function saveAddressAction(id: string | null, _was: FormAnswer, form: FormData): Promise<FormAnswer> {
   const { client, user } = await signedIn();
-  await addMyAddress(client, user.id, addressFrom(form));
-  revalidatePath('/account/addresses');
-  redirect('/account/addresses');
-}
-
-/** The pencil on an address card (D-089): the same form, filled in. */
-export async function updateAddressAction(id: string, form: FormData): Promise<void> {
-  const { client } = await signedIn();
-  await updateMyAddress(client, z.string().uuid().parse(id), addressFrom(form));
+  const typed = typedIn(form);
+  const parsed = shippingAddressSchema.safeParse(typed);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the address.', typed };
+  if (parsed.data.country !== 'US') return { error: 'Only US addresses can be saved here.', typed };
+  const address = { ...parsed.data, label: (typed.label ?? '').trim().slice(0, 40) || null };
+  try {
+    if (id) await updateMyAddress(client, z.string().uuid().parse(id), address);
+    else await addMyAddress(client, user.id, address);
+  } catch (error) {
+    logger.error('account.address_failed', { error: errorMessage(error) });
+    return { error: NOT_SAVED, typed };
+  }
   revalidatePath('/account/addresses');
   redirect('/account/addresses');
 }

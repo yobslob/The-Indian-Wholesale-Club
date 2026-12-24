@@ -138,8 +138,7 @@ export async function getPricingSettings(client: IwcClient) {
       .from('pricing_settings')
       .select(
         `domestic_days_min, domestic_days_max, stale_listing_days, shipping_flat_cents, free_shipping_min_cents,
-          leaving_soon_max, cancel_fee_pct, export_cancel_deduction_pct, return_claim_days, return_tier1_days,
-          return_tier1_pct, return_tier2_days, return_tier2_pct, return_tier3_days, return_tier3_pct,
+          leaving_soon_max, cancel_fee_pct, export_cancel_deduction_pct, replace_days, replace_fee_cents,
           clearance_discount_pct, min_order_cents, small_order_shipping_cents, small_order_retailer_cents,
           delivery_days_min, delivery_days_max, food_delivery_days_min, food_delivery_days_max, food_billed_pct,
           bulk_saving_pct, bulk_saving_cap_cents, bulk_saving_from_cents, home_est_g_per_rupee, home_est_min_g,

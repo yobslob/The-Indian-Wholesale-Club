@@ -75,6 +75,11 @@ export const useSaved = create<SavedState>()((set, get) => ({
   deviceHint: false,
   hinted: false,
   load: () => {
+    // signed out in this tab since: the account's pieces are not this device's (D-234)
+    if (get().userId && !mayHaveSession()) {
+      loading = null;
+      synced.clear();
+    }
     loading ??= (async () => {
       const device = readDevice();
       set({ ids: new Set(device) });
@@ -106,6 +111,20 @@ export const useSaved = create<SavedState>()((set, get) => ({
       .then(() => keep(productId, on));
   },
 }));
+
+/** Whether this device holds pieces saved while signed out. */
+export const hasDeviceSaves = (): boolean => readDevice().length > 0;
+
+/**
+ * Right after signing in (D-234): the session is read again and the device's pieces join the account before the next page is
+ * drawn. The store had already settled on "signed out" for as long as the tab lived, so a customer who signed in to keep
+ * their saved pieces found none, and new hearts kept going to the device.
+ */
+export async function joinSaves(): Promise<void> {
+  loading = null;
+  useSaved.getState().load();
+  await (loading ?? Promise.resolve());
+}
 
 /** Where a tap's save goes once the session is known: this device when signed out, else the account a moment later. */
 function keep(productId: string, on: boolean): void {

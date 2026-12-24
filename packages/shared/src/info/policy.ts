@@ -1,4 +1,5 @@
 import { formatUsd } from '../domain/checkout';
+import { REPLACE_FREE, replaceFeeSentence } from '../domain/replacement';
 import { US_STATES } from '../domain/us-states';
 
 /**
@@ -17,9 +18,18 @@ export interface InfoPolicy {
   us_delivery_days_min: number | null;
   us_delivery_days_max: number | null;
   cancel_fee_pct: number | null;
-  return_claim_days: number | null;
-  return_tiers: { days: number; kept_pct: number }[];
+  /** D-235: a delivered piece is replaced: ask within these days (null: no last day), for this overseas handling fee (null: emailed first). */
+  replace_days?: number | null;
+  replace_fee_cents?: number | null;
   tax: { state: string; rate_pct: number; clothing: boolean; food: boolean }[];
+  /** D-233: the saving on every order, in %, while there is one (none since D-222). */
+  save_pct?: number | null;
+}
+
+/** D-233: who customers buy from, as Settings → Customers see this has it; a key is absent until it is filled in. */
+export interface InfoBusiness {
+  support_email?: string;
+  about_text?: string;
 }
 
 export const pct = (n: number): string => `${Number(n.toFixed(3))}%`;
@@ -39,9 +49,9 @@ export const DELIVERY_DAY =
 export function standardShipping(p: InfoPolicy): string {
   if (p.min_order_cents !== null && p.shipping_flat_cents === 0)
     return `free on orders over ${formatUsd(p.min_order_cents)} (the smallest order we can send)`;
-  // D-111: below the line a small order pays its own parcel's shipping and the retailer charges.
+  // D-111: below the line a small order pays its own parcel's shipping; the retailer charges are on every order (D-191)
   if (p.shipping_flat_cents === 0 && p.free_shipping_min_cents !== null)
-    return `free on orders over ${formatUsd(p.free_shipping_min_cents)}; a smaller order pays its parcel's shipping and retailer charges, shown in your bag before checkout`;
+    return `free on orders over ${formatUsd(p.free_shipping_min_cents)}; a smaller order pays its parcel's shipping. Your bag shows it, and the retailer charges every order pays, before checkout`;
   const base =
     p.shipping_flat_cents === 0 ? 'free' : p.shipping_flat_cents !== null ? formatUsd(p.shipping_flat_cents) : 'shown at checkout';
   return p.free_shipping_min_cents !== null && p.shipping_flat_cents !== 0
@@ -59,15 +69,13 @@ export function taxSentence(rows: InfoPolicy['tax']): string {
   return `Sales tax is added where we are registered to collect it (${parts.join('; ')}). Checkout shows it before you pay.`;
 }
 
-/** "15% within 7 days, 30% within 8 to 14 days, 50% within 15 to 30 days", or null without tiers. */
-export function returnTiers(p: InfoPolicy): string | null {
-  if (p.return_tiers.length === 0) return null;
-  return p.return_tiers
-    .map((t, i) => {
-      const from = i === 0 ? null : p.return_tiers[i - 1]!.days + 1;
-      return `${pct(t.kept_pct)} within ${from === null ? '' : `${from} to `}${t.days} days`;
-    })
-    .join(', ');
+/** D-235: who can ask for a replacement, and what it costs: nothing when the piece was damaged or wrong. Every sentence stands whatever Settings has. */
+export function replacement(p: InfoPolicy): { broken: string; option: string } {
+  const by = p.replace_days ? ` within ${p.replace_days} days of delivery` : '';
+  return {
+    broken: `ask for a replacement from your order page${by}, and tell us what is wrong. ${REPLACE_FREE}`,
+    option: `if a piece of clothing or something for the home is unworn, unused and as it came, ask from your order page${by} for the size or colour you need. ${replaceFeeSentence(p.replace_fee_cents)}`,
+  };
 }
 
 export function cancelSentence(p: InfoPolicy): string {

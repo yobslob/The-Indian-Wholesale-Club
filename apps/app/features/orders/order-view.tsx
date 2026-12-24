@@ -13,7 +13,8 @@ import {
 } from '@repo/shared/domain';
 
 import { OrderChoices } from './order-choices';
-import { ReturnChoices } from './return-choices';
+import { RatePieces } from './rate-pieces';
+import { ReplacePiece } from './replace-piece';
 
 import type { OrderDetail } from '@repo/db/store';
 
@@ -118,8 +119,11 @@ export function OrderView({
           onChanged={onChanged}
         />
       ) : null}
-      {order.actions && order.actions.returns.length > 0 ? (
-        <ReturnChoices returns={order.actions.returns} items={order.items} orderNumber={o.order_number} email={o.email} onChanged={onChanged} />
+      {order.actions && order.actions.ratings.length > 0 ? (
+        <RatePieces ratings={order.actions.ratings} items={order.items} orderNumber={o.order_number} email={o.email} onChanged={onChanged} />
+      ) : null}
+      {order.actions && order.actions.replacements.length > 0 ? (
+        <ReplacePiece actions={order.actions} items={order.items} orderNumber={o.order_number} email={o.email} onChanged={onChanged} />
       ) : null}
 
       <View className="border-line border-t">

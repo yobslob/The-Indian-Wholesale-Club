@@ -83,10 +83,12 @@ export function EmailField({ value }: { value?: string }): React.JSX.Element {
 }
 
 /**
- * Six boxes for the emailed code (D-091): typing moves on, Backspace moves back, and pasting the whole code (or the
- * phone's one-time-code suggestion) fills all six. `onChange` gets the digits typed so far.
+ * A box for each digit of the emailed code (D-091): typing moves on, Backspace moves back, and pasting the whole code (or
+ * the phone's one-time-code suggestion) fills them all. `length` is the code's own (D-234: Supabase sends 6 to 10 digits
+ * by a setting of its dashboard; six fixed boxes cut a longer code short, so it could never work). `onChange` gets the
+ * digits typed so far.
  */
-export function CodeBoxes({ onChange }: { onChange: (code: string) => void }): React.JSX.Element {
+export function CodeBoxes({ length = 6, onChange }: { length?: number; onChange: (code: string) => void }): React.JSX.Element {
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const read = (): string => boxes.current.map((b) => b?.value ?? '').join('');
   const fill = (from: number, digits: string): void => {
@@ -94,26 +96,26 @@ export function CodeBoxes({ onChange }: { onChange: (code: string) => void }): R
       const box = boxes.current[from + i];
       if (box) box.value = d;
     });
-    boxes.current[Math.min(from + digits.length, 5)]?.focus();
+    boxes.current[Math.min(from + digits.length, length - 1)]?.focus();
     onChange(read());
   };
   return (
-    <div className="mb-4 grid grid-cols-6 gap-2" role="group" aria-label="6-digit code">
-      {[0, 1, 2, 3, 4, 5].map((i) => (
+    <div className={`mb-4 grid ${length > 6 ? 'gap-1' : 'gap-2'}`} style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }} role="group" aria-label={`${length}-digit code`}>
+      {Array.from({ length }, (_, i) => i).map((i) => (
         <input
           key={i}
           ref={(el) => {
             boxes.current[i] = el;
           }}
           inputMode="numeric"
-          maxLength={i === 0 ? 6 : 1}
+          maxLength={i === 0 ? length : 1}
           aria-label={`Digit ${i + 1}`}
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           className="border-line bg-paper focus:border-ink font-ui h-14 w-full rounded-md border text-center text-[22px] font-semibold outline-none"
           onChange={(e) => {
             const digits = e.target.value.replace(/\D/g, '');
             e.target.value = '';
-            if (digits) fill(i, digits.slice(0, 6 - i));
+            if (digits) fill(i, digits.slice(0, length - i));
             else onChange(read());
           }}
           onKeyDown={(e) => {
@@ -128,7 +130,7 @@ export function CodeBoxes({ onChange }: { onChange: (code: string) => void }): R
             }
           }}
           onPaste={(e) => {
-            const digits = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+            const digits = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, length);
             if (!digits) return;
             e.preventDefault();
             fill(0, digits);
@@ -136,26 +138,5 @@ export function CodeBoxes({ onChange }: { onChange: (code: string) => void }): R
         />
       ))}
     </div>
-  );
-}
-
-export function Check(): React.JSX.Element {
-  return (
-    <span
-      className="text-positive mb-3.5 grid size-12 place-items-center rounded-full bg-[rgb(22_101_52/0.12)]"
-      aria-hidden="true"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
-      </svg>
-    </span>
   );
 }

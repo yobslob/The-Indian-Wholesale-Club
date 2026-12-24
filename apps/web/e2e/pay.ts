@@ -37,6 +37,7 @@ export async function ownCaller(page: Page): Promise<void> {
   await page.route('**/api/checkout', handler);
   await page.route('**/api/checkout/stock', handler);
   await page.route('**/api/orders', handler);
+  await page.route('**/api/auth/code', handler);
 }
 
 /** Every answer /api/checkout gave in this page, in order (one per pricing). */

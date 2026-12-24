@@ -98,7 +98,6 @@ export interface WaitingCounts {
   /** D-140: sold pieces still to order from their shop (pending, not yet ordered). */
   toOrder: number;
   drafts: number;
-  reviews: number;
   returns: number;
   /** D-205: Send home gifts not sent yet (to send or on hold). */
   sendHome: number;
@@ -106,16 +105,15 @@ export interface WaitingCounts {
 
 export async function getWaitingCounts(client: IwcClient): Promise<WaitingCounts> {
   const head = { count: 'exact', head: true } as const;
-  const [ordersToShip, toOrder, drafts, reviews, returns, sendHome] = await Promise.all([
+  const [ordersToShip, toOrder, drafts, returns, sendHome] = await Promise.all([
     countRows(client.from('orders').select('id', head).eq('status', 'arrived')),
     // the To order list's own rule (paid, open orders, active lines), so the sidebar and the list agree
     client.rpc('admin_to_order', undefined, { get: true }).then((r) => unwrap(r).length),
     countRows(client.from('products').select('id', head).eq('status', 'draft')),
-    countRows(client.from('reviews').select('id', head).eq('status', 'pending')),
     countRows(client.from('returns').select('id', head).eq('status', 'requested')),
     countRows(client.from('home_gifts').select('id', head).in('status', ['to_send', 'on_hold'])),
   ]);
-  return { ordersToShip, toOrder, drafts, reviews, returns, sendHome };
+  return { ordersToShip, toOrder, drafts, returns, sendHome };
 }
 
 /**
@@ -223,6 +221,10 @@ const attentionSchema = z.object({
   /** Launch QA F-3 (migration 20261108090300); 0 before it is applied. */
   disputes_open: z.number().default(0),
   emails_stuck: z.number(),
+  /** D-233 (migrations 20261223090000 and …0100); nothing before they are applied. */
+  held_off_store: z.number().default(0),
+  quality_stopped: z.string().nullable().default(null),
+  launch_gaps: z.array(z.string()).default([]),
 });
 export type Attention = z.infer<typeof attentionSchema>;
 
@@ -247,5 +249,8 @@ export function attentionLines(a: Attention): string[] {
       : '',
     a.emails_stuck > 0 ? `${a.emails_stuck} customer email(s) stuck in the outbox: is email set up (ops.md)?` : '',
     a.errors_24h > 0 ? `${a.errors_24h} server error(s) in the last 24 hours (admin_error_events, the logs)` : '',
+    a.quality_stopped ? `${a.quality_stopped}: see Products → Check before live` : '',
+    // D-233: what customers miss while it is empty; said every day until it is filled in
+    ...a.launch_gaps,
   ].filter(Boolean);
 }

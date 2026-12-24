@@ -23,7 +23,8 @@ export async function recordCancelAfterExport(
   );
 }
 
-export const RETURN_STATUSES = ['requested', 'received', 'refunded', 'rejected'] as const;
+/** 'received' and 'refunded' are only for returns asked for before D-235. */
+export const RETURN_STATUSES = ['requested', 'replaced', 'rejected', 'received', 'refunded'] as const;
 export type ReturnStatus = (typeof RETURN_STATUSES)[number];
 
 /** A page of returns, oldest first: the piece, its order, the reason and the refund fixed when it was asked for. */
@@ -31,7 +32,7 @@ export async function listReturns(client: IwcClient, status?: ReturnStatus, offs
   let query = client
     .from('returns')
     .select(
-      `id, reason, status, refund_cents, kept_pct, requested_at, decided_at, refund_ref, note,
+      `id, kind, wish, reason, status, refund_cents, kept_pct, requested_at, decided_at, refund_ref, note,
        order:orders(id, order_number, email, payment_intent_id, refunded_cents),
        item:order_items(product_name, variant_label, region_name)`,
       { count: 'exact' },
@@ -66,6 +67,11 @@ export async function recordReturnRefund(
       p_refund_ref: input.refundRef,
     }),
   );
+}
+
+/** D-235: the replacement left for the customer, who is emailed. */
+export async function markReplacementSent(client: IwcClient, returnId: string, note: string) {
+  unwrap(await client.rpc('admin_replacement_sent', { p_return: returnId, p_note: note }));
 }
 
 export async function rejectReturn(client: IwcClient, returnId: string, note: string) {

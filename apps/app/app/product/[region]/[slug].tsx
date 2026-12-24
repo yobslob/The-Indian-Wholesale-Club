@@ -23,7 +23,7 @@ import { useQuery } from '@/lib/use-query';
 
 /**
  * storefront.md §The product page (D-051, D-082, D-095): the photos edge to edge (any opens the viewer), name with the
- * heart, add to bag with the delivery window, Details and Size chart behind + / −, the origin line, reviews as a row,
+ * heart, add to bag with the delivery window, Details and Size chart behind + / −, the origin line, ratings once there are any,
  * Similar items, Curated for you; the buy bar slides up once Add to bag has scrolled away. One store_product_page()
  * call; the stock is what it answered, and checkout checks it again (D-187).
  */
@@ -159,7 +159,7 @@ export default function ProductScreen(): React.JSX.Element {
             </Text>
           </View>
 
-          <ReviewsSection reviews={data.reviews} productId={data.product.id} />
+          <ReviewsSection reviews={data.reviews} />
 
           <ProductRow
             title="Similar items"

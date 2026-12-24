@@ -1,6 +1,7 @@
 import { listSavedProducts } from '@repo/db/account';
 
 import { unsaveProductAction } from '@/features/account/actions';
+import { DeviceSaved, JoinDeviceSaves } from '@/features/account/device-saved';
 import { customerOrNull } from '@/features/account/session';
 import { ProductCard } from '@/features/catalog/product-card';
 
@@ -11,10 +12,11 @@ export const metadata: Metadata = { title: 'Saved', robots: { index: false } };
 /** Saved (D-089): the standard cards (D-080), each with a filled heart on the photo that removes the piece. */
 export default async function SavedPage(): Promise<React.JSX.Element | null> {
   const me = await customerOrNull();
-  if (!me) return null;
+  if (!me) return <DeviceSaved />;
   const products = await listSavedProducts(me.client);
   return (
     <section aria-labelledby="saved-h">
+      <JoinDeviceSaves />
       <h2 id="saved-h" className="font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-[#1D1A17]">
         Saved
       </h2>

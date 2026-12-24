@@ -46,7 +46,7 @@ const base: OrderDetail = {
   ],
   events: [],
   shipments: [],
-  actions: { can_cancel: false, cancel_refund_cents: null, delay_open: true, delay_refund_cents: 5400, returns: [] },
+  actions: { can_cancel: false, cancel_refund_cents: null, delay_open: true, delay_refund_cents: 5400, ratings: [], replacements: [], replace_fee_cents: null },
   home_gift: null,
   saving: null,
 };
@@ -65,7 +65,9 @@ const KINDS = [
   'item_refunded',
   'order_cancelled',
   'delivery_window_changed',
-  'return_requested',
+  'replacement_requested',
+  'replacement_sent',
+  'replacement_rejected',
   'return_rejected',
   'shipped',
   'delivered',
@@ -135,7 +137,7 @@ const split: OrderDetail = {
     { seq: 2, kind: 'standard', status: 'open', est_delivery_from: '2026-11-03', est_delivery_to: '2026-11-07', shipping_cents: 1862,
       carrier: null, tracking_number: null, shipped_at: null, item_ids: [base.items[0]!.id] },
   ],
-  actions: { can_cancel: false, cancel_refund_cents: null, delay_open: true, delay_refund_cents: 6862, delay_shipment: 2, returns: [] },
+  actions: { can_cancel: false, cancel_refund_cents: null, delay_open: true, delay_refund_cents: 6862, delay_shipment: 2, ratings: [], replacements: [], replace_fee_cents: null },
   home_gift: null,
   saving: null,
 };

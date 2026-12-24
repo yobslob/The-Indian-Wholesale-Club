@@ -62,7 +62,7 @@ const BUDGET_MS = 100;
 const BUDGET_JS_KB = 160;
 const UNCACHED = /^\/(search|api)(\/|\?|$)/;
 const PORT = 3100;
-const STEP_TIMEOUT_MS = 15 * 60 * 1000;
+const STEP_TIMEOUT_MS = 20 * 60 * 1000;
 
 const args = process.argv.slice(2);
 const routesArg = args.find((a) => a.startsWith('--routes='));

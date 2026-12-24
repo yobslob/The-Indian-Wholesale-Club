@@ -21,6 +21,7 @@ export function LookupForm({
     <div className="grid place-items-center py-[clamp(16px,4vw,64px)]">
       <form
         action={action}
+        key={JSON.stringify(state.typed)}
         className="bg-surface grid w-full max-w-[460px] gap-4 rounded-lg p-[clamp(24px,3vw,36px)]"
       >
         <h1 className="font-heading mb-1 text-[clamp(28px,2.6vw,40px)] font-medium leading-tight tracking-[-0.02em] text-[#1D1A17]">
@@ -31,7 +32,7 @@ export function LookupForm({
           <input
             name="orderNumber"
             required
-            defaultValue={defaultNumber}
+            defaultValue={state.typed?.orderNumber ?? defaultNumber}
             placeholder="IWC-260928-…"
             className="border-line bg-paper focus:border-ink min-h-12 w-full rounded-md border px-3.5 text-[15px] outline-none"
           />
@@ -43,6 +44,7 @@ export function LookupForm({
             type="email"
             required
             autoComplete="email"
+            defaultValue={state.typed?.email}
             className="border-line bg-paper focus:border-ink min-h-12 w-full rounded-md border px-3.5 text-[15px] outline-none"
           />
         </label>

@@ -229,7 +229,7 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
           className="bg-brand text-on-brand font-ui press relative min-h-14 flex-1 overflow-hidden rounded-pill px-5 text-[15px] font-medium disabled:opacity-50"
         >
           <span className={`block transition-[transform,opacity] duration-300 ${flash ? '-translate-y-6 opacity-0' : ''}`}>
-            {mustChoose ? `Choose ${mustChoose}` : 'Add to bag'}
+            {soldOut ? 'Sold out' : mustChoose ? `Choose ${mustChoose}` : 'Add to bag'}
           </span>
           <span
             aria-hidden="true"
@@ -257,7 +257,7 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
         target={button}
         name={displayTitle(product.name)}
         detail={variants.length > 1 && picked ? `${price} · ${displayOption(variant.label)}` : price}
-        action={mustChoose ? `Choose ${mustChoose}` : 'Add to bag'}
+        action={soldOut ? 'Sold out' : mustChoose ? `Choose ${mustChoose}` : 'Add to bag'}
         disabled={soldOut}
         added={flash > 0}
         onAdd={addToBag}

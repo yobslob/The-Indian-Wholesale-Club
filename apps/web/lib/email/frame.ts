@@ -96,13 +96,13 @@ function fontFaces(siteUrl: string): string {
 </style>`;
 }
 
-function footer(ctx: EmailContext): string {
+function footer(ctx: EmailContext, why?: string): string {
   const link = (path: string, label: string): string =>
     `<a href="${escapeHtml(ctx.siteUrl + path)}" style="color:${C.ink};font-weight:600">${label}</a>`;
   return `<tr><td style="padding:22px 32px 30px">
-  <p style="margin:0 0 10px;${TEXT};font-size:14px">${link('/orders/lookup', 'Track your order')}&nbsp;&nbsp;·&nbsp;&nbsp;${link('/shipping-returns', 'Shipping &amp; returns')}&nbsp;&nbsp;·&nbsp;&nbsp;${link('/contact', 'Contact')}</p>
+  <p style="margin:0 0 10px;${TEXT};font-size:14px">${link('/orders/lookup', 'Track your order')}&nbsp;&nbsp;·&nbsp;&nbsp;${link('/shipping', 'Shipping &amp; replacements')}&nbsp;&nbsp;·&nbsp;&nbsp;${link('/contact', 'Contact')}</p>
   <p style="margin:0 0 12px;${TEXT};font-size:14px;font-style:italic">From our home to yours, the IWC team</p>
-  <p style="margin:0 0 6px;${TEXT};font-size:12px;line-height:1.5;color:${C.muted}">You're getting this because you ordered from ${escapeHtml(ctx.siteName)}. These emails are about your order only.</p>
+  <p style="margin:0 0 6px;${TEXT};font-size:12px;line-height:1.5;color:${C.muted}">${escapeHtml(why ?? `You're getting this because you ordered from ${ctx.siteName}. These emails are about your order only.`)}</p>
   ${ctx.supportEmail ? `<p style="margin:0;${TEXT};font-size:12px;color:${C.muted}">Questions? <a href="mailto:${escapeHtml(ctx.supportEmail)}" style="color:${C.muted}">${escapeHtml(ctx.supportEmail)}</a></p>` : ''}
 </td></tr>`;
 }
@@ -111,7 +111,7 @@ function footer(ctx: EmailContext): string {
  * One whole email: `title` for the document, the small order line above the heading, the heading and the body
  * (already built from the pieces above). Every dynamic value reaching here is escaped by its builder.
  */
-export function frame(ctx: EmailContext, parts: { title: string; orderLine: string; heading: string; body: string }): string {
+export function frame(ctx: EmailContext, parts: { title: string; orderLine: string; heading: string; body: string; why?: string }): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(parts.title)}</title>${fontFaces(ctx.siteUrl)}</head>
 <body style="margin:0;padding:0;background:${C.page}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page}"><tr><td align="center" style="padding:24px 12px">
@@ -122,7 +122,7 @@ export function frame(ctx: EmailContext, parts: { title: string; orderLine: stri
       <h1 style="margin:0 0 16px;${HEAD};font-size:26px;line-height:1.15;font-weight:500;color:${C.heading}">${escapeHtml(parts.heading)}</h1>
       ${parts.body}
     </td></tr>
-    ${footer(ctx)}
+    ${footer(ctx, parts.why)}
   </table>
 </td></tr></table>
 </body></html>`;

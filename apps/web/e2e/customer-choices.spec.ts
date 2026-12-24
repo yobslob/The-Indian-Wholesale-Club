@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { buyDemoProduct, openOrderAsGuest } from './buy';
-import { DEMO_PRODUCT, E2E_ADMIN, E2E_CUSTOMER, serviceClient, stripeTestKeysPresent } from './env';
+import { E2E_ADMIN, E2E_CUSTOMER, serviceClient, stripeTestKeysPresent } from './env';
 import { ownCaller } from './pay';
 
 /**
@@ -86,7 +86,7 @@ test('after a later delivery date, the customer keeps the order (D-008)', async 
   expect(kept?.length).toBe(1);
 });
 
-test('a delivered piece is returned: asked on the order page, received and refunded by an admin (D-071)', async ({ page }) => {
+test('a delivered piece is replaced: asked on the order page, marked sent by an admin (D-235)', async ({ page }) => {
   test.skip(!stripeTestKeysPresent(), 'Stripe test keys are not set in apps/web/.env.local');
   await ownCaller(page); // each test its own visitor: checkout allows one only so many a minute
   const orderNumber = await buyDemoProduct(page);
@@ -103,31 +103,36 @@ test('a delivered piece is returned: asked on the order page, received and refun
   });
   if (eventError) throw eventError;
 
+  // a customer rates a piece once: the stars an earlier run on this database gave it go first
+  const { data: bought } = await service.from('order_items').select('product_id').eq('order_id', id).single();
+  await service.from('reviews').delete().eq('product_id', bought!.product_id!);
+
   await openOrderAsGuest(page, orderNumber);
-  await expect(page.getByRole('heading', { name: 'Return a piece' })).toBeVisible();
-  await page.getByRole('button', { name: /^I changed my mind: \$/ }).click();
-  await page.getByRole('button', { name: /^Yes, return it for \$/ }).click();
-  await expect(page.getByText('Thanks. We will be in touch to collect it from your door.', { exact: false })).toBeVisible({
-    timeout: 30_000,
-  });
-  const { data: ret, error } = await service.from('returns').select('id, refund_cents, kept_pct').eq('order_id', id).single();
-  if (error) throw error;
-  expect(Number(ret.kept_pct)).toBeGreaterThan(0); // a change of mind keeps a share for fetching it back
+  await expect(page.getByRole('heading', { name: 'Need a replacement?' })).toBeVisible();
+  await expect(page.getByText(/\breturn/i)).toHaveCount(0); // D-235: nothing on the page offers a return
+  // D-239: a piece that arrived can be given stars, once, with no words
+  await page.getByRole('radio', { name: '4 stars' }).check({ force: true });
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByText('Thank you.')).toBeVisible({ timeout: 30_000 });
+  const { data: stars } = await service.from('reviews').select('rating, body, is_verified_buyer, status').order('created_at', { ascending: false }).limit(1).single();
+  expect(stars).toEqual({ rating: 4, body: '', is_verified_buyer: true, status: 'approved' });
+
+  await page.getByRole('button', { name: 'It arrived damaged' }).click();
+  await expect(page.getByText('There is nothing to pay.')).toBeVisible(); // damaged or wrong is free (the founder, 2026-12-24)
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await page.getByRole('button', { name: 'I need another size or colour' }).click();
+  await expect(page.getByText('overseas handling fee', { exact: false })).toBeVisible();
+  await page.getByLabel('Which size or colour do you need?').fill('The same saree in green');
+  await page.getByRole('button', { name: 'Ask for a replacement' }).click();
+  await expect(page.getByText('Asked for. We answer by email', { exact: false })).toBeVisible({ timeout: 30_000 });
 
   await signInAsAdmin(page);
   await page.goto('/admin/returns');
   const row = page.locator('tr').filter({ hasText: orderNumber });
-  await row.getByRole('button', { name: 'Received' }).click();
-  await expect(row).toHaveCount(0, { timeout: 30_000 }); // the action finished: it left the "requested" list
-  await page.goto('/admin/returns?status=received');
-  await page.locator('tr').filter({ hasText: orderNumber }).getByRole('button', { name: /^Refund \$/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /^Refund \$/ }).click(); // D-096: it asks first
-  await expect.poll(async () => (await orderRow(orderNumber)).refunded_cents, { timeout: 30_000 }).toBe(ret.refund_cents);
-  const { data: clearance } = await service
-    .from('products')
-    .select('id')
-    .eq('is_us_stock', true)
-    .eq('status', 'draft')
-    .like('slug', `${DEMO_PRODUCT.slug}-us-%`);
-  expect(clearance?.length).toBeGreaterThan(0); // the piece is a US clearance draft (D-072)
+  await expect(row).toContainText('The same saree in green');
+  await row.getByRole('button', { name: 'Sent' }).click();
+  await expect(row).toBeHidden({ timeout: 30_000 }); // it left the "requested" list (React may keep a hidden copy of the old one)
+  const { data: ret } = await service.from('returns').select('status, refund_cents').eq('order_id', id).single();
+  expect(ret).toEqual({ status: 'replaced', refund_cents: 0 });
+  expect((await orderRow(orderNumber)).refunded_cents).toBe(0);
 });

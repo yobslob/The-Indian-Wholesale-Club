@@ -50,23 +50,23 @@ export function PasswordField({
  * Six boxes for the emailed code (D-091): typing moves on, Backspace moves back, and pasting the code or the phone's
  * one-time-code suggestion (the first box) fills all six.
  */
-export function CodeBoxes({ onChange }: { onChange: (code: string) => void }): React.JSX.Element {
-  const [digits, setDigits] = useState(['', '', '', '', '', '']);
+export function CodeBoxes({ length = 6, onChange }: { length?: number; onChange: (code: string) => void }): React.JSX.Element {
+  const [digits, setDigits] = useState<string[]>(() => Array.from({ length }, () => ''));
   const boxes = useRef<(TextInput | null)[]>([]);
   const put = (from: number, text: string): void => {
     const next = [...digits];
-    const typed = text.replace(/\D/g, '').slice(0, 6 - from);
+    const typed = text.replace(/\D/g, '').slice(0, length - from);
     if (!typed) {
       next[from] = '';
     } else {
       typed.split('').forEach((d, i) => (next[from + i] = d));
-      boxes.current[Math.min(from + typed.length, 5)]?.focus();
+      boxes.current[Math.min(from + typed.length, length - 1)]?.focus();
     }
     setDigits(next);
     onChange(next.join(''));
   };
   return (
-    <View className="flex-row gap-2" accessibilityLabel="6-digit code">
+    <View className="flex-row gap-1.5" accessibilityLabel={`${length}-digit code`}>
       {digits.map((d, i) => (
         <TextInput
           key={i}
@@ -82,7 +82,7 @@ export function CodeBoxes({ onChange }: { onChange: (code: string) => void }): R
             }
           }}
           keyboardType="number-pad"
-          maxLength={i === 0 ? 6 : 1}
+          maxLength={i === 0 ? length : 1}
           textContentType={i === 0 ? 'oneTimeCode' : 'none'}
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           accessibilityLabel={`Digit ${i + 1}`}

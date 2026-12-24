@@ -163,7 +163,13 @@ export const browseStateCached = (filter: BrowseFilter & { regionSlug: string })
 export const isDemoStoreCached = () => cached(['store-demo'], [], () => isDemoStore(storeClient()));
 
 /** The Shipping & returns page's numbers (migration 27); a settings save refreshes it with STORE_TAG. */
-export const getStorePolicyCached = () => cached(['store-policy'], [], () => getStorePolicy(storeClient()));
+// v2: the saving and the business details (D-233); a new key, so only this entry is read again
+export const getStorePolicyCached = () => cached(['store-policy-v3'], [], () => getStorePolicy(storeClient()));
+
+/** D-233: only the info pages read it, so saving the business details refreshes them and no other page. */
+export const businessTag = 'store:business';
+export const getBusinessCached = () =>
+  cached(['store-business'], [businessTag], async () => (await getStorePolicy(storeClient())).business);
 
 /** D-208: the countries IWC sells in, for the pages that say so (D-224); Admin → Countries refreshes it with STORE_TAG or the day does. */
 export const getCountriesCached = () => cached(['store-countries'], [], () => getCountries(storeClient()));

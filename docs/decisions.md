@@ -1,6 +1,6 @@
 # Decisions
 
-Every rule in the docs cites one of these IDs. **This file is the index**; the full text of D-001 – D-215 (the
+Every rule in the docs cites one of these IDs. **This file is the index**; the full text of D-001 – D-222 (the
 founder's verbatim words and what each means for the build) is in `docs/archive/decisions-full.md`: open it only for
 the entry you need (search for its ID). New entries go at the end of this file in full, with the founder's words
 verbatim (typos kept). When Recent holds more than about ten entries, the oldest move to the archive in full and
@@ -226,89 +226,15 @@ To change a decision, add a new one (`Supersedes D-xxx`) and mark the old line `
 - **D-213** 2026-11-27 · founder: what each listing's own shop page shows decides its stock, its pack's weight and its name · Changes D-180's "every live piece in stock at 10" (stock follows the shops again) and D-143's name rule for food titles cut at "|"
 - **D-214** 2026-11-27 · founder: Publish all takes the cheapest listing or moves the line to the local shop; recipe categories on Home; 500 more snack recipes; a photo runner; the kit fixed · Changes D-204's Publish all (a line with no listing no longer just waits) and Home's Cook at home (D-204) · its cheapest pick changed by D-216 (the cheapest of the relevant pieces)
 - **D-215** 2026-12-02 · founder (was Q-9): the accounts' story told right; today's stack is Vercel Pro, Cloudflare R2 (paid) and the domain on Cloudflare, Resend with Google Workspace, Supabase free; the new accounts are used efficiently · Answers Q-9 (domain and support email, D-046: done) · Confirms D-147's budgets, re-based in `docs/monitoring.md`
+- **D-216** 2026-12-02 · founder: a search on the recipes shelf and recipes in the store's search; the cheapest of the relevant pieces, not the cheapest match; a minimal See all · Changes D-204's and D-214's cheapest pick
+- **D-217** 2026-12-02 · founder: the navbar's ads get a line of their own each in place of Maa, Behen · Changes D-209's ad words · SUPERSEDED by D-222 (D-193's 10% words again)
+- **D-218** 2026-12-02 · founder: two new sections of Home & gifts, Cookware & Kitchen and Spiritual (a box for each faith)
+- **D-219** 2026-12-02 · founder (was Q-60): Home and the store dressed for Christmas; a new hero line; Diwali's lights back · Changes D-196's dress (the season stays Homecoming; its files keep their names) and closes Q-60 (the hero's line is the founder's pick; the arches it asked about left Home with D-204)
+- **D-220** 2026-12-10 · founder: prices follow the rupee each time it reaches a new whole number; home & gifts priced by the sheet's markups; the sheet's 33 unclear pieces archived · Changes D-128's fixed ₹92 (the rate) and its home divisor for the listings the sheet prices; keeps D-190's struck-through 1.5×
+- **D-221** 2026-12-12 · founder: food goes on the website only with a weight its page shows; the food sheet's weights and unclear pieces applied · Builds on D-129 (every option has a weight) and D-202 (customers see only a weight someone read)
+- **D-222** 2026-12-13 · founder: Send home's 5% comes off the store; the coupons and the 10% off a first order come back as they were · Supersedes D-208's 5% saving and its "coupons go", D-209's and D-217's ad words, D-212's band and dusk words; brings back D-191's and D-192's coupons and D-193's 10% off; Send home (D-205, D-206, D-211) off, its code and data kept
 
 ## Recent (full text)
-
-**D-216 · 2026-12-02 · founder: a search on the recipes shelf and recipes in the store's search; the cheapest of the relevant pieces, not the cheapest match; a minimal See all** · Changes D-204's and D-214's cheapest pick
-
-Founder, verbatim: "we need to put a search bar in reciepes, and we need to show reciepes when someone searches an item related to it. Also in recepies remove the cheapest listing logic as many reciepes have wrong items such as garlic naan has chocos because it's name says "no-maida" and they listing might probably be looking for maida. Let's find items according to relevence and then select the cheapest one in it. put a better minimilistic see all button on reciepes"
-
-What it means for the build:
-- **The pick** (`supabase/migrations/20261204090000_recipes_relevance.sql`, `_recipe_ranked`): a listing is a candidate when its name has every match word at the start of a word (as before) and does not say it is without it ("no maida", "non", "zero", "without", "maida free", "sugarless"; for a one-word line also "for maida", "with maida"). Of the candidates, the line's shelf is the category holding most of them, an ingredient's categories (spices, blends, staples, pickles, tea) counting three times; on that shelf the relevant ones are the names the words are at least a third as much of as in the best-fitting name (numbers, sizes and pack words not counted). The cheapest of those is the pick. Import, Publish all and the editor's Match list use it.
-- **Pick again** (Admin → Recipes): runs every recipe that is not archived through the pick, a batch at a time (D-146). A piece already among the relevant ones stays (a hand-picked one is kept); one that is not is replaced; a main line with nothing relevant moves to the local shop, a swap with none hides. Only the live recipes whose kits changed are refreshed (D-145).
-- **The shelf's search** (`/recipes`, `features/recipes/shelf-filter.tsx`): a box above the kinds' chips, filtering the cards in the browser by name, state, kind and ingredients ("paneer", "kasuri methi"), best first; kept in `?q=`. The ingredients' words come from `/api/search/recipes` (the CDN's, read when the box is first used), so the 1.9 MB page carries none of them.
-- **The store's search** (`/search`): a Recipes row (six of the shelf's cards) above the products when the words find any, with All n → `/recipes?q=…`. From the shelf's cached read, no database round trip.
-- **See all** on Home's Cook at home row and the search's Recipes row (`features/recipes/see-all-link.tsx`) in place of the underlined "All recipes". Founder, verbatim, after the first draft (a round arrow): "make the see all button like how it was in the horizontal rows on home page before they were removed. under cook at home only write the recipe's on us." So it is the pill Home's rows had before D-212 (`seeAllPill`), and the line under "Cook at home" (and under the search's Recipes) is "The recipe's on us." alone.
-*Interpretation (proposed, confirm when convenient):* "relevance" read as the rules above (Claude's design); the search's line "Cook it at home: the masalas come in one tap." and the box's "Search a dish or an ingredient" are Claude's draft (D-012).
-
-**D-217 · 2026-12-02 · founder: the navbar's ads get a line of their own each in place of Maa, Behen** · Changes D-209's ad words · SUPERSEDED by D-222 (D-193's 10% words again)
-
-Founder, verbatim: "remove the wordings maa behen and replace it with better sounding ones." Then, on the first draft ("SAVE 5% for family", FOR HOME): "you can come up with better lines than save 5% for family/home."
-
-What it means for the build: each of the four ads under the navbar (D-193's drawings, `features/shell/first-order-art.tsx`) says the 5% (D-208) in its own joke: the nimbu-mirchi's tag "SAVE 5% / send it home"; the kirana strip's packets 5% · GOES · HOME; the monkey's stolen bill "5% BACK / on every bag"; the aunty's envelope "5% / SHAGUN" beside her "Rakh lo, beta!". Their spoken name is "Every bag saves 5%, to send home or keep." No line says "off": the 5% is sent home or kept as Coins, not taken off the price. Send home's relation chips (Maa, Papa, Didi …, D-205) are a different thing and stay.
-*Interpretation (proposed, confirm when convenient):* the words are Claude's draft (D-012), each short enough for the ads' small paper tags.
-
-**D-218 · 2026-12-02 · founder: two new sections of Home & gifts, Cookware & Kitchen and Spiritual (a box for each faith)**
-
-Founder, verbatim: "we are announcing two new categories of cookware(containing all the kitchen related) and spiritual(this will contain same category like boxes as there are on home suggesting hindu, muslim, sikh, jain, buddhist etc.)". Asked whether they are sections inside Home & gifts or new top-level types, the founder chose "Sections in Home & gifts"; asked which faiths, "Add all the major ones that I didn't name".
-
-What it means for the build (`supabase/migrations/20261204090100_cookware_spiritual.sql`):
-- **Cookware & Kitchen** is Thaali & Serveware renamed (slug `thaali-and-serveware` kept, so the importer, sourcing targets, links and prices are untouched); its sub-categories start with Pots, Pans & Cookers and a new Kitchen Tools (masala dabba, belan and chakla, graters, strainers …), then the serveware as before; More Serveware is More for the Kitchen. The importer's category check knows more kitchen words.
-- **Spiritual** is Pooja & Essentials renamed (slug `pooja-and-spiritual` kept); its sub-categories are the faiths, read from each listing's name: Hindu, Muslim, Sikh, Christian, Buddhist, Jain, Parsi, Jewish (a piece naming no other faith is Hindu). Its See all page opens on a box per faith with pieces (photo, name, count; `features/catalog/faith-tiles.tsx`) in place of the rail; a tap filters in place. The category check knows other faiths' pieces (rosary, prayer mat, tasbih, menorah, kirpan …).
-- **The announcement:** `/home-and-gifts` opens on two large tiles, Cookware and Spiritual, drawn like /clothing's Women · Men (`features/catalog/section-tiles.tsx`, each with its count; a tap filters in place, a second shows everything). Home's Shop by category keeps its order with no tag. `/cookware` and `/spiritual` are short addresses (temporary redirects) to the two pages. Founder, verbatim, on the first draft (both tiles first on Home with a "New" tag): "as you have listed men and women in clothing I want cookware and spiritual like that instead of putting them in the categories." "The faiths aren't meant to be put anywhere, put them like categories like how they are right now but they don't load when user clicks on spiritual, they load after user has scrolled down." "I don't want the new tag on categories." So the faiths show only as Spiritual's boxes (never in Everything's rail), and the boxes show as soon as Spiritual opens (the store's cache key, `SHAPE` in `features/catalog/data.ts`, had not been bumped, so the live site drew Spiritual from a read cached before the migration until the endless scroll fetched a fresh one).
-*Interpretation (proposed, confirm when convenient):* the names "Cookware & Kitchen" and "Spiritual", the faiths' word lists and their order are Claude's draft (D-012); kitchen pieces still filed under Handicrafts & Decor stay there until the category check moves them.
-
-**D-219 · 2026-12-02 · founder (was Q-60): Home and the store dressed for Christmas; a new hero line; Diwali's lights back** · Changes D-196's dress (the season stays Homecoming; its files keep their names) and closes Q-60 (the hero's line is the founder's pick; the arches it asked about left Home with D-204)
-
-Founder, verbatim: "We are pretty functional and stable on the backend now. Now we are going fully live and we have to fix the User's experience by enhancing the frontend. Let's make the frontend Christmas oriented. I have added two hero pngs at root\apps\web\public\images. Add dynamic decorations in the whole websites without disrupting anything and without too much load on any part, we want to keep it simple. Our strict rule is to avoid ai slop and ai tone. wherever you see scope add christmas elements, static or dynamic your choice. I really liked how we added lights and fireworks while diwali. change the hero line with something else."
-
-Of three drafted lines (A "Couldn't fly home? Home flies to you.", B, C "Ghar nahi ja paaye? Ghar aa raha hai."), the founder picked **B: "Dear Santa, skip the socks. Send namkeen."**
-
-What it means for the build:
-- **Hero:** the founder's two posters, encoded to AVIF and WebP (the PNGs never shipped; each device downloads one file). Wide landscape screens (3:2 and wider, 900 px up) show the 16:9 poster as the whole hero with the words, Indian Wholesale Club and the doors on its empty left wall; narrow landscape keeps the panel beside the 4:5 poster; phones keep the stack. Kicker "Christmas · Fri, Dec 25" from SEASON. The wreath's bulbs twinkle and the candles flicker (opacity and scale only). Colours sampled from the photo: bow red, pine, candle gold.
-- **Every store page:** Diwali's string lights back under the navbar, and a pine garland along the footer. **Home:** the first-order band's garland turns pine with two baubles; the season's dusk is a Christmas night with string lights and snow, hook "Host your Christmas under $99." (the founder's D-174 hook with the festival swapped). Holly beside the empty bag's and the 404's heading.
-- **Where people pay, nothing:** sign-in, the account, orders, product pages, the bag with something in it, the thank-you page, checkout and the admin stay plain. Cards, tiles, filters and search stay bare.
-- **Light:** no new client JS, no request but the hero picture, only transform and opacity animate, loops pause off screen and stop with reduced motion. No Christmas delivery promise anywhere (non-negotiable 4, Q-74).
-- **New Year:** the branch `season/new-year` turns on Diwali's fireworks (SEASON.fireworks) and says New Year; it merges on Dec 30. When the dress comes off is Q-73.
-*Interpretation (proposed, confirm when convenient):* the season files keep their Homecoming names (D-196's umbrella); "dynamic decorations in the whole websites" read as browsing pages only, never where money or an account is entered; the hero line, the dusk hook and the drawings are Claude's drafts (D-019, D-012).
-
-**D-220 · 2026-12-10 · founder: prices follow the rupee each time it reaches a new whole number; home & gifts priced by the sheet's markups; the sheet's 33 unclear pieces archived** · Changes D-128's fixed ₹92 (the rate) and its home divisor for the listings the sheet prices; keeps D-190's struck-through 1.5×
-
-Founder, verbatim (answering the home decor price report, sheet `home_decor_v1.xlsx`): "1. We'll have to setup something such that It updates the pricing everytime the ruppee hits a whole number. Steps are check the rate everyday, If the current number(whole) differs from the existing number(whole), then only update pricing. Also keep the safety barrier." · "3. Yes use markup but the prices should be done how they are done in the sheet. struck through keep the 1.5x thing. markups fixed when shop price moves." · "4. yes archive them"
-
-What it means for the build:
-- **The price rate (`pricing_settings.price_inr_per_usd`, whole rupees, ₹92 until it moves):** every automatic price divides by it instead of a fixed ₹92 (D-128's formula otherwise unchanged; abroad freight, D-208, too). Send home's daily check (D-206: 03:15 UTC, the ECB rate through Frankfurter) also offers the day's rate to the prices; when its whole number differs from the price rate, the price rate takes it and every listing priced by the rules is re-priced, a batch of listings a minute in the database (D-146), then the store's pages are refreshed once. The same whole number changes nothing.
-- **The safety barrier:** a day's rate outside ₹40 – ₹250 or more than 10% from the last week's is refused (D-206's check, unchanged); a whole number more than 10% from the price rate is held, not used: Admin → Send home shows it with Use it. Orders keep the rate and prices they were placed at.
-- **Markups (`products.markup_pct`, % on cost):** a listing with one is priced as the sheet prices it: (shop ₹ ÷ 0.90 + priced weight × ₹2) × (1 + markup) ÷ the price rate, to the cent; heavy items on half their weight as before (D-155). The markup stays when the shop price moves (the weekly check re-prices from the new shop price). A listing without one keeps its category's divisor. The sheet's markups reach production through `scripts/home-markups.mjs`, which the founder runs (a dry run first); a row the sheet prices at 100% (the divisor's own result) gets no markup.
-- **Struck-through prices (D-190):** unchanged, the price × 1.5 for home & gifts.
-- **The sheet's 33 "Unclear" rows** (no category, no price) are archived by the same script: hidden from the store and loaded by no store read, nothing deleted.
-
-*Interpretation (proposed, confirm when the first whole-number change comes):* "whole number" is the rate with its fraction dropped (₹92.50 → 92, ₹93.01 → 93); the rate moves every automatic price, food and clothing too, not only home & gifts; the 10% hold on the price rate is Claude's addition to D-206's barrier, for a price rate left unchanged longer than its week; Frankfurter read ₹92.50 on 2026-12-09, so the first check changes nothing.
-
-**D-221 · 2026-12-12 · founder: food goes on the website only with a weight its page shows; the food sheet's weights and unclear pieces applied** · Builds on D-129 (every option has a weight) and D-202 (customers see only a weight someone read)
-
-Founder, verbatim (with the food sheet `FOOD - Food.csv`): "1. remove every food product without weight, also the unclear ones. 2. then update the weights of the products which are changed in csv, update what is in this csv." Then: "yes apply and make sure anything without weight does not go on website". Then (its two links left out): "Aashirvaad Himalayan Pink Salt /Sendha Namak, Organic Tattva Organic Maida, Lemon, Ginger & Lipton honey lemon green tea (tea bags), Haldiram's Punjabi Tadka Namkeen Snacks, Hide & Seek Choco Chip Cookies products like these are still on the website without weights shown". Then "Yes, archive them" and "Yes, add the rule".
-
-What it means for the build:
-- **Applied on production on 2026-12-12 (data, no code):** 417 food listings archived (244 drafts without a weight, 173 listings from the sheet's 308 "Unclear" rows); 15 option weights set from the sheet as typed by an admin (`weight_source = 'admin'`, so the runner and `--fix-weights` keep them); then 2,105 live food listings archived whose page showed no weight (their only weight an estimate, hidden since D-202). Lists in `_local/claude-outputs/` (`food-plan-2026-12-12.csv`, `food-no-weight-shown-2026-12-12.csv`). Colman's Mustard Powder 113 g was held: the sheet says 1 g.
-- **The rule (migration `20261212090000_food_live_weight_shown`):** `products_weight_before_live` also refuses (`weight_missing`) a food listing going live when its page would show no weight: no pack words, no net quantity, no weight in its name, and the option the page picks has only an estimated, matching-item or unsourced weight (`_food_weight_shown`, as `_store_pack`). Every publish path already takes a refusal one listing at a time, so such a draft stays a draft and says why (the admin's Publish, the importer, Publish all drafts, the runner). A listing inserted live (seed, tests) has no options yet and is judged when it is next published.
-
-- **2026-12-13, the founder again (its links left out):** "items like Organic Tattva Organic Maida, Sumadhura Foods Red Chilli Pickle, Oleev Kitchen Fusilli Durum Wheat Pasta, Shrego Khari Sing Traditionally Roasted Salted Jumbo Peanuts with... etc etc are still showing without any weight." Those four were already archived (their pages answer 404); a cached page had kept them. The gap found: a listing with several options showed its weight on the product page only with one option, so 469 flavour or "Pack of 2" listings showed none there. Now the page shows the picked option's weight (`store_variants.pack`), and `_food_weight_shown` asks every option of such a listing for one its page shows, unless the listing's name has one.
-
-*Interpretation (proposed, confirm when convenient):* "without weight" means without a weight shown to customers, as the founder's examples were (each had an estimate). An archived listing comes back once a weight is read for it (the label reader, the shop page through `pnpm sourcing verify`, or an admin typing it) and it is published again.
-
-**D-222 · 2026-12-13 · founder: Send home's 5% comes off the store; the coupons and the 10% off a first order come back as they were** · Supersedes D-208's 5% saving and its "coupons go", D-209's and D-217's ad words, D-212's band and dusk words; brings back D-191's and D-192's coupons and D-193's 10% off; Send home (D-205, D-206, D-211) off, its code and data kept
-
-Founder, verbatim: "archive the current family maa bhen money sending thing and replace it with coupons and 10% discount on first order which was earlier put in archive."
-
-The founder's answers the same day, each picked from Claude's choices: which coupons, "All four (Recommended)"; the 10%'s terms, "As before (Recommended)"; customers who already earned a 5%, "Keep Coins, cancel gifts"; the band, the flip and the navbar's ads, "Back to 10% off (Recommended)".
-
-What it means for the build (migration `20261213090000_coupons_back.sql`):
-- **No order saves 5% any more:** Settings' "Every order saves" is empty (`save_pct`, its own "empty = none"). With it empty the bag's card, its bill line, checkout's line, the app's card and Account → Your people at home are gone (the page is a 404), and the server prices no saving. Every table, function, the desk and the daily rate check stay (the rate check also feeds the prices, D-220), so filling the setting in brings it back.
-- **What customers earned:** Coins already kept stay theirs and come off their next order. A saving IWC promised to send home and had not sent becomes the customer's Coins on the migration, as the desk's "couldn't send" does, with an email saying Send home stopped (not that the UPI refused it). A past order's page still says where its saving went.
-- **The coupons, D-191's terms:** WELCOME10 10% of the bag's subtotal, food included, up to $9, for someone with no paid order on the account or email; SAVE7 $7 from $99; SAVE12 $12 from $150; SAVE20 $20 from $199. A coupon replaces the bulk saving and one worth no more stays off (D-191); the free line reads the bag before it. In the bag only (D-192): the best in colour with Apply, the next with Back to shopping, View all coupons as a sheet; checkout says why the server took one off, with the way back to the bag. Admin → Promotions is back. The app types a code behind "Add a promo code" again. Abroad the coupons stay in US dollars (D-198).
-- **The ads:** Home's band says "Get 10% off on your first order" with 10% on the envelope's coin (D-193); the season's dusk flips to "Get 10% off on your first order."; the four ads under the navbar say "10% OFF / first order" again and hide once WELCOME10 is on the bag or the customer has a paid order. Home's product rows stay gone (D-212).
-*Interpretation (proposed, confirm when convenient):* "archive" read as off and kept, not deleted; the band's kicker "Bohni · first sale, good price" and the converted gifts' email are Claude's drafts (D-012); a gift a customer paid for before D-208 is left to the desk (none should still be open).
 
 **D-229 · 2026-12-14 · founder: Blinkit's recipes read whole, every product under each ingredient; IWC's recipes to offer every listing of an ingredient for the customer to choose, in IWC's own style** · Changes D-204/D-216's one pick per line: the pick is now the first of several; which Blinkit products are imported: D-227
 
@@ -426,3 +352,95 @@ What it means for the build:
 - **Structured data:** South Korea leaves the returns countries of the product pages.
 
 *Interpretation (proposed, confirm when convenient):* "korea" read as South Korea (North Korea was closed by D-209); "War or sanctions too" read as in addition to the two named, as the question put it.
+
+**D-233 · 2026-12-23 · founder: the store finds its own mistakes: one judge for every listing at every door, a night check, no page that says it is unfinished, each promise written once, a nightly look at the live store** · Builds on D-129, D-213, D-221; uses D-071's and D-201's rules; changes D-208's leftover words
+
+Founder, verbatim (with a QA report of 41 findings another agent made of the live store): "An agent made this report about the website we made. How are we so full of errors, I thought our design was very resilient and efficient. Now very smartly implement a full fledged repair design, which will stop all the leaks. Don't blindly follow the fixes, do everything on your own, from the report you can only take help to know better about stuff, Which will fix everything and this time actually makes a resilient system."
+
+Why the errors got through: the design guarded money, stock and access, each with a rule that fails, and nothing guarded what a listing or a page **says**. A shop's words were trusted once, at import, and never read again; a rule made later (D-201, D-213, D-221) looked at new listings, not at those already live; an empty setting made a page say less without telling anyone; one promise was typed in several places and changed in some.
+
+What it means for the build:
+- **One judge (`_listing_problems`), three doors.** Codes: `nutrient` (a pack weight that is the name's "10g protein"), `weight` (the name or pack words and the weight disagree), `per_kilo` (a shop price a kilo far from its shelf's own middle), `price`, `shop_name`, `meat` (D-201), `not_food`, `duplicate`. Publishing refuses; a later change that breaks a live listing **holds** it (paused, `held_for`), and it goes back by itself once right; a pass each night reads every live listing again, so a new rule reaches old listings. Admin → Products → **Check before live** says why and approves what is right as it is (never a shop's name). `duplicate` only refuses a new listing: it never takes a live one down.
+- **A brake:** a night that would hold over 4% of the store stops, holds no more and says so on Today: that many means the rule is wrong, not the listings.
+- **Food weights** read from a name skip nutrient claims, in one function the page, the gate and the importer share. A name loses an empty tail ("Weight:", "|", "by Flipkart Grocery"); one word list runs against both the TypeScript and the SQL.
+- **No page says it is unfinished.** Contact and About always help; what they lack (Settings → Customers see this) is on Today for the admins, not on the page. Terms names the saving only while one is on. The return windows were empty and Shipping & returns silently left them out (returns became replacements a day later, D-235).
+- **Each promise once** (`packages/shared/src/domain/claims.ts`: the offer, the delivery area), and a test that finds a second copy.
+- **The live audit** (`.github/workflows/live-audit.yml`, every night): the pages, their promises, the headers, the whole catalogue through the product feed, the old addresses. A failed run is an email.
+- **Also:** every page its own search description and a shared picture; the project's own vercel.app names move to the domain without being listed; the opener header; a limit on `/api/zip`; a sold-out piece says so on its button and comes last in a list; a kept bag is priced again when opened.
+- **Tried on the live catalogue first** (15,574 listings, 2026-12-22, a rolled-back local copy without the shops' prices for all of it): 76 would leave the store (27 meat, 14 price a kilo, 13 price, 10 shop names, 7 weights, 3 nutrient, 3 not food; some for two reasons), 159 names lose a tail.
+- **Not taken from the report:** comparing the name's weight with every option (675 options, nearly all right), a price-a-gram band tight enough to hold salt, hing and saffron, and a build that stops for missing words.
+- **Cost:** two short columns and a flag on `products` and two one-page tables; a night of about 20 one-second steps; no page rebuilt except those of a listing that is held or returns (its page, its lists, its recipes); 16 reads of the site a night, nearly all from the CDN.
+
+*Interpretation (proposed, confirm when convenient):* the lines over which a listing waits for a person: food over $150, the rest over $400 (`quality_settings`; not a listing finance has checked, D-236: one 10 kg option of 103 foods on its sheet passes the line; prices themselves are not touched, so thirteen 10 – 26 kg sacks and one coffee wait for an approval); meat held because D-201 leaves it out.
+
+**D-234 · 2026-12-24 · founder (was Q-81): the story is brothers and sisters; customers are told the support email and "New Jersey, USA" and nothing more; sign-in must work, and every customer's path is walked** · Completes D-233; changes D-091's emailed link and Supabase's emails, D-140's saves
+
+Founder, verbatim: "generate a story around how I started helping my brothers and sisters and now we are helping all our brothers and sisters get stuff without getting ripped off by customs and extra fees. No need to disclose any information about the founder except the support maill and new jersey usa." and "Have you caught that there is issue in signin and getting otp on email. if not then why didn't you, and if you didn't catch this then there are more like this, so find each one as a customer." (The legal name, street address and phone given in the same message are left out here: this repository is public.)
+
+Why it was missed: every browser test signed in with an account made behind the scenes, local Supabase never asked for a confirmed email while production does, and what the hosted project sends (its mail server, templates, code length, redirect list) lives only in its dashboard, which no test can see. D-233's repair read pages; it did not act.
+
+What it means for the build:
+- **One emailed code for signing in, finishing a new account and a forgotten password** (`POST /api/auth/code`). Supabase makes and checks the code; **our own server sends it**, by the same sender as the order emails. No link to open, so a phone's mail app, another browser or a mail scanner no longer breaks it. The page asks for as many digits as the code has (six fixed boxes could never take a longer one). Says so when the email did not go; an address that has an account, or has none, is told what to do next; no connection is not "wrong password".
+- **A guest's order joins the account its email opens later**, once the address is confirmed. **Saved pieces** show on the Saved page before signing in and are kept after it (they looked lost, and new ones stayed on the device).
+- **Found walking the store as a customer, and fixed:** a mistyped ZIP in the address book ended on the error page; "Your details" never said it saved; a wrong order number emptied both boxes; a phone photo in a review (over 4.5 MB) left the button waiting for ever; cancelling with no connection did the same; an iPhone zoomed in on every box; the bag's flying photo asked for a file that does not exist; "1 pieces".
+- **Kept as a test:** `apps/web/e2e/account.spec.ts` signs up, reads the real email from the local mailbox and types its code.
+- **About** tells the story with no one named; Settings → Customers see this has the support email and room for the founder's own words. No page, email or data for search engines names a person, street or phone.
+- **Cost:** a few emails and function calls per sign-in; one index on guest orders; no page-cache writes.
+
+**D-235 · 2026-12-24 · founder: no returns on the website; a replacement, with an overseas handling fee** · Supersedes D-071 (its refunds and windows), D-076 and D-225; keeps D-072's cancel and D-030's refund of a piece that never came
+
+Founder, verbatim: "for return put nothing on website, put replacement on website that too with a exchanging stuff overseas handling fees."
+
+What it means for the build:
+- No page, email, guide, order page or search data offers a return; `/shipping-returns` moved to `/shipping`, Shipping & replacements (a test keeps the word out of the info pages).
+- A delivered piece can be asked to be replaced on the order page: damaged, not what they ordered, or another size or colour (not food), with the customer's own words. They get an email; Admin → Replacements answers, and marks it sent. A return asked for before is still finished as promised.
+- **Who pays (founder, 2026-12-24, verbatim: "damaged or wrong does not pay."):** a damaged or wrong piece is replaced free, and the page says so. Another size or colour has the fee (Settings → After the sale). While it is empty the store says there is one, that we email it first, and that nothing is charged before the customer says yes: nothing is charged by the site.
+- **Refunds after delivery are not mentioned on the page** (founder, the same day, verbatim: "Dont say anything on the page, I'll handle it manually in the documents.").
+- **Cost:** two settings, two short columns.
+
+*Interpretation (proposed, confirm when convenient):* no last day to ask (Settings can set one).
+
+**D-236 · 2026-12-24 · founder: only the products finance checked by hand are on the website** · Adds to D-233's judge; follows D-220 and D-221's sheets
+
+Founder, verbatim, with three sheets (`home_decor_new.xlsx`, `IWC-finance-clothing-12-06-2026 - Final.xlsx`, `Food Pricing.xlsx`): "Only these products should be on the website. Because these were hand checked by the finance guy."
+
+What it means for the build:
+- Against the live feed of 2026-12-24 (15,574 listings): every clothing and home listing is on the sheets; **464 food listings are not** and leave the store, to Products → Check before live (`_local/claude-outputs/not-on-finance-sheets-2026-12-24.csv` lists them).
+- **It stays true:** from then on nothing goes live that finance has not checked (`product_checks`), whether published, imported or sourced; approving it in Check before live is the check.
+- The names are matched as prints (a sheet has no ids), so no price or margin is in this public repository.
+- The sheets' prices: D-237.
+- **Rehearsed** on a local copy with all 15,574 listings: the five new migrations take 15 seconds together. (The first version ran over five minutes: it would have stopped the deploy.)
+
+**D-237 · 2026-12-24 · founder (was Q-83): the store sells at finance's prices** · Extends D-220's markups to clothing and to the new home sheet; clothing's 0.60 divisor (D-128) stays only for listings finance has not priced
+
+Founder, verbatim, asked whether the store should use the sheets' prices: "Yes the given sheets prices should be used."
+
+What it means for the build:
+- **Home & gifts and clothing:** each row's "Final pricing" is cost × (1 + its markup), so the markup goes on the listing (`products.markup_pct`) and the price keeps following the shop's price and the rupee. `pnpm finance:prices` (it was `home:markups`) reads the sheets, writes a report first, and changes nothing without `--apply`; the founder runs it on production. It replaces a price set by hand; a row without a final price (33 home, 3 clothing, "Unclear") keeps today's.
+- **Clothing changes most:** 997 rows cheaper and 1,326 dearer, 11% dearer in the middle.
+- **Rehearsed** on a local copy of all 6,527 rows: 6,489 of the 6,491 with a final price come out at the sheet's to the cent, in 13 seconds; the two others are one listing twice with two markups (clothing rows 1353 and 1354), left as they are.
+- **Food:** D-238.
+- Shop prices and margins stay out of this public repository: the sheets' rows are in `_local/claude-outputs/` only.
+- **Cost:** the store's pages are rebuilt once.
+
+**D-238 · 2026-12-24 · founder (was Q-83): food at the margins written in finance's sheet** · Changes D-128's food divisor for the listings finance checked; follows D-237
+
+Founder, verbatim, asked whether food should use the sheet's 25% and 30% margins: "Yes as written in sheets."
+
+What it means for the build:
+- A listing may carry a margin on its selling price (`products.price_margin_pct`; a markup, D-220, wins over it); `pnpm finance:prices` sets it for food with the other two types, by each food's kind on the sheet's **List** tab: 25% or 30%, and 20% (today's price) for the rest. The freight difference abroad takes the same margin.
+- **The List tab is the rule, not the margin cells beside each food:** the Masala tab's formula looks up the row above its own (its teas show their neighbour's margin), and the Tea tab's typed margins have come loose from their rows. By the List tab black and green tea are 30%, herbal tea 20%. Black pepper, rajma and ajwain are on no tab and stay at 20%.
+- **Rehearsed:** all 14,113 food options with a weight and a price come out at the rule to the cent, beside the 6,489 of D-237.
+- **What finance's check missed:** about 55 of its foods have a price a kilo no food has (113 g of mustard weighed as 1 g, a 200 g pickle at ₹6,200, a pack of 9 at the price of one). The night check holds them (D-233), so they wait in Check before live for the right weight or price.
+- **Cost:** one empty column.
+
+**D-239 · 2026-12-24 · founder: no written reviews; stars, asked once of a customer who received the piece** · Supersedes D-056's and D-090's reviews, D-052's check of them and D-051's section; answers Q-84
+
+Founder, verbatim: "No, I was thinking of removing the writing reviews and only provide one when the customer has bought and received a product once then ask. even then only take stars not in written." (The "No" answers whether the delivery email should ask.) The day before they had asked whether the shops' own ratings may be shown; Claude advised no (Q-84), and only IWC's customers' stars show.
+
+What it means for the build:
+- "Write a review" is gone from the product page, the app and the site's addresses. A **delivered order's own page** asks "How was it?" and takes one to five stars for each piece, once a customer, with an account or as a guest (`POST /api/orders/rate`, `rate_piece()`). No email asks.
+- No words, names or photos, so nothing waits for an admin (Admin → Reviews is gone) and **every rating counts, low ones too**: hiding some would mislead (FTC).
+- The product page shows **Ratings**, the average and the count of each star "from customers who received it", and nothing until there is one. Search engines get the same numbers.
+- Reviews written before stay in the table, unseen; their stars count only when their writer had received the piece.
+- **Cost:** one short column and its index; a rating rebuilds the piece's own page once.

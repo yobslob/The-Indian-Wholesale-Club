@@ -1,7 +1,9 @@
+import { DELIVERY_AREA } from '@repo/shared/domain';
+
 import { siteUrl, supportEmail } from './env';
 import { SITE_NAME, SITE_SHORT_NAME } from './site';
 
-import type { Block, InfoPolicy, Inline } from '@repo/shared/info';
+import type { Block, Inline } from '@repo/shared/info';
 
 /**
  * schema.org data for search engines and AI assistants (D-223), only of what the page itself says; the numbers from
@@ -36,21 +38,6 @@ export function faqJsonLd(blocks: readonly Block[]): Json {
   };
 }
 
-/**
- * D-225: returns are collected in every country. Google takes at most 50 here, so the ones most shoppers are in; the words on
- * Shipping & returns speak for the rest. Only open countries (South Korea closed, D-232).
- */
-const RETURN_COUNTRIES = 'US CA GB AU NZ IE SG AE QA KW OM BH SA DE FR NL BE AT CH IT ES PT SE NO DK FI PL CZ JP HK MY TH MU ZA KE FJ TT GY LK NP'.split(' ');
-
-/** Clothing can come back for a change of mind within the last return window; food can't (Shipping & returns says so). */
-export function returnPolicy(type: string, policy: InfoPolicy): Json {
-  const days = policy.return_tiers.at(-1)?.days;
-  const base = { '@type': 'MerchantReturnPolicy', applicableCountry: RETURN_COUNTRIES };
-  if (type === 'food') return { ...base, returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' };
-  if (type !== 'clothing' || !days) return undefined;
-  return { ...base, returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: days };
-}
-
 /** Home's: who IWC is, for the knowledge panel and for an assistant asked "what is the Indian Wholesale Club". */
 export function storeJsonLd(countries: readonly string[] = []): Json {
   const base = siteUrl();
@@ -65,7 +52,7 @@ export function storeJsonLd(countries: readonly string[] = []): Json {
         alternateName: [SITE_SHORT_NAME, 'Indian Wholesale Club'],
         url: `${base}/`,
         logo: `${base}/images/logo.png`,
-        description: 'An online store for clothing, food and home & gifts from every state of India, delivered to the US and most of the world.',
+        description: `An online store for clothing, food and home & gifts from every state of India, delivered to ${DELIVERY_AREA}.`,
         // ISO codes: the whole list in about 1 KB (D-224)
         ...(countries.length ? { areaServed: countries.map((c) => c.toUpperCase()) } : {}),
         ...(email ? { email, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email } } : {}),

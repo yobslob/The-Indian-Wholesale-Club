@@ -104,9 +104,9 @@ export async function setProductStatusAction(
       z.enum(['draft', 'live', 'paused', 'archived']).parse(status),
     );
   } catch (error) {
-    // the database's refusal, said on the page: an option without a weight (D-129)
+    // the database's refusal, said on the page: an option without a weight (D-129), or what the gate found (D-233)
     const message = error instanceof Error ? error.message : '';
-    const why = /weight_missing:\s*(.*)$/.exec(message)?.[1];
+    const why = /(?:weight_missing|quality_held):\s*(.*)$/.exec(message)?.[1];
     if (!why) throw error;
     redirect(`/admin/catalog/${productId}?note=${encodeURIComponent(`Not published: ${why}`)}`);
   }

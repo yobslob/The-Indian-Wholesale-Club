@@ -18,6 +18,7 @@
     "prepare": "husky",
     "dev:admin": "node scripts/dev-admin.mjs",
     "launch:check": "node scripts/launch-check.mjs",
+    "live:audit": "tsx scripts/live-audit.ts",
     "prod:seed": "node scripts/production-seed.mjs",
     "catalogue": "node scripts/build-catalogue.mjs",
     "catalogue:apply": "node scripts/build-catalogue.mjs --apply",
@@ -27,7 +28,7 @@
     "recipes:blinkit": "tsx --tsconfig tools/blinkit-recipes/tsconfig.json tools/blinkit-recipes/src/main.ts",
     "descriptions:redo": "tsx --tsconfig tools/description-redo/tsconfig.json tools/description-redo/src/main.ts",
     "quick:sources": "node scripts/quick-sources.mjs",
-    "home:markups": "node scripts/home-markups.mjs"
+    "finance:prices": "node scripts/finance-prices.mjs"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

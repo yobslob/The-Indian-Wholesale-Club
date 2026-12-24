@@ -1,3 +1,5 @@
+import { photoUrl } from '@repo/shared/domain';
+
 /**
  * The add-to-bag flight (D-116): a small round copy of the piece's photo (or a brand dot) arcs from the button that
  * added it to the header's bag icon, which then gives a short bounce. Web Animations only, no library; nothing runs
@@ -31,7 +33,7 @@ export function flyToBag(from: Element | null, imageUrl?: string | null): void {
     zIndex: '80',
     borderRadius: '999px',
     pointerEvents: 'none',
-    background: imageUrl ? `center / cover no-repeat url("${imageUrl}"), var(--land)` : 'var(--brand)',
+    background: imageUrl ? `center / cover no-repeat url("${photoUrl(imageUrl, size * 2)}"), var(--land)` : 'var(--brand)',
     boxShadow: '0 8px 20px rgb(30 27 22 / 0.28), 0 0 0 2px var(--paper)',
   });
   document.body.appendChild(dot);

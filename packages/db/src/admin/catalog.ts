@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import { readAllPages } from '@repo/shared/admin';
 import { listingInputSchema, type ListingInput, type WeightSource } from '@repo/shared/domain';
 
@@ -208,7 +210,7 @@ export async function getAdminProduct(client: IwcClient, id: string) {
       .from('products')
       .select(
         `id, slug, name, product_type, region_id, category_id, summary, description, story, craft, attributes,
-          price_cents, price_auto, markup_pct, shop_price_paise, origin_town, has_origin_label, status, coming_soon, coming_soon_note, is_placeholder, published_at, is_curated, heavy_item,
+          price_cents, price_auto, markup_pct, price_margin_pct, shop_price_paise, origin_town, has_origin_label, status, coming_soon, coming_soon_note, is_placeholder, published_at, is_curated, heavy_item, held_for, held_at,
           source_url, source_site, source_checked_at,
           created_at, updated_at,
           variants:product_variants!product_variants_product_id_fkey(id, sku, label, options, price_cents, weight_g,
@@ -349,6 +351,48 @@ export async function listWeightsToCheck(
     // a GET: the gateway retries a read whose connection dropped, never a POST (PR-2)
     await client.rpc('admin_weights_to_check', { p_offset: offset, p_limit: limit }, { get: true }),
   ) as unknown as { total: number; missing: number; rows: WeightToCheck[] };
+}
+
+const heldSchema = z.object({
+  total: z.number(),
+  off_store: z.number(),
+  stopped: z.string().nullable(),
+  rows: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      status: z.enum(['paused', 'draft']),
+      product_type: z.enum(['clothing', 'food', 'home']),
+      category: z.string(),
+      price_cents: z.number(),
+      held_for: z.array(z.string()),
+      held_at: z.string().nullable(),
+      variants: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          weight_g: z.number().nullable(),
+          weight_source: z.string().nullable(),
+          weight_note: z.string().nullable(),
+          price_cents: z.number(),
+          shop_price_paise: z.number().nullable(),
+        }),
+      ),
+    }),
+  ),
+});
+export type HeldListings = z.infer<typeof heldSchema>;
+
+/** D-233: Products → Check before live: the listings the gate holds, those it took off the store first, newest first. */
+export async function listHeld(client: IwcClient, offset = 0, limit = 50): Promise<HeldListings> {
+  return heldSchema.parse(unwrap(await client.rpc('admin_quality_held', { p_offset: offset, p_limit: limit }, { get: true })));
+}
+
+/** D-233: "these are right": back on the store until their words or weights change. Answers what went live and what could not. */
+export async function approveHeld(client: IwcClient, ids: string[]): Promise<{ live: string[]; refused: string[] }> {
+  return z
+    .object({ live: z.array(z.string()), refused: z.array(z.string()) })
+    .parse(unwrap(await client.rpc('admin_quality_approve', { p_ids: ids })));
 }
 
 /**

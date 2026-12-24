@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { setNewPassword } from './auth-client';
 import { PasswordField, primary } from './fields';
 
-/** "Set a new password" (D-091), opened by the reset link once /auth/callback has signed the customer in. */
-export function NewPasswordCard(): React.JSX.Element {
+/** "Set a new password" (D-091), after the emailed code (or an older reset link) signed the customer in; then on to `next`. */
+export function NewPasswordCard({ next }: { next: string }): React.JSX.Element {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,9 +26,9 @@ export function NewPasswordCard(): React.JSX.Element {
           setError(null);
           void setNewPassword(password).then((problem) => {
             setBusy(false);
-            if (problem) setError(problem);
+            if (problem) setError(problem.text);
             else {
-              router.replace('/account');
+              router.replace(next);
               router.refresh();
             }
           });

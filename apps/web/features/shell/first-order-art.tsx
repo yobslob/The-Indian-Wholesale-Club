@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { FIRST_ORDER_WORDS } from '@repo/shared/domain';
+
 import { isKnownReturning } from '@/features/cart/offers';
 import { useCart } from '@/features/cart/store';
 
@@ -35,7 +37,7 @@ function Words({ x, y }: { x: number; y: number }): React.JSX.Element {
   return (
     <>
       <text x={x} y={y} textAnchor="middle" fontSize="13.5" fontWeight={700} fill={WINE}>
-        10% OFF
+        {FIRST_ORDER_WORDS.pct} OFF
       </text>
       <text x={x} y={y + 12} textAnchor="middle" fontSize="10" fontWeight={500} fill={INK}>
         first order
@@ -62,7 +64,7 @@ function Strip(): React.JSX.Element {
       {packet(1, [['FIRST', 21.5, 10.5]])}
       {packet(37, [['ORDER', 21.5, 10.5]])}
       {packet(73, [
-        ['10%', 16, 13],
+        [FIRST_ORDER_WORDS.pct, 16, 13],
         ['OFF', 27, 10],
       ])}
     </svg>
@@ -122,7 +124,7 @@ function Aunty(): React.JSX.Element {
         <path d="M80 82 113 100 146 82" fill="none" stroke={GOLD} strokeWidth="1" />
         <circle cx="113" cy="97" r="11" fill={COIN} stroke={GOLD} />
         <text x="113" y="100.5" textAnchor="middle" fontSize="9.5" fontWeight={700} fill={INK}>
-          10%
+          {FIRST_ORDER_WORDS.pct}
         </text>
         <text x="113" y="120" textAnchor="middle" fontSize="9" fontWeight={700} fill={COIN}>
           off first order
@@ -213,7 +215,7 @@ export function FirstOrderArt({ path }: { path: string }): React.JSX.Element | n
     <div className="foa font-ui">
       <button
         type="button"
-        aria-label="10% off your first order. Tap to hide."
+        aria-label={`${FIRST_ORDER_WORDS.full}. Tap to hide.`}
         className={`foa-ad ${ad.kind}`}
         data-up={phase === 'up' ? '' : undefined}
         style={{ '--ax': `${ad.ax}px` } as React.CSSProperties}

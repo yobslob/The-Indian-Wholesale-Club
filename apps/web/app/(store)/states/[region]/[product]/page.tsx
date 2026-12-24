@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /**
  * storefront.md §The product page, storefront.md §Direction (D-051): the photos | the buying panel (two even columns on
- * tablets, D-082), then Reviews, Similar items in smaller cards and Curated for you (D-051, D-056). One cached store_product_page() call;
+ * tablets, D-082), then Ratings (once there are any, D-239), Similar items in smaller cards and Curated for you (D-051, D-056). One cached store_product_page() call;
  * its stock is as the page was built, nothing live (§10 Y-3): checkout checks it. A coming-soon piece has no page (Y-9).
  */
 export default async function ProductPage({
@@ -79,7 +79,7 @@ export default async function ProductPage({
         }])}
       />
       {/* E-2b: schema.org Product + offers and BreadcrumbList (product-seo.ts) */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLdText(page, undefined, policy) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLdText(page) }} />
       <div className="grid items-start gap-[var(--gap)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] min-[1100px]:grid-cols-[auto_minmax(0,1fr)]">
         <ProductGallery productId={product.id} media={media} variants={variants} name={name} />
         <aside
@@ -143,7 +143,7 @@ export default async function ProductPage({
         </aside>
       </div>
 
-      <ReviewsSection reviews={reviews} productId={product.id} />
+      <ReviewsSection reviews={reviews} />
 
       {similar.length > 0 ? (
         <ProductRow

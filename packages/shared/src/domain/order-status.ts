@@ -50,6 +50,9 @@ export const ORDER_EVENT_LABEL: Record<string, string> = {
   order_cancelled: 'Order cancelled', // D-072
   shipment_cancelled: 'Part of your order was cancelled and refunded', // D-154
   return_requested: 'Return requested', // D-071
+  replacement_requested: 'Replacement asked for', // D-235
+  replacement_sent: 'Your replacement is on its way', // D-235
+  replacement_rejected: 'We could not replace this one. Reply to your order email and we will talk it through.', // D-235
   return_rejected: 'Return not accepted. Reply to your order email and we will talk it through.', // D-071
   shipped: 'Shipped',
   delivered: 'Delivered',

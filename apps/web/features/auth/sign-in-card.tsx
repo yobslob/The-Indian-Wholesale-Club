@@ -3,95 +3,110 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { joinSaves } from '@/features/account/saved-store';
 import { track } from '@/features/shell/track';
 
-import { sendCode, sendReset, signIn, signUp, verifyCode } from './auth-client';
-import {
-  CodeBoxes,
-  Check,
-  EmailField,
-  field,
-  input,
-  linkButton,
-  PasswordField,
-  primary,
-  secondary,
-} from './fields';
+import { sendCode, signIn, verifyCode, type Problem } from './auth-client';
+import { CodeBoxes, EmailField, field, input, linkButton, PasswordField, primary, secondary } from './fields';
 
-type Step = 'signin' | 'create' | 'created' | 'forgot' | 'forgot-sent' | 'code' | 'code-enter';
+import type { CodeRequest } from './code-request';
+
+type Step = 'signin' | 'create' | 'forgot' | 'code' | 'code-enter';
+
+/** The code page's words, by what the code is for. */
+const ENTER: Record<CodeRequest['purpose'], { title: string; go: string }> = {
+  signin: { title: 'Enter the code', go: 'Sign in' },
+  signup: { title: 'Confirm your email', go: 'Finish' },
+  reset: { title: 'Enter the code', go: 'Next' },
+};
 
 /**
- * The sign-in card (D-089, D-091): on the profile page when signed out, and centred on /login and /signup. Sign in with
- * email and password (an eye shows the password), "Forgot password?" (a reset link by email, back through
- * /auth/callback to "Set a new password"), "Email me a sign-in code" (six digits, no password), and Create an account
- * as built. After signing in it goes to `next`, or stays where it is and shows what the visitor came for.
+ * The sign-in card (D-089, D-091, D-234): on the profile page when signed out, and centred on /login and /signup. Sign in
+ * with email and password (an eye shows the password), or with a code by email; "Forgot password?" and Create an account
+ * use the same emailed code, typed on this page, so nobody has to open a link or start again in another browser. A
+ * problem says what is wrong and offers the next step. After signing in it goes to `next`, or stays where it is.
  */
 export function SignInCard({
   start = 'signin',
   next = null,
-  onDone,
-  why = 'To see your orders, saved pieces and addresses.',
 }: {
   start?: 'signin' | 'create';
   next?: string | null;
-  /** The line under "Sign in": what signing in is for here. */
-  why?: string;
-  /** Instead of going to `next` or refreshing the page: the review panel signs in where it is (D-090). */
-  onDone?: () => void;
 }): React.JSX.Element {
   const router = useRouter();
   const [step, setStep] = useState<Step>(start);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  /** The code asked for (to send it again) and how many digits it has. */
+  const [asked, setAsked] = useState<{ ask: CodeRequest; digits: number; again: number } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Problem | null>(null);
 
   const go = (to: Step) => (): void => {
     setError(null);
     setStep(to);
   };
-  const signedIn = (method: string) => (): void => {
-    track('login', { method });
-    done();
-  };
-  const done = (): void => {
-    if (onDone) return onDone();
+  const done = async (): Promise<void> => {
+    await joinSaves().catch(() => undefined);
     if (next) router.replace(next);
     router.refresh();
   };
 
-  /** Runs one Auth call: busy while it runs, its error line shown; `then` only when it worked. */
-  async function run(call: () => Promise<string | null>, then?: () => void): Promise<void> {
+  /** One call at a time: busy while it runs, its problem shown. */
+  async function run(call: () => Promise<Problem | null>): Promise<void> {
     setBusy(true);
     setError(null);
     try {
-      const problem = await call();
-      if (problem) setError(problem);
-      else then?.();
+      setError(await call());
     } finally {
       setBusy(false);
     }
   }
 
+  /** Emails a code and opens the page to type it. */
+  const askCode = async (ask: CodeRequest): Promise<Problem | null> => {
+    const sent = await sendCode(ask);
+    if ('text' in sent) return sent;
+    setCode('');
+    setAsked((was) => ({ ask, digits: sent.digits, again: (was?.again ?? -1) + 1 }));
+    setStep('code-enter');
+    return null;
+  };
+
+  const withPassword = async (address: string, password: string): Promise<Problem | null> => {
+    const problem = await signIn(address, password);
+    // signed up once, never confirmed: their password was right, so the code finishes the account
+    if (problem?.next === 'confirm') return askCode({ purpose: 'signup', email: address, password, fullName: '' });
+    if (problem) return problem;
+    track('login', { method: 'password' });
+    await done();
+    return null;
+  };
+
+  const enter = async (): Promise<Problem | null> => {
+    if (!asked) return null;
+    const problem = await verifyCode(asked.ask.email, code);
+    if (problem) return problem;
+    if (asked.ask.purpose === 'reset') {
+      router.push(`/account/password${next ? `?next=${encodeURIComponent(next)}` : ''}`);
+      return null;
+    }
+    if (asked.ask.purpose === 'signup') track('sign_up', { method: 'password' });
+    else track('login', { method: 'code' });
+    await done();
+    return null;
+  };
+
   function submit(form: FormData): void {
     const text = (k: string): string => String(form.get(k) ?? '').trim();
-    const address = text('email') || email;
+    const address = (text('email') || email).toLowerCase();
     const password = String(form.get('password') ?? '');
     setEmail(address);
-    if (step === 'signin') void run(() => signIn(address, password), signedIn('password'));
-    else if (step === 'forgot') void run(() => sendReset(address), go('forgot-sent'));
-    else if (step === 'code') void run(() => sendCode(address), go('code-enter'));
-    else if (step === 'code-enter') void run(() => verifyCode(address, code), signedIn('code'));
-    else if (step === 'create') {
-      void run(async () => {
-        const result = await signUp(text('fullName'), address, password, next ?? '/account');
-        if (typeof result === 'object') return result.error;
-        track('sign_up', { method: 'password' });
-        if (result === 'signed-in') done();
-        else setStep('created');
-        return null;
-      });
-    }
+    if (step === 'signin') void run(() => withPassword(address, password));
+    else if (step === 'forgot') void run(() => askCode({ purpose: 'reset', email: address }));
+    else if (step === 'code') void run(() => askCode({ purpose: 'signin', email: address }));
+    else if (step === 'create') void run(() => askCode({ purpose: 'signup', email: address, password, fullName: text('fullName') }));
+    else void run(enter);
   }
 
   const heading = (text: string): React.JSX.Element => (
@@ -107,7 +122,16 @@ export function SignInCard({
   );
   const errorLine = error ? (
     <p className="text-danger mb-3 text-sm" role="alert">
-      {error}
+      {error.text}{' '}
+      {error.next === 'create' ? (
+        <button type="button" onClick={go('create')} className={linkButton}>
+          Create an account
+        </button>
+      ) : error.next === 'signin' ? (
+        <button type="button" onClick={go('signin')} className={linkButton}>
+          Sign in
+        </button>
+      ) : null}
     </p>
   ) : null;
 
@@ -124,7 +148,7 @@ export function SignInCard({
         {step === 'signin' ? (
           <>
             {heading('Sign in')}
-            {lead(why)}
+            {lead('To see your orders, saved pieces and addresses.')}
             <EmailField value={email} />
             <PasswordField label="Password" name="password" autoComplete="current-password" />
             <button
@@ -180,49 +204,14 @@ export function SignInCard({
               </>,
             )}
           </>
-        ) : step === 'created' ? (
-          <>
-            <Check />
-            {heading('Almost there')}
-            {lead('Check your inbox to confirm your email, then sign in.')}
-            {alt(
-              <button type="button" onClick={go('signin')} className={linkButton}>
-                Back to sign in
-              </button>,
-            )}
-          </>
         ) : step === 'forgot' ? (
           <>
             {heading('Forgot password')}
-            {lead("We'll email you a link to set a new one.")}
+            {lead("We'll email you a code. Type it here, then choose a new one.")}
             <EmailField value={email} />
             {errorLine}
             <button type="submit" disabled={busy} className={primary}>
-              Send reset link
-            </button>
-            {alt(
-              <button type="button" onClick={go('signin')} className={linkButton}>
-                Back to sign in
-              </button>,
-            )}
-          </>
-        ) : step === 'forgot-sent' ? (
-          <>
-            <Check />
-            {heading('Check your email')}
-            {lead(
-              <>
-                We sent a reset link to <b className="font-semibold text-black">{email}</b>.
-              </>,
-            )}
-            {errorLine}
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void run(() => sendReset(email))}
-              className={secondary}
-            >
-              Send it again
+              Send code
             </button>
             {alt(
               <button type="button" onClick={go('signin')} className={linkButton}>
@@ -233,7 +222,7 @@ export function SignInCard({
         ) : step === 'code' ? (
           <>
             {heading('Sign in with a code')}
-            {lead("We'll email you a 6-digit code. No password needed.")}
+            {lead("We'll email you a code. No password needed.")}
             <EmailField value={email} />
             {errorLine}
             <button type="submit" disabled={busy} className={primary}>
@@ -247,30 +236,30 @@ export function SignInCard({
           </>
         ) : (
           <>
-            {heading('Enter the code')}
+            {heading(asked ? ENTER[asked.ask.purpose].title : 'Enter the code')}
             {lead(
               <>
-                Sent to <b className="font-semibold text-black">{email}</b>.
+                We sent it to <b className="font-semibold text-black">{email}</b>. It can take a minute; look in spam too.
               </>,
             )}
-            <CodeBoxes onChange={setCode} />
+            <CodeBoxes key={asked?.again} length={asked?.digits ?? 6} onChange={setCode} />
+            {asked && asked.again > 0 && !error ? (
+              <p className="text-ink-muted mb-3 text-sm" role="status">
+                A new code is on its way. Only the newest one works.
+              </p>
+            ) : null}
             {errorLine}
-            <button type="submit" disabled={busy || code.length !== 6} className={primary}>
-              Sign in
+            <button type="submit" disabled={busy || code.length !== (asked?.digits ?? 6)} className={primary}>
+              {asked ? ENTER[asked.ask.purpose].go : 'Sign in'}
             </button>
             {alt(
               <>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void run(() => sendCode(email))}
-                  className={linkButton}
-                >
-                  Resend code
+                <button type="button" disabled={busy || !asked} onClick={() => asked && void run(() => askCode(asked.ask))} className={linkButton}>
+                  Send a new code
                 </button>
                 {' · '}
-                <button type="button" onClick={go('signin')} className={linkButton}>
-                  Use a password instead
+                <button type="button" onClick={go(asked?.ask.purpose === 'signup' ? 'create' : 'signin')} className={linkButton}>
+                  Go back
                 </button>
               </>,
             )}

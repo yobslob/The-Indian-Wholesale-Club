@@ -1,26 +1,18 @@
 # Status: where things stand, what is next
 
 Short on purpose (the audit warns past 10 KB): **replace** lines when something changes, don't append. History is
-`git log` and `docs/archive/` (`status-to-2026-11-04.md`, `status-to-2026-12-02.md` and older).
+`git log` and `docs/archive/` (`status-to-2026-12-23.md` and older).
 
 ## Live today
 - **https://indianwholesaleclub.com** (web, real customers since 2026-10-06; the simple store, D-187, since 2026-11-04).
-  Every merged pull request through **#33** (2026-11-30: recipe photo credits) is on `main`; the website deploys once a
-  day from a green `main` (D-145), migrations only through the Deploy workflow, which the founder runs.
+  Every merged pull request through **#46** is on `main`; the website deploys once a day from a green `main` (D-145),
+  migrations only through the Deploy workflow, which the founder runs.
 - **What it sells and how:** 36 states, clothing, food and home & gifts bought from Indian online shops and resold (made
-  to order); food in 7 – 12 delivery days, the rest 12 – 16 (D-207); free shipping from $49.99; 5% of every bag saved,
-  sent home by IWC or kept as Coins (D-208, D-211) until D-222 is deployed, then coupons again (WELCOME10 10% off a
-  first order up to $9, SAVE7, SAVE12, SAVE20) and the 10% on Home's band and the ads; open in 233 countries (215 once D-232 is deployed) with each
-  country's freight (D-208, D-209); Cook at home, recipes with a one-tap kit (D-203,
-  D-204, D-214).
-- **Checked on the live site 2026-12-02 (Claude, in a browser):** `/api/health` healthy; Home, Food, a state and
-  `/recipes` served from Vercel's CDN (HIT); photos HIT with a year's cache; every security header present; no
-  operations words (shops, sourcing) in Home, Food, a state, two product pages or `/recipes`; no console errors on Home,
-  Food, a recipe or a product page. `/recipes` holds 505 live recipes.
-- **Read on the dashboards 2026-12-02 (Claude, signed in as the founder; `monitoring.md` §8):** every migration applied
-  (`20261203090000`); all five timers running; no server errors in 7 days; Vercel $6.00 of usage inside Pro's $20 credit
-  (547K page-cache writes, mostly rebuilding after deploys, §9); Supabase 263 – 291 MB of 500 (over its budget), egress
-  0.87 GB, memory commitment still "severe"; 6 orders in all, 4 in 30 days.
+  to order); food in 7 – 12 delivery days, the rest 12 – 16 (D-207); free shipping from $49.99; the coupons and 10% off a
+  first order up to $9 (D-222); 215 countries, each with its own freight (D-208, D-232); Cook at home (D-203, D-204, D-214).
+- **Read on the live site 2026-12-23 (Claude, `pnpm live:audit` and `domain-check`):** healthy; pages from the CDN;
+  15,574 listings. Wrong there until the branch below is deployed: sign-in by emailed code or link (D-234), "coming soon" on Contact and "being written" on About, the ended 5% saving in Terms, 10 listings naming a shop, foods weighed by their protein, 464 foods finance never checked (D-236),
+  the vercel.app address serving the whole store.
 - **Accounts (D-215, `ops.md` §Accounts and limits):** Vercel Pro (second account), Supabase Pro since 2026-12-12 on the
   Small compute (2 GB; on Nano it swapped 620 MB and timed out, `monitoring.md` §9) (second project),
   Cloudflare R2 on the paid tier and DNS, Resend with Google Workspace. Budgets and the weekly check: `monitoring.md`.
@@ -28,12 +20,13 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   D-221 archived 2,522 (no weight, the sheet's unclear pieces, no weight shown); R2 at 10.44 GB on 2026-11-17.
 
 ## Next for the founder
-0. **D-222 (branch `feat/coupons-back`):** merge, then the Deploy workflow for `20261213090000`: no order saves 5%
-   any more, the coupons are on, and each saving IWC had not yet sent home becomes that customer's Coins with an email
-   (Admin → Send home → Couldn't send lists them). Then Admin → Promotions shows the four codes on.
-1. **D-220 is live (2026-12-12):** the Deploy workflow applied `20261210090000`; `pnpm home:markups` set 2,319 markups
-   and archived the sheet's 33 unclear pieces (4,161 prices equal the sheet's final price, 3 a cent under; 4 rows renamed
-   on the site keep today's price). Prices stay at ₹92 until the rupee reaches 91 or 93. Answer Q-75.
+0. **D-233 – D-239 (branch `fix/store-truth`):** merge, then the **Deploy workflow the same day** (seven migrations,
+   `20261223090000` – `20261224090400`, 10 seconds on a copy of the catalogue; the website needs them, and the daily deploy
+   ships it at 09:00 UTC). Then: sign up once with your own email and a code; Products → **Check before live** (464 foods
+   not on finance's sheets, about 100 others: 55 are prices or weights finance's check missed); Admin → Recipes → **Pick again by relevance** (some kits lose a piece); **finance's prices:** `pnpm finance:prices --env=C:\iwc\move.env --allow-remote`, read the report, then again with
+   `--apply` (D-237, D-238); Settings → After the sale → the overseas handling fee (Q-82); Merchant Center's return policy; GitHub → Actions →
+   **Live audit** green the next day.
+1. The price rate stays at ₹92 until the rupee reaches 91 or 93 (D-220). Answer Q-75.
 2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, merged
    into `main` (#43) and deployed 2026-12-16: approve the privacy words (Q-77), skim the guides (Q-78), then `ops.md` §Search and metrics, steps 1 – 9. **Merchant Center's errors (D-231, branch `fix/google-photos`):** the file is set to the United States only (founder, 2026-12-17); merge, deploy, and run the Deploy workflow for `20261218090000` (D-232: 18 countries closed); then Data sources → the file → Update, and look at Needs attention after 3 days. When there is time, the photos' own address (`ops.md` §Photos step 2).
 3. **Monitoring set-up once** (`monitoring.md` §5): Vercel Spend Management, Supabase usage emails, the uptime service,
@@ -81,31 +74,20 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
   round-trip budget (B-21); review photos through fixed copies (B-24). Deferred: US labels (Q-3), Stripe Tax, offline
   drafts, "Ask for it from home", notify-me, gift boxes.
 
-## Built on 2026-12-13 (D-222, branch `feat/coupons-back`): Send home's 5% off, the coupons back
-- **Off, kept:** migration `20261213090000` empties Settings' saving, so the bag's 5% card, checkout's line, the app's
-  card and Account → Your people at home go (the page is a 404); the tables, the desk and the daily rate stay. Open
-  IWC gifts become Coins with an email ("We've stopped sending savings home"); past orders still say where theirs went.
-- **Back as D-191 – D-193 had them:** the bag's coupon card, checkout's "WELCOME10 is for a first order, so it came
-  off" line, Admin → Promotions, the app's "Add a promo code"; Home's band, the season's flip and the four navbar ads
-  say 10% off a first order again and hide once WELCOME10 is on or the customer has a paid order.
-- The D-219 and #34 history moved to `archive/status-to-2026-12-02.md`.
-
 ## Known leftovers and weak spots
-The production weak spots, each with its risk and fix, are `monitoring.md` §9 (Supabase memory and size, page-cache writes from
-rebuilding, slow See all reads, the public repository, `/recipes`' weight, photo deletes, food names). Besides:
+The production weak spots, each with its risk and fix, are `monitoring.md` §9. Besides:
 - **Unmerged work kept as tags, not lost:** `archive/feat-recipes` (D-204's food pack sizes from descriptions,
   `--weights --limit`, a duplicate-food archive SQL; never reached `main`) and
   `archive/fix-excel-export-all-rows` (merged here as 607b6ca). Merge the first only if the founder still wants it.
 - After app 1.1.0 is the minimum: the `TODO(D-187)` shims come out.
-- Stale comments: `apps/web/features/admin/ui.tsx` line 10, `packages/tokens/tokens.js` line 3;
-  `shop_label` still sent by `packages/shared/src/sourcing/auto/listing.ts` and ignored.
+- Stale comments: `apps/web/features/admin/ui.tsx` line 10, `packages/tokens/tokens.js` line 3; `shop_label` still sent by
+  `packages/shared/src/sourcing/auto/listing.ts` and ignored.
 - A clearance piece's card says the standard days (its page and checkout are right).
 - `android.versionCode` is not set (`apps/app/app.json`, `eas.json`): check it at the first Play production build.
-- Some imported listings are not homesick goods (dog chews, toilet rolls): look in Products before the next round.
+- Some imported listings are not homesick goods (toilet rolls): look in Products before the next round (dog food is held, D-233).
 
 ## Last verification
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
-| 2026-12-17 | branch `fix/google-photos` with D-232 (18 countries closed) | Claude Code, the founder's Windows machine | `node scripts/check.mjs typecheck lint test db`: all OK (a fresh **local** database; `world_prices` with 215 open); `build` OK; e2e `market`, `world-checkout`, `profile-country`, `home-hero`: 15 passed. Not run again: the full e2e (row below). |
-| 2026-12-17 | branch `fix/google-photos` (D-231), before its commit | Claude Code, the founder's Windows machine | `node scripts/check.mjs typecheck lint test` and `docs`: OK; `db build http e2e`: db, build and http (first-load JS 137 – 150 KB) OK; **e2e 136 passed, 1 failed, 1 skipped**: `one-payment` "a double click on Pay" timed out waiting for Stripe's card field, then passed 8 of 8 when repeated alone (cause not found). The JPEG route on the production build against a stand-in store that refuses (429): 503, never cached. Not checked: the live site, Merchant Center itself, `bundle` (the app). |
+| 2026-12-24 | branch `fix/store-truth` (D-233 – D-239), its pull request into `main` | Claude Code, the founder's Windows machine | `node scripts/check.mjs`, every step in parts: docs, typecheck, lint, test, build, http, bundle OK; `db` on a fresh **local** database 86 files passed; e2e 139 passed, 1 skipped, 2 failed (a rating left by an earlier run, the test corrected; Stripe's card box did not load), then both 3 of 3. The seven migrations rehearsed on the live feed's 15,574 listings (10 s) and every sheet price compared (20,602 of 20,604). Not checked: production's database and Supabase dashboard, a code sent by Resend, the live audit on GitHub, the live site with this branch, the app on a phone. |

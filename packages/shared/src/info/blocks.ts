@@ -16,14 +16,14 @@ export type Block =
   /** Questions and answers that open and close (the FAQ). */
   | { kind: 'qa'; items: { q: string; a: Block[] }[] };
 
-export type InfoSlug = 'about' | 'how-it-works' | 'faq' | 'shipping-returns' | 'contact' | 'privacy' | 'terms';
+export type InfoSlug = 'about' | 'how-it-works' | 'faq' | 'shipping' | 'contact' | 'privacy' | 'terms';
 
 /** The seven, in the order of the tabs (the website's INFO_LINKS). */
 export const INFO_PAGES: { slug: InfoSlug; title: string }[] = [
   { slug: 'about', title: 'About us' },
   { slug: 'how-it-works', title: 'How it works' },
   { slug: 'faq', title: 'FAQ' },
-  { slug: 'shipping-returns', title: 'Shipping & returns' },
+  { slug: 'shipping', title: 'Shipping & replacements' },
   { slug: 'contact', title: 'Contact' },
   { slug: 'privacy', title: 'Privacy' },
   { slug: 'terms', title: 'Terms' },

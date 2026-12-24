@@ -5,7 +5,7 @@ import { revalidateTag } from 'next/cache';
 import { listOrderPages } from '@repo/db/server';
 import { regionSegment } from '@repo/shared/domain';
 
-import { homeTag, productTag, regionTag, STORE_TAG } from './data';
+import { homeTag, listingsTag, productTag, recipesTag, recipeTag, regionsTag, regionTag, STORE_TAG } from './data';
 
 /** A product page, by the slugs its URL and cache entry use. */
 export interface ProductPageRef {
@@ -32,10 +32,36 @@ export function revalidateAfterSale(pages: ProductPageRef[]): void {
   for (const p of pages) revalidateTag(productTag(regionSegment(p.regionSlug), p.productSlug));
 }
 
+/** One product's own page, on its next visit (D-239: new stars). */
+export function revalidateProduct(page: ProductPageRef): void {
+  revalidateTag(productTag(regionSegment(page.regionSlug), page.productSlug));
+}
+
 /**
  * An order's pieces went back to stock (a cancel, D-189): the same pages as its sale. The money has already moved, so a
  * failed read refreshes everything rather than failing the cancel.
  */
 export async function revalidateOrderPieces(client: Parameters<typeof listOrderPages>[0], orderId: string): Promise<void> {
   revalidateAfterSale(await listOrderPages(client, orderId).catch(() => []));
+}
+
+/**
+ * D-233: listings left the store or came back without an admin's click: the same pages as an admin's own change
+ * (features/admin/refresh-listings.ts), from the addresses the database sent.
+ */
+export function revalidateMoved(
+  moved: { all: true } | { pages: { region: string | null; slug: string }[]; recipes: string[] },
+): void {
+  if ('all' in moved) {
+    revalidateTag(STORE_TAG);
+    return;
+  }
+  if (moved.pages.length === 0) return;
+  revalidateTag(homeTag);
+  revalidateTag(listingsTag);
+  if (moved.pages.some((p) => p.region === null)) revalidateTag(regionsTag);
+  else for (const region of new Set(moved.pages.map((p) => p.region!))) revalidateTag(regionTag(region));
+  for (const p of moved.pages) revalidateTag(productTag(regionSegment(p.region), p.slug));
+  if (moved.recipes.length > 0) revalidateTag(recipesTag);
+  for (const slug of moved.recipes) revalidateTag(recipeTag(slug));
 }

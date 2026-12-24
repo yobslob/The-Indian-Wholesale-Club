@@ -237,6 +237,15 @@ tools/sourcing-runner/  auto-sourcing on the hub PC (D-118)     tools/weight-est
 - Every commit leaves typecheck + lint + tests green (verified by `check.mjs` at step boundaries).
 
 ## Tooling (since R7)
+- **One list of cases, two languages (D-233):** a rule that lives in TypeScript and in SQL (food weights, tidy names) reads its cases
+  from one file, `packages/shared/tests/fixtures/quality-words.json`: `quality-words.test.ts` and `quality_words.test.sql` both run it.
+  A customer promise has one source, `packages/shared/src/domain/claims.ts`; `policy-text.test.ts` fails on a second copy.
+- **A real account (D-234):** `apps/web/e2e/account.spec.ts` signs up, reads the email from local Supabase's mailbox
+  (http://127.0.0.1:54324; the website sends there when Resend is not configured and the database is local) and types its code.
+- **Rehearse a migration that touches the catalogue on a catalogue's size** (D-236): `npx supabase@2.122.1 db reset --version <the last
+  one applied>`, load the live feed, `migration up --local`. A small test database hides a statement that runs for minutes.
+- **The live audit (D-233):** `pnpm live:audit` (rules in `packages/shared/src/audit/`, unit-tested) reads the live store as a customer
+  does; `.github/workflows/live-audit.yml` runs it every night.
 - `node scripts/check.mjs` runs, in this order: docs (`scripts/docs-audit.mjs`: paths, decision ids, routes, schema, env
   vars in the docs still match the code), typecheck, lint, unit tests, `db` (local reset + SQL tests), build, http
   (route timings), e2e, bundle. The founder runs it; **CI runs the same script** on every push and pull request to `main`

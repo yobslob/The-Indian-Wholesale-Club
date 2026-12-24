@@ -78,12 +78,12 @@ Every automatic price = (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ the category's 
   then the store's pages refresh once. The barrier: a day's rate outside ₹40 – ₹250 or 10% from the last week's is
   refused (D-206); a whole number 10% from the price rate is held for an admin (Admin → Send home, Use it). Orders keep
   the rate they were placed at.
-- **Markups (D-220, `products.markup_pct`, % on cost):** a listing with one is priced as the founder's home decor sheet
-  prices it: (shop ₹ ÷ 0.90 + priced weight × ₹2) × (1 + markup) ÷ the price rate, to the cent (₹899 · 620 g at 10%:
-  $26.77; by the divisor $48.67). It stays when the shop price moves. The sheet (`home_decor_v1.xlsx`: its type's US
-  range, about 9% under the US average, a 10% floor, caps of 100 – 250% by how far under the US price it was) set them
-  through `pnpm home:markups`; a row it priced at 100% (the divisor's own price) has none. New listings have none
-  (Q-75).
+- **Markups (D-220, D-237; `products.markup_pct`, % on cost):** a listing with one is priced as finance's sheet prices it:
+  (shop ₹ ÷ 0.90 + priced weight × ₹2) × (1 + markup) ÷ the price rate, to the cent (₹899 · 620 g at 10%: $26.77; by the
+  divisor $48.67). It stays when the shop price moves. `pnpm finance:prices` sets them for home & gifts and clothing from
+  finance's sheets of December 2026. New listings have none until finance prices them (Q-75).
+- **Food's margins (D-238, `products.price_margin_pct`, % of the selling price):** (shop ₹ ÷ 0.90 + weight × ₹2) ÷ (1 − margin) ÷ the
+  price rate, by the kind of food on finance's sheet: 25%, 30%, or none (20%, the divisor's own).
 - **Heavy cookware (D-155):** a piece ticked as a heavy item (every home piece named a cooker) is priced on half its
   weight; the other half is **Heavy-item shipping** in the bag (₹1,800 · 3 kg cooker: $108.70 + $65.21 = the $173.91 the
   rules give on 3 kg), 20% off from the $99.99 line (Settings → Bag charges).
@@ -119,6 +119,10 @@ Every automatic price = (shop ₹ ÷ 0.90 + weight g × ₹2) ÷ the category's 
 | Already in the US: days to the door | Settings, **calendar days** | US clearance stays as it was (`domestic_days_*`); the only delivery number not in business days |
 
 
+### When a price waits for a person (D-233; `quality_settings`, no screen: ask Claude)
+Food over **$150** and anything else over **$400** does not sell until an admin approves it (Products → Check before live), nor does a food
+whose shop price a kilo is under a tenth of its shelf's middle or over fifteen times it. **No price is changed by this.**
+
 ### Listings (Settings → Listings)
 | Variable | Value | Notes |
 |---|---|---|
@@ -134,13 +138,13 @@ Charged only in states where IWC is registered, and only on the classes that sta
 | New Jersey | 6.625% | general goods only | NJ exempts clothing, footwear and food. Accessories, fabrics and sweets count as general here, to be safe |
 | Any other state | none | none | Add a row once IWC passes that state's threshold (often $100k or 200 orders a year). An accountant should confirm |
 
-### After the sale (Settings → After the sale, D-071, D-072)
+### After the sale (Settings → After the sale, D-072, D-235)
 | Variable | Placeholder | Basis |
 |---|---|---|
 | Customer cancel once we started preparing | 0% | D-072 names no fee while the order is in India |
 | Customer-care cancel after it left India | 25% of goods kept | Freight, duty, broker and US handling ≈ 20% of a clothing price at these numbers |
-| Damaged or wrong: report within | 7 days | D-071, checked against the courier's handover photos |
-| Change of mind: within 7 / 14 / 30 days | 15% / 30% / 50% kept | D-071. Unworn, unaltered clothing; food is final sale; after 30 days no returns |
+| Another size or colour: overseas handling fee | empty (Q-82) | D-235. Damaged or wrong is free. Empty: the store says there is one and that we email it first |
+| Replacement: ask within | empty | D-235. Empty: no last day is said or checked |
 | US clearance price | 30% off what was paid | A returned or cancelled piece already in the US (D-072) |
 
 A return is collected from the customer's door by courier, the way it was delivered (D-076), in every country (D-225).

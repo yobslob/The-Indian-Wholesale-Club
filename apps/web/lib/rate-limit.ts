@@ -22,11 +22,12 @@ function clientIp(headers: Headers): string {
   );
 }
 
-/** The caller, as a keyed hash: the counter never stores an address. */
-function callerKey(headers: Headers): string {
+/** A keyed hash: the counter never stores an address, of a computer or an email. */
+function hashed(value: string): string {
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'iwc-rate-limit';
-  return createHmac('sha256', secret).update(clientIp(headers)).digest('base64url').slice(0, 22);
+  return createHmac('sha256', secret).update(value).digest('base64url').slice(0, 22);
 }
+const callerKey = (headers: Headers): string => hashed(clientIp(headers));
 
 async function sharedRateLimit(key: string, rule: Rule): Promise<{ ok: boolean; retryAfterSeconds: number }> {
   const { data, error } = await serviceClient().rpc('rate_limit_hit', {
@@ -44,7 +45,16 @@ export async function limitRequest(
   headers: Headers,
   name: keyof typeof RULES,
 ): Promise<NextResponse<{ error: string }> | null> {
-  const key = `${callerKey(headers)}:${name}`;
+  return limitKey(callerKey(headers), name);
+}
+
+/** The same count for one email address, whoever asks (D-234: sign-in codes). */
+export async function limitAddress(email: string, name: keyof typeof RULES): Promise<NextResponse<{ error: string }> | null> {
+  return limitKey(hashed(`email:${email}`), name);
+}
+
+async function limitKey(who: string, name: keyof typeof RULES): Promise<NextResponse<{ error: string }> | null> {
+  const key = `${who}:${name}`;
   let result: { ok: boolean; retryAfterSeconds: number };
   try {
     result = await sharedRateLimit(key, RULES[name]);

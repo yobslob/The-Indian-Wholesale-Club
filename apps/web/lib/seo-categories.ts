@@ -1,4 +1,4 @@
-import type { ProductType } from '@repo/shared/domain';
+import { DELIVERY_AREA, type ProductType } from '@repo/shared/domain';
 
 /**
  * D-223: what each type's and category's See all page is called in a search result. Claude's drafts (D-019). One list
@@ -12,7 +12,7 @@ interface Words {
 }
 
 /** Where, at the end of a search result's line: the countries most of our shoppers search from, then the rest. */
-export const DELIVERED = 'Delivered to the US, Canada, the UK, Australia and most of the world.';
+export const DELIVERED = `Delivered to ${DELIVERY_AREA}.`;
 
 export const TYPE_WORDS: Record<ProductType, Words> = {
   clothing: {

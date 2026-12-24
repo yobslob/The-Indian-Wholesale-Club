@@ -119,7 +119,8 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const policy = useQuery(open ? 'store-policy' : 'store-policy:closed', () => (open ? getStorePolicy(supabase) : Promise.resolve(null)));
   const follow = useFollow(setTab, onClose);
   const { countries } = useCountry();
-  const needsPolicy = tab === 'faq' || tab === 'shipping-returns';
+  // D-233: About, Contact, Privacy and Terms read the business details from it too
+  const needsPolicy = tab !== 'how-it-works';
   const title = INFO_PAGES.find((pg) => pg.slug === tab)?.title ?? '';
 
   return (
@@ -154,7 +155,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
             {needsPolicy && !policy.data ? (
               policy.error ? null : <Loading />
             ) : (
-              <Blocks blocks={infoBlocks(tab, { policy: policy.data ?? undefined, countries: countries.length > 4 ? countries.length : null })} follow={follow} />
+              <Blocks blocks={infoBlocks(tab, { policy: policy.data ?? undefined, business: policy.data?.business, countries: countries.length > 4 ? countries.length : null })} follow={follow} />
             )}
           </ScrollView>
         </SafeAreaView>

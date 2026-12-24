@@ -4,6 +4,7 @@ import {
   formatDeliveryWindow,
   formatUsd,
   orderEventLabel,
+  replaceFeeSentence,
   timelineIndex,
   trackingUrl,
 } from '@repo/shared/domain';
@@ -18,8 +19,8 @@ import { InvoiceA } from './invoice-a';
 import { OrderChoices } from './order-choices';
 import { OrderShipments } from './order-shipments';
 import { PrintInvoiceButton } from './print-invoice';
-import { ReturnChoices } from './return-choices';
-
+import { RatePieces } from './rate-pieces';
+import { ReplacePiece } from './replace-piece';
 
 import type { OrderDetail } from '@repo/db/store';
 
@@ -176,9 +177,13 @@ export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element 
           shipment={delayed ? { seq: delayed.seq, from: delayed.est_delivery_from, to: delayed.est_delivery_to } : null}
         />
       ) : null}
-      {order.actions && order.actions.returns.length > 0 ? (
-        <ReturnChoices
-          returns={order.actions.returns}
+      {order.actions && order.actions.ratings.length > 0 ? (
+        <RatePieces ratings={order.actions.ratings} items={order.items} orderNumber={o.order_number} email={o.email} />
+      ) : null}
+      {order.actions && order.actions.replacements.length > 0 ? (
+        <ReplacePiece
+          replacements={order.actions.replacements}
+          fee={replaceFeeSentence(order.actions.replace_fee_cents)}
           items={order.items}
           orderNumber={o.order_number}
           email={o.email}

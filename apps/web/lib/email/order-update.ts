@@ -138,13 +138,26 @@ function parts(kind: string, order: OrderDetail, orderUrl: string): Parts | null
         ],
         link: view,
       };
-    case 'return_requested':
+    // D-235: the fee is said by the person who answers, with the customer's yes before anything is charged
+    case 'replacement_requested':
       return {
-        subject: `Your return for order ${n}: we'll come to your door for it`,
+        subject: `We got your replacement request for order ${n}`,
         paragraphs: [
-          `We got your return request. We'll collect it from your door, just like the delivery.`,
-          `Your refund goes out once it reaches us. Banks usually take 5 to 10 days to show it.`,
+          `Sorry it wasn't right. We'll reply by email with the next steps. If it came damaged or isn't what you ordered, there is nothing to pay.`,
+          `Another size or colour has an overseas handling fee: we tell you the amount first and charge nothing until you say yes. If a photo helps, reply to this email with one.`,
         ],
+        link: view,
+      };
+    case 'replacement_sent':
+      return {
+        subject: `Your replacement for order ${n} is on its way`,
+        paragraphs: [`Out the door and headed to yours. We hope this one is just right.`],
+        link: view,
+      };
+    case 'replacement_rejected':
+      return {
+        subject: `About your replacement for order ${n}`,
+        paragraphs: [`We couldn't replace this one. Reply to this email and we'll talk it through.`],
         link: view,
       };
     case 'return_rejected':

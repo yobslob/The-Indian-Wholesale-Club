@@ -9,7 +9,7 @@ export const INFO_LINKS = [
   { href: '/about', label: 'About us' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/faq', label: 'FAQ' },
-  { href: '/shipping-returns', label: 'Shipping & returns' },
+  { href: '/shipping', label: 'Shipping & replacements' },
   { href: '/contact', label: 'Contact' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
@@ -21,15 +21,14 @@ export const INFO_LINKS = [
  */
 export const isInfoPath = (href: string): boolean => INFO_LINKS.some((l) => l.href === href);
 
+/** What a shared link shows when its page has no photo of its own: the logo on the store's background (public/images/share.png). */
+export const SHARE_IMAGE = { url: '/images/share.png', width: 1200, height: 630, alt: SITE_NAME };
+
 /** A product or region photo's address on the site (`product-media`; packages/shared `mediaPath`, D-140). */
 export function mediaUrl(storagePath: string): string {
   return mediaPath('product-media', storagePath);
 }
 
-/** A review photo's address on the site (`review-media`; only approved reviews' photos are ever linked, D-056). */
-export function reviewPhotoUrl(storagePath: string): string {
-  return mediaPath('review-media', storagePath);
-}
 
 /**
  * Only same-site relative paths are allowed as a post-login destination

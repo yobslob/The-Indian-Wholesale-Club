@@ -29,6 +29,7 @@ if (!['127.0.0.1', 'localhost', '::1'].includes(host) && !args.includes('--allow
 }
 
 const dir = join('supabase', 'tests');
+const WORDS = join('packages', 'shared', 'tests', 'fixtures', 'quality-words.json');
 const only = args.find((a) => a.startsWith('--only='))?.slice(7);
 const files = readdirSync(dir)
   .filter((f) => f.endsWith('.test.sql') && (!only || f.includes(only)))
@@ -40,6 +41,9 @@ await client.connect();
 let failed = 0;
 try {
   await client.query(readFileSync(join(dir, '_helpers.sql'), 'utf8'));
+  // D-233: the cases TypeScript's readers run too, so a rule written in both languages cannot drift apart
+  await client.query('create table tests.fixtures (name text primary key, body jsonb not null)');
+  await client.query('insert into tests.fixtures values ($1, $2)', ['quality-words', readFileSync(WORDS, 'utf8')]);
   for (const file of files) {
     const sql = readFileSync(join(dir, file), 'utf8');
     const assertions = (sql.match(/tests\.assert/g) ?? []).length;
