@@ -17,7 +17,8 @@ import type { Metadata } from 'next';
 // E-2a: the domain's address for Home (metadataBase in app/layout.tsx), so the old vercel.app copy never competes
 // D-223: the title a search result shows; Claude's draft (D-019)
 export const metadata: Metadata = {
-  title: { absolute: `${SITE_NAME}: Indian clothing, food and gifts, delivered worldwide` },
+  // D-233: "most of the world", as every page says: not every country is open (D-232)
+  title: { absolute: `${SITE_NAME}: Indian clothing, food and gifts, delivered to most of the world` },
   alternates: { canonical: '/' },
 };
 

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { decodeBagFragment, encodeBagFragment, mergedQuantity } from '../features/cart/bag-fragment';
 import { bounceHtml, bounceScript } from '../lib/legacy-bounce';
-import { isPagePath, legacyMove, parseHosts, type MoveRequest } from '../lib/legacy-move';
+import { isPagePath, legacyMove, movesEveryVercelHost, parseHosts, type MoveRequest } from '../lib/legacy-move';
 
 const OLD = 'the-indian-wholesale-club.vercel.app';
 const HOSTS = parseHosts(` ${OLD.toUpperCase()}:443 , iwc-new.vercel.app,`);
@@ -52,6 +52,19 @@ describe('legacy host move (E-1, DOM-1)', () => {
     }
     // the domain listed by mistake would loop
     assert.equal(legacyMove(req({ host: 'indianwholesaleclub.com' }), parseHosts('indianwholesaleclub.com'), DOMAIN).kind, 'serve');
+  });
+
+  it('moves every vercel.app name of the production deployment without a list, never a preview (D-233)', () => {
+    const every = movesEveryVercelHost('production', DOMAIN);
+    assert.equal(every, true);
+    assert.equal(movesEveryVercelHost('preview', DOMAIN), false);
+    assert.equal(movesEveryVercelHost(undefined, DOMAIN), false);
+    assert.equal(movesEveryVercelHost('production', 'https://iwc.vercel.app'), false);
+    assert.equal(movesEveryVercelHost('production', 'http://localhost:3000'), false);
+    const none = parseHosts(undefined);
+    assert.equal(legacyMove(req({ host: 'root-web-two.vercel.app' }), none, DOMAIN, every).kind, 'redirect');
+    assert.equal(legacyMove(req({ host: 'root-web-two.vercel.app', pathname: '/api/webhooks/stripe' }), none, DOMAIN, every).kind, 'serve');
+    assert.equal(legacyMove(req({ host: 'indianwholesaleclub.com' }), none, DOMAIN, every).kind, 'serve');
   });
 
   it("bounces a person's first browser visit (to carry the bag), then 308 once the cookie is set", () => {

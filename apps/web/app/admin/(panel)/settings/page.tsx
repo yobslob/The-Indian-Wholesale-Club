@@ -56,7 +56,8 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
           <SectionTitle>Business and compliance details (D-074)</SectionTitle>
           {placeholders > 0 ? (
             <p className="text-caution text-sm">
-              {placeholders} still placeholders. They go on the food paperwork.
+              {placeholders} still placeholders. Those under Customers see this show on Contact, Terms and About; the rest go
+              on the food paperwork.
             </p>
           ) : null}
         </div>
@@ -67,7 +68,11 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
               .filter((d) => d.group_name === g)
               .map((d) => (
                 <Field key={d.key} label={`${d.label}${d.is_placeholder ? ' (placeholder)' : ''}`}>
-                  <input name={d.key} defaultValue={d.value} className={input} />
+                  {d.key === 'about_text' ? (
+                    <textarea name={d.key} defaultValue={d.is_placeholder ? '' : d.value} rows={6} className={input} />
+                  ) : (
+                    <input name={d.key} defaultValue={d.value} className={input} />
+                  )}
                 </Field>
               ))}
           </fieldset>

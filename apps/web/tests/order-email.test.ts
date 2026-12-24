@@ -108,7 +108,7 @@ describe('order confirmation email (storefront.md §Emails)', () => {
     assert.match(html, /https:\/\/iwc\.example\/email\/logo\.png/);
     assert.ok(html.includes('https://iwc.example/_next/image?url=products%2Fp1%2Fkasavu.jpg&amp;w=128&amp;q=75'));
     assert.ok(html.includes('https://iwc.example/orders/lookup'));
-    assert.ok(html.includes('https://iwc.example/shipping-returns'));
+    assert.ok(html.includes('https://iwc.example/shipping'));
     assert.ok(html.includes('https://iwc.example/contact'));
     assert.match(html, /These emails are about your order only\./);
     assert.match(html, /help@example\.com/);

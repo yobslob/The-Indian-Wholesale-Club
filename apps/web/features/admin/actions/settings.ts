@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { getPricingSettings, updateBusinessDetails, updatePricingSettings } from '@repo/db/admin';
 
-import { STORE_TAG } from '@/features/catalog/data';
+import { businessTag, STORE_TAG } from '@/features/catalog/data';
 import { checkDayRate } from '@/features/send-home/day-rate';
 import { logger, errorMessage } from '@/lib/logger';
 
@@ -46,8 +46,9 @@ export async function updateBusinessDetailsAction(form: FormData): Promise<void>
   const { client } = await requireAdminAction();
   const values: Record<string, string> = {};
   for (const [key, value] of form.entries()) {
-    if (/^[a-z_]+$/.test(key) && typeof value === 'string') values[key] = value.slice(0, 500);
+    if (/^[a-z_]+$/.test(key) && typeof value === 'string') values[key] = value.slice(0, key === 'about_text' ? 4000 : 500);
   }
   await updateBusinessDetails(client, values);
+  revalidateTag(businessTag); // D-233: About, Contact, Privacy and Terms show some of them
   revalidatePath('/admin/settings');
 }

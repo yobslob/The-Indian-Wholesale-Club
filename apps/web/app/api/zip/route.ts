@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import zips from '@/features/checkout/zip-codes.json';
+import { limitRequestLocal } from '@/lib/rate-limit';
 
 const LIST = zips as Record<string, string>;
 const zipParam = z.string().regex(/^\d{5}$/);
@@ -13,6 +14,9 @@ const zipParam = z.string().regex(/^\d{5}$/);
  * unknown ZIP is a 404 and the form asks for the city and state instead.
  */
 export function GET(request: Request): NextResponse {
+  // D-233: every other public route has one; the CDN answers a ZIP asked before without reaching this
+  const limited = limitRequestLocal(request.headers, 'zip');
+  if (limited) return limited;
   const zip = zipParam.safeParse(new URL(request.url).searchParams.get('zip'));
   if (!zip.success) return NextResponse.json({ error: 'A ZIP code is 5 digits.' }, { status: 400 });
   const hit = LIST[zip.data];

@@ -45,7 +45,7 @@ export default async function TodayPage(): Promise<React.JSX.Element> {
   const jobs: Record<Desk, Job[]> = {
     us: [
       { n: status('arrived'), what: 'Orders in the US to send on', sub: 'Pack and ship to the customer', go: 'Pack & ship', href: '/admin/orders?status=arrived', urgent: true },
-      { n: counts.returns, what: 'Returns to collect', go: 'Open returns', href: '/admin/returns' },
+      { n: counts.returns, what: 'Replacements to answer', go: 'Open replacements', href: '/admin/returns' },
       // D-203: a live recipe whose kit lost a piece (archived or sold out) still shows; its line says not available
       { n: recipesMissing, what: 'Recipes with a missing piece', sub: 'Pick another listing for the line', go: 'Open recipes', href: '/admin/recipes?health=missing' },
     ],
@@ -79,6 +79,8 @@ export default async function TodayPage(): Promise<React.JSX.Element> {
       { n: pipeline.ordered, what: 'Ordered, on the way to the hub', sub: 'Mark each at the hub when it arrives', go: 'Open', href: '/admin/to-order?view=ordered' },
       { n: pipeline.toWeigh, what: 'At the hub, to weigh', go: 'Weigh them', href: '/admin/to-order?view=weigh' },
       { n: pipeline.held, what: 'Prices held for you', sub: "A shop's price jumped; accept it or stop using that shop", go: 'Review', href: '/admin/import/auto' },
+      // D-233: taken off the store by the gate; each says why, and a fixed one goes back by itself
+      { n: attention.held_off_store, what: 'Listings taken off the store to check', sub: 'A weight, price or name looks wrong', go: 'Check them', href: '/admin/catalog?held=1', urgent: true },
       { n: summary.draftProducts, what: 'Draft listings to review', go: 'Review drafts', href: '/admin/catalog?status=draft' },
       summary.staleVariants === null
         ? { n: null, what: 'Quantities to re-check with the shops', sub: 'Set "stale after" days in Settings to count them', go: 'Settings', href: '/admin/settings' }

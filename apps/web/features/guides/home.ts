@@ -1,5 +1,5 @@
 import { DUTIES_PAID } from '@repo/shared/domain';
-import { cancelSentence, DELIVERY_DAY, deliveryDays, h, p, standardShipping, taxSentence, ul } from '@repo/shared/info';
+import { cancelSentence, DELIVERY_DAY, deliveryDays, replacement, h, p, standardShipping, taxSentence, ul } from '@repo/shared/info';
 
 import { b, qa, to, type Guide } from './types';
 
@@ -101,14 +101,14 @@ export const HOME_GUIDES: Guide[] = [
   },
   {
     slug: 'ordering-from-india',
-    title: 'Ordering from India: countries, days, shipping, duties and returns',
-    description: 'Where we deliver, how long an order from India takes, what shipping costs, whether you pay customs duties, and what you can send back.',
+    title: 'Ordering from India: countries, days, shipping, duties and replacements',
+    description: 'Where we deliver, how long an order from India takes, what shipping costs, whether you pay customs duties, and what happens if a piece is wrong.',
     updated: UPDATED,
     blocks: (policy) => {
       const food = deliveryDays(policy.food_delivery_days_min, policy.food_delivery_days_max);
       const rest = deliveryDays(policy.delivery_days_min, policy.delivery_days_max);
       const days = [food ? `food takes ${food}` : null, rest ? `clothing and home & gifts take ${rest}` : null].filter(Boolean).join(', and ');
-      const lastReturn = policy.return_tiers.at(-1)?.days;
+      const swap = replacement(policy);
       return [
         p('The other ways are a courier who charges by the kilo, or an uncle with a spare suitcase and a long memory. Here is how it works when you order from The Indian Wholesale Club.'),
         h('Where we deliver'),
@@ -120,10 +120,10 @@ export const HOME_GUIDES: Guide[] = [
         p(`Shipping is ${standardShipping(policy)}.`),
         h('Duties and tax'),
         p(`${DUTIES_PAID ? 'Duties are paid by us. There is nothing to pay at your door. ' : ''}${taxSentence(policy.tax)}`),
-        h('If you change your mind'),
+        h('If you change your mind, or a piece is wrong'),
         p(cancelSentence(policy)),
-        ...(lastReturn ? [p(`Unworn, unaltered clothing can come back within ${lastReturn} days of delivery, less a part of the price for bringing it back. Food is final sale unless it arrives damaged or is not what you ordered.`)] : []),
-        p('All of it, with the numbers, is in ', to('Shipping & returns', '/shipping-returns'), ' and the ', to('FAQ', '/faq'), '.'),
+        p(`If a piece arrives damaged or is not what you ordered, ${swap.broken}`),
+        p('All of it, with the numbers, is in ', to('Shipping & replacements', '/shipping'), ' and the ', to('FAQ', '/faq'), '.'),
         h('Good to know'),
         ul(
           ['Order for a festival early. The delivery days are working days, so a long weekend adds to them.'],

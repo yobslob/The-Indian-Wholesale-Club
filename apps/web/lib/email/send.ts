@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { Resend } from 'resend';
-
 import {
   claimEmail,
   listDueEmails,
@@ -20,20 +18,11 @@ import { homeGiftEmail } from './home-gift';
 import { orderConfirmationHtml, orderConfirmationSubject } from './order-confirmation';
 import { orderUpdateEmail } from './order-update';
 import { isReservedAddress } from './reserved';
+import { mailer } from './transport';
 
 import type { EmailContext } from './frame';
 import type { IwcClient } from '@repo/db';
 import type { OrderDetail } from '@repo/db/store';
-
-let resend: Resend | null = null;
-
-function mailer(): { client: Resend; from: string } | null {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!key || !from) return null;
-  resend ??= new Resend(key);
-  return { client: resend, from };
-}
 
 export interface OutboxRow {
   id: string;
@@ -47,7 +36,7 @@ export interface OutboxRow {
  * What every email needs from the site: its name and address, the support email, and small photos of the pieces
  * (D-094) through the site's own image resizer (128 px wide, a 56 px photo at 2x) instead of the full-size upload.
  */
-function emailContext(): EmailContext {
+export function emailContext(): EmailContext {
   const site = siteUrl().replace(/\/$/, '');
   return {
     siteName: SITE_NAME,

@@ -5,6 +5,8 @@ import { useState } from 'react';
 
 import { creditsFromCsv, slugFromFileName, type PhotoCredit } from '@repo/shared/domain';
 
+import { shrinkPhoto } from '@/lib/shrink-photo';
+
 import { recipePhotoByNameAction } from '../actions/recipes';
 import { secondaryButton } from '../styles';
 
@@ -13,20 +15,7 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const SHRINK_OVER = 3 * 1024 * 1024;
 const LONGEST_SIDE = 2400;
 
-/** The photo itself, or, when over SHRINK_OVER, a JPEG at most LONGEST_SIDE px on its longest side (same name). */
-async function smallEnough(file: File): Promise<File> {
-  if (file.size <= SHRINK_OVER) return file;
-  const image = await createImageBitmap(file);
-  const scale = Math.min(1, LONGEST_SIDE / Math.max(image.width, image.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
-  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.88));
-  if (!blob) throw new Error('could not be made smaller');
-  return new File([blob], file.name, { type: 'image/jpeg' });
-}
+const smallEnough = (file: File): Promise<File> => shrinkPhoto(file, { over: SHRINK_OVER, longest: LONGEST_SIDE, quality: 0.88 });
 
 /**
  * D-203 answer 4: the founder's dish photos, many at once, each to the recipe its file name names (or, with `recipeId`,

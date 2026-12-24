@@ -16,7 +16,7 @@ import { SiteMenu } from './site-menu';
 const MORE = [
   { href: '/orders/lookup', label: 'Track an order' },
   { href: '/how-it-works', label: 'How it works' },
-  { href: '/shipping-returns', label: 'Shipping & returns' },
+  { href: '/shipping', label: 'Shipping & replacements' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
 ] as const;

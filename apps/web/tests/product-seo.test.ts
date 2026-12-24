@@ -49,7 +49,7 @@ function page(over: Partial<ProductPage['product']> = {}, variants = [variant('a
     curated: [],
     ships_from_us: null,
     quick_delivery: null,
-    reviews: { count: 0, average: null, histogram: {}, items: [] },
+    reviews: { count: 0, average: null, histogram: {} },
     delivery: null,
   } as ProductPage;
 }
@@ -78,13 +78,12 @@ describe('product metadata and JSON-LD (E-2a, E-2b)', () => {
     assert.deepEqual([from['@type'], from.price, from.availability], ['Offer', '21.00', 'https://schema.org/InStock']);
   });
 
-  it('gives a rating only from real approved reviews (D-223)', () => {
-    const item = { id: P, rating: 5, body: 'Like home.', display_name: 'Asha', is_verified_buyer: true, created_at: '2026-12-01T10:00:00Z', is_demo: false, photos: [] };
-    const rated = (is_demo: boolean) =>
-      JSON.parse(productJsonLdText({ ...page(), reviews: { count: 1, average: 5, histogram: {}, items: [{ ...item, is_demo }] } } as ProductPage, BASE))['@graph'][0];
-    assert.deepEqual(rated(false).aggregateRating, { '@type': 'AggregateRating', ratingValue: 5, reviewCount: 1 });
-    assert.equal(rated(true).aggregateRating, undefined);
-    assert.equal(JSON.parse(productJsonLdText(page(), BASE))['@graph'][0].aggregateRating, undefined);
+  it('gives the stars the page shows, as ratings and not reviews (D-239)', () => {
+    const rated = (count: number, average: number | null) =>
+      JSON.parse(productJsonLdText({ ...page(), reviews: { count, average, histogram: {} } } as ProductPage, BASE))['@graph'][0];
+    assert.deepEqual(rated(3, 4.3).aggregateRating, { '@type': 'AggregateRating', ratingValue: 4.3, ratingCount: 3 });
+    assert.equal(rated(0, null).aggregateRating, undefined);
+    assert.equal(rated(3, 4.3).review, undefined);
   });
 
   it('says the origin only as the page does, and an all-India piece has no state in its breadcrumb', () => {

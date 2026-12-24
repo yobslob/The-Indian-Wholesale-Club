@@ -81,6 +81,10 @@ function oldAddresses() {
     { source: `/7-day-delivery/${type}/:category`, destination: '/:type?category=:category', permanent: true },
     { source: `/7-day-delivery/${type}`, destination: '/:type', permanent: true },
     { source: '/7-day-delivery', destination: '/food', permanent: true },
+    // D-235: a delivered piece is replaced, not returned
+    { source: '/shipping-returns', destination: '/shipping', permanent: true },
+    // D-239: stars are given on the order's own page
+    { source: '/account/reviews/:path*', destination: '/account', permanent: true },
     { source: '/vendor/:path*', destination: '/', permanent: true },
   ];
 }
@@ -121,6 +125,8 @@ const SECURITY_HEADERS = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // D-233: another site's window can't reach into this one; popups (Stripe's bank and wallet windows) still can answer
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',

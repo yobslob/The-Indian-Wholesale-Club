@@ -2,7 +2,8 @@
  * E-1 (DOM-1): the old `*.vercel.app` addresses send their pages to the domain, and nothing else. Pure, so the
  * middleware's decision has unit tests (tests/legacy-move.test.ts).
  *
- * - Only GET and HEAD page requests on a host in `LEGACY_HOSTS` move. `/api/*` (the Stripe webhook, the app's API),
+ * - Only GET and HEAD page requests on a host in `LEGACY_HOSTS`, or on any `*.vercel.app` name of the production
+ *   deployment (D-233), move. `/api/*` (the Stripe webhook, the app's API),
  *   `/media/*`, `/auth/*`, `/_next/*`, files (a last segment with a dot: robots.txt, sitemaps, /email/logo.png) and
  *   every other method (server actions) are served where they are: Stripe never follows a redirect, and an Android
  *   client drops its Authorization header when the host changes.
@@ -57,10 +58,24 @@ export type MoveDecision =
   | { kind: 'redirect'; location: string }
   | { kind: 'bounce'; location: string };
 
+/**
+ * D-233: on the production deployment every `*.vercel.app` name is an old address once the site has its own domain, listed
+ * or not (the second account's name was never listed, so the whole store answered twice). A preview is not production.
+ */
+export const movesEveryVercelHost = (vercelEnv: string | undefined, target: string): boolean => {
+  if (vercelEnv !== 'production') return false;
+  try {
+    const { hostname, protocol } = new URL(target);
+    return protocol === 'https:' && !hostname.endsWith('.vercel.app');
+  } catch {
+    return false;
+  }
+};
+
 /** What the middleware does with a request; `target` is the domain (siteUrl()). */
-export function legacyMove(req: MoveRequest, legacyHosts: ReadonlySet<string>, target: string): MoveDecision {
+export function legacyMove(req: MoveRequest, legacyHosts: ReadonlySet<string>, target: string, everyVercelHost = false): MoveDecision {
   const host = normalHost(req.host);
-  if (!legacyHosts.has(host)) return { kind: 'serve' };
+  if (!legacyHosts.has(host) && !(everyVercelHost && host.endsWith('.vercel.app'))) return { kind: 'serve' };
   let base: URL;
   try {
     base = new URL(target);

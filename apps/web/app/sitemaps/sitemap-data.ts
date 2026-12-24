@@ -32,7 +32,7 @@ export const STATIC_PATHS = [
   '/how-it-works',
   '/about',
   '/faq',
-  '/shipping-returns',
+  '/shipping',
   '/contact',
 ];
 

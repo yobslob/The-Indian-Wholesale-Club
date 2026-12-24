@@ -49,7 +49,7 @@ export async function GET(): Promise<Response> {
     ...GUIDE_GROUPS.flatMap((g) => g.guides.map((x) => link(x.title, `/guides/${x.slug}`, x.description))),
     '',
     '## Help',
-    link('Shipping & returns', '/shipping-returns'),
+    link('Shipping & replacements', '/shipping'),
     link('Questions and answers', '/faq'),
     link('Contact', '/contact'),
     '',

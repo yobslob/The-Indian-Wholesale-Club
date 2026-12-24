@@ -7,6 +7,7 @@ import {
   exportCancelCents,
   getAdminOrder,
   getReturn,
+  markReplacementSent,
   markReturnReceived,
   recordCancelAfterExport,
   recordReturnRefund,
@@ -73,6 +74,13 @@ export async function returnRefundAction(returnId: string): Promise<void> {
     refundRef = refund.id;
   }
   await recordReturnRefund(client, { returnId, amountCents: ret.refund_cents, refundRef });
+  returnsChanged();
+}
+
+/** D-235: the replacement is on its way; the customer gets an email. The note (parcel, fee paid) stays internal. */
+export async function replacementSentAction(returnId: string, formData: FormData): Promise<void> {
+  const { client } = await requireAdminAction();
+  await markReplacementSent(client, id.parse(returnId), z.string().trim().max(500).parse(formData.get('note') ?? ''));
   returnsChanged();
 }
 

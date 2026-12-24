@@ -1,14 +1,15 @@
 import { redirect } from 'next/navigation';
 
 import { NewPasswordCard } from '@/features/auth/new-password-card';
+import { safeNextPath } from '@/lib/site';
 import { currentUser, sessionClient } from '@/lib/supabase/server';
 
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Set a new password', robots: { index: false } };
 
-/** The reset link's page (D-091): /auth/callback has signed the customer in; without that, the link has run out. */
-export default async function NewPasswordPage(): Promise<React.JSX.Element> {
+/** After "Forgot password?" (D-234: the emailed code signed the customer in; before it a link did). Signed out: ask again. */
+export default async function NewPasswordPage({ searchParams }: { searchParams: Promise<{ next?: string }> }): Promise<React.JSX.Element> {
   if (!(await currentUser(await sessionClient()))) redirect('/login?link=expired');
-  return <NewPasswordCard />;
+  return <NewPasswordCard next={safeNextPath((await searchParams).next, '/account')} />;
 }

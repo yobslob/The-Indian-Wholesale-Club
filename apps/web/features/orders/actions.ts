@@ -11,7 +11,8 @@ import { serviceClient } from '@/lib/supabase/service';
 
 import type { OrderDetail } from '@repo/db/store';
 
-export type LookupState = { order: OrderDetail | null; error: string | null };
+/** `typed`: what they typed, put back with the error (a form empties itself after its action). */
+export type LookupState = { order: OrderDetail | null; error: string | null; typed?: { orderNumber: string; email: string } };
 
 const lookupSchema = z.object({
   orderNumber: z
@@ -28,19 +29,18 @@ const lookupSchema = z.object({
  * such order" so it can't be used to probe for orders.
  */
 export async function lookupOrderAction(_prev: LookupState, form: FormData): Promise<LookupState> {
+  const typed = { orderNumber: String(form.get('orderNumber') ?? ''), email: String(form.get('email') ?? '') };
   // The same shared limit as the app's lookup (B-3).
   if (await limitRequest(await headers(), 'orderLookup')) {
-    return { order: null, error: 'Too many attempts. Please wait a minute and try again.' };
+    return { order: null, error: 'Too many attempts. Please wait a minute and try again.', typed };
   }
-  const parsed = lookupSchema.safeParse({
-    orderNumber: form.get('orderNumber'),
-    email: form.get('email'),
-  });
-  const notFound: LookupState = {
-    order: null,
-    error: 'We could not find an order with that number and email.',
-  };
-  if (!parsed.success) return notFound;
+  // as people copy it: with a # or spaces around or inside
+  const parsed = lookupSchema.safeParse({ ...typed, orderNumber: typed.orderNumber.replace(/[#\s]/g, '') });
+  const notFound: LookupState = { order: null, error: 'We could not find an order with that number and email.', typed };
+  if (!parsed.success)
+    return parsed.error.issues[0]?.path[0] === 'orderNumber'
+      ? { order: null, error: 'That does not look like an order number. It is like IWC-261224-0A1B2C3D4E, in your order email.', typed }
+      : notFound;
   try {
     const order = await lookupGuestOrder(
       serviceClient(),

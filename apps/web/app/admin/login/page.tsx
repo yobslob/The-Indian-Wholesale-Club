@@ -15,7 +15,7 @@ export default async function AdminLoginPage(): Promise<React.JSX.Element> {
     <main className="font-ui mx-auto max-w-sm px-4 py-20 md:py-28">
       <div className="border-line bg-paper space-y-5 rounded-[18px] border p-6">
         <h1 className="font-heading text-[26px] font-semibold leading-tight">Sign in</h1>
-        <AuthForm mode="login" afterSignIn="/admin" links={false} />
+        <AuthForm afterSignIn="/admin" />
       </div>
     </main>
   );

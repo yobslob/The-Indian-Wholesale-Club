@@ -24,11 +24,16 @@ export function siteUrl(): string {
 
 /**
  * E-1: the old addresses whose pages move to the domain (comma separated host names, e.g. the old and the new
- * account's `*.vercel.app` production names). Read by the middleware at run time; never every vercel.app host,
- * because preview deployments live there too.
+ * account's `*.vercel.app` production names). Read by the middleware at run time. The production deployment's own
+ * vercel.app names move without being listed (D-233, legacy-move.ts); this is for any other old address.
  */
 export function legacyHostsValue(): string | undefined {
   return process.env.LEGACY_HOSTS;
+}
+
+/** Vercel's own word for where this runs: production, preview or development; unset anywhere else. */
+export function vercelEnv(): string | undefined {
+  return process.env.VERCEL_ENV;
 }
 
 /** Google Analytics' measurement ID (D-228); null when not set: no tag at all. next.config.js checks its form. */

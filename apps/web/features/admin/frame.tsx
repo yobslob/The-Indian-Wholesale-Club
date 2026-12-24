@@ -35,7 +35,6 @@ function groups(): [string, Item[]][] {
         { href: '/admin/regions', label: 'Regions' },
         { href: '/admin/home-photos', label: 'Home photos' },
       { href: '/admin/recipes', label: 'Recipes' },
-        { href: '/admin/reviews', label: 'Reviews', count: 'reviews', hint: 'To approve', soft: true },
         { href: '/admin/promotions', label: 'Promotions' },
       ],
     ],
@@ -43,7 +42,7 @@ function groups(): [string, Item[]][] {
       'People',
       [
         { href: '/admin/customers', label: 'Customers' },
-        { href: '/admin/returns', label: 'Returns', count: 'returns', hint: 'Requested', soft: true },
+        { href: '/admin/returns', label: 'Replacements', count: 'returns', hint: 'Requested', soft: true },
       ],
     ],
     [

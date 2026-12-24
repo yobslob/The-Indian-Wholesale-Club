@@ -20,6 +20,7 @@ export default async function ProfileLayout({ children }: { children: React.Reac
     return (
       <div>
         <CountryRow />
+        {children}
         <SignInCard />
       </div>
     );

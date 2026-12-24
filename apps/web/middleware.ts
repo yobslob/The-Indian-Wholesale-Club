@@ -1,9 +1,9 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { legacyHostsValue, siteUrl } from '@/lib/env';
+import { legacyHostsValue, siteUrl, vercelEnv } from '@/lib/env';
 import { bounceHtml } from '@/lib/legacy-bounce';
-import { legacyMove, MOVED_COOKIE, parseHosts } from '@/lib/legacy-move';
+import { legacyMove, MOVED_COOKIE, movesEveryVercelHost, parseHosts } from '@/lib/legacy-move';
 
 /** The session paths (PR-4): the only ones whose auth cookies are refreshed here. */
 const SESSION_PATH = /^\/(admin|account|checkout|orders)(\/|$)/;
@@ -23,7 +23,8 @@ function legacyHosts(): ReadonlySet<string> {
 /** E-1 (DOM-1): an old vercel.app page moves to the domain; everything else on that host is served (legacy-move.ts). */
 function moveFromLegacyHost(request: NextRequest): NextResponse | null {
   const list = legacyHosts();
-  if (list.size === 0) return null;
+  const every = movesEveryVercelHost(vercelEnv(), siteUrl());
+  if (list.size === 0 && !every) return null;
   const { headers, nextUrl } = request;
   const move = legacyMove(
     {
@@ -37,6 +38,7 @@ function moveFromLegacyHost(request: NextRequest): NextResponse | null {
     },
     list,
     siteUrl(),
+    every,
   );
   if (move.kind === 'serve') return null;
   if (move.kind === 'redirect') return NextResponse.redirect(move.location, 308);
@@ -96,7 +98,7 @@ export const config = {
     '/checkout/:path*',
     '/orders/:path*',
     // E-1: every page on a vercel.app host (the old address, the new account's own name, previews), so the domain's
-    // storefront pages still never invoke the middleware. Which vercel.app hosts move is LEGACY_HOSTS's list, not this.
+    // storefront pages still never invoke the middleware. Which vercel.app hosts move is legacy-move.ts's rule, not this.
     { source: '/((?!api/|media/|auth/|_next/).*)', has: [{ type: 'host', value: '.*\\.vercel\\.app' }] },
   ],
 };

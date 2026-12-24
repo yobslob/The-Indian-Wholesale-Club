@@ -5,6 +5,7 @@ import { cache } from 'react';
 
 import {
   countProductsByStatus,
+  listHeld,
   listWeightsToCheck,
   pageAdminProducts,
   type AdminProductFilter,
@@ -15,6 +16,7 @@ import { siteLabel } from '@repo/shared/sourcing';
 import { ArchiveUnready, AssignAndPublish } from '../bulk/assign-publish';
 import { PRODUCT_STATUS, StatusChip } from '../chips';
 import { requireAdminPage } from '../guard';
+import { HeldTable } from '../held-listings';
 import { listingTabs } from '../listing-tabs';
 import { Pager } from '../pager/pager';
 import { Cell, linkButton, rupees, Table, Tabs } from '../ui';
@@ -34,25 +36,32 @@ const weightsPage = cache((client: IwcClient, offset: number, limit: number) =>
   listWeightsToCheck(client, offset, limit),
 );
 
+/** The same for the listings held (D-233). */
+const heldPage = cache((client: IwcClient, offset: number, limit: number) => listHeld(client, offset, limit));
+
 type Paging = { page: number; size: number; offset: number; params: Record<string, string> };
 
 /** The tabs with their counts, then the tab's own bulk buttons (D-120, D-146). */
 export async function CatalogTabs({
   current,
   weights,
+  held,
 }: {
   current: string;
   /** The Weights to check tab's page (its rows come from the same call), else null. */
   weights: Paging | null;
+  /** The same for the Check before live tab. */
+  held: Paging | null;
 }): Promise<React.JSX.Element> {
   const { client } = await requireAdminPage();
-  const [counts, w] = await Promise.all([
+  const [counts, w, h] = await Promise.all([
     countProductsByStatus(client),
     weights ? weightsPage(client, weights.offset, weights.size) : weightsPage(client, 0, 0),
+    held ? heldPage(client, held.offset, held.size) : heldPage(client, 0, 0),
   ]);
   return (
     <>
-      <Tabs items={listingTabs({ ...counts, weights: w.total })} current={current} />
+      <Tabs items={listingTabs({ ...counts, weights: w.total, held: h.total })} current={current} />
       {/* D-146: every missing weight assigned, every shown weight accepted, every ready draft live */}
       {weights && w.total > 0 ? <AssignAndPublish accept label="Assign all and publish" /> : null}
       {current === 'draft' && counts.draft > 0 ? (
@@ -85,6 +94,27 @@ export async function WeightRows({ paging }: { paging: Paging }): Promise<React.
     <>
       {pager(false)}
       <WeightsToCheck rows={weights.rows} missing={weights.missing} />
+      {pager(true)}
+    </>
+  );
+}
+
+/** Check before live (D-233): a page of the listings held, with why. */
+export async function HeldRows({ paging }: { paging: Paging }): Promise<React.JSX.Element> {
+  const { client } = await requireAdminPage();
+  const held = await heldPage(client, paging.offset, paging.size);
+  const pager = (keys: boolean): React.JSX.Element => (
+    <Pager list="products" path="/admin/catalog" params={paging.params} page={paging.page} size={paging.size} total={held.total} keys={keys} />
+  );
+  return (
+    <>
+      {held.stopped ? (
+        <p role="status" className="border-caution/25 bg-caution/[0.08] text-caution rounded-xl border px-3.5 py-3 text-[14px]">
+          {held.stopped}. Tell Claude: a rule or an import is wrong, not the listings.
+        </p>
+      ) : null}
+      {pager(false)}
+      <HeldTable held={held} back={`/admin/catalog?${new URLSearchParams(paging.params).toString()}`} />
       {pager(true)}
     </>
   );

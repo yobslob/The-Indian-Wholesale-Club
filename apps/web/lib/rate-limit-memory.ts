@@ -10,6 +10,10 @@ export interface Rule {
 export const RULES = {
   checkout: { limit: 20, windowMs: 60_000 },
   orderLookup: { limit: 10, windowMs: 60_000 },
+  /** Emailed sign-in codes (/api/auth/code, D-234): for one caller, and for one address whoever asks, so nobody's inbox
+   * can be flooded from here. A person who mistypes or loses an email needs a few. */
+  authCode: { limit: 15, windowMs: 600_000 },
+  authCodeAddress: { limit: 5, windowMs: 600_000 },
   webhook: { limit: 120, windowMs: 60_000 },
   /** See all's filters and Show more (/api/browse, D-136): a person clicks a few a minute; this server only. */
   browse: { limit: 120, windowMs: 60_000 },
@@ -30,6 +34,8 @@ export const RULES = {
   bagCharges: { limit: 240, windowMs: 60_000 },
   /** The health check (/api/health): an uptime service asks every few minutes; one database read each; this server only. */
   health: { limit: 30, windowMs: 60_000 },
+  /** Checkout's ZIP to city and state (/api/zip, D-233): one per ZIP typed; this server only. */
+  zip: { limit: 60, windowMs: 60_000 },
   /** What happened on the bag, checkout and sign-in pages (/api/measure, D-223): a person makes a few a minute; this server only. */
   measure: { limit: 120, windowMs: 60_000 },
 } satisfies Record<string, Rule>;

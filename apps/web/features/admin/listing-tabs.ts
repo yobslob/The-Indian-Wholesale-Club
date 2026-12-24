@@ -1,5 +1,5 @@
 /**
- * The Products views (D-096): Drafts, Live, Paused, Re-check, Weights to check (D-129), then US clearance (D-072) and
+ * The Products views (D-096): Drafts, Live, Paused, Re-check, Check before live (D-233), Weights to check (D-129), then US clearance (D-072) and
  * every product. Counts when the page has them.
  */
 export function listingTabs(counts?: {
@@ -8,6 +8,7 @@ export function listingTabs(counts?: {
   paused: number;
   recheck?: number | null;
   weights?: number;
+  held?: number;
 }): {
   href: string;
   label: string;
@@ -19,6 +20,8 @@ export function listingTabs(counts?: {
     { key: 'live', href: '/admin/catalog?status=live', label: 'Live', count: counts?.live },
     { key: 'paused', href: '/admin/catalog?status=paused', label: 'Paused', count: counts?.paused },
     { key: 'recheck', href: '/admin/listings', label: 'Re-check', count: counts?.recheck ?? undefined },
+    // D-233: listings the gate keeps off the store until a person looks
+    { key: 'held', href: '/admin/catalog?held=1', label: 'Check before live', count: counts?.held },
     // D-129: listings whose price rests on a missing or doubtful weight
     { key: 'weights', href: '/admin/catalog?weights=1', label: 'Weights to check', count: counts?.weights },
     // D-140 (L1): names with a brand, shop or search words, to rename

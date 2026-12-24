@@ -105,6 +105,8 @@ function plain(error: unknown): string {
   if (message.includes('wears_missing')) return 'Choose who it is for (Women, Men, Kids or Everyone) first.';
   if (message.includes('weight_missing'))
     return 'It needs its weight first: weigh it, or type the weight the shop states (D-129).';
+  const held = /quality_held:\s*(.*)$/.exec(message)?.[1];
+  if (held) return `Kept as a draft: ${held}`; // D-233
   if (message.includes('care_missing')) return 'Add its care (how to wash it) first: US customers are owed it (D-140).';
   if (message.includes('price_needed'))
     return 'The price could not be worked out: check the shop price and the weight.';

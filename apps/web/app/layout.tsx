@@ -1,7 +1,7 @@
-import { MARKET_SCRIPT } from '@repo/shared/domain';
+import { DELIVERY_AREA, MARKET_SCRIPT } from '@repo/shared/domain';
 
 import { siteUrl } from '@/lib/env';
-import { SITE_NAME } from '@/lib/site';
+import { SHARE_IMAGE, SITE_NAME } from '@/lib/site';
 
 import { fontVariables } from './fonts';
 import './globals.css';
@@ -11,11 +11,12 @@ import type { Metadata, Viewport } from 'next';
 export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   // TODO(founder): approve the site description (storefront.md voice). Draft, D-019.
-  description: 'Clothing, food and gifts from every state of India, delivered to the US, Canada, the UK, Australia and most of the world.',
+  description: `Clothing, food and gifts from every state of India, delivered to ${DELIVERY_AREA}.`,
   // E-2a: every canonical, og:url and og:image a page gives as a path is made absolute on the domain (siteUrl()).
   metadataBase: new URL(siteUrl()),
-  openGraph: { siteName: SITE_NAME, type: 'website', locale: 'en_US' },
-  twitter: { card: 'summary_large_image' },
+  // D-233: a shared link always has a picture: the logo, unless the page gives its own (a piece, a recipe)
+  openGraph: { siteName: SITE_NAME, type: 'website', locale: 'en_US', images: [SHARE_IMAGE] },
+  twitter: { card: 'summary_large_image', images: [SHARE_IMAGE.url] },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

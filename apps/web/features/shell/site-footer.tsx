@@ -21,7 +21,7 @@ const COLUMNS = [
     links: [
       { href: '/how-it-works', label: 'How it works' },
       { href: '/orders/lookup', label: 'Track an order' },
-      { href: '/shipping-returns', label: 'Shipping & returns' },
+      { href: '/shipping', label: 'Shipping & replacements' },
       { href: '/faq', label: 'FAQ' },
       { href: '/contact', label: 'Contact' },
     ],
@@ -35,7 +35,7 @@ const COLUMNS = [
 /** On phones the footer is one small block of links and the credit line (D-079). */
 const MINI = [
   { href: '/orders/lookup', label: 'Track an order' },
-  { href: '/shipping-returns', label: 'Shipping & returns' },
+  { href: '/shipping', label: 'Shipping & replacements' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
   { href: '/privacy', label: 'Privacy' },

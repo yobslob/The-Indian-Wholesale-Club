@@ -5,6 +5,7 @@ import { siteLabel } from '@repo/shared/sourcing';
 import {
   CatalogTabs,
   ExportLine,
+  HeldRows,
   ProductRows,
   RowsLoading,
   WeightRows,
@@ -42,14 +43,15 @@ export default async function CatalogPage({
   const view = parseProductView(params);
   const { status, usStock } = view;
   const weightsView = params.weights === '1';
+  const heldView = params.held === '1';
   const { page, size, offset } = await readPaging('products', params);
   const paging = { page, size, offset, params: plainParams(params) };
-  const current = weightsView ? 'weights' : usStock ? 'us' : (status ?? 'all');
+  const current = weightsView ? 'weights' : heldView ? 'held' : usStock ? 'us' : (status ?? 'all');
   // without their counts while they load, and if the counts fail (the tabs never go missing)
   const plainTabs = <Tabs items={listingTabs()} current={current} />;
   const tabs = (
     <Section fallback={plainTabs} failed={plainTabs}>
-      <CatalogTabs current={current} weights={weightsView ? paging : null} />
+      <CatalogTabs current={current} weights={weightsView ? paging : null} held={heldView ? paging : null} />
     </Section>
   );
 
@@ -63,6 +65,20 @@ export default async function CatalogPage({
         </Section>
       </div>
     );
+
+  if (heldView) {
+    const note = typeof params.note === 'string' ? params.note.slice(0, 300) : null;
+    return (
+      <div className="space-y-4">
+        <PageHead title="Products" />
+        {tabs}
+        {note ? <p role="status" className="text-caution text-sm">{note}</p> : null}
+        <Section fallback={<RowsLoading />}>
+          <HeldRows paging={paging} />
+        </Section>
+      </div>
+    );
+  }
 
   // D-136: the filters' choices, a few short lists; without them the filters still work, their lists just stay empty
   const [regions, categories, shops] = await Promise.all([

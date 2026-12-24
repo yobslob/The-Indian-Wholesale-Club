@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Questions and answers',
-  description: 'Delivery days, shipping, duties, returns and refunds when you order clothing, food and gifts from India, wherever you live.',
+  description: 'Delivery days, shipping, duties, replacements and refunds when you order clothing, food and gifts from India, wherever you live.',
   alternates: { canonical: '/faq' },
 };
 

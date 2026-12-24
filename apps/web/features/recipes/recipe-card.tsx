@@ -51,7 +51,7 @@ export function RecipeCard({ recipe, size = 'md' }: { recipe: Recipe; size?: 'md
         <b className="font-semibold">
           Kit <Money cents={recipe.kit_cents} of={{ recipe: recipe.slug }} />
         </b>
-        <span className="text-ink-muted"> · {recipe.kit_count} pieces</span>
+        <span className="text-ink-muted"> · {recipe.kit_count} {recipe.kit_count === 1 ? 'piece' : 'pieces'}</span>
       </span>
     </Link>
   );
