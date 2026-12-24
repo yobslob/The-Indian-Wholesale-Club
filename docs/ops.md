@@ -55,7 +55,7 @@ Reading `process.env.X` for a variable not listed here = add it here in the same
 | `ADMIN_EMAILS` | web server | admin email allowlist (D-006, INV-7) |
 | `ADMIN_ALERT_WEBHOOK_URL` | web server | optional ops alerts |
 | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL` | web | absolute URLs |
-| `LEGACY_HOSTS` | web middleware (run time) | optional, comma separated host names (e.g. `the-indian-wholesale-club.vercel.app,<new project>.vercel.app`): their **pages** send GET/HEAD with 308 to `NEXT_PUBLIC_SITE_URL`, carrying the bag (E-1, `docs/archive/ops-runbooks-done.md` §Going live on the domain); `/api/*`, `/media/*`, `/auth/*`, `/_next/*`, files and every POST are served there as they are. Only `*.vercel.app` names reach the middleware; never list a preview address. Unset: nothing moves |
+| `LEGACY_HOSTS` | web middleware (run time) | optional, comma separated host names (e.g. `the-indian-wholesale-club.vercel.app,<new project>.vercel.app`): their **pages** send GET/HEAD with 308 to `NEXT_PUBLIC_SITE_URL`, carrying the bag (E-1, `docs/archive/ops-runbooks-done.md` §Going live on the domain); `/api/*`, `/media/*`, `/auth/*`, `/_next/*`, files and every POST are served there as they are. Only `*.vercel.app` names reach the middleware; never list a preview address. Since D-233 every `*.vercel.app` name of the **production** deployment moves without being listed (`VERCEL_ENV`, once `NEXT_PUBLIC_SITE_URL` is the domain), so this can stay unset |
 | `NEXT_PUBLIC_LOOK_PHOTOS` | web | optional; `off` turns off each look's own photos (D-194). Read at build time, so it needs a redeploy |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | web | support address shown on /contact and in emails (D-215: on Google Workspace). `CONTACT_EMAIL` is no longer read since R5 |
 | `NEXT_PUBLIC_GA_ID` | web (build) | Google Analytics' measurement ID, `G-…` (D-228). Vercel's **Production** environment only: unset, there is no tag, no Google in the Content-Security-Policy and the privacy page says so. Anything but a `G-` ID stops the build. Read at build time, so it needs a redeploy |
@@ -115,7 +115,7 @@ secrets the prices still move; the pages catch up on their daily refresh.
    fetched daily (**country: United States only**, English, free listings; D-231: the file carries the US price, and abroad the
    store's prices differ by the country's freight, so any other country is a wrong price to Google). Shipping: two services by the feed's `shipping_label` (`food`, `standard`) with Settings'
    delivery days; free from the free-shipping line, and below it the **most** a small order pays (Google allows more, never less; the
-   retailer charge counts). Returns: as `/shipping-returns` says.
+   retailer charge counts). Returns: none; `/shipping` says how a piece is replaced (D-235), so set Merchant Center's return policy to match.
 7. **Bing Webmaster Tools** → Import from Search Console (Bing's index also feeds ChatGPT's search and Copilot).
 8. **Looker Studio / Data Studio** → Create → Google Analytics and Search Console as sources: no code of ours.
 9. **Bios and posts:** `indianwholesaleclub.com/ig` (Instagram), `/tt` (TikTok), `/fb`, `/x`, `/yt`, `/wa`, `/pin`; a page after it works too (`/ig/food`).
@@ -158,6 +158,8 @@ workflow, run first. The Deploy workflow's secrets (`SUPABASE_PROJECT_REF`, `SUP
 `SUPABASE_DB_PASSWORD`, `VERCEL_DEPLOY_HOOK_URL`, `EXPO_TOKEN`) belong to production and are set only once it exists.
 **CI** (`ci.yml`) runs `node scripts/check.mjs` on every push and pull request to `main`, on a local Supabase inside the
 runner. Optional secrets: `STRIPE_TEST_PUBLISHABLE_KEY`, `STRIPE_TEST_SECRET_KEY` (test keys only, for the checkout flow).
+**Live audit** (`live-audit.yml`, D-233) reads the live store every night at 10:30 UTC, no secrets (`GITHUB_STEP_SUMMARY` is
+GitHub's own file for the run's summary): `monitoring.md` §2; by hand `pnpm live:audit`.
 The old `NEXT_PUBLIC_SUPABASE_*` / `NEXT_PUBLIC_APP_URL` CI secrets are no longer read (B-15).
 
 ## Moving to new Vercel or Supabase accounts (the founder runs every step; last done 2026-10-21/22, D-215)
@@ -274,13 +276,12 @@ setup and running). For production, once:
    listings would be bought from the fast shops instead of a cheaper backup, a sample with both prices, and sites that
    look like a fast shop but are not marked one), then the same with `--apply` (batches of 100 until none is left;
    safe to run again). New and re-checked listings need nothing: the runner's database functions choose the fast shop.
-6. **Home decor markups (D-220), once after the Deploy workflow has applied `20261210090000_rupee_rate_markups`:** the
-   founder's sheet `home_decor_v1.xlsx` is saved as `_local/claude-outputs/home-decor-v1.csv` (row, name, shop ₹,
-   weight, heavy, markup %, the sheet's final $, unclear). `pnpm home:markups -- --env=C:\iwc\move.env --allow-remote`
-   writes nothing: it matches each row to its home listing (name, then shop ₹, then weight), prints the counts (match,
-   shop ₹ moved, archive, priced by hand, ambiguous, not found) and writes a report CSV beside the sheet with each
-   listing's price now and the price it gets. Then the same with `--apply`: the markups in batches of 200 (each listing
-   re-priced at once), the sheet's "Unclear" rows archived, and the store's pages refreshed once. Safe to run again.
+6. **Finance's prices (D-220, D-237, D-238):** the sheets' rows are `_local/claude-outputs/finance-home.csv`, `finance-clothing.csv`
+   and `finance-food.csv` (row, name, its tidied name, shop ₹, weight, price then, markup or margin %, final $). In the repo,
+   `pnpm finance:prices --env=C:\iwc\move.env --allow-remote` writes nothing: it matches each row to its listing (name, then
+   shop ₹, then weight), prints the counts (match, shop ₹ moved, was set by hand, no final price, ambiguous, not found) and
+   writes a report CSV beside the sheets with each listing's price now and the one it gets. Then the same with `--apply`:
+   each listing re-priced at once, 100 a call, and the store's pages refreshed once. Safe to run again.
 
 ### Weight estimator, clothing classes, food and home weights, liquids (D-131 – D-135; the founder runs them on production)
 `tools/weight-estimator` gives listings a packed weight on the founder's laptop GPU (its README has setup and running).

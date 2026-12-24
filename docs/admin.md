@@ -53,7 +53,6 @@ material or a product word, nor words that also turn up inside other names), bes
 and ticked; Rename keeps the old name as the shop title (admin only); **Rename all** (D-146) renames every proposal on every page, 250 a batch; a name that would be only a shop word ("Collections") is never proposed. D-143: only the brand or shop goes, every other
 word stays; a name the first D-140 rules cut down is made again from the shop's title. New imports and the runner name
 pieces this way from the start (`cleanTitle`); food keeps its brand (D-139). **For** (D-140): who a clothing piece is for, a filter (with "not set yet") and a picker in each row that saves at once; the importer (pre-filled from Myntra's gender or the name) asks for it, and a clothing listing cannot go live without it; **Download Excel** (every tab: name, Indian price, category, weight, US price and margin of every product in that view, its filters included, read 1,000 rows at a time one page after another past the API's 1,000-row cap, up to 20,000, D-128, D-136); a **Weight** column and the **Weights to check** tab (options with no weight, a matching item's, one recorded before sources were kept, an unusual one for the category, or a shop's weight the weight estimator doubts; weigh it or type it per option or for all sizes at once, the box already holding the estimator's suggestion; a listing goes live only when every option has its weight, D-129, D-131, and food only when its page shows one: an estimate is not shown, D-221); **Publish all drafts** on the Drafts tab (D-120, D-146: first gives every option without a weight one, as Assign all does, then publishes every draft with a photo, an option and a piece to sell, 400 a batch; it says how many went live, what held the rest and how many still lack details customers see) and **Archive the drafts that can't go live** (no photo, no active option or nothing to sell; nothing is deleted), so Drafts holds only the next batch; **Assign all and publish** on Weights to check (D-146: clothing by class, food by its label, the rest the middle weight of the 7 most similar pieces weighed before, else the category's usual weight, marked Estimated; every weight the tab shows accepted; then Publish all drafts; batches of 40 listings with the count on screen); "Curated for you" picks per product (D-056); product photos (upload with alt text, main photo, remove) to `product-media/products/<id>/`; the pager (D-140). **Names to tidy and Rename all stay until production's count is 0** (plan Y-11: the founder's call) | both | ✓ | — |
-| **Reviews** | approve or reject customer reviews before they appear (D-052, D-056); "verified buyer" is set by the database | both | ✓ | — |
 | **Customers** | customer list, orders per customer | US | ✓ | — |
 | **Insights** | sales by state, category and shop (the shop is the site, `products.source_site`), for 30 days, 90 days or all time; searches that found nothing (what to list next; since D-160 also those that found only some of their words), top searches, most saved pieces. Searches are kept for 90 days (`iwc-tidy`, plan Y-13), so the search section says so; sales come from orders and keep All time; D-160: **found after a spelling fix** (the customer's words search read as the nearest listed word) with **Add … = …** (web only), which makes the customer's word a synonym (`admin_add_synonym`). Real numbers only, computed in SQL (`admin_sales`, `admin_demand`, `admin_search_fixes`) | both | ✓ | — |
 | **Countries** | D-208: every country ShipGlobal serves, its 1 kg quote and service, the freight a kg its prices carry and Open (D-209); a save changes that country's prices at once | US | ✓ | — |
@@ -116,7 +115,7 @@ Built 2026-10-09 from the approved admin mockups (code in `apps/web/features/adm
 - **Times** in the admin's desk zone (`profiles.desk`; none set → New Jersey first) with the other zone beside them,
   never UTC (`time.ts`).
 - **The pager (D-140, `pager/`)** on every list (Products and its tabs, Imported listings, Targets, Prices held,
-  Orders, Customers, Reviews, Returns): "1–50 of 3,412" from an exact count of the filtered rows, page
+  Orders, Customers, Replacements): "1–50 of 3,412" from an exact count of the filtered rows, page
   numbers with gaps, Previous / Next, Go to page, 25 / 50 / 100 a page (remembered per list in a cookie), ← / → turn
   pages when no field has focus; `?page=` and `?size=` sit in the address with the filters, so Back and links work.
   Paging is a soft navigation (the scroll stays) with the running stitch along the top while it loads; table headers
@@ -192,6 +191,15 @@ in `packages/shared/src/sourcing/`, the reads and writes in `packages/db/src/adm
   options, Myntra's sizes, a Shopify shop's colours and sizes) is saved as one listing with a variant per item, each
   priced from its own shop price; the form lists them. Every import also records its shop items, so the weekly check
   covers it.
+
+## Check before live (D-233)
+Products → **Check before live** (`?held=1`) lists every listing the database's judge took off the store or will not let on it, with
+the reason and what to do (`packages/shared/src/admin/held.ts`), its options' weights and shop prices. Fix what is wrong (on its page,
+Weights to check, Names to tidy) and it goes back by itself; tick what is right as it is and **Approve the ticked ones**. A listing
+that names a shop has no tick: its words must change (D-003). A listing's own page shows the same reason at its top, and publishing
+one (its page, Publish all, the importer, the runner) says why it was refused. Today counts the ones taken off the store, says when the night check stopped
+itself (`monitoring.md` §3), and names each empty setting under Settings → **Customers see this** (the support email) and
+After the sale. D-236: a listing finance has not checked is here too ("Not checked by finance"); approving it is the check.
 
 ## Auto-sourcing (D-118)
 `/admin/import/auto` (web only; linked from Import from shops). Code: `apps/web/features/admin/import/auto/`, the

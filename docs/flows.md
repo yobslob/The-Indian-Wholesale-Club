@@ -138,16 +138,17 @@ shipment or cancel only it, for its pieces, its Shipping share and their tax.
   becomes a US clearance draft.
 - Stripe is always refunded first. The customer sees "Order cancelled" and the refunded amount, never why or where.
 
-## 7c. Returns (D-071)
-- A delivered piece can be returned from the order page: **damaged or wrong** (checked against the courier's handover
-  photos), reported within `return_claim_days`, gets everything back, its share of shipping included; a **change of
-  mind**, for unworn and unaltered clothing, keeps `return_tierN_pct` by days since delivery (three windows; after the
-  last, no returns). Food is final sale. The refund is fixed when the customer asks (`POST /api/orders/return`,
-  `request_return()`); they get an email, and an admin books a courier to collect it from their door, the way it was
-  delivered, with handover photos (D-076), in every country (D-225).
-- Admin Returns page: **Received** (the piece is at the US warehouse; it becomes a clearance draft), then **Refund**
-  (Stripe first, `admin_return_refunded()` with the fixed amount), or **Reject** with an internal note (the customer is
-  told it was not accepted and to reply).
+## 7c. Replacements (D-235; before it, returns, D-071)
+- A delivered piece can be asked to be replaced from the order page: **damaged**, **not what they ordered**, or **another
+  size or colour** (not food), in the customer's own words, once a piece, within `replace_days` of delivery when Settings has
+  them (`POST /api/orders/replace`, `request_replacement()`). They get an email. Damaged or wrong costs them nothing;
+  another size or colour has the overseas handling fee (`replace_fee_cents`, said on the page; empty = we email it first), which
+  the store never charges itself.
+- Admin → Replacements (`/admin/returns`): email the next steps (and the fee, for another size or colour, charged once
+  they say yes); when the new piece leaves,
+  **Sent** (`admin_replacement_sent()`, the customer is emailed); or **Reject** with an internal note.
+- A return asked for before 2026-12-24 is still finished there: **Received** (it becomes a clearance draft), then **Refund**
+  (Stripe first, `admin_return_refunded()` with the amount fixed then).
 
 ## 7d. US clearance stock (D-072)
 - A returned or cancelled piece becomes a draft product (`products.is_us_stock`), photos reused, priced

@@ -42,6 +42,8 @@ Realtime publication, D-187). Tables with cost or operations data are never quer
 | | `sourcing_settings`, `sourcing_shops`, `sourcing_targets`, `sourcing_runs` | auto-sourcing's rules, shops, targets and run log (D-118) | admin / worker via functions |
 | | `stock_movements` | append-only ledger, written by trigger only (INV-4) | admin (read) |
 | | `pricing_settings` | one row, the numbers of `product.md` §Prices and numbers: `food_delivery_days_min/_max` (7, 12, D-207), `delivery_days_min/_max` (12, 16), both business days; `domestic_days_*` (Already in the US, calendar days); `free_shipping_min_cents` (4999), `bulk_saving_from_cents` (9999), `shipping_cents_per_kg`, `food_billed_pct`, `retailer_pct`, `small_order_*`, `bulk_saving_pct`, `bulk_saving_cap_cents`, `heavy_line_off_pct`, `shipping_flat_cents`, `min_order_cents`, `home_est_*`, `stale_listing_days`, `leaving_soon_max`, the after-the-sale numbers, Send home's `send_home_open` (1 = on), `send_home_inr_per_usd` and `send_home_rate_at` (the day's rate, D-206), `send_home_keep_pct` (3: what IWC keeps, in the Terms only), `send_home_month_cap_cents`, `send_home_hold_hours` (D-205, D-206); the price rate `price_inr_per_usd` (whole rupees, 92) with `price_rate_at`, a held `price_rate_held` and `price_rate_held_at`, and `reprice_after` (the re-pricing's place, null when none runs) (D-220). An update reprices the store only when it writes `home_est_*` (the trigger is `update of` those two since D-187) | admin |
+| Catalog | `product_checks` | D-236: the listings finance checked (its sheets, or an admin's approval), apart from `products` so that marking them rewrites none of its rows | admin |
+| Catalog | `quality_settings`, `quality_bands` | D-233: the judge's numbers (one row: the most a food or another piece may cost unasked, the price-a-kilo factors, `hold_meat`, `max_hold_pct`) with the last pass's counts and why it stopped; each food shelf's middle shop price a kilo, worked out again each night | admin via functions |
 | Orders | `orders` | number `IWC-YYMMDD-<10 hex>`, email, internal `status`, `fulfilment_mode` (`order_first`, D-024), `shipping_method` (D-041), `est_delivery_from/_to` (D-008), totals in cents (USD only, D-036), `refunded_cents` (D-042), Stripe ids, address snapshot, tracking, carrier, `notes`* | owner via `store_orders` / admin |
 | | `order_items` | snapshot (product, variant label, region name), qty, unit price, status (`active`/`unavailable`/`refunded`); the cost snapshot taken when it is placed (D-140): `shop_price_paise`*, `weight_g`*, `weight_source`*, `inr_per_usd`*, `pricing_rule`* | owner via `store_order_items` / admin |
 | | `order_events` | timeline: `kind` + `visible_to_customer`. The app turns `kind` into copy (no customer text stored in SQL). `internal_note`* | owner (visible rows) / admin |
@@ -79,7 +81,7 @@ this block says wins over the older migration notes below.**
   `food | standard | express`.
 - **`store_policy()` keys:** `shipping_flat_cents`, `free_shipping_min_cents`, `bulk_saving_from_cents`, `min_order_cents`,
   `delivery_days_min`, `delivery_days_max`, `food_delivery_days_min`, `food_delivery_days_max`, `us_delivery_days_min`,
-  `us_delivery_days_max`, `cancel_fee_pct`, `return_claim_days`, `return_tiers`, `tax`.
+  `us_delivery_days_max`, `cancel_fee_pct`, `replace_days`, `replace_fee_cents` (D-235; `return_claim_days` null and `return_tiers` empty for older apps), `tax`.
 - **`store_home()`** adds `categories` `[{slug, name, product_type, count, image_path}]` (the 12 tile slugs, biggest first),
   `most_ordered` and `under_5` (12 cards each at most); `just_listed_types` holds only `clothing` and `home`.
 - **Cards** (`_store_product_card`, `store_browse`, `store_search_page`): no `coming_soon`, no `quick_days`. A card's delivery
@@ -125,14 +127,11 @@ in stock, so a card's "Add" needs no choice). Migration 6 (D-056): `products.is_
 `store_product_page()` adds `curated` (the region's other picks; since `20261108090400_product_page_reads` both lists
 walk an index newest first and stop at 12: `products_category_region_newest_idx`, `products_category_newest_idx`,
 `products_curated_newest_idx` on `coalesce(region_id, zero uuid)`, so all-India matches all-India; one all-India
-piece's page read 3,165 buffers before, 1,717 after on a production-sized copy). Migration 7 (reviews, D-051, D-056): `reviews`
-(rating 1–5, text, display name, one per customer per product; a trigger makes every new review `pending` and sets
-`is_verified_buyer` from `_is_verified_buyer(user, product)`: a delivered order on their account with the product) and
-`review_photos` (verified reviews only, at most four); customers insert and read their own, admins approve or reject;
-`review_eligibility(product)` tells the form whether photos are allowed. The store reads `store_reviews` and
-`store_review_photos` (approved reviews of visible products, no user id); `store_product_page()` adds `reviews`
-(count, average, per-star counts, the six newest with photos). Photos live in the public `review-media` bucket under
-the customer's own folder. Migration 8 (D-058): `store_region_page()` adds `most_wanted` (up to four in-stock live pieces ranked by pieces ordered in the last 30 days: paid orders that are not cancelled or refunded, active lines only; ties to the newer listing). Only the ranking leaves the function, never the counts (D-003); `order_items_product_idx` serves the count. Migration 9 (D-062): the lists rows show grow to 12 (Just listed, Most
+piece's page read 3,165 buffers before, 1,717 after on a production-sized copy). Migration 7 (reviews, D-051, D-056), as D-239 left it
+(`20261224090400_star_ratings`): `reviews` holds stars, 1 to 5, for a delivered piece (`order_item_id`; a guest's has no `user_id`),
+written only by `rate_piece()`; the words, names and `review_photos` of before stay unseen. `store_reviews` (id, product, stars, day)
+has those whose writer received the piece, on visible products; `store_product_page()` adds `reviews` (count, average, per-star
+counts) and `_order_actions()` `ratings` (each piece that arrived, with the stars given or null). Tests: `reviews.test.sql`. Migration 8 (D-058): `store_region_page()` adds `most_wanted` (up to four in-stock live pieces ranked by pieces ordered in the last 30 days: paid orders that are not cancelled or refunded, active lines only; ties to the newer listing). Only the ranking leaves the function, never the counts (D-003); `order_items_product_idx` serves the count. Migration 9 (D-062): the lists rows show grow to 12 (Just listed, Most
 wanted, Curated for you, Leaving soon, Similar items). Migration 10 (D-051): `region_photos` (the region album: path
 under `regions/<slug>/album/`, required alt text, order; admin-only under RLS), and `store_region_page()` adds `album`
 (path and alt text only, in order). Migration 11 (D-019): a trigger sends approved region text back to `draft` when
@@ -173,10 +172,10 @@ today + the US delivery days); an order of only such pieces is `arrived` at once
 line: reason, status, the refund fixed when asked, % kept; admin-only) with `_return_quote(item, reason)` and
 `_delivered_at(order)`; `_order_actions()` adds `returns`. New settings: the cancel fee, the after-export deduction, the
 claim window, three change-of-mind tiers and the clearance discount. Migration 27: `store_policy()` (anon) returns the
-terms the Shipping & returns page states (never a cost, margin or customer-care deduction; keys above). Migration 28:
+terms the Shipping & replacements page states (never a cost, margin or customer-care deduction; keys above). Migration 28:
 `checkout_context()` adds `us_delivery` (a bag of only US pieces: today + the US delivery days). Migration 29 (D-078, the demo round): `product_media.credit` (a free-licence photo's
-attribution, in `store_media`); `reviews.is_placeholder` (a demo review, written only by the service role, shown only in
-demo mode, in `store_reviews` as `is_demo` so the store labels it). `guest_order_lookup(number, email)` returns the
+attribution, in `store_media`); `reviews.is_placeholder` (a demo rating, written only by the service role, counted only in
+demo mode). `guest_order_lookup(number, email)` returns the
 same shape for guests and is **service-only** (the server route rate-limits it). A test keeps its fields identical to the views'.
 Migration 31 (D-099, the second speed audit): `admin_order_counts()` (every order by status), admin only, counted in SQL because
 the API sends at most 1,000 rows; indexes for orders by status and newest and pickups by status.
@@ -412,6 +411,30 @@ pack), a live option cannot lose its weight and a new worker item without one on
 listing with an active option without a weight (not demo rows or US clearance pieces); `admin_publish_drafts` counts
 `no_weight`; `admin_create_listing` and `worker_sourcing_add` store the source and note; `admin_weights_to_check(offset,
 limit)` (admin), `worker_weight_plan(limit)` and `worker_set_weights(weights)` (worker). Tests: `weights.test.sql`.
+Migration `20261223090000_quality_gate` (D-233): `products.held_for`* (the judge's codes), `held_at`*, `quality_ok`* (what an
+admin approved; it lapses when the name, an option's weight or the reasons change). `_listing_problems(product)` is the only judge;
+`products_weight_before_live` raises `quality_held: <codes>` (23514) with it, statement triggers on `products` and
+`product_variants` (`_judge_listings`) hold a live listing (`paused`, `held_for`) and lift it once right, and pg_cron
+`iwc-quality` (04:20 UTC, `_quality_start`) runs `_quality_step(1000)` every minute until all are read, or stops past
+`max_hold_pct`. `_kick_listings_moved` tells the website which pages changed (`/api/internal/listings-moved`). Food weights:
+`_name_weight` (nutrient claims left out), used by `_store_pack` and `_food_weight_shown`; `_tidy_name` and its trigger drop a
+name's empty tail. `admin_quality_held(offset, limit)` lists what is held or waiting, `admin_quality_approve(ids)` approves
+(never `shop_name`). Tests: `quality_gate.test.sql`, `quality_words.test.sql` (the TypeScript's cases,
+`packages/shared/tests/fixtures/quality-words.json`).
+Migration `20261223090100_no_silent_gaps` (D-233): `store_policy()` carries `save_pct` and `business` (two public
+`business_details` rows, `support_email` and `about_text`, D-234; never a placeholder); `_launch_gaps()` and
+`admin_attention()` name the empty settings; `store_browse` lists sold-out pieces last. Tests: `no_silent_gaps.test.sql`.
+Migration `20261224090000_customer_accounts` (D-234): `auth_email_state()`; trigger `orders_join_account` on `auth.users`
+(`_claim_guest_orders`): guest orders with a confirmed address join its account, at confirmation and at each sign-in; it never
+stops a sign-in. Tests: `customer_accounts.test.sql`.
+Migration `20261224090100_replacements` (D-235): `pricing_settings.replace_days`, `replace_fee_cents`; `returns.kind` (return,
+replacement), `returns.wish`, status `replaced`; `_replacement_open()`; `_order_actions()` gives `replacements` and an empty `returns`;
+`request_return` and `_return_quote` are gone. Tests: `after_sales.test.sql`.
+Migration `20261224090200_checked_products` (D-236): the names on finance's three sheets, as prints, into `product_checks`; a live
+listing not among them is held (`not_checked`), and `quality_settings.checked_only` keeps the rule on. Nothing on a database without
+those listings (local, tests).
+Migration `20261224090300_food_margins` (D-238): `products.price_margin_pct`*, % of the selling price, used by every price function
+when there is no `markup_pct`; `ops_set_markups` sets either. Tests: `food_margins.test.sql`.
 Migration `20261212090000_food_live_weight_shown` (D-221): `products_weight_before_live` also refuses `weight_missing` for
 a food listing going from draft to live whose page would show no weight (`_food_weight_shown(product, name)`, as
 `_store_pack` but from its own rows: pack words, net quantity, the name's weight, a weight someone read). Migration
@@ -524,8 +547,11 @@ Migration 20261204090100 (D-218): Thaali & Serveware is named Cookware & Kitchen
 | `cancel_after_delay(order, amount, ref)` | service, admin | §7: full refund after a window change (D-008), stock released for pieces not collected, collected ones to US clearance (D-072). Raises `no_open_delay`, `refund_amount_mismatch` |
 | `customer_cancel(order, amount, ref)`, `_customer_cancel_cents(order)` | service (customer through the server), admin | §7b: the customer's cancel until the order leaves India (D-072): everything back minus `cancel_fee_pct` once pieces are collected; pieces not collected back to stock, collected ones to clearance. Raises `order_left_india`, `refund_amount_mismatch` |
 | `admin_cancel_after_export_cents(order)`, `admin_cancel_after_export(order, amount, ref)` | admin | §7b: customer care cancels after it left India: all but `export_cancel_deduction_pct`, every piece to clearance. Raises `order_still_in_india_or_done`, `refund_amount_mismatch` |
-| `request_return(order, item, reason)` | service (customer through the server), admin | §7c (D-071): a delivered piece, the refund fixed by `_return_quote` now. Raises `not_returnable`, `item_not_in_order` |
-| `admin_return_received(return)`, `admin_return_refunded(return, amount, ref)`, `admin_return_rejected(return, note)` | admin | §7c: the piece is back (it becomes a clearance draft), refunded (Stripe first; the amount must be the fixed one), or rejected. Raise `return_not_open`, `return_not_received`, `refund_amount_mismatch` |
+| `request_replacement(order, item, reason, wish)` | service (customer through the server) | §7c (D-235): a delivered piece asked to be replaced; no money. Raises `not_replaceable`, `item_not_in_order` |
+| `rate_piece(order, item, stars)` | service (customer through the server) | D-239: stars for a delivered piece, once a customer (their account's or email's); answers with the piece's page. Raises `not_received`, `already_rated`, `stars_invalid` |
+| `admin_replacement_sent(return, note)` | admin | §7c: the new piece left; the customer is emailed. Raises `return_not_open` |
+| `auth_email_state(email)` | service | D-234: whether an address has an account and ever confirmed it, before a code is made (`POST /api/auth/code`) |
+| `admin_return_received(return)`, `admin_return_refunded(return, amount, ref)`, `admin_return_rejected(return, note)` | admin | §7c: a return from before D-235 (a rejection answers a replacement too): the piece is back (it becomes a clearance draft), refunded (Stripe first; the amount must be the fixed one), or rejected. Raise `return_not_open`, `return_not_received`, `refund_amount_mismatch` |
 | `mark_pickup(pickup, status, photo, note)` | admin | §4: at the hub (`picked`) / `unavailable` (+ D-030 refund flag + customer event) |
 | `change_delivery_window(order, from, to, note)` | admin | §7: the only way to move a window (INV-6) |
 | `increment_promo_uses(promo)` | service | guarded promo redemption |
