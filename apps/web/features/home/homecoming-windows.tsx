@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { dayDate } from '@repo/shared/domain';
 
 import { StringLights } from '@/features/shell/header-lights';
+import { Dollars } from '@/features/shell/market';
 import { Flight } from '@/features/visuals/flight';
 import { VisualSlot } from '@/features/visuals/visual-slot';
 
@@ -75,12 +76,16 @@ export function HomecomingDusk({ free }: { free: string | null }): React.JSX.Ele
             <h2 className="font-heading text-[clamp(26px,2.5vw,40px)] font-medium leading-[1.05] tracking-[-0.025em]">
               {/* D-193: the words turn over between the two; both are in the page for screen readers */}
               <span className="hc-flip">
-                <span>{WIDE.hook} </span>
-                <span>{WIDE.flip}</span>
+                <span>
+                  <Dollars text={WIDE.hook} up />{' '}
+                </span>
+                <span>
+                  <Dollars text={WIDE.flip} />
+                </span>
               </span>
             </h2>
             <Link href={WIDE.href} prefetch={false} className="hc-go hc-go--night font-ui">
-              {WIDE.cta}
+              <Dollars text={WIDE.cta} up />
               <Arrow />
             </Link>
           </div>

@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { formatUsd, type BagGoal } from '@repo/shared/domain';
+import { type BagGoal } from '@repo/shared/domain';
 
 import { deliveryDaysLabel } from '@/features/catalog/delivery-days';
 import { StorePhoto } from '@/features/catalog/store-photo';
 import { useDays } from '@/features/shell/days';
+import { useMoney } from '@/features/shell/market';
 import { mediaUrl } from '@/lib/site';
 
 import { freeDelivery, useBagCharges } from './charges';
@@ -137,13 +138,14 @@ export function FreeDeliveryBar(): React.JSX.Element | null {
 
 /** The pill's one line for the bag's goal ("$12.40 more and the flight's on us", "FREE DELIVERY + saving $1.40", …). */
 function GoalWords({ goal }: { goal: BagGoal }): React.JSX.Element | null {
+  const { format: fmt } = useMoney();
   const big = (words: string) => <b className="font-bold tracking-[0.02em]">{words}</b>;
   switch (goal.kind) {
     case 'free-gap':
       return (
         // D-161: the homesick plan's words; "free delivery" stays for screen readers and the bag's own line
         <>
-          <b className="font-bold">{formatUsd(goal.leftCents)}</b> more and the flight&rsquo;s on us
+          <b className="font-bold">{fmt(goal.leftCents)}</b> more and the flight&rsquo;s on us
           <span className="sr-only"> (free delivery)</span>
         </>
       );
@@ -152,13 +154,13 @@ function GoalWords({ goal }: { goal: BagGoal }): React.JSX.Element | null {
       if (goal.bulk.capped)
         return (
           <>
-            {big('FREE DELIVERY')} + <b className="font-bold">{formatUsd(goal.bulk.capCents)}</b> off, the biggest saving
+            {big('FREE DELIVERY')} + <b className="font-bold">{fmt(goal.bulk.capCents)}</b> off, the biggest saving
           </>
         );
       if (goal.bulk.savingCents > 0)
         return (
           <>
-            {big('FREE DELIVERY')} + saving <b className="font-bold">{formatUsd(goal.bulk.savingCents)}</b>
+            {big('FREE DELIVERY')} + saving <b className="font-bold">{fmt(goal.bulk.savingCents)}</b>
           </>
         );
       return (

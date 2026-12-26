@@ -15,7 +15,7 @@ export type Json = string | number | boolean | null | undefined | Json[] | { [ke
 export const jsonLdText = (data: Json): string => JSON.stringify(data).replace(/</g, '\\u003c');
 
 const words = (parts: readonly Inline[]): string =>
-  parts.map((part) => (typeof part === 'string' ? part : 'strong' in part ? part.strong : 'here' in part ? part.here : part.link)).join('');
+  parts.map((part) => (typeof part === 'string' ? part : 'strong' in part ? part.strong : 'here' in part ? part.here : 'money' in part ? part.money : part.link)).join('');
 
 /** Blocks as plain text, for an answer's `text`. */
 export const blocksText = (blocks: readonly Block[]): string =>

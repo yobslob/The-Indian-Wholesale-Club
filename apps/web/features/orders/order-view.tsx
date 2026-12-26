@@ -1,9 +1,11 @@
 import {
   CUSTOMER_STATUS_LABEL,
   CUSTOMER_TIMELINE,
+  chargedFor,
   formatDeliveryWindow,
-  formatUsd,
   orderEventLabel,
+  PAID_IN_USD_NOTE,
+  paidAbroad,
   replaceFeeSentence,
   timelineIndex,
   trackingUrl,
@@ -99,6 +101,7 @@ function Timeline({ order, step }: { order: OrderDetail; step: number }): React.
  */
 export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element {
   const o = order.order;
+  const paid = chargedFor(o.shipping_address);
   const step = timelineIndex(o.customer_status);
   // D-154: an order of two shipments shows each with its date, tracking and pieces
   const split = order.shipments.length > 1;
@@ -123,7 +126,7 @@ export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element 
           </span>
         ) : null}
       </span>
-      <span className="text-[15px] font-medium">{formatUsd(item.total_price_cents)}</span>
+      <span className="text-[15px] font-medium">{paid(item.total_price_cents)}</span>
     </li>
   );
   return (
@@ -211,12 +214,12 @@ export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element 
       <dl className="font-ui ml-auto grid max-w-[360px] gap-1.5 text-sm">
         <div className="flex justify-between">
           <dt className="text-ink-muted">Subtotal</dt>
-          <dd className="m-0">{formatUsd(o.subtotal_cents)}</dd>
+          <dd className="m-0">{paid(o.subtotal_cents)}</dd>
         </div>
         {o.discount_cents > 0 ? (
           <div className="flex justify-between">
             <dt className="text-ink-muted">Discount</dt>
-            <dd className="m-0">−{formatUsd(o.discount_cents)}</dd>
+            <dd className="m-0">−{paid(o.discount_cents)}</dd>
           </div>
         ) : null}
         <div className="flex justify-between">
@@ -224,28 +227,29 @@ export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element 
             {/* D-111: a small order's shipping includes its retailer charges. */}
             {o.shipping_method === 'express' ? 'Express shipping' : o.shipping_cents > 0 ? 'Shipping & retailer charges' : 'Shipping'}
           </dt>
-          <dd className="m-0">{formatUsd(o.shipping_cents)}</dd>
+          <dd className="m-0">{paid(o.shipping_cents)}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-ink-muted">Sales tax</dt>
-          <dd className="m-0">{formatUsd(o.tax_cents)}</dd>
+          <dd className="m-0">{paid(o.tax_cents)}</dd>
         </div>
         {o.home_gift_cents > 0 ? (
           <div className="flex justify-between">
             <dt className="text-ink-muted">{SEND_HOME_WORDS.bill.line}</dt>
-            <dd className="m-0">{formatUsd(o.home_gift_cents)}</dd>
+            <dd className="m-0">{paid(o.home_gift_cents)}</dd>
           </div>
         ) : null}
         <div className="border-line flex justify-between border-t pt-2 text-base font-bold">
           <dt>Total</dt>
-          <dd className="m-0">{formatUsd(o.total_cents)}</dd>
+          <dd className="m-0">{paid(o.total_cents)}</dd>
         </div>
         {o.refunded_cents > 0 ? (
           <div className="text-positive flex justify-between">
             <dt>Refunded</dt>
-            <dd className="m-0">{formatUsd(o.refunded_cents)}</dd>
+            <dd className="m-0">{paid(o.refunded_cents)}</dd>
           </div>
         ) : null}
+        {paidAbroad(o.shipping_address) ? <p className="text-ink-muted m-0 text-right text-[11.5px]">{PAID_IN_USD_NOTE}</p> : null}
         <div className="flex justify-end">
           <PrintInvoiceButton />
         </div>

@@ -1,4 +1,4 @@
-import { CUSTOMER_STATUS_LABEL, formatDeliveryWindow, formatInr, formatUsd } from '@repo/shared/domain';
+import { chargedFor, CUSTOMER_STATUS_LABEL, formatDeliveryWindow, formatInr, PAID_IN_USD_NOTE, paidAbroad } from '@repo/shared/domain';
 
 import { SEND_HOME_WORDS } from '@/features/send-home/words';
 
@@ -33,16 +33,17 @@ export function orderConfirmationSubject(order: OrderDetail): string {
 
 export function orderConfirmationHtml(order: OrderDetail, ctx: EmailContext): string {
   const o = order.order;
+  const paid = chargedFor(o.shipping_address);
   const window = o.est_delivery_from && o.est_delivery_to ? formatDeliveryWindow(o.est_delivery_from, o.est_delivery_to) : null;
-  const rows: [string, string][] = [['Subtotal', formatUsd(o.subtotal_cents)]];
-  if (o.discount_cents > 0) rows.push(['Discount', `−${formatUsd(o.discount_cents)}`]);
+  const rows: [string, string][] = [['Subtotal', paid(o.subtotal_cents)]];
+  if (o.discount_cents > 0) rows.push(['Discount', `−${paid(o.discount_cents)}`]);
   rows.push(
-    [o.shipping_method === 'express' ? 'Express shipping' : o.shipping_cents > 0 ? 'Shipping & retailer charges' : 'Shipping', formatUsd(o.shipping_cents)],
-    ['Sales tax', formatUsd(o.tax_cents)],
+    [o.shipping_method === 'express' ? 'Express shipping' : o.shipping_cents > 0 ? 'Shipping & retailer charges' : 'Shipping', paid(o.shipping_cents)],
+    ['Sales tax', paid(o.tax_cents)],
   );
   // D-205: the gift is its own line, after the tax and outside the goods
-  if (o.home_gift_cents > 0) rows.push([SEND_HOME_WORDS.bill.invoice, formatUsd(o.home_gift_cents)]);
-  rows.push(['Total', formatUsd(o.total_cents)]);
+  if (o.home_gift_cents > 0) rows.push([SEND_HOME_WORDS.bill.invoice, paid(o.home_gift_cents)]);
+  rows.push(['Total', paid(o.total_cents)]);
   const gift = order.home_gift;
   const body = [
     paragraph(
@@ -54,11 +55,12 @@ export function orderConfirmationHtml(order: OrderDetail, ctx: EmailContext): st
     ...(order.shipments.length > 1
       ? order.shipments.flatMap((sh) => [
           paragraph(`<strong>${escapeHtml(shipmentName(sh))}</strong>${arrives(sh) ? ` · ${escapeHtml(arrives(sh)!)}` : ''}`),
-          pieces(piecesOf(order, sh), ctx),
+          pieces(piecesOf(order, sh), ctx, { money: paid }),
           '<div style="height:14px"></div>',
         ])
-      : [window ? paragraph(`Estimated delivery: <strong>${escapeHtml(window)}</strong>`) : '', pieces(order.items, ctx)]),
+      : [window ? paragraph(`Estimated delivery: <strong>${escapeHtml(window)}</strong>`) : '', pieces(order.items, ctx, { money: paid })]),
     totals(rows),
+    paidAbroad(o.shipping_address) ? small(PAID_IN_USD_NOTE) : '',
     gift ? paragraph(escapeHtml(SEND_HOME_WORDS.emails.confirmation(formatInr(gift.inr_paise), gift.call_name))) : '',
     // D-208: the 5% saving kept as Coins
     order.saving?.outcome === 'coins' ? paragraph(escapeHtml(SEND_HOME_WORDS.emails.kept(order.saving.save_cents.toLocaleString('en-US')))) : '',

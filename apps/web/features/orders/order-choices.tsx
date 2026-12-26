@@ -3,7 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { formatDeliveryWindow, formatUsd } from '@repo/shared/domain';
+import { formatDeliveryWindow } from '@repo/shared/domain';
+
+import { useMoney } from '@/features/shell/market';
 
 import type { OrderActions } from '@repo/db/store';
 
@@ -32,6 +34,7 @@ export function OrderChoices({
   shipment?: { seq: number; from: string | null; to: string | null } | null;
 }): React.JSX.Element | null {
   const router = useRouter();
+  const { charged } = useMoney();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -73,7 +76,7 @@ export function OrderChoices({
           <h2 className="text-ink font-medium">Shipment {shipment.seq}&apos;s delivery date moved</h2>
           <p className="text-ink text-sm">
             {shipment.from && shipment.to ? `It now arrives ${formatDeliveryWindow(shipment.from, shipment.to)}. ` : ''}
-            Keep it with the new date, or cancel just this shipment and get {formatUsd(refund ?? 0)} back. The rest of your
+            Keep it with the new date, or cancel just this shipment and get {charged(refund ?? 0)} back. The rest of your
             order keeps its date. Sorry about this.
           </p>
         </>
@@ -82,16 +85,16 @@ export function OrderChoices({
           <h2 className="text-ink font-medium">Your delivery date moved</h2>
           <p className="text-ink text-sm">
             {window ? `It now arrives ${formatDeliveryWindow(window.from, window.to)}. ` : ''}
-            Keep your order with the new date, or cancel and get all {formatUsd(refund ?? 0)} back. Sorry about this.
+            Keep your order with the new date, or cancel and get all {charged(refund ?? 0)} back. Sorry about this.
           </p>
         </>
       ) : (
         <>
           <h2 className="text-ink font-medium">Changed your mind?</h2>
           <p className="text-ink text-sm">
-            You can still cancel this order. You&apos;d get {formatUsd(refund ?? 0)} back
+            You can still cancel this order. You&apos;d get {charged(refund ?? 0)} back
             {(refund ?? 0) < paidCents
-              ? `: ${formatUsd(paidCents - (refund ?? 0))} is kept because we've already started preparing it.`
+              ? `: ${charged(paidCents - (refund ?? 0))} is kept because we've already started preparing it.`
               : ', everything you paid.'}
           </p>
         </>
@@ -119,7 +122,7 @@ export function OrderChoices({
               onClick={() => void decide('cancel')}
               className="border-ink text-ink font-ui min-h-12 rounded-pill border px-6 text-[15px] disabled:opacity-50"
             >
-              {busy ? 'Cancelling…' : `Yes, cancel and refund ${formatUsd(refund ?? 0)}`}
+              {busy ? 'Cancelling…' : `Yes, cancel and refund ${charged(refund ?? 0)}`}
             </button>
           ) : (
             <button

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { dayDate, formatUsd, PRODUCT_TYPE_PATH } from '@repo/shared/domain';
 
 import { LaunchPoster } from '@/features/launch/launch-hero';
+import { Dollars } from '@/features/shell/market';
+
 
 import { heroSans, heroSerif } from './hero-font';
 import { HeroGlints } from './hero-glints';
@@ -56,7 +58,6 @@ export function HomeHero({
 }): React.JSX.Element {
   const food = span(foodDays.min, foodDays.max);
   const days = food ?? span(storeDays.min, storeDays.max);
-  // a cap: in US dollars in every country (D-198)
   const free = freeCents ? formatUsd(freeCents) : null;
   return (
     <section
@@ -116,7 +117,10 @@ export function HomeHero({
               <span className={styles.cta}>
                 {free ? (
                   <span>
-                    <small>{HERO.free}</small> from {free}
+                    <small>{HERO.free}</small>{' '}
+                    <span>
+                      from <Dollars text={free} />
+                    </span>
                   </span>
                 ) : (
                   <span>{HERO.shop}</span>

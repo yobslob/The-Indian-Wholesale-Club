@@ -76,7 +76,7 @@ export async function openOrderAsGuest(page: Page, orderNumber: string): Promise
  * Stripe's frame instead: no click, no payment, the test waiting for a page that never comes.
  */
 export async function clickPay(page: Page): Promise<void> {
-  const pay = page.getByRole('button', { name: /^Pay \$/ });
+  const pay = page.getByRole('button', { name: /^Pay (US)?\$/ });
   await pay.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await expect.poll(async () => ((await pay.boundingBox())?.y ?? 0) < (page.viewportSize()?.height ?? 720) - 160).toBe(true);
   await pay.click();

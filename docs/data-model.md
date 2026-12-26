@@ -613,6 +613,8 @@ Migration 20261213090000 (D-222): `pricing_settings.save_pct` emptied (no order 
 
 Migration 20261128090000 (D-208): `pricing_settings.save_pct` (5; empty = no saving) and `send_home_keep_pct` 0; `order_savings`; `profiles.saved_coins` (the kept part of `coins`, spent first by the next order that uses coins: `create_order` reads `coins_used` from its payload); `home_gifts.funded_by`; `create_order` takes `saving` `{cents, pct, outcome, gift}` (and still D-205's `home_gift`); a cancel takes the saving back (`orders_saving_back`); every `promo_codes` row off; `store_send_home` returns `save_pct` and a null `inr_per_usd` while Send home is closed; `store_my_order`, `guest_order_lookup` add `saving`; `store_my_people` adds `kept`; `admin_send_home` adds `funded_by`.
 
+Migration 20261226090000 (D-243): `pricing_settings.fx_usd_sgd`, seeded 1.2991; `store_policy()`'s `fx` gains `sg`. Display only, as D-197's.
+
 Migration 20261114090000 (D-197): `pricing_settings.fx_usd_cad`, `fx_usd_aud`, `fx_usd_nzd` (numeric, > 0, null = not set), the rates prices are shown at abroad, seeded 1.4130 / 1.4570 / 1.8060; `store_policy()` adds `fx: {ca, au, nz}`. Display only: no price, order or charge reads them.
 
 Migration 20261110090000 (D-190): `_bag_shipments` bills the heaviest piece at least 1 kg, then by the half kg, and every other piece its own weight, never under the whole bag by the half kg. `pricing_settings.offer_pct` (55; 0 = none) and `_offer_key(product)` (internal; `{"offer": true}` or `{}`, picked from the id, only `price_auto` listings that are not US stock) add `offer` to the cards and `store_product_page`'s product. `store_home`'s `categories` are a fixed list of tiles, each with an optional `for`, and `whole` on Gifts (all of its type).

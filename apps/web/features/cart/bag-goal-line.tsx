@@ -1,8 +1,9 @@
 'use client';
 
-import { formatUsd, type BagGoal } from '@repo/shared/domain';
+import { type BagGoal } from '@repo/shared/domain';
 
 import { useDays } from '@/features/shell/days';
+import { useMoney } from '@/features/shell/market';
 
 import { BackToShopping } from './back-to-shopping';
 import { freeDelivery, useBagCharges } from './charges';
@@ -18,20 +19,21 @@ export function BagGoalLine({ couponOn, onShop }: { couponOn: boolean; onShop?: 
   const lines = useCart((s) => s.lines);
   const charges = useBagCharges();
   const days = useDays();
+  const { format: fmt } = useMoney();
   if (!charges) return null;
   const { goal, bulkFrom } = freeDelivery(lines, charges, days);
   const every = (b: { perDollarCents: number | null; capCents: number }): string =>
-    `every ${formatUsd(b.perDollarCents ?? 0)} more saves $1 more, up to ${formatUsd(b.capCents)}`;
+    `every ${fmt(b.perDollarCents ?? 0)} more saves ${fmt(100).replace(/\.00$/, '')} more, up to ${fmt(b.capCents)}`;
   const bulkTalk = goal.kind === 'free' && goal.bulk.capCents > 0 && !couponOn;
   const capped = goal.kind === 'free' && goal.bulk.capped;
   const words =
     goal.kind === 'free-gap'
-      ? `Add ${formatUsd(goal.leftCents)} more for free delivery`
+      ? `Add ${fmt(goal.leftCents)} more for free delivery`
       : goal.kind === 'free' && bulkTalk
         ? capped
-          ? `You've unlocked the biggest bulk saving: ${formatUsd(goal.bulk.capCents)}`
+          ? `You've unlocked the biggest bulk saving: ${fmt(goal.bulk.capCents)}`
           : goal.bulk.savingCents === 0 && bulkFrom !== null
-            ? `From ${formatUsd(bulkFrom)}, ${every(goal.bulk)}`
+            ? `From ${fmt(bulkFrom)}, ${every(goal.bulk)}`
             : `E${every(goal.bulk).slice(1)}`
         : null;
   if (!words || goal.kind === 'none') return null;

@@ -4,6 +4,7 @@ import { useRef } from 'react';
 
 import { sizeLabel } from '@repo/shared/domain';
 
+import { useMoney } from '@/features/shell/market';
 
 import { ANY_STATE,
   browseHref,
@@ -71,7 +72,10 @@ export function BrowseView({
       : meta.regions.find((s) => s.slug === query.state)?.name;
   const categoryName = meta.categories.find((c) => c.slug === query.category)?.name;
   const subName = meta.subcategories.find((s) => s.slug === query.sub)?.name;
-  const price = priceLabel(query);
+  const { say } = useMoney();
+  // the filter reads the US prices, so its figures stay US dollars, written US$ abroad (D-244)
+  const figures = priceLabel(query);
+  const price = figures && say(figures, { usd: true });
   const whoName = query.who ? WHO_LABEL[query.who] : undefined;
   const chosen = Boolean((query.state && !inState) || query.category || query.sub || price || query.sizes.length || query.who);
 

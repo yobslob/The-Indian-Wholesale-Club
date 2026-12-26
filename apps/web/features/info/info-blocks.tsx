@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { Dollars } from '@/features/shell/market';
 import { YourCountry } from '@/features/shell/your-country';
 
 import type { Block, Inline } from '@repo/shared/info';
@@ -14,6 +15,8 @@ function Text({ parts }: { parts: Inline[] }): React.JSX.Element {
           <strong key={i}>{part.strong}</strong>
         ) : 'here' in part ? (
           <YourCountry key={i} otherwise={part.here} />
+        ) : 'money' in part ? (
+          <Dollars key={i} text={part.money} />
         ) : part.to.startsWith('/') ? (
           // never read ahead: a guide links a page per category, each a page built for nobody (D-116, D-189)
           <Link key={i} href={part.to} prefetch={false} className="underline">

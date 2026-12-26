@@ -6,7 +6,9 @@ import {
   CUSTOMER_TIMELINE,
   formatDeliveryWindow,
   formatInr,
-  formatUsd,
+  chargedFor,
+  PAID_IN_USD_NOTE,
+  paidAbroad,
   orderEventLabel,
   timelineIndex,
   trackingUrl,
@@ -65,6 +67,7 @@ export function OrderView({
   onChanged?: () => void;
 }): React.JSX.Element {
   const o = order.order;
+  const paid = chargedFor(o.shipping_address);
   const step = timelineIndex(o.customer_status);
   const tracking = trackingUrl(o.carrier, o.tracking_number);
   return (
@@ -139,21 +142,22 @@ export function OrderView({
                 <Text className="text-caution font-ui text-[13px]">{item.status === 'unavailable' ? 'No longer available, being refunded' : 'Refunded'}</Text>
               ) : null}
             </View>
-            <Text className="font-ui text-ink text-[15px]">{formatUsd(item.total_price_cents)}</Text>
+            <Text className="font-ui text-ink text-[15px]">{paid(item.total_price_cents)}</Text>
           </View>
         ))}
       </View>
 
       <View className="gap-1.5">
-        <Row label="Subtotal" value={formatUsd(o.subtotal_cents)} />
-        {o.discount_cents > 0 ? <Row label="Discount" value={`−${formatUsd(o.discount_cents)}`} /> : null}
-        <Row label={o.shipping_method === 'express' ? 'Express shipping' : o.shipping_cents > 0 ? 'Shipping & retailer charges' : 'Shipping'} value={formatUsd(o.shipping_cents)} />
-        <Row label="Sales tax" value={formatUsd(o.tax_cents)} />
+        <Row label="Subtotal" value={paid(o.subtotal_cents)} />
+        {o.discount_cents > 0 ? <Row label="Discount" value={`−${paid(o.discount_cents)}`} /> : null}
+        <Row label={o.shipping_method === 'express' ? 'Express shipping' : o.shipping_cents > 0 ? 'Shipping & retailer charges' : 'Shipping'} value={paid(o.shipping_cents)} />
+        <Row label="Sales tax" value={paid(o.tax_cents)} />
         <View className="border-line flex-row justify-between border-t pt-2">
           <Text className="font-ui-semibold text-ink text-base">Total</Text>
-          <Text className="font-ui-semibold text-ink text-base">{formatUsd(o.total_cents)}</Text>
+          <Text className="font-ui-semibold text-ink text-base">{paid(o.total_cents)}</Text>
         </View>
-        {o.refunded_cents > 0 ? <Row label="Refunded" value={formatUsd(o.refunded_cents)} /> : null}
+        {o.refunded_cents > 0 ? <Row label="Refunded" value={paid(o.refunded_cents)} /> : null}
+        {paidAbroad(o.shipping_address) ? <Text className="font-ui text-ink-muted text-right text-[11.5px]">{PAID_IN_USD_NOTE}</Text> : null}
       </View>
 
       {order.events.length > 0 ? (

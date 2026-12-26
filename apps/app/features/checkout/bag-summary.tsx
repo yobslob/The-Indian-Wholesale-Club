@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { formatDeliveryWindow, formatUsd } from '@repo/shared/domain';
+import { formatDeliveryWindow } from '@repo/shared/domain';
 
 import type { BagLine } from '@/features/cart/store';
 import type { CheckoutQuote } from '@repo/shared/domain';
@@ -8,6 +8,8 @@ import type { CheckoutQuote } from '@repo/shared/domain';
 import { Photo } from '@/components/photo';
 import { Row } from '@/components/ui';
 import { ChargeRows, ChargeValue, ReducedValue } from '@/features/cart/charges';
+import { useCountry } from '@/features/shell/country';
+import { UsdNote } from '@/features/shell/usd-note';
 
 /**
  * The bag in checkout and on the thank-you screen (D-087): photos, lines and the subtotal; shipping, tax, the total
@@ -15,6 +17,7 @@ import { ChargeRows, ChargeValue, ReducedValue } from '@/features/cart/charges';
  */
 export function BagSummary({ title, lines, quote }: { title: string; lines: BagLine[]; quote: CheckoutQuote | null }): React.JSX.Element {
   const b = quote?.breakdown;
+  const { format: fmt, charged, estimates } = useCountry();
   const subtotal = lines.reduce((n, l) => n + l.unitPriceCents * l.quantity, 0);
   return (
     <View className="bg-surface gap-3 rounded-lg p-[18px]">
@@ -32,25 +35,25 @@ export function BagSummary({ title, lines, quote }: { title: string; lines: BagL
                 {[l.variantLabel, l.regionName].filter(Boolean).join(' · ')} · × {l.quantity}
               </Text>
             </View>
-            <Text className="font-ui text-ink text-sm">{formatUsd(priced)}</Text>
+            <Text className="font-ui text-ink text-sm">{fmt(priced)}</Text>
           </View>
         );
       })}
-      <Row label="Subtotal" value={formatUsd(b?.subtotalCents ?? subtotal)} />
+      <Row label="Subtotal" value={fmt(b?.subtotalCents ?? subtotal)} />
       {b && quote ? (
         <>
-          {b.discountCents > 0 ? <Row label={`Coupon (${quote.promoCode ?? ''})`} value={`−${formatUsd(b.discountCents)}`} /> : null}
+          {b.discountCents > 0 ? <Row label={`Coupon (${quote.promoCode ?? ''})`} value={`−${fmt(b.discountCents)}`} /> : null}
           {/* D-119: the bulk saving, from its own line up (D-187). */}
-          {(b.bulkSavingCents ?? 0) > 0 ? <Row label="Bulk saving" value={`−${formatUsd(b.bulkSavingCents)}`} /> : null}
+          {(b.bulkSavingCents ?? 0) > 0 ? <Row label="Bulk saving" value={`−${fmt(b.bulkSavingCents)}`} /> : null}
           {/* D-192: the wallet on the left, the dollars it takes off on the right */}
-          {(b.coinsUsed ?? 0) > 0 ? <Row label={`Wallet (${b.coinsUsed} ${b.coinsUsed === 1 ? 'coin' : 'coins'})`} value={`−${formatUsd(b.coinsUsed)}`} /> : null}
+          {(b.coinsUsed ?? 0) > 0 ? <Row label={`Wallet (${b.coinsUsed} ${b.coinsUsed === 1 ? 'coin' : 'coins'})`} value={`−${fmt(b.coinsUsed)}`} /> : null}
           {/* D-111, D-124: Shipping (the parcel + the food in the bag), struck through once free. */}
           <View className="flex-row justify-between gap-3">
             <Text className="font-body text-ink-muted flex-1 text-sm">Shipping</Text>
             <ChargeValue cents={b.shippingCents || (b.waivedCents?.shipping ?? 0)} free={b.shippingCents === 0} />
           </View>
           {/* D-191: always paid, never struck through */}
-          {b.retailerCents > 0 ? <Row label="Retailer charges" value={formatUsd(b.retailerCents)} /> : null}
+          {b.retailerCents > 0 ? <Row label="Retailer charges" value={fmt(b.retailerCents)} /> : null}
           {/* founder 2026-10-24: heavy cookware's other half */}
           {(b.heavyCents ?? 0) > 0 ? (
             <View className="flex-row justify-between gap-3">
@@ -58,16 +61,18 @@ export function BagSummary({ title, lines, quote }: { title: string; lines: BagL
               <ReducedValue cents={b.heavyCents} shownCents={b.heavyShownCents ?? 0} />
             </View>
           ) : null}
-          <Row label="Sales tax" value={formatUsd(b.taxCents)} />
+          <Row label="Sales tax" value={fmt(b.taxCents)} />
           <View className="border-line flex-row justify-between border-t pt-2">
             <Text className="font-ui-semibold text-ink text-base">Total</Text>
-            <Text className="font-ui-semibold text-ink text-base">{formatUsd(b.totalCents)}</Text>
+            <Text className="font-ui-semibold text-ink text-base">{fmt(b.totalCents)}</Text>
           </View>
+          {estimates ? <Row label="Charged in US dollars" value={charged(b.totalCents)} /> : null}
+          <UsdNote />
           {quote.promoRejected ? <Text className="text-caution font-body text-sm">That promo code can&apos;t be used on this order.</Text> : null}
           {/* D-208: where the 5% saving goes (the app keeps it as Coins; never part of the total; none since D-222) */}
           {quote.saving ? (
             <Text className="font-body text-ink-muted text-sm">
-              Your {formatUsd(quote.saving.cents)} saving goes to {quote.saving.to === 'home' && quote.saving.callName ? quote.saving.callName : 'your Coins'}.
+              Your {fmt(quote.saving.cents)} saving goes to {quote.saving.to === 'home' && quote.saving.callName ? quote.saving.callName : 'your Coins'}.
             </Text>
           ) : null}
           <View className="bg-paper rounded-xl px-3.5 py-3">

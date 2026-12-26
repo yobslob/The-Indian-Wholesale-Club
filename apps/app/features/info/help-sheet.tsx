@@ -29,7 +29,7 @@ function useFollow(setTab: (slug: InfoSlug) => void, close: () => void): (to: st
 }
 
 function Runs({ parts, follow, className }: { parts: Inline[]; follow: (to: string) => void; className: string }): React.JSX.Element {
-  const { country, countries } = useCountry();
+  const { country, countries, say } = useCountry();
   return (
     <Text className={className}>
       {parts.map((part, i) =>
@@ -41,6 +41,8 @@ function Runs({ parts, follow, className }: { parts: Inline[]; follow: (to: stri
           </Text>
         ) : 'here' in part ? (
           countryWords(country, countryNameOf(countries, country))
+        ) : 'money' in part ? (
+          say(part.money)
         ) : (
           <Text key={i} accessibilityRole="link" onPress={() => follow(part.to)} className="underline">
             {part.link}

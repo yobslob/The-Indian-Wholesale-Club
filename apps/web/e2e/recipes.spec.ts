@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Pav Bhaji is pinned to Home with a kit of three pieces ($3.49 + $2.99 + $2.49 = $8.97, struck $10.76) and a coriander
  * powder swap; Rajma Chawal's rajma is sold out. Home's Cook at home row (D-204) leads with it; every piece starts ticked,
  * the swap unticked; the totals agree on Home, the shelf and the page; Add puts the ticked pieces in the bag once; abroad
- * the kit is in CA$ and the free line stays in $.
+ * the kit and the free line are in CA$ (D-244).
  */
 const KIT = '$8.97';
 const WAS = '$10.76';
@@ -112,9 +112,9 @@ test('a sold-out piece is skipped and shows as not available', async ({ page }) 
   await expect(kit.getByRole('button', { name: 'Add 1 piece to bag' })).toBeVisible();
 });
 
-test('abroad the kit is in CA$, the free line in $', async ({ page }) => {
+test('abroad the kit and the free line are in CA$', async ({ page }) => {
   await page.goto('/recipes/pav-bhaji?market=ca');
   const kit = page.locator('#kit');
   await expect(kit.getByTestId('kit-total')).toContainText('CA$');
-  await expect(kit.getByText(/^\$[\d.]+ more and delivery is free\.$/)).toBeVisible();
+  await expect(kit.getByText(/^CA\$[\d.]+ more and delivery is free\.$/)).toBeVisible();
 });

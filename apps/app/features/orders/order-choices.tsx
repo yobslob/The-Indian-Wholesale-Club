@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { formatDeliveryWindow, formatUsd } from '@repo/shared/domain';
+import { formatDeliveryWindow } from '@repo/shared/domain';
+
+import { useCountry } from '../shell/country';
 
 import type { OrderActions } from '@repo/db/store';
 
@@ -29,12 +31,13 @@ export function OrderChoices({
   paidCents: number;
   onChanged?: () => void;
 }): React.JSX.Element | null {
+  const { charged } = useCountry();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const refundCents = (actions.delay_open ? actions.delay_refund_cents : actions.cancel_refund_cents) ?? 0;
-  const refund = formatUsd(refundCents);
+  const refund = charged(refundCents);
   if (!actions.delay_open && !actions.can_cancel) return null;
 
   async function decide(choice: 'cancel' | 'keep'): Promise<void> {
@@ -57,7 +60,7 @@ export function OrderChoices({
           ? `${window ? `It now arrives ${formatDeliveryWindow(window.from, window.to)}. ` : ''}Keep your order with the new date, or cancel and get all ${refund} back. Sorry about this.`
           : `You can still cancel this order. You'd get ${refund} back${
               refundCents < paidCents
-                ? `: ${formatUsd(paidCents - refundCents)} is kept because we've already started preparing it.`
+                ? `: ${charged(paidCents - refundCents)} is kept because we've already started preparing it.`
                 : ', everything you paid.'
             }`}
       </Body>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { anyPhone, formatAnyPhone, formatUsd } from '@repo/shared/domain';
+import { anyPhone, formatAnyPhone } from '@repo/shared/domain';
 
 import { BillCard } from '@/features/cart/bill-card';
 import { EmptyLine } from '@/features/cart/cart-view';
@@ -11,7 +11,7 @@ import { cartCount, cartSubtotalCents, useCart } from '@/features/cart/store';
 import { useBagBill } from '@/features/cart/use-bag-bill';
 import { SavingLine } from '@/features/send-home/checkout-line';
 import { giftRequestBody } from '@/features/send-home/use-gift';
-import { CheckoutCurrencyNote } from '@/features/shell/market';
+import { useMoney } from '@/features/shell/market';
 import { track } from '@/features/shell/track';
 import { worth } from '@/lib/analytics';
 
@@ -79,6 +79,7 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
   const lines = useCart((s) => s.lines);
   const bag = useBagBill(false);
   const wide = useWide();
+  const money = useMoney();
   const [mounted, setMounted] = useState(false);
   const first = saved?.addresses[0] ?? null;
   const savedPhone = first?.phone ? anyPhone(first.phone) : null;
@@ -233,7 +234,7 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
           aria-expanded={bagOpen}
           className="bg-paper border-line font-ui flex min-h-[52px] w-full items-center justify-between rounded-[16px] border px-4 text-[15px] font-semibold min-[900px]:hidden"
         >
-          Bag ({cartCount(lines)}) · {formatUsd(total)}
+          Bag ({cartCount(lines)}) · {money.format(total)}
           <span
             aria-hidden="true"
             className={`transition-transform ${bagOpen ? 'rotate-180' : ''}`}
@@ -257,8 +258,6 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
         ) : null}
       </aside>
       <div>
-        {/* D-197: abroad, the card is still charged in US dollars */}
-        <CheckoutCurrencyNote />
         <StockProblems problems={payment.stock} bag={lines} busy={busy} onFix={fixLine} />
         <Step
           n={1}
@@ -308,7 +307,7 @@ export function CheckoutFlow({ saved }: { saved: SavedDetails | null }): React.J
           {quote && !wide ? (
             <div className="mb-4 grid gap-3">
               <QuoteDelivery quote={quote} lines={summaryLines} />
-              <BillCard bill={billOfQuote(quote)} subtotalCents={subtotal} usd />
+              <BillCard bill={billOfQuote(quote)} subtotalCents={subtotal} charged />
             </div>
           ) : null}
           <PaymentStep

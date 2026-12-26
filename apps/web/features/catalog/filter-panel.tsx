@@ -4,6 +4,8 @@ import { useState } from 'react';
 
 import { sizeLabel } from '@repo/shared/domain';
 
+import { useMoney } from '@/features/shell/market';
+
 import { browseHref, priceRanges, sizeGroups, withFilter, WHO, WHO_LABEL, type BrowseQuery } from './browse-query';
 import styles from './filters.module.css';
 import { PriceSlider } from './price-slider';
@@ -34,6 +36,7 @@ export function FilterPanel({
   states?: boolean;
 }): React.JSX.Element {
   const [allStates, setAllStates] = useState(false);
+  const { say } = useMoney();
   const link = (change: Partial<BrowseQuery>) => {
     const next = withFilter(query, change);
     return {
@@ -164,7 +167,7 @@ export function FilterPanel({
                   className={styles.item}
                   aria-current={query.min === r.min && query.max === r.max}
                 >
-                  {r.label}
+                  {say(r.label, { usd: true })}
                 </a>
               </li>
             ))}

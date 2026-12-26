@@ -1,15 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { formatUsd, MARKET_NAME } from '@repo/shared/domain';
+import { formatCharged, formatMoney, formatWas, hasOwnCurrency, localDollars, marketRate, MARKET_NAME, MARKETS, NO_RATES, type MarketRates, type ProductType } from '@repo/shared/domain';
 
 import { API_BASE_URL, apiPost } from '@/lib/api';
 
 /**
  * D-208 in the app: the shopper's country (any country IWC sells in; the US to start, or where the phone is the first time
  * the app opens), kept on the phone, changed on Profile. Abroad every price carries that country's freight: the app asks
- * the website for the prices it shows (/api/country/prices, batched), as the website's pages do. The app shows US
- * dollars everywhere, written US$ abroad (checkout charges them).
+ * the website for the prices it shows (/api/country/prices, batched), as the website's pages do. D-244: Canada,
+ * Australia, New Zealand and Singapore see their own dollars at Settings' rates (setRates, days.tsx), every other country
+ * US$, as on the website; the card is charged in US dollars (`charged`).
  */
 export interface PriceOf {
   variant?: string;
@@ -23,7 +24,8 @@ export interface Country {
 
 const KEY = 'iwc_country';
 let country = 'us';
-let countries: Country[] = (['us', 'ca', 'au', 'nz'] as const).map((code) => ({ code, name: MARKET_NAME[code] }));
+let countries: Country[] = MARKETS.map((code) => ({ code, name: MARKET_NAME[code] }));
+let rates: MarketRates | null = null;
 let version = 0;
 const variants = new Map<string, { price: number; heavy: number }>();
 const products = new Map<string, number>();
@@ -63,6 +65,13 @@ function start(): void {
       }
     })
     .catch(() => undefined);
+}
+
+/** Settings' rates, once the store's policy is in; none when it did not load (US$ is shown). */
+export function setRates(next: MarketRates): void {
+  if (rates && MARKETS.every((m) => m === 'us' || rates![m] === next[m])) return;
+  rates = next;
+  tell();
 }
 
 /** A choice on Profile (kept on the phone); prices asked again for the new country. */
@@ -117,16 +126,33 @@ export function useCountry(): {
   country: string;
   countries: Country[];
   format: (cents: number, of?: PriceOf) => string;
+  /** The struck-through price beside that price, by the website's rule (D-190, D-198). */
+  formatWas: (cents: number, type: ProductType, of?: PriceOf) => string;
+  /** What the card is charged: "$75.66" in the US, "US$75.66" abroad. */
+  charged: (cents: number) => string;
+  /** The "$" figures in a sentence in the shopper's currency; `up`: to the next whole dollar ("under $5"). */
+  say: (text: string, up?: boolean) => string;
+  /** Prices are in the shopper's own dollars, so they are estimates of the US dollars charged. */
+  estimates: boolean;
   cents: (cents: number, of?: PriceOf) => number | null;
 } {
   useEffect(start, []);
   useSyncExternalStore(subscribe, () => version);
-  const format = (cents: number, of?: PriceOf): string => {
+  const shown = (cents: number, of: PriceOf | undefined, write: (local: number) => string): string => {
     const local = countryCents(cents, of);
-    if (local === null) return '…';
-    return country === 'us' ? formatUsd(local) : formatUsd(local).replace('$', 'US$');
+    return local === null || (rates === null && hasOwnCurrency(country)) ? '…' : write(local);
   };
-  return { country, countries, format, cents: countryCents };
+  const format = (cents: number, of?: PriceOf): string => shown(cents, of, (local) => formatMoney(local, country, rates ?? NO_RATES));
+  return {
+    country,
+    countries,
+    format,
+    formatWas: (cents, type, of) => shown(cents, of, (local) => formatWas(local, type, country, rates ?? NO_RATES)),
+    cents: countryCents,
+    charged: (cents) => formatCharged(cents, country),
+    say: (text, up) => localDollars(text, country, rates ?? NO_RATES, up),
+    estimates: marketRate(country, rates ?? NO_RATES) !== null,
+  };
 }
 
 export const countryNameOf = (list: Country[], code: string): string => list.find((c) => c.code === code)?.name ?? code.toUpperCase();

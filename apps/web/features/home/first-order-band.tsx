@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import { FIRST_ORDER_WORDS } from '@repo/shared/domain';
 
+import { Dollars } from '@/features/shell/market';
+
 import { FIRST_ORDER } from './first-order';
 import { Bauble, Burst } from './homecoming-art';
 import { SEASON } from './homecoming-hooks';
@@ -31,7 +33,7 @@ export function FirstOrderBand(): React.JSX.Element {
           </span>
           <span className="fo-words">
             <span className="fo-kick font-ui">{FIRST_ORDER.kicker}</span>
-            <span className="fo-head font-heading">{FIRST_ORDER.headline}</span>
+            <span className="fo-head font-heading"><Dollars text={FIRST_ORDER.headline} /></span>
           </span>
           <span className="fo-go font-ui">{FIRST_ORDER.cta}</span>
         </span>

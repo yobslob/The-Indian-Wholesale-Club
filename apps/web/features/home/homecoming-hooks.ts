@@ -30,7 +30,7 @@ export const WIDE = {
   hook: 'Host your Christmas under $99.',
   /** The hook's other side (founder 2026-11-07), turning over with it: the first-order coupon again since D-222. */
   flip: `Get ${FIRST_ORDER_WORDS.full}.`,
-  /** A cap, written in US dollars in every country (D-198). */
+  /** Abroad in the visitor's currency, to the next whole dollar (D-244). */
   cta: 'Shop under $99',
   href: '/home-and-gifts?max=99',
   slot: 'homecoming-table' as const satisfies SlotId,

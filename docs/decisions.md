@@ -208,7 +208,7 @@ To change a decision, add a new one (`Supersedes D-xxx`) and mark the old line `
 - **D-195** 2026-11-08 · founder: Traditional wear, every state's clothing from one tile
 - **D-196** 2026-11-10 · founder: Home's theme goes from Diwali to Homecoming, for Thanksgiving; the four ads stay · Closes Y-15; narrows Q-60 · its dress changed by D-219 (Christmas)
 - **D-197** 2026-11-10 · founder: Canada, Australia and New Zealand see prices in their own dollars; nothing else changes · Answers part of Q-61; the rest of `archive/plan-international.md` waits · what is converted AMENDED by D-198 (caps, coupons and savings stay in $; the struck price from the shown price) · three countries widened to every country by D-208
-- **D-198** 2026-11-11 · founder: abroad, every price converts but the caps, coupons and savings; the struck price keeps its rule · Amends D-197
+- **D-198** 2026-11-11 · founder: abroad, every price converts but the caps, coupons and savings; the struck price keeps its rule · Amends D-197 · its caps, coupons and savings in $ SUPERSEDED by D-244
 - **D-199** 2026-11-16 · founder: abroad, the visitor's flag shows which country's prices are on · AMENDED by D-208 (the flag for every country, changed from Profile)
 - **D-200** 2026-11-16 · founder: 4,000 – 6,000 more food listings from the four fast shops
 - **D-201** 2026-11-17 · founder: 10,000 more food listings, the fast shops and Amazon and Flipkart
@@ -488,3 +488,29 @@ What it means for the build:
 - A new food is priced as finance's sheet does, at 20% on the selling price: (shop price ÷ 0.90 + grams × ₹2) ÷ 0.80, then the price rate. It is what the rule already gave (`supabase/tests/state_launch.test.sql` holds it for a store's shelf). A food finance puts under 25% or 30% follows D-238 once `pnpm finance:prices` has set it.
 
 *Interpretation (proposed, confirm when convenient):* "yes" is read as yes to 20%, not to a value on the desk, since customs is cleared already. Should the courier's form ask the store's people what a parcel is worth, the true figure is what the customer paid (invoice A, from the order page), never 0.
+
+**D-243 · 2026-12-26 · founder: Singapore sees prices in Singapore dollars** · Extends D-197 and D-198 to a fourth country
+
+Founder, verbatim: "Turn on this feature for Singapore, If a user selects singapore then they wouldn't see dollars, they Will see the singaporian currency."
+
+What it means for the build:
+- A visitor who picks Singapore (or whose IP or device clock says so) sees every price as S$: Singapore's own price (its freight, D-208) × the rate in Settings → Prices abroad, to the cent.
+- **The rate:** `pricing_settings.fx_usd_sgd`, seeded at 1.2991 (the European Central Bank's reference rate of 2026-12-24), changed in Settings.
+- **As in Canada, Australia and New Zealand:** the caps, coupons and savings stayed in "$" (D-198) and the app in US dollars (D-197) until D-244, the same day.
+- **An empty rate** now shows "US$" in all four countries, not a bare "$", which would read as the local dollar.
+- **Cost:** one number on one row; no new read, page-cache write or function call.
+
+*Interpretation (proposed, confirm when convenient):* "they wouldn't see dollars" is read as the feature the other three countries have. "S$" is the usual way to write it.
+
+**D-244 · 2026-12-26 · founder (was Q-71): one currency for each shopper, and a small line that the card is charged in US dollars** · Supersedes D-198's "caps, coupons and savings stay in $" and D-197's "the app stays in US dollars"; extends D-243
+
+Founder, verbatim: "* Clearly mention that local prices are estimates and payments are processed in USD. (this should be in minimilisticly small letters when the customer suddenly sees us dollars.) * Fix inconsistent currencies across coupons, free delivery thresholds and the mobile app for the particular customer. * My recommendation: Use Stripe Adaptive Pricing if your checkout integration supports it. Coordinate storefront and checkout pricing so customers see consistent amounts."
+
+What it means for the build:
+- **Everything in the shopper's dollars** in Canada, Australia, New Zealand and Singapore: the free-delivery line, coupons, the bulk saving, "You're saving" (Q-71) and the first-order offer, to the cent; "under $99" to the next whole dollar (S$129), so it stays true. Every other country abroad reads US$, never a bare "$". The rules still compare US cents (`localDollars`, `packages/shared/src/domain/markets.ts`).
+- **Checkout shows the bag's amounts**, then "Charged in US dollars US$75.66", and under it, small: "Local prices are estimates. Payments are processed in US dollars (USD)." Pay says US$. The order's page, invoice and emails say US$ abroad, with "Paid in US dollars (USD)." where the store shows local dollars.
+- **The app** does the same, with the rates its own read of `store_policy()` already brings. It needs a new build.
+- **Stripe Adaptive Pricing: not switched on, our checkout does not support it** (Stripe's docs, read 2026-12-26). It works only with Checkout Sessions; the website takes payment with PaymentIntents and the Payment Element, the app with PaymentSheet. What moving would take, and its cost to the shopper: Q-90.
+- **Cost:** no page-cache write or function call; checkout's frame reads the store policy the store pages already keep cached.
+
+*Interpretation (proposed, confirm when convenient):* the price filter's figures stay US dollars, written US$: the filter compares US prices, and a country's own price also carries its freight (D-208), so converted ranges would be wrong.

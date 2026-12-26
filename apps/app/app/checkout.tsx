@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { listMyAddresses } from '@repo/db/account';
-import { formatAnyPhone, formatUsd } from '@repo/shared/domain';
+import { formatAnyPhone } from '@repo/shared/domain';
 
 import type { BagLine } from '@/features/cart/store';
 import type { Details } from '@/features/checkout/request';
@@ -17,6 +17,7 @@ import { EMPTY_DETAILS, toCheckoutRequest } from '@/features/checkout/request';
 import { DeliveryStep, PhoneStep, Step } from '@/features/checkout/steps';
 import { StockProblems } from '@/features/checkout/stock-problems';
 import { useCheckout } from '@/features/checkout/use-checkout';
+import { useCountry } from '@/features/shell/country';
 import { DemoBanner } from '@/features/shell/demo-banner';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -40,6 +41,7 @@ export default function CheckoutScreen(): React.JSX.Element {
   const lines = useBag((s) => s.lines);
   const clear = useBag((s) => s.clear);
   const checkout = useCheckout();
+  const money = useCountry();
   const [at, setAt] = useState<1 | 2 | 3>(1);
   const [phone, setPhone] = useState('');
   const [details, setDetails] = useState<Details>(EMPTY_DETAILS);
@@ -148,7 +150,7 @@ export default function CheckoutScreen(): React.JSX.Element {
         className="bg-surface min-h-[50px] flex-row items-center justify-between rounded-[16px] px-4"
       >
         <Text className="font-ui-semibold text-ink text-[15px]">
-          Bag ({bagCount(lines)}) · {formatUsd(total)}
+          Bag ({bagCount(lines)}) · {money.format(total)}
         </Text>
         <Text className="text-ink text-base">{bagOpen ? '⌃' : '⌄'}</Text>
       </Pressable>
@@ -174,7 +176,7 @@ export default function CheckoutScreen(): React.JSX.Element {
             <>
               <BagSummary title="Your bag" lines={lines} quote={started.quote} />
               {checkout.error ? <ErrorText>{checkout.error}</ErrorText> : null}
-              <Button label={`Pay ${formatUsd(started.quote.breakdown.totalCents)}`} onPress={() => void pay()} disabled={checkout.busy} />
+              <Button label={`Pay ${money.charged(started.quote.breakdown.totalCents)}`} onPress={() => void pay()} disabled={checkout.busy} />
             </>
           ) : checkout.error ? (
             <ErrorText>{checkout.error}</ErrorText>
