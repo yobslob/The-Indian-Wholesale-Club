@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { DUTIES_PAID, formatUsd } from '@repo/shared/domain';
 
 import { deliveryDaysLabel } from '@/features/catalog/delivery-days';
+import { Dollars } from '@/features/shell/market';
 
 import type { HomeData, StorePolicy } from '@repo/db/store';
 
@@ -36,7 +37,7 @@ export function DeliveryBand({
       <div className="promise-band flex flex-wrap items-center gap-x-6 gap-y-2">
         {parts.map((p) => (
           <span key={p} className="text-ink">
-            {p}
+            {p.includes('$') ? <Dollars text={p} /> : p}
           </span>
         ))}
         <Link href="/how-it-works" prefetch={false} className="text-ink-muted ml-auto underline underline-offset-4">

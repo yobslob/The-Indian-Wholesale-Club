@@ -1,10 +1,11 @@
 import Link from 'next/link';
 
 import { listMyOrderCards } from '@repo/db/store';
-import { CUSTOMER_STATUS_LABEL, formatDeliveryWindow, formatUsd } from '@repo/shared/domain';
+import { CUSTOMER_STATUS_LABEL, formatDeliveryWindow } from '@repo/shared/domain';
 
 import { customerOrNull } from '@/features/account/session';
 import { LinePhoto } from '@/features/cart/bag-lines';
+import { Charged } from '@/features/shell/market';
 
 import type { Metadata } from 'next';
 
@@ -66,7 +67,7 @@ export default async function ProfileOrdersPage(): Promise<React.JSX.Element | n
                     </span>
                   </span>
                   <span className="text-right text-[15px] font-semibold">
-                    {formatUsd(o.total_cents)}
+                    <Charged cents={o.total_cents} />
                     <span aria-hidden="true" className="text-ink-muted mt-2.5 block text-lg leading-none">
                       ›
                     </span>

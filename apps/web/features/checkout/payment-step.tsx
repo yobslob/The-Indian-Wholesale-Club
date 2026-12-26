@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 
-import { e164Phone, formatUsd } from '@repo/shared/domain';
+import { e164Phone } from '@repo/shared/domain';
+
+import { useMoney } from '@/features/shell/market';
 
 import { PaymentForm } from './payment-form';
 
@@ -29,6 +31,7 @@ export function PaymentStep({
   onPrice: (body: CheckoutRequestBody) => void;
 }): React.JSX.Element | null {
   const { started, request, busy, error } = payment;
+  const { charged } = useMoney();
 
   if (payment.refused) {
     return (
@@ -61,7 +64,7 @@ export function PaymentStep({
       <PaymentForm
         key={started.clientSecret}
         clientSecret={started.clientSecret}
-        totalLabel={formatUsd(started.quote.breakdown.totalCents)}
+        totalLabel={charged(started.quote.breakdown.totalCents)}
         amountCents={started.quote.breakdown.totalCents}
         disabled={busy || payment.stale}
         notice={notice}

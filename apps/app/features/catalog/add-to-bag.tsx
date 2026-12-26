@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { choose, isAvailable, optionAxes, selectionOf, wasCents } from '@repo/shared/domain';
+import { choose, isAvailable, optionAxes, selectionOf } from '@repo/shared/domain';
 
 
 import type { BuyBarState } from './buy-bar';
@@ -91,6 +91,7 @@ export function AddToBag({
     );
     setAdded(true);
   };
+  const price = variant ? money.format(variant.price_cents, { variant: variant.id }) : '';
   // The buy bar follows the choice: name, price · option, sold out or not, and the same add.
   useEffect(() => {
     if (!onBar) return;
@@ -100,16 +101,17 @@ export function AddToBag({
             name: product.name,
             detail:
               variants.length > 1
-                ? `${money.format(variant.price_cents, { variant: variant.id })} · ${variant.label}`
-                : money.format(variant.price_cents, { variant: variant.id }),
+                ? `${price} · ${variant.label}`
+                : price,
             soldOut: left <= 0,
             added,
             add: addToBag,
           }
         : null,
     );
-    // addToBag is rebuilt each render; the bar needs it only when what it adds changes.
-  }, [variant?.id, quantity, left, added, onBar]);
+    // addToBag is rebuilt each render; the bar needs it only when what it adds changes, its price in the shopper's
+    // country included (D-244: the bar kept the US price it was first drawn with)
+  }, [variant?.id, price, quantity, left, added, onBar]);
   if (!variant) return <Text className="text-ink-muted text-sm">Not available right now.</Text>;
   const inStock = (v: Variant): boolean => v.available > 0;
   const selection = selectionOf(variant, axes);
@@ -126,9 +128,9 @@ export function AddToBag({
       <Text className="font-ui-semibold text-ink text-[22px]">
         {/* D-190: as on the website's product page */}
         {product.offer ? (
-          <Text className="font-body text-ink-muted text-[18px] line-through">{money.format(wasCents(money.cents(variant.price_cents, { variant: variant.id }) ?? variant.price_cents, product.product_type))} </Text>
+          <Text className="font-body text-ink-muted text-[18px] line-through">{money.formatWas(variant.price_cents, product.product_type, { variant: variant.id })} </Text>
         ) : null}
-        <Text className={product.offer ? 'text-brand' : undefined}>{money.format(variant.price_cents, { variant: variant.id })}</Text>
+        <Text className={product.offer ? 'text-brand' : undefined}>{price}</Text>
       </Text>
       {/* founder 2026-10-24: heavy cookware's other half, added in the bag and at checkout */}
       {variant.heavy_cents > 0 ? (

@@ -1,7 +1,8 @@
-import { billOf, formatDeliveryWindow, formatUsd, type Bill } from '@repo/shared/domain';
+import { billOf, formatDeliveryWindow, type Bill } from '@repo/shared/domain';
 
 import { LinePhoto } from '@/features/cart/bag-lines';
 import { BillCard } from '@/features/cart/bill-card';
+import { useMoney } from '@/features/shell/market';
 
 import type { SummaryLine } from './last-order';
 import type { CheckoutQuote } from './types';
@@ -37,6 +38,7 @@ export function BagSummary({
   /** D-205: the Send home line's words and its Remove. */
   gift?: { detail: string | null; onRemove?: () => void } | null;
 }): React.JSX.Element {
+  const { format: fmt } = useMoney();
   return (
     <div className="grid gap-3">
       <div className="bg-paper border-line rounded-lg border px-4 pt-4">
@@ -51,7 +53,7 @@ export function BagSummary({
                   {[l.variantLabel, l.regionName].filter(Boolean).join(' · ')} · × {l.quantity}
                 </small>
               </span>
-              <span className="text-sm font-medium">{formatUsd(l.totalCents)}</span>
+              <span className="text-sm font-medium">{fmt(l.totalCents)}</span>
             </li>
           ))}
         </ul>
@@ -63,7 +65,7 @@ export function BagSummary({
           subtotalCents={subtotalCents}
           updating={updating}
           signInHref={quote ? undefined : signInHref}
-          usd
+          charged
           gift={gift}
         />
       )}

@@ -20,7 +20,7 @@ const policy: StorePolicy = {
   food_delivery_days_max: 7,
   us_delivery_days_min: 3,
   us_delivery_days_max: 7,
-  fx: { ca: null, au: null, nz: null },
+  fx: { ca: null, au: null, nz: null, sg: null },
   cancel_fee_pct: 0,
   replace_days: null,
   replace_fee_cents: null,

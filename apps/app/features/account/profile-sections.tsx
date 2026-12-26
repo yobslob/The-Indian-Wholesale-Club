@@ -5,11 +5,12 @@ import { Pressable, Text, View } from 'react-native';
 
 import { deleteMyAddress, getMyProfile, listMyAddresses, setDefaultAddress, updateMyProfile } from '@repo/db/account';
 import { listMyOrderCards } from '@repo/db/store';
-import { CUSTOMER_STATUS_LABEL, formatDeliveryWindow, formatUsd } from '@repo/shared/domain';
+import { CUSTOMER_STATUS_LABEL, formatDeliveryWindow } from '@repo/shared/domain';
 import tokens from '@repo/tokens';
 
 import { Photo } from '@/components/photo';
 import { Body, Button, ErrorText, Field, Loading } from '@/components/ui';
+import { useCountry } from '@/features/shell/country';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@/lib/use-query';
 
@@ -18,6 +19,7 @@ const placed = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric'
 /** Orders as cards (D-089): the first piece's photo with "+n", number, placed date and window, status label, total. */
 export function OrderCards({ userId }: { userId: string }): React.JSX.Element {
   const router = useRouter();
+  const { charged } = useCountry();
   const { data, error, loading } = useQuery(`order-cards:${userId}`, () => listMyOrderCards(supabase));
   if (error) return <ErrorText>{error}</ErrorText>;
   if (!data && loading) return <Loading />;
@@ -31,7 +33,7 @@ export function OrderCards({ userId }: { userId: string }): React.JSX.Element {
           <Pressable
             key={o.id}
             accessibilityRole="link"
-            accessibilityLabel={`Order ${o.order_number}, ${CUSTOMER_STATUS_LABEL[o.customer_status]}, ${formatUsd(o.total_cents)}`}
+            accessibilityLabel={`Order ${o.order_number}, ${CUSTOMER_STATUS_LABEL[o.customer_status]}, ${charged(o.total_cents)}`}
             onPress={() => router.push({ pathname: '/order/[number]', params: { number: o.order_number } })}
             className="border-line bg-paper flex-row items-center gap-3 rounded-[20px] border p-3"
           >
@@ -53,7 +55,7 @@ export function OrderCards({ userId }: { userId: string }): React.JSX.Element {
                 <Text className={`font-ui-semibold text-[11px] ${o.customer_status === 'delivered' ? 'text-positive' : 'text-ink'}`}>{CUSTOMER_STATUS_LABEL[o.customer_status]}</Text>
               </View>
             </View>
-            <Text className="font-ui-semibold text-ink text-sm">{formatUsd(o.total_cents)}</Text>
+            <Text className="font-ui-semibold text-ink text-sm">{charged(o.total_cents)}</Text>
           </Pressable>
         );
       })}

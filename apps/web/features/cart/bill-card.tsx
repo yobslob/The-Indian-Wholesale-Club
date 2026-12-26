@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 
-import { formatUsd, type Bill } from '@repo/shared/domain';
+import { type Bill } from '@repo/shared/domain';
 
 import { SEND_HOME_WORDS } from '@/features/send-home/words';
-import { useMoney } from '@/features/shell/market';
+import { UsdNote, useMoney } from '@/features/shell/market';
 
 /** The wallet's little coin (D-192). */
 export function CoinIcon(): React.JSX.Element {
@@ -45,7 +45,7 @@ export function BillCard({
   subtotalCents,
   updating = false,
   signInHref,
-  usd = false,
+  charged = false,
   gift = null,
   after = null,
 }: {
@@ -54,14 +54,14 @@ export function BillCard({
   updating?: boolean;
   /** A guest's way to the wallet, where signing in still helps. */
   signInHref?: string;
-  /** Checkout: in US dollars, what the card is charged (D-197); the bag shows the visitor's dollars. */
-  usd?: boolean;
+  /** Checkout and after: under the total, abroad, the US dollars the card is charged and the small note (D-244). */
+  charged?: boolean;
   /** D-205: the Send home line's words ("₹368 to Maa") and, at checkout, its Remove. */
   gift?: { detail: string | null; onRemove?: () => void } | null;
   /** D-211: a quiet line under everything, outside the sum (the bag's 5% back). */
   after?: React.ReactNode;
 }): React.JSX.Element {
-  const { format: fmt } = useMoney(usd);
+  const { format: fmt, charged: usd, estimates } = useMoney();
   return (
     <section aria-label="Bill" className="bg-paper border-line font-ui rounded-lg border p-4 text-sm">
       <dl className={`m-0 grid gap-2 transition-opacity ${updating ? 'opacity-60' : ''}`} aria-busy={updating || bill === null}>
@@ -141,6 +141,7 @@ export function BillCard({
               <dt>{billTotalLabel(bill)}</dt>
               <dd className="m-0">{fmt(bill.totalCents)}</dd>
             </div>
+            {charged && estimates ? <Row label="Charged in US dollars">{usd(bill.totalCents)}</Row> : null}
           </>
         ) : (
           <div aria-hidden="true" className="grid gap-2 pt-0.5">
@@ -149,10 +150,11 @@ export function BillCard({
           </div>
         )}
       </dl>
+      {charged && bill ? <UsdNote className="mt-1.5" /> : null}
       {bill && bill.savingCents > 0 ? (
         <p className="bg-positive-soft text-positive m-0 mt-3 flex items-baseline justify-between gap-3 rounded-[10px] px-3 py-2 font-semibold">
           <span>You&apos;re saving</span>
-          <span>{formatUsd(bill.savingCents)}</span>
+          <span>{fmt(bill.savingCents)}</span>
         </p>
       ) : null}
       {bill ? after : null}

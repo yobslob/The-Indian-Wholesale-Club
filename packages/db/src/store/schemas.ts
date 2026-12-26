@@ -426,8 +426,14 @@ export const storePolicySchema = z.object({
   us_delivery_days_max: z.number().int().nullable(),
   /** D-197: US dollars to each currency, for the prices shown abroad; null = not set (US dollars shown). */
   fx: z
-    .object({ ca: z.coerce.number().nullable(), au: z.coerce.number().nullable(), nz: z.coerce.number().nullable() })
-    .default({ ca: null, au: null, nz: null }),
+    .object({
+      ca: z.coerce.number().nullable(),
+      au: z.coerce.number().nullable(),
+      nz: z.coerce.number().nullable(),
+      // D-243: absent until its migration has run
+      sg: z.coerce.number().nullable().default(null),
+    })
+    .default({ ca: null, au: null, nz: null, sg: null }),
   cancel_fee_pct: z.coerce.number().nullable(),
   replace_days: z.number().int().nullable().default(null),
   replace_fee_cents: z.number().int().nullable().default(null),

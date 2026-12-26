@@ -5,9 +5,10 @@
 
 /**
  * A run of text: plain, bold, a link (`to` is a site path (/faq) or a full address (mailto:, https:)), or the country the
- * shopper is in (D-224), `here` standing in for it where nobody is asking (a search engine, llms.txt).
+ * shopper is in (D-224), `here` standing in for it where nobody is asking (a search engine, llms.txt), or words with US dollar figures the shopper reads
+ * in their own currency (`money`, D-244).
  */
-export type Inline = string | { strong: string } | { link: string; to: string } | { here: string };
+export type Inline = string | { strong: string } | { link: string; to: string } | { here: string } | { money: string };
 
 export type Block =
   | { kind: 'h'; text: string }

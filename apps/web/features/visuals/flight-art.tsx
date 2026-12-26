@@ -102,7 +102,7 @@ function Drawing({ art, words, map, className }: { art: Art; words: string; map:
 }
 
 export function FlightArt({
-  free: words,
+  free,
   compact = false,
 }: {
   /** "Free delivery from $49.99", from the store's policy; null hides it. */
@@ -111,7 +111,10 @@ export function FlightArt({
   compact?: boolean;
 }): React.JSX.Element | null {
   const [box, near] = useNear<HTMLDivElement>();
-  const { market } = useMoney();
+  const { market, ready, say } = useMoney();
+  const words = free === null ? null : say(free);
+  // hidden abroad until it is in the visitor's currency, as a price is (`.money`)
+  const drawn = ready ? market : undefined;
   const country = useCountryWords();
   const [on, setOn] = useState(false);
 
@@ -128,11 +131,11 @@ export function FlightArt({
   const map = near ? `/maps/${market}.svg` : null;
   return (
     <>
-      <p className="sr-only">
+      <p className="money sr-only" data-m={drawn}>
         {words}
         {country ? `, from India to your door in ${country}` : null}
       </p>
-      <div ref={box} className="flight" data-on={on ? '' : undefined}>
+      <div ref={box} className="money flight" data-m={drawn} data-on={on ? '' : undefined}>
         {compact ? (
           <Drawing art={NARROW} words={words} map={map} className="" />
         ) : (

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
-import { formatUsd, kitPiecesToAdd, kitTotal, productPath } from '@repo/shared/domain';
+import { kitPiecesToAdd, kitTotal, productPath } from '@repo/shared/domain';
 
 import { flyToBag } from '@/features/cart/fly-to-bag';
 import { MAX_QTY_PER_LINE } from '@/features/cart/limits';
@@ -323,7 +323,7 @@ export function KitCard({
         {gap !== null && total.cents > 0 ? (
           <p className="text-ink-muted mt-1 text-right text-[13px]">
             {gap > 0
-              ? `${formatUsd(gap)} more and delivery is free.`
+              ? `${money.format(gap)} more and delivery is free.`
               : 'Delivery is free on this bag.'}
           </p>
         ) : null}

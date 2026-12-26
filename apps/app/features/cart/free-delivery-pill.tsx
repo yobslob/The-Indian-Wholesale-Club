@@ -13,8 +13,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { formatUsd } from '@repo/shared/domain';
 import tokens from '@repo/tokens';
+
+import { useCountry } from '../shell/country';
 
 import { freeDelivery, useBagCharges } from './charges';
 import { bagCount, useBag } from './store';
@@ -33,6 +34,7 @@ const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 export function FreeDeliveryBar({ onPress }: { onPress: () => void }): React.JSX.Element | null {
   const lines = useBag((s) => s.lines);
   const charges = useBagCharges();
+  const { format: fmt } = useCountry();
   const visible = lines.length > 0 && charges !== null && charges.free_min_cents !== null;
   const { bulk, goal } = freeDelivery(lines, charges);
   // One goal, one bar (bag-goal.ts)
@@ -116,10 +118,10 @@ export function FreeDeliveryBar({ onPress }: { onPress: () => void }): React.JSX
       accessibilityRole="button"
       accessibilityLabel={
         saving
-          ? `Saving ${formatUsd(bulk.savingCents)}${bulk.capped ? ', the biggest saving' : ''}. Bag, ${count} items`
+          ? `Saving ${fmt(bulk.savingCents)}${bulk.capped ? ', the biggest saving' : ''}. Bag, ${count} items`
           : free
           ? `Free delivery unlocked. Bag, ${count} items`
-          : `Add ${formatUsd(leftCents)} more to unlock free delivery. Bag, ${count} items`
+          : `Add ${fmt(leftCents)} more to unlock free delivery. Bag, ${count} items`
       }
       onPress={onPress}
       onLayout={(e) => setPillWidth(e.nativeEvent.layout.width)}
@@ -150,12 +152,12 @@ export function FreeDeliveryBar({ onPress }: { onPress: () => void }): React.JSX
           {saving && bulk.capped ? (
             <>
               <Text className="font-ui-semibold">FREE DELIVERY</Text> +{' '}
-              <Text className="font-ui-semibold">{formatUsd(bulk.capCents)}</Text> off, the biggest saving
+              <Text className="font-ui-semibold">{fmt(bulk.capCents)}</Text> off, the biggest saving
             </>
           ) : saving ? (
             <>
               <Text className="font-ui-semibold">FREE DELIVERY</Text> + saving{' '}
-              <Text className="font-ui-semibold">{formatUsd(bulk.savingCents)}</Text>
+              <Text className="font-ui-semibold">{fmt(bulk.savingCents)}</Text>
             </>
           ) : free ? (
             <>
@@ -164,7 +166,7 @@ export function FreeDeliveryBar({ onPress }: { onPress: () => void }): React.JSX
           ) : (
             <>
               {/* D-161: the homesick plan's words */}
-              <Text className="font-ui-semibold">{formatUsd(leftCents)}</Text>
+              <Text className="font-ui-semibold">{fmt(leftCents)}</Text>
               {' more and the flight’s on us'}
             </>
           )}

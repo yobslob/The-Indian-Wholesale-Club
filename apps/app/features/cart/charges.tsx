@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { getBagCharges, heavyOf, smallOrderOf, type BagCharges } from '@repo/db/store';
-import { bagChargesAt, bagGoal, bulkProgress, formatUsd, heavyShippingAt } from '@repo/shared/domain';
+import { bagChargesAt, bagGoal, bulkProgress, heavyShippingAt } from '@repo/shared/domain';
 
 import { useCountry } from '../shell/country';
 
@@ -73,24 +73,26 @@ export function freeDelivery(lines: BagLine[], charges: KeyedCharges | null) {
 
 /** "$18.79", or struck through and "$0.00" from the free-delivery line up (D-112). */
 export function ChargeValue({ cents, free }: { cents: number; free: boolean }): React.JSX.Element {
-  if (cents === 0) return <Text className="font-body text-ink text-sm">{formatUsd(0)}</Text>;
+  const { format: fmt } = useCountry();
+  if (cents === 0) return <Text className="font-body text-ink text-sm">{fmt(0)}</Text>;
   return free ? (
     <Text className="font-body text-ink text-sm">
-      <Text className="text-ink-muted line-through">{formatUsd(cents)}</Text> {formatUsd(0)}
+      <Text className="text-ink-muted line-through">{fmt(cents)}</Text> {fmt(0)}
     </Text>
   ) : (
-    <Text className="font-body text-ink text-sm">{formatUsd(cents)}</Text>
+    <Text className="font-body text-ink text-sm">{fmt(cents)}</Text>
   );
 }
 
 /** Heavy-item shipping: "$65.22", or struck through and "$52.18" once a line took its % off. */
 export function ReducedValue({ cents, shownCents }: { cents: number; shownCents: number }): React.JSX.Element {
+  const { format: fmt } = useCountry();
   return shownCents > cents ? (
     <Text className="font-body text-ink text-sm">
-      <Text className="text-ink-muted line-through">{formatUsd(shownCents)}</Text> {formatUsd(cents)}
+      <Text className="text-ink-muted line-through">{fmt(shownCents)}</Text> {fmt(cents)}
     </Text>
   ) : (
-    <Text className="font-body text-ink text-sm">{formatUsd(cents)}</Text>
+    <Text className="font-body text-ink text-sm">{fmt(cents)}</Text>
   );
 }
 
@@ -115,19 +117,20 @@ function ChargeRow({
 export function ChargeRows(): React.JSX.Element | null {
   const lines = useBag((s) => s.lines);
   const charges = useBagCharges();
+  const { format: fmt } = useCountry();
   if (!charges) return null;
   const { bulk, at, heavy, goal } = freeDelivery(lines, charges);
-  const every = `every ${formatUsd(bulk.perDollarCents ?? 0)} more saves $1 more, up to ${formatUsd(bulk.capCents)}`;
+  const every = `every ${fmt(bulk.perDollarCents ?? 0)} more saves ${fmt(100).replace(/\.00$/, '')} more, up to ${fmt(bulk.capCents)}`;
   const bulkFrom = charges.bulk_saving_from_cents;
   // the website's words (charge-lines.tsx)
   const words =
     goal.kind === 'free-gap'
-      ? `Add ${formatUsd(goal.leftCents)} more for free delivery`
+      ? `Add ${fmt(goal.leftCents)} more for free delivery`
       : goal.kind === 'free' && bulk.capCents > 0
         ? bulk.capped
-          ? `You've unlocked the biggest bulk saving: ${formatUsd(bulk.capCents)}`
+          ? `You've unlocked the biggest bulk saving: ${fmt(bulk.capCents)}`
           : bulk.savingCents === 0 && bulkFrom !== null
-            ? `From ${formatUsd(bulkFrom)}, ${every}`
+            ? `From ${fmt(bulkFrom)}, ${every}`
             : `E${every.slice(1)}`
         : null;
   return (
@@ -148,7 +151,7 @@ export function ChargeRows(): React.JSX.Element | null {
       {bulk.savingCents > 0 ? (
         <View className="flex-row justify-between gap-3">
           <Text className="font-body text-ink-muted flex-1 text-sm">Bulk saving</Text>
-          <Text className="font-body text-positive text-sm">−{formatUsd(bulk.savingCents)}</Text>
+          <Text className="font-body text-positive text-sm">−{fmt(bulk.savingCents)}</Text>
         </View>
       ) : null}
       {words && goal.kind !== 'none' ? (

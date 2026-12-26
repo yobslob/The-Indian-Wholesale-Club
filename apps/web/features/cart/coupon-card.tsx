@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { bestCoupon, couponStanding, couponTerms, couponTitle, formatUsd, nextCoupon, promoDiscountCents, sortedCoupons, type PublicCoupon } from '@repo/shared/domain';
+import { bestCoupon, couponStanding, couponTerms, couponTitle, nextCoupon, promoDiscountCents, sortedCoupons, type PublicCoupon } from '@repo/shared/domain';
+
+import { useMoney } from '@/features/shell/market';
 
 import { BackToShopping } from './back-to-shopping';
 import { tryCode } from './offers';
@@ -27,6 +29,7 @@ const Code = ({ code }: { code: string }): React.JSX.Element => (
 export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: boolean; onShop?: () => void }): React.JSX.Element | null {
   const setPicked = useCart((s) => s.setPromoCode);
   const [open, setOpen] = useState(false);
+  const { format: fmt, say } = useMoney();
   const { offers, failed, retry, picked, coupon, subtotalCents, bulkCents } = bag;
 
   if (!offers) {
@@ -63,7 +66,7 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
       {coupon ? (
         <div className={`${usableBox} flex items-center justify-between gap-3`}>
           <p className="m-0 min-w-0">
-            <span className="text-positive block font-semibold">✓ Applied: {formatUsd(promoDiscountCents(subtotalCents, coupon))} off</span>
+            <span className="text-positive block font-semibold">✓ Applied: {fmt(promoDiscountCents(subtotalCents, coupon))} off</span>
             <Code code={coupon.code} />
           </p>
           <button type="button" onClick={() => setPicked(null)} className={quiet}>
@@ -76,7 +79,7 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
         <div className={`${greyBox} grid gap-2`}>
           <div className="flex items-center justify-between gap-3">
             <p className="m-0 min-w-0">
-              <span className="block font-semibold">{couponTitle(waiting)}</span>
+              <span className="block font-semibold">{say(couponTitle(waiting))}</span>
               <Code code={waiting.code} />
             </p>
             <button type="button" onClick={() => setPicked(null)} className={quiet}>
@@ -85,7 +88,7 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
           </div>
           {standing?.kind === 'short' ? (
             <div className="flex items-center justify-between gap-3">
-              <span>Add {formatUsd(standing.moreCents)} more to use it</span>
+              <span>Add {fmt(standing.moreCents)} more to use it</span>
               <BackToShopping onShop={onShop} />
             </div>
           ) : (
@@ -97,7 +100,7 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
       {showBest ? (
         <div className={`${usableBox} flex items-center justify-between gap-3`}>
           <p className="m-0 min-w-0">
-            <span className="block font-semibold">Save {formatUsd(promoDiscountCents(subtotalCents, showBest))}</span>
+            <span className="block font-semibold">Save {fmt(promoDiscountCents(subtotalCents, showBest))}</span>
             <span className="text-ink-muted flex flex-wrap items-center gap-x-1.5 text-[13px]">
               <Code code={showBest.code} /> Best for your bag
             </span>
@@ -111,7 +114,7 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
       {showNext ? (
         <div className="flex items-center justify-between gap-3">
           <span>
-            Add <b className="font-semibold">{formatUsd(next.moreCents)}</b> more for {couponTitle(next.coupon)}
+            Add <b className="font-semibold">{fmt(next.moreCents)}</b> more for {say(couponTitle(next.coupon))}
           </span>
           <BackToShopping onShop={onShop} />
         </div>
@@ -256,15 +259,16 @@ function CouponRow({
   onPick: (code: string | null) => void;
   onShop?: () => void;
 }): React.JSX.Element {
+  const { format: fmt, say } = useMoney();
   const usable = standing.kind === 'usable';
   const head = (
     <p className="m-0 min-w-0">
       <span className="flex flex-wrap items-center gap-x-2 font-semibold">
-        {couponTitle(coupon)}
+        {say(couponTitle(coupon))}
         {best && !applied ? <span className="bg-positive text-paper rounded px-1.5 text-[11px] font-semibold leading-[18px]">Best</span> : null}
       </span>
       <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px]">
-        <Code code={coupon.code} /> <span className={usable ? 'text-ink-muted' : ''}>{couponTerms(coupon)}</span>
+        <Code code={coupon.code} /> <span className={usable ? 'text-ink-muted' : ''}>{say(couponTerms(coupon))}</span>
       </span>
     </p>
   );
@@ -292,7 +296,7 @@ function CouponRow({
       {head}
       {standing.kind === 'short' ? (
         <div className="flex items-center justify-between gap-3">
-          <span>Add {formatUsd(standing.moreCents)} more</span>
+          <span>Add {fmt(standing.moreCents)} more</span>
           <BackToShopping onShop={onShop} />
         </div>
       ) : (

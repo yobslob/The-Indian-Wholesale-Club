@@ -1,4 +1,4 @@
-import { formatUsd } from '@repo/shared/domain';
+import { chargedFor } from '@repo/shared/domain';
 
 import { SEND_HOME_WORDS } from '@/features/send-home/words';
 
@@ -38,20 +38,21 @@ const text = (a: Record<string, unknown>, k: string): string => (typeof a[k] ===
 
 export function InvoiceA({ data: d }: { data: InvoiceAData }): React.JSX.Element {
   const a = d.address;
-  const lines: [string, string][] = [['Subtotal', formatUsd(d.subtotalCents)]];
+  const paid = chargedFor(a);
+  const lines: [string, string][] = [['Subtotal', paid(d.subtotalCents)]];
   const promo = d.discountCents - (d.bulkSavingCents ?? 0);
-  if (promo > 0) lines.push(['Discount', `−${formatUsd(promo)}`]);
-  if ((d.bulkSavingCents ?? 0) > 0) lines.push(['Bulk saving', `−${formatUsd(d.bulkSavingCents!)}`]);
+  if (promo > 0) lines.push(['Discount', `−${paid(promo)}`]);
+  if ((d.bulkSavingCents ?? 0) > 0) lines.push(['Bulk saving', `−${paid(d.bulkSavingCents!)}`]);
   if (d.retailerCents !== undefined) {
     const own = d.shippingCents - d.retailerCents - (d.heavyCents ?? 0);
-    lines.push([d.express ? 'Express shipping' : 'Shipping', own === 0 ? 'Free' : formatUsd(own)]);
-    if (d.retailerCents > 0) lines.push(['Retailer charges', formatUsd(d.retailerCents)]);
-    if ((d.heavyCents ?? 0) > 0) lines.push(['Heavy-item shipping', formatUsd(d.heavyCents!)]);
+    lines.push([d.express ? 'Express shipping' : 'Shipping', own === 0 ? 'Free' : paid(own)]);
+    if (d.retailerCents > 0) lines.push(['Retailer charges', paid(d.retailerCents)]);
+    if ((d.heavyCents ?? 0) > 0) lines.push(['Heavy-item shipping', paid(d.heavyCents!)]);
   } else {
-    lines.push([d.express ? 'Express shipping' : d.shippingCents > 0 ? 'Shipping & retailer charges' : 'Shipping', d.shippingCents === 0 ? 'Free' : formatUsd(d.shippingCents)]);
+    lines.push([d.express ? 'Express shipping' : d.shippingCents > 0 ? 'Shipping & retailer charges' : 'Shipping', d.shippingCents === 0 ? 'Free' : paid(d.shippingCents)]);
   }
-  lines.push(['Sales tax', formatUsd(d.taxCents)]);
-  if ((d.homeGiftCents ?? 0) > 0) lines.push([SEND_HOME_WORDS.bill.invoice, formatUsd(d.homeGiftCents!)]);
+  lines.push(['Sales tax', paid(d.taxCents)]);
+  if ((d.homeGiftCents ?? 0) > 0) lines.push([SEND_HOME_WORDS.bill.invoice, paid(d.homeGiftCents!)]);
 
   return (
     <article className="font-body text-ink mx-auto max-w-[760px] text-[13px] leading-[1.45]" aria-label={`Invoice A-${d.orderNumber}`}>
@@ -104,8 +105,8 @@ export function InvoiceA({ data: d }: { data: InvoiceAData }): React.JSX.Element
                 </span>
               </td>
               <td className="py-1.5 text-right">{i.quantity}</td>
-              <td className="py-1.5 text-right">{formatUsd(i.unitCents)}</td>
-              <td className="py-1.5 text-right">{formatUsd(i.totalCents)}</td>
+              <td className="py-1.5 text-right">{paid(i.unitCents)}</td>
+              <td className="py-1.5 text-right">{paid(i.totalCents)}</td>
             </tr>
           ))}
         </tbody>
@@ -119,12 +120,12 @@ export function InvoiceA({ data: d }: { data: InvoiceAData }): React.JSX.Element
         ))}
         <div className="border-ink border-t pt-1.5 text-[15px] font-bold">
           <dt>Total paid</dt>
-          <dd>{formatUsd(d.totalCents)}</dd>
+          <dd>{paid(d.totalCents)}</dd>
         </div>
         {d.refundedCents > 0 ? (
           <div className="pt-1">
             <dt>Credit note CN-{d.orderNumber}: refunded</dt>
-            <dd>−{formatUsd(d.refundedCents)}</dd>
+            <dd>−{paid(d.refundedCents)}</dd>
           </div>
         ) : null}
       </dl>

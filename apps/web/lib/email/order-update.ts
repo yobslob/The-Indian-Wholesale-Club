@@ -1,4 +1,4 @@
-import { formatDeliveryWindow, formatUsd } from '@repo/shared/domain';
+import { chargedFor, formatDeliveryWindow } from '@repo/shared/domain';
 
 import { button, escapeHtml, frame, paragraph, pieces, type EmailContext } from './frame';
 import { arrives, piecesOf, shipmentName, shipmentOf } from './shipments';
@@ -40,6 +40,7 @@ function shipmentParts(kind: string, order: OrderDetail, orderUrl: string, seq: 
   const others = order.shipments.filter((s) => s.seq !== sh.seq);
   const name = shipmentName(sh);
   const actions = order.actions;
+  const paid = chargedFor(order.order.shipping_address);
   switch (kind) {
     case 'shipped':
       return {
@@ -67,7 +68,7 @@ function shipmentParts(kind: string, order: OrderDetail, orderUrl: string, seq: 
         paragraphs: [
           when ? `This part of your order now ${strong(when.replace(/^Arrives/, 'arrives'))}, later than we said. That's on us.` : `Its delivery date has changed. That's on us.`,
           open
-            ? `If that doesn't work for you, you can cancel this part and get ${strong(formatUsd(actions.delay_refund_cents!))} back, or keep it with the new date. It's your call, on your order page.`
+            ? `If that doesn't work for you, you can cancel this part and get ${strong(paid(actions.delay_refund_cents!))} back, or keep it with the new date. It's your call, on your order page.`
             : '',
           `The rest of your order keeps its date.`,
         ],
@@ -81,7 +82,7 @@ function shipmentParts(kind: string, order: OrderDetail, orderUrl: string, seq: 
         paragraphs: [
           `This part of your order is cancelled.`,
           order.order.refunded_cents > 0
-            ? `We've refunded ${strong(formatUsd(order.order.refunded_cents))} to your card so far. Banks usually take 5 to 10 days to show it.`
+            ? `We've refunded ${strong(paid(order.order.refunded_cents))} to your card so far. Banks usually take 5 to 10 days to show it.`
             : '',
           others.some((s) => s.status !== 'cancelled') ? `The rest of your order is still coming.` : '',
         ],
@@ -99,6 +100,7 @@ function parts(kind: string, order: OrderDetail, orderUrl: string): Parts | null
     o.est_delivery_from && o.est_delivery_to ? formatDeliveryWindow(o.est_delivery_from, o.est_delivery_to) : null;
   const view = { href: orderUrl, label: 'See your order' };
   const actions = order.actions;
+  const paid = chargedFor(order.order.shipping_address);
 
   switch (kind) {
     case 'preparing':
@@ -124,7 +126,7 @@ function parts(kind: string, order: OrderDetail, orderUrl: string): Parts | null
       return {
         subject: `Order ${n}: your money's on its way back`,
         paragraphs: [
-          `${strong(formatUsd(o.refunded_cents))} is going back to your card. Banks take 5 to 10 days to show it. We wish they didn't.`,
+          `${strong(paid(o.refunded_cents))} is going back to your card. Banks take 5 to 10 days to show it. We wish they didn't.`,
         ],
         link: view,
       };
@@ -133,7 +135,7 @@ function parts(kind: string, order: OrderDetail, orderUrl: string): Parts | null
         subject: `Order ${n} is cancelled`,
         paragraphs: [
           o.refunded_cents > 0
-            ? `Done, and ${strong(formatUsd(o.refunded_cents))} is on its way back to your card. Banks take 5 to 10 days to show it.`
+            ? `Done, and ${strong(paid(o.refunded_cents))} is on its way back to your card. Banks take 5 to 10 days to show it.`
             : `Done. Your order is cancelled.`,
           `We'll be here next time you miss home.`,
         ],
@@ -173,7 +175,7 @@ function parts(kind: string, order: OrderDetail, orderUrl: string): Parts | null
         paragraphs: [
           window ? `It now lands ${strong(window)}, later than we said. That's on us.` : `Your delivery date has changed. That's on us.`,
           actions?.delay_open && actions.delay_refund_cents !== null
-            ? `If that doesn't work for you, you can cancel and get all ${strong(formatUsd(actions.delay_refund_cents))} back, or keep it with the new date. It's your call, on your order page.`
+            ? `If that doesn't work for you, you can cancel and get all ${strong(paid(actions.delay_refund_cents))} back, or keep it with the new date. It's your call, on your order page.`
             : '',
         ],
         link: actions?.delay_open ? { href: orderUrl, label: 'Keep it or cancel' } : view,

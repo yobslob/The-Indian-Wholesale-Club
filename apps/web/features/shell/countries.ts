@@ -2,12 +2,12 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { MARKET_NAME } from '@repo/shared/domain';
+import { MARKET_NAME, MARKETS } from '@repo/shared/domain';
 
 /**
  * D-208: the countries IWC sells in (store_countries: code and name), for Profile's list, the footer and checkout's
- * country field. One small request a tab, cached by the CDN a day (/api/country?list); the US, Canada, Australia and
- * New Zealand are named before it arrives.
+ * country field. One small request a tab, cached by the CDN a day (/api/country?list); the US, Canada, Australia,
+ * New Zealand and Singapore are named before it arrives.
  */
 export interface Country {
   code: string;
@@ -53,9 +53,9 @@ function load(): void {
     });
 }
 
-const FIRST: Country[] = (['us', 'ca', 'au', 'nz'] as const).map((code) => ({ code, name: MARKET_NAME[code] }));
+const FIRST: Country[] = MARKETS.map((code) => ({ code, name: MARKET_NAME[code] }));
 
-/** The open countries (the four named ones until the list arrives). */
+/** The open countries (the named ones until the list arrives). */
 export function useCountries(): Country[] {
   useEffect(load, []);
   return useSyncExternalStore(

@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { regionSegment, wasCents } from '@repo/shared/domain';
+import { regionSegment } from '@repo/shared/domain';
 import tokens from '@repo/tokens';
 
 import type { ProductCard as ProductCardData, RegionProductCard } from '@repo/db/store';
@@ -176,7 +176,7 @@ export const ProductCard = memo(function ProductCard({
         </Text>
         <Text className="font-body text-ink-muted text-[12.5px]">
           {/* D-190: as on the website's card */}
-          {product.offer && local !== null ? <Text className="line-through">{money.format(wasCents(local, product.product_type))} </Text> : null}
+          {product.offer && local !== null ? <Text className="line-through">{money.formatWas(product.price_cents, product.product_type, { product: product.id })} </Text> : null}
           <Text className={product.offer ? 'font-ui-semibold text-brand' : undefined}>{money.format(product.price_cents, { product: product.id })}</Text>
           {product.region_name ? ` · ${product.region_name}` : null}
         </Text>

@@ -7,6 +7,8 @@ import { FIRST_ORDER_WORDS } from '@repo/shared/domain';
 import { isKnownReturning } from '@/features/cart/offers';
 import { useCart } from '@/features/cart/store';
 
+import { useMoney } from './market';
+
 /**
  * The four ads (D-193), drawn here so they cost no image and no request of their own. Each is tight to its drawing: `ax`
  * is where it hangs from, in its own coordinates.
@@ -194,6 +196,7 @@ const SWIPE_PX = 8;
 
 export function FirstOrderArt({ path }: { path: string }): React.JSX.Element | null {
   const applied = useCart((s) => s.promoCode) === 'WELCOME10';
+  const { say } = useMoney();
   const [phase, setPhase] = useState<'down' | 'up' | 'gone'>('down');
   const pressed = useRef<{ x: number; y: number } | null>(null);
   const hide = (): void => {
@@ -215,7 +218,7 @@ export function FirstOrderArt({ path }: { path: string }): React.JSX.Element | n
     <div className="foa font-ui">
       <button
         type="button"
-        aria-label={`${FIRST_ORDER_WORDS.full}. Tap to hide.`}
+        aria-label={`${say(FIRST_ORDER_WORDS.full)}. Tap to hide.`}
         className={`foa-ad ${ad.kind}`}
         data-up={phase === 'up' ? '' : undefined}
         style={{ '--ax': `${ad.ax}px` } as React.CSSProperties}

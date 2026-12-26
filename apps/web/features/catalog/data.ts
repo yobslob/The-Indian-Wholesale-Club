@@ -182,8 +182,8 @@ export const getWaitingPieceCached = cache((regionSlug: string, productSlug: str
 export const isDemoStoreCached = () => cached(['store-demo'], [], () => isDemoStore(storeClient()));
 
 /** The Shipping & returns page's numbers (migration 27); a settings save refreshes it with STORE_TAG. */
-// v2: the saving and the business details (D-233); a new key, so only this entry is read again
-export const getStorePolicyCached = () => cached(['store-policy-v3'], [], () => getStorePolicy(storeClient()));
+// v4: Singapore's rate (D-243); a new key, so only this entry is read again
+export const getStorePolicyCached = () => cached(['store-policy-v4'], [], () => getStorePolicy(storeClient()));
 
 /** D-233: only the info pages read it, so saving the business details refreshes them and no other page. */
 export const businessTag = 'store:business';

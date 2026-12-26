@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { useMoney } from '@/features/shell/market';
+
 import styles from './filters.module.css';
 
 const STEPS = 1000;
@@ -22,6 +24,9 @@ export function PriceSlider({
   max?: number;
   onCommit: (min: number | undefined, max: number | undefined) => void;
 }): React.JSX.Element {
+  const { say } = useMoney();
+  // US prices, written US$ abroad (D-244)
+  const usd = (d: number): string => say(`$${d}`, { usd: true });
   const [lo, setLo] = useState(min ?? bounds.min);
   const [hi, setHi] = useState(max ?? bounds.max);
   useEffect(() => {
@@ -44,7 +49,7 @@ export function PriceSlider({
   return (
     <div className={styles.slider}>
       <p className={styles.range} aria-live="polite">
-        ${lo} – ${hi}
+        {usd(lo)} – {usd(hi)}
         {hi >= bounds.max ? '+' : ''}
       </p>
       <div className={styles.track}>
@@ -52,7 +57,7 @@ export function PriceSlider({
         <input
           type="range"
           aria-label="Lowest price"
-          aria-valuetext={`$${lo}`}
+          aria-valuetext={usd(lo)}
           min={0}
           max={STEPS}
           value={toStep(lo)}
@@ -62,7 +67,7 @@ export function PriceSlider({
         <input
           type="range"
           aria-label="Highest price"
-          aria-valuetext={`$${hi}`}
+          aria-valuetext={usd(hi)}
           min={0}
           max={STEPS}
           value={toStep(hi)}

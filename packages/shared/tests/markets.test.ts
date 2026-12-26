@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { formatMoney, formatUsd, formatWas, MARKET_SCRIPT, marketFromTimeZone, wasCents, type Market, type MarketRates } from '../src/domain';
+import { chargedFor, formatCharged, formatMoney, formatUsd, formatWas, localDollars, MARKET_SCRIPT, marketFromTimeZone, NO_RATES, paidAbroad, wasCents, type Market, type MarketRates } from '../src/domain';
 
-const RATES: MarketRates = { ca: 1.413, au: 1.457, nz: 1.806 };
+const RATES: MarketRates = { ca: 1.413, au: 1.457, nz: 1.806, sg: 1.2991 };
 
 /** Runs MARKET_SCRIPT as the browser would, with a fake document, address and clock. */
 function runScript(opts: { zone?: string; search?: string; cookie?: string }): { market: string | null; cookie: string } {
@@ -27,6 +27,7 @@ describe('the currency abroad (D-197)', () => {
     assert.equal(formatMoney(1999, 'ca', RATES), 'CA$28.25'); // 19.99 × 1.413 = 28.2459
     assert.equal(formatMoney(1999, 'au', RATES), 'A$29.13'); // × 1.457 = 29.1254
     assert.equal(formatMoney(1999, 'nz', RATES), 'NZ$36.10'); // × 1.806 = 36.1019
+    assert.equal(formatMoney(1999, 'sg', RATES), 'S$25.97'); // D-243: × 1.2991 = 25.9690
     assert.equal(formatMoney(123456, 'ca', RATES), 'CA$1,744.43');
     assert.equal(formatMoney(-500, 'au', RATES), '-A$7.29');
   });
@@ -39,12 +40,14 @@ describe('the currency abroad (D-197)', () => {
     assert.equal(formatWas(1999, 'food', 'ca', RATES), 'CA$33.90');
     assert.equal(formatWas(1999, 'clothing', 'ca', RATES), 'CA$39.55');
     assert.equal(formatWas(1999, 'home', 'ca', RATES), 'CA$42.38');
-    assert.equal(formatWas(1999, 'clothing', 'au', { ca: null, au: null, nz: null }), formatUsd(wasCents(1999, 'clothing')));
+    assert.equal(formatWas(1999, 'food', 'sg', RATES), 'S$31.16'); // from the shown S$25.97
+    assert.equal(formatWas(1999, 'clothing', 'au', NO_RATES), `US${formatUsd(wasCents(1999, 'clothing'))}`);
   });
 
-  it('falls back to US dollars when a rate is not set or not usable', () => {
-    assert.equal(formatMoney(1999, 'ca', { ca: null, au: null, nz: null }), '$19.99');
-    assert.equal(formatMoney(1999, 'nz', { ca: 1, au: 1, nz: 0 }), '$19.99');
+  it('falls back to US dollars, written US$, when a rate is not set or not usable (D-243)', () => {
+    assert.equal(formatMoney(1999, 'ca', NO_RATES), 'US$19.99');
+    assert.equal(formatMoney(1999, 'sg', NO_RATES), 'US$19.99');
+    assert.equal(formatMoney(1999, 'nz', { ...RATES, nz: 0 }), 'US$19.99');
   });
 
   it('reads the country from the time zone, and the script agrees for every zone', () => {
@@ -58,6 +61,9 @@ describe('the currency abroad (D-197)', () => {
       ['Pacific/Auckland', 'nz'],
       ['Pacific/Chatham', 'nz'],
       ['NZ', 'nz'],
+      ['Asia/Singapore', 'sg'],
+      ['Singapore', 'sg'],
+      ['Asia/Kuala_Lumpur', 'us'],
       ['America/New_York', 'us'],
       ['America/Detroit', 'us'],
       ['Asia/Kolkata', 'us'],
@@ -80,6 +86,36 @@ describe('the currency abroad (D-197)', () => {
     assert.equal(runScript({ zone: 'America/New_York', cookie: 'iwc_market=gb' }).market, 'gb');
     // a guess is never stored
     assert.equal(runScript({ zone: 'America/Toronto' }).cookie, '');
+  });
+});
+
+describe('caps, coupons and what is charged (D-244)', () => {
+  it('writes the "$" figures of a sentence in the currency of the visitor, and leaves the US alone', () => {
+    const offer = '10% off your first order, up to $9';
+    assert.equal(localDollars(offer, 'us', RATES), offer);
+    assert.equal(localDollars(offer, 'sg', RATES), '10% off your first order, up to S$11.69');
+    assert.equal(localDollars(offer, 'de', RATES), '10% off your first order, up to US$9');
+    assert.equal(localDollars(offer, 'sg', NO_RATES), '10% off your first order, up to US$9');
+    assert.equal(localDollars('$20 to $30', 'ca', RATES), 'CA$28.26 to CA$42.39');
+    assert.equal(localDollars('Free from $1,049.99', 'sg', RATES), 'Free from S$1,364.04');
+    // never twice, and a cap reads as the price of the same amount does
+    assert.equal(localDollars('US$5 and S$6', 'sg', RATES), 'US$5 and S$6');
+    assert.equal(localDollars('from $49.99', 'sg', RATES), `from ${formatMoney(4999, 'sg', RATES)}`);
+  });
+
+  it('says "under" at the next whole dollar, so it stays true', () => {
+    assert.equal(localDollars('Host your Christmas under $99.', 'sg', RATES, true), 'Host your Christmas under S$129.'); // 128.61
+    assert.equal(localDollars('Under $5', 'ca', RATES, true), 'Under CA$8'); // 7.07
+    assert.equal(localDollars('Under $5', 'us', RATES, true), 'Under $5');
+  });
+
+  it('writes what the card is charged as US dollars everywhere', () => {
+    assert.equal(formatCharged(7566, 'us'), '$75.66');
+    assert.equal(formatCharged(7566, 'sg'), 'US$75.66');
+    assert.equal(chargedFor({ country: 'SG' })(7566), 'US$75.66');
+    assert.equal(chargedFor({ country: 'US' })(7566), '$75.66');
+    assert.equal(chargedFor({})(7566), '$75.66');
+    assert.deepEqual([{ country: 'SG' }, { country: 'DE' }, { country: 'US' }, {}].map(paidAbroad), [true, false, false, false]);
   });
 });
 

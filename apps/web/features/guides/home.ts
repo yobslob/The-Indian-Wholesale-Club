@@ -117,7 +117,7 @@ export const HOME_GUIDES: Guide[] = [
         ...(days ? [p(`From the day you order, ${days}. ${DELIVERY_DAY}`)] : []),
         p('The dates for your own order show before you pay. A bag with food and something else comes as two parcels, so the namkeen does not wait for the kurta.'),
         h('What shipping costs'),
-        p(`Shipping is ${standardShipping(policy)}.`),
+        p('Shipping is ', { money: standardShipping(policy) }, '.'),
         h('Duties and tax'),
         p(`${DUTIES_PAID ? 'Duties are paid by us. There is nothing to pay at your door. ' : ''}${taxSentence(policy.tax)}`),
         h('If you change your mind, or a piece is wrong'),
@@ -133,7 +133,7 @@ export const HOME_GUIDES: Guide[] = [
         qa(
           ['How long does an order from India take?', days ? `With us, ${days}, counted from the day you order. A delivery day is a working day, Monday to Friday.` : 'The dates for your order show before you pay.'],
           ...(DUTIES_PAID ? ([['Do I pay customs duty on an order from India?', 'Not with us. Duties are paid by us and nothing is due at your door.']] as [string, string][]) : []),
-          ['Which currency will I pay in?', 'Your card is charged in US dollars in every country. In Canada, Australia and New Zealand the store also shows prices in your own dollars.'],
+          ['Which currency will I pay in?', 'Your card is charged in US dollars in every country. In Canada, Australia, New Zealand and Singapore the store also shows prices in your own dollars; those are estimates.'],
         ),
       ];
     },

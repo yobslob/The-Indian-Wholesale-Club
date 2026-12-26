@@ -10,6 +10,7 @@ import { ProductRow } from '@/features/catalog/product-row';
 import { CategoryTiles } from '@/features/home/category-tiles';
 import { HomeHero, HomeTopBar } from '@/features/home/home-hero';
 import { PickHome } from '@/features/regions/pick-home';
+import { useCountry } from '@/features/shell/country';
 import { supabase } from '@/lib/supabase';
 import { useQuery } from '@/lib/use-query';
 
@@ -20,6 +21,7 @@ import { useQuery } from '@/lib/use-query';
  */
 export default function HomeScreen(): React.JSX.Element {
   const { data, error, loading, reload } = useQuery('home', () => getHome(supabase));
+  const { say } = useCountry();
   const insets = useSafeAreaInsets();
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -47,7 +49,7 @@ export default function HomeScreen(): React.JSX.Element {
           {!data && loading ? <Loading /> : null}
           {data ? <CategoryTiles categories={data.categories} /> : null}
           {data ? <ProductRow title="What everyone missed this week" products={data.most_ordered} /> : null}
-          {data ? <ProductRow title="The kirana counter" sub="Under $5" products={data.under_5} /> : null}
+          {data ? <ProductRow title="The kirana counter" sub={say('Under $5', true)} products={data.under_5} /> : null}
           {data ? <ProductRow title="Just listed Clothing" products={data.just_listed_types.clothing ?? []} seeAll={{ type: 'clothing' }} /> : null}
           {data ? <ProductRow title="Just listed Home & gifts" products={data.just_listed_types.home ?? []} seeAll={{ type: 'home' }} /> : null}
           {data ? (
