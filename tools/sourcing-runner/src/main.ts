@@ -7,6 +7,7 @@ import { PhotoBudget, startBudget } from './budget';
 import { ITEM_PAGES_PER_LISTING, runLooks, undoLooks } from './looks';
 import { runChecks } from './check';
 import { sortNewClothing } from './classes';
+import { claimOnly } from './claim';
 import { DEFAULT_SHOPS, type RunContext } from './context';
 import { Db } from './db';
 import { ROOT, loadEnv } from './env';
@@ -47,8 +48,9 @@ import type { BrowserContext } from 'playwright';
  *   pnpm sourcing run --type clothing --shops nishorama.com    one product type (and shop) only, so two runners
  *                                        can run at once in two terminals, each with its own browser profile
  *   pnpm sourcing run --targets --photo-gb 1.8    at most 1.8 GB of new photos in the store this run (D-171)
- *   pnpm sourcing run --targets --place ahmedabad --pin <pincode>    for a state's own store (D-240): the shops deliver there,
- *                                        the new pieces ship from it and stay drafts (place.ts)
+ *   pnpm sourcing run --targets --only "Gujarat:" --place ahmedabad --pin <pincode>    for a state's own store (D-240): the
+ *                                        shops deliver there, the new pieces ship from it and stay drafts (place.ts); only
+ *                                        the queued targets whose names begin so (claim.ts)
  *   pnpm sourcing run --weights          only clothing by class (D-132) and the weights listings lack (D-129; `run`
  *                                        ends with them too)
  *   pnpm sourcing classes                only clothing by class (D-132): no browser, no shops, no new listings
@@ -144,6 +146,10 @@ async function run(args: string[]): Promise<number> {
   const at = placeOf(args);
   // the weekly checks and the weight searches are about the hub's pieces: read at another place, their stock would be wrong
   if (at && !args.includes('--targets')) throw new Error('--place needs --targets: only new pieces are looked for there');
+  const only = flag(args, '--only')?.trim() || null;
+  // a run takes every waiting target of its type: without this the hub's own would be bought to this store
+  if (at && !only) throw new Error('--place needs --only "Gujarat:" (how the names of this store\'s targets begin)');
+  if (only && !args.includes('--targets')) throw new Error('--only needs --targets');
   setLogTag([at?.name, type, site].filter(Boolean).join(' '));
   const db = await Db.signIn(env);
   const store = at ? (await db.places()).find((p) => p.slug === at.name) : null;
@@ -151,7 +157,14 @@ async function run(args: string[]): Promise<number> {
   const spot: Place | null = at && store ? { ...at, lat: at.lat ?? (store.lat ? String(store.lat) : null), lon: at.lon ?? (store.lon ? String(store.lon) : null) } : null;
   const weightsOnly = args.includes('--weights');
   const plan = await db.plan(args.includes('--targets') || weightsOnly ? 0 : 400, { type, site });
-  const targets = args.includes('--checks') || weightsOnly ? [] : plan.targets;
+  const targets =
+    args.includes('--checks') || weightsOnly
+      ? []
+      : only
+        ? await claimOnly(only, plan.targets, async () => (await db.plan(0, { type, site })).targets, (id) =>
+            db.releaseTarget(id, null),
+          )
+        : plan.targets;
   log(
     `run: ${plan.checks.length} checks due, ${targets.length} targets, ${plan.shops.length} shops`,
   );
@@ -244,7 +257,7 @@ async function run(args: string[]): Promise<number> {
     let searched = targets.length;
     try {
       await searchAll(targets);
-      while (targets.length && !stopping && !heapFull() && !spent()) {
+      while (!only && targets.length && !stopping && !heapFull() && !spent()) {
         const next = await db.plan(0, { type, site });
         for (const key of next.known) ctx.known.add(key);
         const fresh = next.targets.filter((t) => !seen.has(t.id));

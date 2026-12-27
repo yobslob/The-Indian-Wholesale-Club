@@ -94,4 +94,11 @@ describe('the Gujarat targets', () => {
       assert.equal(fit.kind, 'ok', `${plain}: ${JSON.stringify(fit)}`);
     }
   });
+
+  it('keeps clay sold under a snack name out of food', () => {
+    const kind = (name: string) => checkCategory(name, 'food', 'snacks-and-namkeen').kind;
+    assert.equal(kind('Fafda Butter Clay, Traditional Indian Clay, Grey Black khane wali matti'), 'not_type');
+    assert.equal(kind('Gathiya Fafda 250g | Ready to Eat Gujarati Snacks'), 'ok');
+    assert.equal(kind('Punjabi Matti with Achar Masala'), 'ok');
+  });
 });

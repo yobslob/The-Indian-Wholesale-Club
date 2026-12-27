@@ -80,6 +80,8 @@ const NOT_TYPE: Partial<Record<ProductType, { is: RegExp; not?: RegExp; reason: 
     { is: /\brakhis?\b/, reason: 'comes with a rakhi: a Raksha Bandhan gift' },
     { is: /\b(agarbatti|incense|dhoop|camphor)\b/, reason: 'a pooja item, not food' },
     { is: /\b(toilet|tissues?)\b/, reason: 'a household paper, not food' },
+    // sold on Amazon under snack names ("fafda butter clay"); "matti" alone is also a Punjabi snack
+    { is: /\bclay\b|\bkhane (wali|ki) m[ai]tti\b|\bslate pencils?\b/, not: /\bclay (pot|oven)/, reason: 'clay or slate, not food' },
   ],
   home: [
     {

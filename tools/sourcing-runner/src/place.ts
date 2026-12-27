@@ -44,14 +44,25 @@ export async function standFor(context: BrowserContext, place: Place): Promise<v
   const page = await context.newPage();
   let why = 'it shows another place';
   try {
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      await page.goto('https://www.amazon.in/', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      // Amazon reloads itself once it has a new pincode, which can cancel this opening: that is one try, not the end
+      const opened = await page
+        .goto('https://www.amazon.in/', { waitUntil: 'domcontentloaded', timeout: 60_000 })
+        .then(() => true)
+        .catch((error: unknown) => {
+          why = String(error instanceof Error ? error.message : error).split('\n')[0]!.slice(0, 160);
+          return false;
+        });
+      if (!opened) {
+        await page.waitForTimeout(3000);
+        continue;
+      }
       const shown = await page.locator('#glow-ingress-line2').first().textContent({ timeout: 20_000 }).catch(() => '');
       if (shown?.includes(place.pin)) {
         log(`place: ${place.name}: Blinkit and Amazon deliver there`);
         return;
       }
-      if (attempt === 3) break;
+      if (attempt === 4) break;
       try {
         // the link does nothing until the page's own script is ready
         await page.waitForLoadState('load', { timeout: 30_000 }).catch(() => undefined);

@@ -521,7 +521,7 @@ Founder, verbatim: "okay now we have the start the blinkit+amazon+myntra+runner 
 
 What it means for the build:
 - **The list:** `tools/sourcing-runner/targets/gujarat.csv`, 123 targets, up to 1,585 listings: food and home on Blinkit and Amazon, clothing on Myntra and Amazon, in the bands of the earlier lists (D-121, D-138, D-201).
-- **Bought to the store, not the hub:** `run --targets --place <store> --pin <pincode>` has the shops deliver there, and every new piece ships from that store (`products.ships_from`). Its own browser profile begins empty, so the hub's addresses and the shop accounts signed in there are not touched. The shops are given a spot and a pincode, never the street address.
+- **Bought to the store, not the hub:** `run --targets --only "Gujarat:" --place <store> --pin <pincode>` takes only the list's targets (the hub's own wait in the same queue), has the shops deliver there, and every new piece ships from that store (`products.ships_from`). Its own browser profile begins empty, so the hub's addresses and the shop accounts signed in there are not touched. The shops are given a spot and a pincode, never the street address.
 - **Everything arrives as a draft**, whatever "go live by themselves" says.
 - **The state (D-004):** on a food named after Gujarat's own (khakhra, thepla, gathiya …) and on a craft whose title names it. Everything else, brands the founder has not approved included, carries no state and shows on Gujarat's page only (D-241) until the founder puts it in the whole store.
 - **Weights:** food's from its pack as it is added (D-133); home's from its own page and clothing's by class right after (D-134, D-132).
