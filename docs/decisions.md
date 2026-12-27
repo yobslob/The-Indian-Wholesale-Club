@@ -514,3 +514,16 @@ What it means for the build:
 - **Cost:** no page-cache write or function call; checkout's frame reads the store policy the store pages already keep cached.
 
 *Interpretation (proposed, confirm when convenient):* the price filter's figures stay US dollars, written US$: the filter compares US prices, and a country's own price also carries its freight (D-208), so converted ranges would be wrong.
+
+**D-245 · 2026-12-28 · founder: Gujarat's own list on Blinkit, Amazon and Myntra, bought to the Ahmedabad store** · Follows D-240 and D-241
+
+Founder, verbatim: "okay now we have the start the blinkit+amazon+myntra+runner for gujarat specific items, most used, most loved, most selling and widely known in gujarat and most essentials. Clothing, Edibles food, home decor, gifts, spiritual and cook ware." · "Start the runner when you are done with this address: [a street address in Ahmedabad, given in full; kept out of this public repository] … also scrape accurate weight for each items"
+
+What it means for the build:
+- **The list:** `tools/sourcing-runner/targets/gujarat.csv`, 123 targets, up to 1,585 listings: food and home on Blinkit and Amazon, clothing on Myntra and Amazon, in the bands of the earlier lists (D-121, D-138, D-201).
+- **Bought to the store, not the hub:** `run --targets --place <store> --pin <pincode>` has the shops deliver there, and every new piece ships from that store (`products.ships_from`). Its own browser profile begins empty, so the hub's addresses and the shop accounts signed in there are not touched. The shops are given a spot and a pincode, never the street address.
+- **Everything arrives as a draft**, whatever "go live by themselves" says.
+- **The state (D-004):** on a food named after Gujarat's own (khakhra, thepla, gathiya …) and on a craft whose title names it. Everything else, brands the founder has not approved included, carries no state and shows on Gujarat's page only (D-241) until the founder puts it in the whole store.
+- **Weights:** food's from its pack as it is added (D-133); home's from its own page and clothing's by class right after (D-134, D-132).
+- **Two readers put right, for every run:** Blinkit's search was read before its results had come (19 of 101 searches looked empty), and Amazon's names were read as the brand alone where the card prints it on its own line.
+- **Cost:** about 0.5 MB of photos a listing in R2; `--photo-gb` caps the run.

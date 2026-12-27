@@ -257,3 +257,18 @@ For a state's own store (Admin → States). Its own browser profile per city; Bl
 
 `out/shelf-blinkit-<city>-<date>.csv`: `mark` (own: the state's, listed with its state; everyday: no state, on that state's page only; skip) with `why`, and an empty `founder` column that wins over it (`everywhere`: no state, in the whole store, D-241). `targets/<state>-brands.csv`: a brand
 counts only with yes in `approved`. The rules: `packages/shared/src/sourcing/auto/shelf.ts` (tests: `packages/shared/tests/blinkit-shelf.test.ts`).
+
+## Targets for a state's own store (D-245)
+The store must be saved in Admin → States first. Add the list (`targets/gujarat.csv`) in Admin → Import → Auto-sourcing, then one terminal a type:
+
+```
+pnpm sourcing run --targets --type food --place <store> --pin <pincode> --photo-gb 1
+pnpm sourcing run --targets --type home --place <store> --pin <pincode> --photo-gb 1
+pnpm sourcing run --targets --type clothing --place <store> --pin <pincode> --photo-gb 1
+```
+
+`<store>` is the store's name as Admin → States saved it; add `--lat` and `--lon` when it has no spot there. **It takes every queued target of the type**, not only
+the list's: pause the others first. The shops deliver to that spot and pincode in a browser profile of the run's own, begun
+empty; no street address is typed. The pieces are drafts that ship from the store: with the state when their target has it, else on
+the state's page only. Afterwards `pnpm sourcing classes`, `pnpm sourcing home --limit 200` (again until it says 0) and
+`pnpm sourcing food` finish the weights. `try` takes the same `--place`, `--lat`, `--lon` and `--pin` and writes nothing.

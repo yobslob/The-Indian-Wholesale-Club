@@ -23,6 +23,8 @@ export function countOf(text: string): number | null {
 export interface AmazonRow {
   asin: string;
   title: string;
+  /** The brand where the card prints it on its own line, above the name. */
+  brand?: string;
   price: string;
   mrp: string;
   delivery: string;
@@ -40,7 +42,8 @@ export function amazonSearchOffers(rows: AmazonRow[], site = 'amazon.in'): Offer
             site,
             url: `https://www.${site}/dp/${r.asin}`,
             key: r.asin,
-            title: r.title,
+            title: r.brand && !r.title.toLowerCase().startsWith(r.brand.toLowerCase()) ? `${r.brand} ${r.title}` : r.title,
+            brand: r.brand || null,
             pricePaise: parseRupeesToPaise(r.price),
             mrpPaise: parseRupeesToPaise(r.mrp),
             // Amazon lists only what it can sell; "Currently unavailable" rows have no price

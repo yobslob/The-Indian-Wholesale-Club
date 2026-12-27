@@ -85,7 +85,8 @@ const NOT_TYPE: Partial<Record<ProductType, { is: RegExp; not?: RegExp; reason: 
     {
       is: /\b(mysore pak|namkeen|bhujia|pickles?|achaa?r|ladd?oo?s?|laddus?|barfi|chocolates?)\b/,
       // Laddu Gopal is Krishna; mithai-shaped candles and candy jars are home
-      not: /\b(gopal|candles?|jars?|krishna|kanha|poshak|idol|murti|bhog|statue|showpiece)\b/,
+      // …and a press is for making them
+      not: /\b(gopal|candles?|jars?|krishna|kanha|poshak|idol|murti|bhog|statue|showpiece|makers?|machine|press|sancha|moulds?)\b/,
       reason: 'food, not home & gifts',
     },
   ],

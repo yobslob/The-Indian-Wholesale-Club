@@ -27,6 +27,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
    `--apply` (D-237, D-238); Settings → After the sale → the overseas handling fee (Q-82); Merchant Center's return policy; GitHub → Actions →
    **Live audit** green the next day.
 0b. **State by state (D-240 – D-242, branch `feat/state-launch`):** merge, Deploy workflow (five migrations, `20261225090000` – `20261225090400`); nothing changes until Admin → States → Close. Then `ops.md` §Opening a state, Gujarat's shelf in by 19 Jan, open 26 Jan 9:00 am ET. **Type the postal address in Settings → Business details → Emails** (D-241).
+0b-2. **Gujarat's list (D-245, branch `feat/gujarat-targets`):** upload `targets/gujarat.csv` in Admin → Import → Auto-sourcing, run it for the Ahmedabad store (runner's README, last section), then its weights; the pieces wait as drafts.
 0c. **Singapore in S$, one currency for each shopper abroad (D-243, D-244, branch `feat/local-currency`):** merge, then the Deploy workflow for `20261226090000` before the website ships (Admin → Settings reads the new rate). Check the rate, 1.2991, in Settings → Prices abroad. The app shows local dollars from its next build. Q-90: Stripe Adaptive Pricing.
 1. The price rate stays at ₹92 until the rupee reaches 91 or 93 (D-220). Q-75 is open.
 2. **Metrics, guides, the Merchant file, every country's map, the picture hero and the new logo (D-223 – D-226, D-228)**, merged

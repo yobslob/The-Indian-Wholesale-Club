@@ -151,7 +151,8 @@ async function tryCandidate(
   // waits for that category's targets; one that is not the type at all (dog chews, hair oil, a rakhi) is never added.
   const fit = checkCategory(read.product.title, target.product_type, target.category);
   if (fit.kind === 'not_type') return `${c.best.site}: ${fit.reason}`;
-  if (fit.kind === 'move') return `${c.best.site}: reads as ${fit.to}, not ${target.category}`;
+  // a dry run names no category of its own (main.ts)
+  if (fit.kind === 'move' && target.category !== 'dry-run') return `${c.best.site}: reads as ${fit.to}, not ${target.category}`;
   const { product, pageOf } = await withSiblings(
     ctx,
     read.product,
@@ -177,12 +178,15 @@ async function tryCandidate(
   };
   if (!ctx.db) {
     log(
-      `  would add "${listing.name}" from ${listing.site}${draft.madeIn === 'India' ? '' : ` (made in ${draft.madeIn}: Imported)`}: ${listing.variants.map((v) => `${v.label} ₹${v.price_paise / 100}`).join(', ')}` +
+      `  would add "${listing.name}" from ${listing.site}${draft.madeIn === 'India' ? '' : ` (made in ${draft.madeIn}: Imported)`}: ${listing.variants.map((v) => `${v.label} ₹${v.price_paise / 100}, ${v.weight_g ? `${v.weight_g} g (${v.weight_source ?? 'shop'})` : 'no weight on its page'}`).join('; ')}` +
         `${listing.backups.length ? `; backups ${listing.backups.map((b) => b.site).join(', ')}` : ''}${draft.complete ? '' : ` (details to finish: ${draft.missing.join(', ')})`}`,
     );
     return null;
   }
-  const added = await ctx.db.add(target.id, listing);
+  const added = ctx.store
+    ? // a target with the state is the state's own; the rest shows on the state's page only (D-004, D-241)
+      await ctx.db.shelfAdd(ctx.store.slug, target.region === ctx.store.state ? 'own' : 'state_page', target.product_type, target.category, listing)
+    : await ctx.db.add(target.id, listing);
   for (const v of listing.variants) ctx.known.add(`${listing.site}|${v.item_key}`);
   if (!added.created) return `${c.best.site}: already listed`;
   // D-171: a piece made elsewhere says "Imported" to customers; set before its photos can publish it
@@ -190,7 +194,7 @@ async function tryCandidate(
   const before = PhotoStore.written;
   const media = await copyPhotos(ctx, added.product_id, target.product_type, draft.photos, listing.page_url);
   const published = media.length
-    ? await ctx.db.media(added.product_id, media, draft.complete).catch(async (error: unknown) => {
+    ? await ctx.db.media(added.product_id, media, draft.complete && !ctx.store).catch(async (error: unknown) => {
         // the copies would stay in the photo store with no listing showing them
         await ctx.db!.discard(media.map((m) => m.path)).catch((e: unknown) => log(`  photos not deleted: ${errorText(e)}`));
         throw error;
@@ -242,8 +246,10 @@ export async function findForTarget(ctx: RunContext, target: SourcingTarget): Pr
     if (added >= want || ctx.budget?.spent) break;
     try {
       const why = await tryCandidate(ctx, target, c);
-      if (why) reasons.push(why);
-      else added += 1;
+      if (why) {
+        reasons.push(why);
+        log(`  left out: ${why}`);
+      } else added += 1;
     } catch (error) {
       reasons.push(`${c.best.site}: ${errorText(error)}`);
     }
@@ -273,7 +279,9 @@ export async function findForTarget(ctx: RunContext, target: SourcingTarget): Pr
     return 0;
   }
   const note = added
-    ? null
+    ? ctx.store
+      ? `${added} made for the store in ${ctx.store.slug}` // counted on the store's shelf, not on this target
+      : null
     : candidates.length
       ? reasons.slice(0, 4).join('; ')
       : `${offers.length} results, none the target in stock within ${s.max_delivery_days} days`;

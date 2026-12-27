@@ -238,7 +238,10 @@ runner in `tools/sourcing-runner/` (its README says how to set it up on the PC a
   whose page says another country (China) is listed with it and shows customers "Imported" (D-004 elsewhere); Savana's
   pages have no care: it is given from the fabric where certain and the rest is left out (D-172). D-200:
   `food-quick-shops.csv` is food on the four fast shops, ₹1 – ₹500, every name "Quick: …" (306 targets, up to 6,745
-  listings; dairy, liquids, frozen food and meat left out, meat allowed in a masala's name; 2,400 added). D-201:
+  listings; dairy, liquids, frozen food and meat left out, meat allowed in a masala's name; 2,400 added).
+  `gujarat.csv` is Gujarat's own (D-245; food and home on Blinkit and Amazon, clothing on Myntra and Amazon, every name
+  "Gujarat: …", 123 targets, up to 1,585 listings), run with `--place` so its pieces ship from the state's store: a target that
+  made some says so in its note, since they are counted on the store's shelf. D-201:
   `food-more.csv` is food on those four shops and Amazon and Flipkart, ₹1 – ₹600, every name "More: …", mostly brand ×
   line searches (862 targets, up to 24,055 listings; also leaves out packs of 10 kg and more). Amazon and
   Flipkart searches use the shop's own price filter and read one result page per 10 listings a target wants (up to

@@ -710,6 +710,13 @@ describe('shop readers', () => {
       [a!.pricePaise, a!.rating, a!.ratingCount, a!.sponsored],
       [129900, 4.3, 1200, true],
     );
+    // a card with the brand in a line of its own: the name was read as the brand alone (2026-12-28)
+    const row = { price: '₹999', mrp: '', delivery: '', rating: '', count: '', sponsored: false, image: '' };
+    const [b, c] = amazonSearchOffers([
+      { ...row, asin: 'B0CHOLI001', brand: 'BownBee', title: 'Girls Cotton Chaniya Choli' },
+      { ...row, asin: 'B0CHOLI002', brand: 'KEDARFAB', title: 'Kedarfab Lehenga Choli' },
+    ]);
+    assert.deepEqual([b!.title, b!.brand, c!.title], ['BownBee Girls Cotton Chaniya Choli', 'BownBee', 'Kedarfab Lehenga Choli']);
     const [m] = myntraSearchOffers([
       {
         productId: 123,

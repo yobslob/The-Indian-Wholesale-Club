@@ -18,6 +18,7 @@ import { checkLiquids } from './liquids';
 import { errorText, log, setLogTag, ShopStats } from './log';
 import { heapFull, heapText, isChild, keepRunning, RESTART_CODE } from './memory';
 import { describeNetError, resolveOverHttps } from './net';
+import { placeOf, placeProfile, standFor, type Place } from './place';
 import { Redo } from './redo';
 import { readShelves } from './shelf';
 import { importShelf } from './shelf-import';
@@ -46,6 +47,8 @@ import type { BrowserContext } from 'playwright';
  *   pnpm sourcing run --type clothing --shops nishorama.com    one product type (and shop) only, so two runners
  *                                        can run at once in two terminals, each with its own browser profile
  *   pnpm sourcing run --targets --photo-gb 1.8    at most 1.8 GB of new photos in the store this run (D-171)
+ *   pnpm sourcing run --targets --place ahmedabad --pin <pincode>    for a state's own store (D-240): the shops deliver there,
+ *                                        the new pieces ship from it and stay drafts (place.ts)
  *   pnpm sourcing run --weights          only clothing by class (D-132) and the weights listings lack (D-129; `run`
  *                                        ends with them too)
  *   pnpm sourcing classes                only clothing by class (D-132): no browser, no shops, no new listings
@@ -138,8 +141,14 @@ async function run(args: string[]): Promise<number> {
       .replace(/\/.*$/, '') ?? null;
   if (site && !type)
     throw new Error('--shops needs --type (for example: --type clothing --shops nishorama.com)');
-  setLogTag([type, site].filter(Boolean).join(' '));
+  const at = placeOf(args);
+  // the weekly checks and the weight searches are about the hub's pieces: read at another place, their stock would be wrong
+  if (at && !args.includes('--targets')) throw new Error('--place needs --targets: only new pieces are looked for there');
+  setLogTag([at?.name, type, site].filter(Boolean).join(' '));
   const db = await Db.signIn(env);
+  const store = at ? (await db.places()).find((p) => p.slug === at.name) : null;
+  if (at && !store) throw new Error(`save the store in ${at.name} first (Admin → States): its pieces must say where they ship from`);
+  const spot: Place | null = at && store ? { ...at, lat: at.lat ?? (store.lat ? String(store.lat) : null), lon: at.lon ?? (store.lon ? String(store.lon) : null) } : null;
   const weightsOnly = args.includes('--weights');
   const plan = await db.plan(args.includes('--targets') || weightsOnly ? 0 : 400, { type, site });
   const targets = args.includes('--checks') || weightsOnly ? [] : plan.targets;
@@ -168,10 +177,17 @@ async function run(args: string[]): Promise<number> {
   process.once('SIGTERM', stop);
   const context = await openBrowser(env, {
     images: false,
-    profile: profileFor(env, type),
+    profile: spot ? placeProfile(env, spot, type) : profileFor(env, type),
   });
+  if (spot)
+    await standFor(context, spot).catch(async (error: unknown) => {
+      await context.close();
+      await Promise.all([...unsearched].map((id) => db.releaseTarget(id, 'the shops did not take the address; searched again next run')));
+      throw error;
+    });
   const ctx: RunContext = {
     db,
+    store: store ? { slug: store.slug, state: store.state } : null,
     plan,
     lanes: new Lanes(context),
     stats: new ShopStats(),
@@ -319,9 +335,16 @@ async function dryRun(args: string[]): Promise<void> {
     checks: [],
     known: [],
   };
+  const spot = placeOf(args);
   const context = await openBrowser(env, {
     images: false,
+    ...(spot ? { profile: placeProfile(env, spot, type) } : {}),
   });
+  if (spot)
+    await standFor(context, spot).catch(async (error: unknown) => {
+      await context.close();
+      throw error;
+    });
   const ctx: RunContext = {
     db: null,
     plan,

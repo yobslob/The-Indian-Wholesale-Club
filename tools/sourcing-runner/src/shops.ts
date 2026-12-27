@@ -278,11 +278,18 @@ const SHOPS: Record<ShopReader, Shop> = {
     },
   },
   blinkit: {
-    search: (lane, query) =>
-      lane.run(async (page) => {
-        await open(page, `https://blinkit.com/s/?q=${q(query)}`);
-        return blinkitOffers(await read.blinkitState(page, 'search'), await read.etaText(page));
-      }),
+    search: async (lane, query) => {
+      // Blinkit always shows something, related pieces at least: none is a page that did not load (D-137). Most load the
+      // second time (2026-12-28: 18 of 102 searches failed once, the ones tried again all came)
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        const offers = await lane.run(async (page) => {
+          await open(page, `https://blinkit.com/s/?q=${q(query)}`);
+          return blinkitOffers(await read.blinkitState(page, 'search'), await read.etaText(page));
+        });
+        if (offers.length) return offers;
+      }
+      throw new Error('the results page did not load');
+    },
     read: (lane, url, now) =>
       lane.run(async (page) => {
         const product = await captured(page, url);
