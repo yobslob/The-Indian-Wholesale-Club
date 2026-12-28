@@ -30,7 +30,7 @@ export function placeOf(args: string[]): Place | null {
 }
 
 /** Its own browser profile, begun empty: the hub's keeps its addresses, and no shop account signed in there is copied. */
-export const placeProfile = (env: Env, place: Place, type: string | null): string =>
+export const placeProfile = (env: Env, place: Pick<Place, 'name'>, type: string | null): string =>
   `${env.IWC_SOURCING_PROFILE}-${place.name}-${type ?? 'all'}`;
 
 /** Sets the place on Blinkit and Amazon; fails when Amazon does not show the pincode, rather than run at another one. */
