@@ -628,7 +628,7 @@ async function verify(args: string[]): Promise<number> {
     log('verify: stopping after this page (Ctrl+C again stops at once); the same command goes on from here');
   });
   while (!ended && !stopping && seen < limit) {
-    const context = await openBrowser(env, { images: false, profile: profileFor(env, place ? `shelf-${place.slug}` : type) });
+    const context = await openBrowser(env, { images: false, profile: place ? placeProfile(env, { name: place.slug }, 'shelf') : profileFor(env, type) });
     if (place?.lat && place.lon) await standAt(context, { city: place.slug, state: place.state, lat: String(place.lat), lon: String(place.lon) });
     const ctx: RunContext = {
       db,
@@ -710,6 +710,17 @@ async function standAt(context: BrowserContext, spot: Spot): Promise<void> {
   const cookie = (name: string, value: string) => ({ name, value, domain: 'blinkit.com', path: '/' });
   await context.clearCookies({ name: 'gr_1_locality' });
   await context.addCookies([cookie('gr_1_lat', spot.lat), cookie('gr_1_lon', spot.lon)]);
+  // a profile that remembers another place puts it back as its first page opens (2026-12-28: Delhi's prices and stock)
+  const page = await context.newPage();
+  try {
+    await page.goto('https://blinkit.com/', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.waitForTimeout(4000);
+    const at = (await context.cookies('https://blinkit.com')).find((c) => c.name === 'gr_1_lat')?.value;
+    if (!at || Math.abs(Number(at) - Number(spot.lat)) > 0.05)
+      throw new Error(`Blinkit does not stand in ${spot.city}: nothing was read. Run it again`);
+  } finally {
+    await page.close();
+  }
 }
 
 /** D-240: a city's whole shelf into a CSV sorted for its state (shelf.ts). Needs no database: with the worker's sign-in it knows the store's spot. */
@@ -752,7 +763,7 @@ async function shelfImport(args: string[]): Promise<number> {
   const spot = spotOf(args, places);
   if (!places.some((p) => p.slug === spot.city)) throw new Error(`save the store in ${spot.city} first (Admin → States): its pieces must say where they ship from`);
   startBudget(dry || gb === null ? null : Number(gb));
-  const context = await openBrowser(env, { images: false, profile: profileFor(env, `shelf-${spot.city}`) });
+  const context = await openBrowser(env, { images: false, profile: placeProfile(env, { name: spot.city }, 'shelf') });
   try {
     await standAt(context, spot);
     const ctx: RunContext = {
@@ -778,7 +789,8 @@ async function shelfImport(args: string[]): Promise<number> {
       stats: new ShopStats(),
       known: new Set(),
       now: new Date(),
-      redo: null,
+      // D-168: these photos are made again before they go up too, as a run's are
+      redo: dry ? null : await Redo.start(db),
       budget: PhotoBudget.load(),
     };
     return await importShelf(ctx, file, { slug: spot.city, state: spot.state }, Number(flag(args, '--limit')) || Number.POSITIVE_INFINITY);
