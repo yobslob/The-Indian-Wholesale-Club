@@ -88,6 +88,18 @@ export function vesselWeight(name: string): { grams: number; what: string } | nu
   return v ? { grams: v.grams, what: v.what } : null;
 }
 
+/** Cookware and serveware, by name: what holds food or drink. */
+const HOLDS =
+  /\b((sauce|tea|milk|fry(ing)?)? ?pans?|kadh?ai|kadahi|karahi|topes?|patila|tapeli|bhagona|ganj|boilers?|pots?|handi|cookers?|casseroles?|hot ?(box|case|pot)|servers?|containers?|canisters?|dabbas?|jars?|bowls?|glass(es)?|tumblers?|mugs?|cups?|jugs?|kettles?|(masala|spice|storage) box(es)?)\b/i;
+
+/**
+ * A piece whose litres are what it holds, never its weight: the vessels above, and cookware (2026-12-28: a "1.5 L"
+ * pan was priced on 1.5 kg and its packing). Cookware has no typical weight of the founder's: without grams on its
+ * page it waits for the hub's scale.
+ */
+export const holdsLitres = (name: string): boolean =>
+  vesselWeight(name) !== null || HOLDS.test(name);
+
 export interface HomeWeight {
   /** The weight to price it on; null: none it can trust. */
   grams: number | null;
@@ -115,12 +127,12 @@ export function homeWeight(
   hint: { name?: string; labels?: string[] } = {},
 ): HomeWeight {
   const vessel = vesselWeight(`${page.title} ${hint.name ?? ''}`);
-  // a bottle's or lunch box's litres are what it holds (vesselWeight)
-  const readings: WeightReading[] = readWeights(page).filter((r) => !(vessel && r.liquid));
+  const holds = holdsLitres(`${page.title} ${hint.name ?? ''}`);
+  const readings: WeightReading[] = readWeights(page).filter((r) => !(holds && r.liquid));
   // last: the option's own size as the shop sells it (Blinkit's "100 g"), the piece's weight without its packing
   for (const label of readings.length ? [] : (hint.labels ?? [])) {
     const w = parseWeight(label);
-    if (w && !(vessel && w.liquid)) {
+    if (w && !(holds && w.liquid)) {
       readings.push({
         grams: w.grams,
         kind: 'title',

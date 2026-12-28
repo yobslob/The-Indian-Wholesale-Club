@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { homeVariants, homeWanting, pieceWeight, type VerifyListing } from '../src/sourcing/auto';
+import { cleanTitle } from '../src/sourcing';
 import { boxVolume, homePacking, homeWeight, vesselWeight } from '../src/sourcing/estimate';
 
 const page = (title: string, specs: [string, string][]) => ({ title, specs });
@@ -147,6 +148,29 @@ describe('a bottle or lunch box: its litres are what it holds, not its weight', 
   });
   it("the weights pass ignores a bottle's litres too", () => {
     assert.equal(pieceWeight({ title: 'Cello Steel Bottle 1000 ml', specs: [] }, 'home'), null);
+  });
+});
+
+describe('cookware: its litres are what it holds, not its weight (2026-12-28)', () => {
+  it('a pan, a tope or a kadai with only litres has no weight: the hub weighs it', () => {
+    for (const [title, label] of [
+      ['CutTales 1.5 L Sauce Pan (Stainless Steel)', '1.5 L'],
+      ['HAZEL Stainless Steel Tope with Lid, 2900 ml, Silver', '1 set'],
+      ['Food Grade Iron Kadai', '3 litre'],
+    ] as const)
+      assert.equal(homeWeight(page(title, []), { labels: [label] }).grams, null, title);
+    assert.equal(pieceWeight({ title: 'Steel Casserole 1500 ml', specs: [] }, 'home'), null);
+  });
+  it('its grams still count, beside its litres', () => {
+    const w = homeWeight(page('Sauce Pan 1.5 L', [['Item Weight', '480 g']]), { labels: ['1.5 L'] });
+    assert.ok(w.grams! > 480 && w.grams! < 700);
+  });
+  it('a name keeps no "by" whose brand is gone', () => {
+    const name = (title: string, brand: string) => cleanTitle(title, { brand, productType: 'home' });
+    assert.equal(name('Rope by - Chandar', 'Chandar'), 'Rope');
+    assert.equal(name('Judge by Prestige Non-Stick Tawa', 'Judge'), 'Prestige Non-Stick Tawa');
+    assert.equal(name('eCraftIndia Ganesha Idol in Palm by (6.2 inch)', 'eCraftIndia'), 'Ganesha Idol in Palm (6.2 inch)');
+    assert.equal(name('Hand Block Printed by Artisans Table Runner', 'X Home'), 'Hand Block Printed by Artisans Table Runner');
   });
 });
 

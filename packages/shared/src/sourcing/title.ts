@@ -58,13 +58,14 @@ export function cleanTitle(title: string, opts: { brand?: string | null; product
   if (brand && brand.length >= 2) {
     const b = escape(brand);
     t = t.replace(new RegExp(`^${b}(?:'s)?\\b[\\s:–-]*`, 'i'), '');
-    t = t.replace(new RegExp(`\\s+by\\s+${b}\\b`, 'i'), '');
+    t = t.replace(new RegExp(`\\s+by\\s+(?:[-–]\\s*)?${b}\\b`, 'i'), '');
     // "… | Brand" or "… - Brand" at the end
     t = t.replace(new RegExp(`\\s*[|–-]\\s*${b}\\s*$`, 'i'), '');
   }
   // a "| Amazon.in" or "- Myntra" tail: the shop, not the piece
   t = t.replace(new RegExp(`\\s*[|–-]\\s*(?:${SHOPS.source})\\s*$`, 'i'), '');
-  const out = tidy(t);
+  // a "by" whose brand is gone ("by Prestige …" after its first brand, "… by (6 inch)")
+  const out = tidy(t.replace(/^\s*by\s+/i, '').replace(/\s+by(?=\s*(?:[(,|]|$))/i, ''));
   return out.length >= 3 ? out : original;
 }
 

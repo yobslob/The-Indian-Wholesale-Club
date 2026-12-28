@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { PRODUCT_TYPES, type ProductType } from '../../domain/product-types';
 import { netLabel } from '../estimate/food';
-import { vesselWeight } from '../estimate/home';
+import { holdsLitres } from '../estimate/home';
 import { readNet } from '../net';
 import { agreedWeight, bestWeight, readWeights, type WeightReading } from '../weight';
 
@@ -59,8 +59,8 @@ export const wantsWeight = (v: WeightPlanListing['variants'][number]): boolean =
   v.weight_g === null || v.weight_source === 'similar' || v.weight_source === 'estimated';
 
 /**
- * A weight a page states for the whole piece (clothing never takes one from its title; a bottle's or lunch box's
- * litres are what it holds, never its weight: vesselWeight).
+ * A weight a page states for the whole piece (clothing never takes one from its title; a bottle's or a pan's
+ * litres are what it holds, never its weight: holdsLitres).
  */
 export function pieceWeight(
   product: Pick<SourcedProduct, 'title' | 'specs'> & Partial<Pick<SourcedProduct, 'bullets' | 'description'>>,
@@ -70,8 +70,8 @@ export function pieceWeight(
     const net = foodPageNet(product);
     if (net) return net;
   }
-  const vessel = type === 'home' && vesselWeight(product.title) !== null;
-  const best = bestWeight(readWeights(product).filter((r) => !(vessel && r.liquid)));
+  const holds = type === 'home' && holdsLitres(product.title);
+  const best = bestWeight(readWeights(product).filter((r) => !(holds && r.liquid)));
   if (!best || (type === 'clothing' && best.kind === 'title')) return null;
   return best;
 }
