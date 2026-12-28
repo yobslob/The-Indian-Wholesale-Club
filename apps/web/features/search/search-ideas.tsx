@@ -7,7 +7,6 @@ import type { SearchIdeas } from './search-load';
 const label = 'font-ui text-ink-muted text-[15px] font-semibold';
 const chip = 'font-ui border-line bg-paper hover:border-ink inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3.5 text-[13px]';
 const link = 'text-ink underline underline-offset-[3px]';
-const count = (n: number): string => n.toLocaleString('en-US');
 
 /** A row of links under a small heading, left out when there is nothing to offer. */
 function Row({ title, children, empty }: { title: string; children: React.ReactNode; empty: boolean }): React.JSX.Element | null {
@@ -22,7 +21,7 @@ function Row({ title, children, empty }: { title: string; children: React.ReactN
 
 /**
  * When a search finds nothing (launch QA D-3): popular searches, the states and the categories with the most pieces,
- * from store_search_hints() (the store's own words and counts, nothing made up).
+ * from store_search_hints() (the store's own words, nothing made up). No product counts (D-247).
  */
 export function SearchIdeasRows({ ideas, base }: { ideas: SearchIdeas; base: string }): React.JSX.Element | null {
   const { regions, categories } = ideas;
@@ -39,14 +38,14 @@ export function SearchIdeasRows({ ideas, base }: { ideas: SearchIdeas; base: str
       <Row title="States with the most pieces" empty={regions.length === 0}>
         {regions.map((r) => (
           <Link key={r.slug} href={`/states/${r.slug}`} className={chip}>
-            {r.name} <span className="opacity-70">{count(r.count)}</span>
+            {r.name}
           </Link>
         ))}
       </Row>
       <Row title="Categories" empty={categories.length === 0}>
         {categories.map((c) => (
           <Link key={`${c.type}/${c.slug}`} href={`${PRODUCT_TYPE_PATH[c.type]}?category=${encodeURIComponent(c.slug)}`} className={chip}>
-            {c.name} <span className="opacity-70">{count(c.count)}</span>
+            {c.name}
           </Link>
         ))}
       </Row>

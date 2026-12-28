@@ -1342,6 +1342,11 @@ h1.font-heading {
 .tile-plus {
   bottom: 6px;
 }
+/* the plus or "Sold out" when it is itself the spot: .round and .cue must not put it back in the flow */
+.tile-plus.round,
+.tile-plus.cue {
+  position: absolute;
+}
 .round {
   position: relative;
   display: grid;
