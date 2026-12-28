@@ -3,7 +3,12 @@ import { join } from 'node:path';
 
 import { formatGrams } from '@repo/shared/domain';
 import { agreedWeight } from '@repo/shared/sourcing';
-import { isSameItem, type WeightPlanListing } from '@repo/shared/sourcing/auto';
+import {
+  homeWanting,
+  isSameItem,
+  type VerifyListing,
+  type WeightPlanListing,
+} from '@repo/shared/sourcing/auto';
 import { homeWeight, type HomeWeight } from '@repo/shared/sourcing/estimate';
 
 import { ROOT } from './env';
@@ -77,11 +82,11 @@ async function matching(
 
 export async function weighHome(
   ctx: RunContext,
-  opts: { limit: number; dry: boolean; all?: boolean },
+  opts: { limit: number; dry: boolean; all?: boolean; plan?: WeightPlanListing[] },
 ): Promise<number> {
   if (!ctx.db) return 0;
   const all = opts.all ?? false;
-  const plan = await ctx.db.homePlan(opts.limit, all);
+  const plan = opts.plan ?? (await ctx.db.homePlan(opts.limit, all));
   if (!plan.length) return 0;
   log(`home weights: ${plan.length} listing${plan.length === 1 ? '' : 's'} to read`);
   const pages = new Map<string, SourcedProduct | null>();
@@ -189,6 +194,51 @@ export async function weighHome(
     `home weights: ${writes.length} options weighed from their pages (${pages.size} pages read), ${doubts} marked for the hub` +
       (opts.dry ? `; nothing written (--dry), sheet ${SHEET}` : `; ${written} written`),
   );
+  return written;
+}
+
+/** Listings per go of one state's weights: at up to nine options each, about what PAGES_PER_RUN reads. */
+const STATE_BATCH = 15;
+
+/**
+ * D-245: one state's home listings, each read once (`pnpm sourcing home --state gujarat`), written as it goes, so a
+ * stopped pass loses little: the next one finds only what is left. It ends early when three goes in a row weigh
+ * nothing, as when a shop has stopped answering.
+ */
+export async function weighStateHome(
+  ctx: RunContext,
+  opts: { state: string; limit: number },
+): Promise<number> {
+  if (!ctx.db) return 0;
+  const all: VerifyListing[] = [];
+  for (let after: string | null = null; ;) {
+    const page = await ctx.db.verifyPlan('home', after, 100, true, opts.state);
+    if (!page.length) break;
+    after = page[page.length - 1]!.product_id;
+    all.push(...page);
+  }
+  const wanting = homeWanting(all);
+  const plan = wanting.slice(0, opts.limit);
+  log(`home weights of ${opts.state}: ${wanting.length} of ${all.length} listings want one`);
+  let written = 0;
+  let nothing = 0;
+  for (let i = 0; i < plan.length; i += STATE_BATCH) {
+    const n = await weighHome(ctx, {
+      limit: STATE_BATCH,
+      dry: false,
+      plan: plan.slice(i, i + STATE_BATCH),
+    });
+    written += n;
+    nothing = n ? 0 : nothing + 1;
+    log(
+      `home weights of ${opts.state}: ${Math.min(i + STATE_BATCH, plan.length)} of ${plan.length} listings done`,
+    );
+    if (nothing < 3) continue;
+    log(
+      'home weights: three goes in a row weighed nothing; stopped. Look at the shops, then run it again',
+    );
+    break;
+  }
   return written;
 }
 

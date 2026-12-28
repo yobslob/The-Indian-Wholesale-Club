@@ -524,7 +524,7 @@ What it means for the build:
 - **Bought to the store, not the hub:** `run --targets --only "Gujarat:" --place <store> --pin <pincode>` takes only the list's targets (the hub's own wait in the same queue), has the shops deliver there, and every new piece ships from that store (`products.ships_from`). Its own browser profile begins empty, so the hub's addresses and the shop accounts signed in there are not touched. The shops are given a spot and a pincode, never the street address.
 - **Everything arrives as a draft**, whatever "go live by themselves" says.
 - **The state (D-004):** on a food named after Gujarat's own (khakhra, thepla, gathiya …) and on a craft whose title names it. Everything else, brands the founder has not approved included, carries no state and shows on Gujarat's page only (D-241) until the founder puts it in the whole store.
-- **Weights:** food's from its pack as it is added (D-133); home's from its own page and clothing's by class right after (D-134, D-132).
+- **Weights:** food's from its pack as it is added (D-133); home's from its own page and clothing's by class right after (D-134, D-132). `pnpm sourcing home --state gujarat` reads one state's pieces alone: the plain step goes through the whole store, oldest first, and would come to them last.
 - **Two readers put right, for every run:** Blinkit's search was read before its results had come (19 of 101 searches looked empty), and Amazon's names were read as the brand alone where the card prints it on its own line.
 - **Cost:** about 0.5 MB of photos a listing in R2; `--photo-gb` caps the run.
 

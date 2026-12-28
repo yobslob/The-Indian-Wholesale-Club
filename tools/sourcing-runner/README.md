@@ -53,7 +53,8 @@ pnpm sourcing classes          only clothing by class (D-132): no browser, no sh
 pnpm sourcing food [--all]     only food's net weights (D-133, D-135: the label's net quantity): no browser, nothing added
 pnpm sourcing liquids [--dry]  only the liquid check (D-135): liquids archived and shown as coming soon; no browser
 pnpm sourcing home [--dry]     only home weights from each option's own page (D-134; --dry writes home-weights.csv,
-                               --all reads weights already read, --limit 200 takes more listings than 40)
+                               --all reads weights already read, --limit 200 takes more listings than 40;
+                               --state gujarat takes that state's pieces alone, each once, D-245)
 pnpm sourcing run --type clothing --shops nishorama.com    one type (and one shop) only; two terminals can run
 pnpm sourcing run --type food                              at once: each claims only its own targets and checks,
                                uses its own browser profile (the main one copied the first time, so the hub's
@@ -271,5 +272,5 @@ pnpm sourcing run --targets --type clothing --only "Gujarat:" --place <store> --
 `<store>` is the store's name as Admin → States saved it; add `--lat` and `--lon` when it has no spot there. `--only` is how the names of the
 list's targets begin, and a store's run needs it: the other queued targets, the hub's own, go straight back to the queue. The shops deliver to that spot and pincode in a browser profile of the run's own, begun
 empty; no street address is typed. The pieces are drafts that ship from the store: with the state when their target has it, else on
-the state's page only. Afterwards `pnpm sourcing classes`, `pnpm sourcing home --limit 200` (again until it says 0) and
+the state's page only. Afterwards `pnpm sourcing classes`, `pnpm sourcing home --state <state>` and
 `pnpm sourcing food` finish the weights. `try` takes the same `--place`, `--lat`, `--lon` and `--pin` and writes nothing.
