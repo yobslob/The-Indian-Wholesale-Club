@@ -30,6 +30,8 @@ test("a state's inventory has See all's filters and keeps the state's address", 
   await expect(page.getByRole('heading', { level: 3, name: /Kurtas/ })).toBeVisible();
   const cards = page.locator('[data-card-grid] > article');
   await expect(cards.first()).toBeVisible();
+  // the last filter's cards stay, dimmed, until the new ones land
+  await expect(page.locator('[data-card-grid][aria-busy="true"]')).toHaveCount(0);
   // its own first; what comes from the rest of India stands under a heading that says so (D-247)
   const order = await page.locator('[data-card-grid] > *').evaluateAll((all) => all.map((el) => (el.tagName === 'ARTICLE' ? el.querySelector('a')!.getAttribute('href')!.split('/')[2]! : el.textContent!.trim())));
   const line = order.indexOf('From across India');

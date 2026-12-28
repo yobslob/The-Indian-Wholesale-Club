@@ -47,6 +47,8 @@ test('the plus: quick taps each add one, up to the stock, the pack size stays in
     await page.reload();
     const plus = page.getByRole('button', { name: /^Add .* to your bag$/ }).first();
     const name = ((await plus.getAttribute('aria-label')) ?? '').replace(/^Add (.*) to your bag$/, '$1');
+    // the list's order turns every week (D-191), so the piece can stand below the screen, where a click by position misses
+    await plus.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     const box = (await plus.boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
     const next = page.locator('[data-card-grid] > article').nth(4);
