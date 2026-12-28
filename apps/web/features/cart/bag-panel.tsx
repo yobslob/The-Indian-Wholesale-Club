@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 
 import { HeaderIcon } from '@/features/shell/header-icons';
 
-import { BagLines } from './bag-lines';
+import { BagLines, UndoRemove } from './bag-lines';
 import { BagExtras, checkoutButton, EmptyLine, TotalNow } from './cart-view';
 import { GoesWellWith } from './goes-well';
 import { cartCount, useCart } from './store';
@@ -46,7 +46,7 @@ export function BagPanel({ open, onClose }: { open: boolean; onClose: (refocus: 
       <div className="site-scrim" data-open={open || undefined} aria-hidden="true" onClick={() => onClose(false)} />
       <aside id="bag-panel" className="site-panel bag-panel font-ui" data-open={open || undefined} aria-label="Your bag">
         <header className="border-line flex items-center justify-between border-b py-2 pl-5 pr-2">
-          <h2 className="font-heading m-0 text-[22px] font-medium leading-none text-[#1D1A17]">
+          <h2 className="font-heading m-0 text-[22px] font-medium leading-none text-ink">
             Your bag{count > 0 ? ` (${count})` : ''}
           </h2>
           <button ref={close} type="button" className="site-icon" aria-label="Close bag" onClick={() => onClose(true)}>
@@ -57,6 +57,7 @@ export function BagPanel({ open, onClose }: { open: boolean; onClose: (refocus: 
           <FilledPanel open={open} onShop={() => onClose(true)} />
         ) : (
           <div className="flex-1 overflow-y-auto px-5 py-6">
+            <UndoRemove />
             <EmptyLine />
           </div>
         )}
@@ -71,6 +72,7 @@ function FilledPanel({ open, onShop }: { open: boolean; onShop: () => void }): R
   return (
     <>
       <div className="flex-1 overflow-y-auto px-4 pb-4 pt-3">
+        <UndoRemove />
         <BagLines compact />
         <div className="mt-3">
           <BagExtras bag={bag} onShop={onShop} />

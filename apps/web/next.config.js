@@ -57,7 +57,7 @@ function seeAllRewrites() {
   const keys = Object.keys(filters);
   const sets = [];
   for (let mask = 0; mask < 1 << keys.length; mask += 1) sets.push(keys.filter((_, i) => mask & (1 << i)));
-  return sets
+  const base = sets
     .sort((a, b) => b.length - a.length)
     .map((used) => ({
       source: '/:type(clothing|food|home-and-gifts)',
@@ -66,6 +66,24 @@ function seeAllRewrites() {
         : {}),
       destination: `/see-all/:type/${keys.map((k) => (used.includes(k) ? `:${k}` : 'all')).join('/')}`,
     }));
+  return [
+    // D-247: ?page=2 and on is a page of its own, for a reader without JavaScript and a search engine; drawn when asked, not kept
+    { source: '/:type(clothing|food|home-and-gifts)', has: [{ type: 'query', key: 'page', value: '[1-9]\\d{0,2}' }], destination: '/see-more/:type' },
+    // D-247: a Food sub-category's own page, so its own pieces and guide are in it from the server (category~sub: a slug has no ~)
+    {
+      source: '/:type(food)',
+      has: [
+        { type: 'query', key: 'category', value: `(?<category>${filters.category})` },
+        { type: 'query', key: 'sub', value: `(?<sub>${filters.category})` },
+      ],
+      missing: [
+        { type: 'query', key: 'state' },
+        { type: 'query', key: 'for' },
+      ],
+      destination: '/see-all/:type/all/:category~:sub/all',
+    },
+    ...base,
+  ];
 }
 
 /**

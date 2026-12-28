@@ -32,9 +32,10 @@ test('the filters narrow a search with their counts, as links', async ({ page })
   await filters.getByText(/^Sort: Best match/).click();
   await filters.getByRole('link', { name: 'Price: low to high' }).click();
   await expect(page).toHaveURL(/sort=price-asc/);
-  const categories = page.getByRole('navigation', { name: 'Categories' });
-  if (await categories.isVisible()) {
-    await categories.getByRole('link').first().click();
+  const more = filters.getByText('Filter', { exact: true });
+  if (await more.isVisible()) {
+    await more.click();
+    await filters.locator('details[open] a').first().click();
     await expect(page).toHaveURL(/category=/);
   }
 });

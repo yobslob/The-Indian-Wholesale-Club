@@ -2,9 +2,9 @@ import Link from 'next/link';
 
 import { RECIPE_KINDS } from '@repo/db/store';
 
-import { sectionHeading } from '@/features/catalog/product-row';
 import { KIND_LABEL, RecipeCard } from '@/features/recipes/recipe-card';
-import { SeeAllLink } from '@/features/recipes/see-all-link';
+
+import { HomeHeading } from './home-heading';
 
 import type { RecipeCard as Recipe } from '@repo/db/store';
 
@@ -21,26 +21,16 @@ import type { RecipeCard as Recipe } from '@repo/db/store';
 export function CookAtHome({ recipes }: { recipes: Recipe[] }): React.JSX.Element | null {
   if (recipes.length === 0) return null;
   return (
-    <section id="cook" aria-labelledby="cook-h" className="scroll-mt-20 py-[clamp(24px,3vw,48px)]">
-      <div className="mb-[clamp(16px,1.8vw,24px)] flex items-end justify-between gap-4">
-        <div>
-          <h2 id="cook-h" className={sectionHeading}>
-            Cook at home
-          </h2>
-          <p className="text-ink-muted mt-1.5 text-sm">
-            The recipe&rsquo;s on us.
-          </p>
-        </div>
-        <SeeAllLink href="/recipes" label="recipes" />
-      </div>
+    <section id="cook" aria-labelledby="cook-h" className="home-section">
+      <HomeHeading id="cook-h" title="Cook at home" sub="The recipe’s on us." href="/recipes" link="All recipes" />
       <nav aria-label="Recipes by kind" className="mb-[clamp(14px,1.6vw,20px)]">
-        <ul className="no-scrollbar -mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] md:mx-0 md:flex-wrap md:px-0">
+        <ul className="no-scrollbar -mx-[var(--gut)] flex gap-6 overflow-x-auto px-[var(--gut)] md:mx-0 md:flex-wrap md:px-0">
           {RECIPE_KINDS.map((k) => (
             <li key={k} className="flex-none">
               <Link
                 href={`/recipes?kind=${k}`}
                 prefetch={false}
-                className="font-ui rounded-pill border-line bg-paper text-ink hover:border-ink inline-flex h-10 items-center whitespace-nowrap border px-4 text-[14px] font-medium transition-colors"
+                className="text-link inline-flex min-h-11 items-center whitespace-nowrap"
               >
                 {KIND_LABEL[k]}
               </Link>
@@ -48,7 +38,7 @@ export function CookAtHome({ recipes }: { recipes: Recipe[] }): React.JSX.Elemen
           ))}
         </ul>
       </nav>
-      <ul className="-mx-[var(--gut)] flex snap-x gap-[var(--gap)] overflow-x-auto px-[var(--gut)] pb-2 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
+      <ul className="-mx-[var(--gut)] flex snap-x scroll-px-[var(--gut)] gap-[var(--gap)] overflow-x-auto px-[var(--gut)] pb-2 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
         {recipes.map((r, i) => (
           <li
             key={r.slug}

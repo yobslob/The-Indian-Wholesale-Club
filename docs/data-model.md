@@ -275,6 +275,10 @@ rounded up), used by `_product_auto_price` and `_reprice_products`, which also w
 `store_variants.heavy_cents` (0 when the piece is priced by hand); `pricing_settings.heavy_line_off_pct` (20);
 `store_bag_charges` adds `heavy_cents` (the bag's), `heavy_line_off_pct` and `heavy_ids`; `orders.heavy_shipping_cents`
 (its part of `shipping_cents`, written beside it like `retailer_charge_cents`). Tests: `heavy_items.test.sql`.
+Migration `20261228090000_state_page_shelf` (D-247): `store_state_shelf(slug, slugs[])`, the state's own pieces its story names, in order, and its own kinds. Test: `state_shelf`.
+
+Migration `20261228090100_traditions_and_traditional_wear` (D-247): `category_groups` (slug, name, member category) with **Traditional Wear**; `product_traditions` (product, `faith-…`, because), set by hand and read by `store_browse()` for `p_sub => 'faith-…'` and for Spiritual's list; `store_browse()` also returns `groups`; `_refresh_places()` leaves Spiritual alone. Tests: `state_shelf`, `cookware_spiritual`.
+
 Migration `20261029090000_region_head` (D-157): `store_region_head(slug)`, a state page's head without card lists
 (`region`, `album`, `most_wanted`, `curated` as `store_region_page()` gives them, and `type_counts`: each type's own and
 all-India pieces); the state page reads it and one `store_browse()` (the website falls back to `store_region_page()`

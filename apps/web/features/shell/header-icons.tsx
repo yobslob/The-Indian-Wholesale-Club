@@ -22,7 +22,7 @@ const PATHS = {
   ),
 } as const;
 
-/** The header's line icons (1.5 px stroke, like the logo's outline, D-079). Decorative: the link carries the label. */
+/** The header's line icons (1.5 px, round ends, docs/brand.md §Icons). Decorative: the link carries the label. */
 export function HeaderIcon({ name }: { name: keyof typeof PATHS }): React.JSX.Element {
   return (
     <svg

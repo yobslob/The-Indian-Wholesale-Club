@@ -25,14 +25,14 @@ export function DeliveryBand({
   const parts = [
     food ? `Food in ${food}` : null,
     rest ? `Clothing and home & gifts in ${rest}` : null,
-    band?.free_min_cents ? `Free delivery from ${formatUsd(band.free_min_cents)}` : null,
+    band?.free_min_cents ? `Free delivery from ${formatUsd(band.free_min_cents)}, smaller bags pay shipping by weight` : null,
     DUTIES_PAID ? 'Duties paid' : null,
   ].filter((p): p is string => Boolean(p));
   if (parts.length === 0) return null;
   return (
     <aside
       aria-label="How buying works"
-      className="border-line font-ui my-[clamp(8px,1.5vw,16px)] border-y py-3.5 text-[14px]"
+      className="border-line font-ui border-t py-5 text-[15px]"
     >
       <div className="promise-band flex flex-wrap items-center gap-x-6 gap-y-2">
         {parts.map((p) => (

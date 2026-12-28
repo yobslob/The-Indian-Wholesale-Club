@@ -18,6 +18,7 @@ import {
   productCardSchema,
   productPageSchema,
   regionHeadSchema,
+  stateShelfSchema,
   regionPageSchema,
   storePolicySchema,
   type BrowsePage,
@@ -29,6 +30,7 @@ import {
   type ProductPage,
   type RegionHead,
   type RegionPage,
+  type StateShelf,
   type StorePolicy,
   type TypeRow,
   typeRowSchema,
@@ -79,6 +81,13 @@ export async function getRegionHead(client: IwcClient, regionSlug: string): Prom
   }
   const data = unwrap(res);
   return data === null ? null : regionHeadSchema.parse(data);
+}
+
+/** D-247: a state's own pieces by address, and its own kinds. Empty until migration 20261228090000 is applied. */
+export async function getStateShelf(client: IwcClient, regionSlug: string, slugs: string[]): Promise<StateShelf> {
+  const res = await client.rpc('store_state_shelf', { p_region_slug: regionSlug, p_slugs: slugs });
+  if (res.error?.code === 'PGRST202' || res.error?.code === '42883') return { picks: [], kinds: [] };
+  return stateShelfSchema.parse(unwrap(res));
 }
 
 /** /states/[region]/[product]: null when not found or not live (1 round trip). */

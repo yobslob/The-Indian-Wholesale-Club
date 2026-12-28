@@ -71,7 +71,7 @@ export function InvoiceA({ data: d }: { data: InvoiceAData }): React.JSX.Element
       </header>
       <section className="mb-5 grid grid-cols-2 gap-6">
         <div>
-          <p className="text-ink-muted text-[11px] font-semibold uppercase tracking-[0.08em]">Billed and shipped to</p>
+          <p className="text-ink-muted text-[15px] font-semibold">Billed and shipped to</p>
           <p>{text(a, 'fullName')}</p>
           <p>{[text(a, 'line1'), text(a, 'line2')].filter(Boolean).join(', ')}</p>
           <p>{[text(a, 'city'), [text(a, 'state'), text(a, 'zipCode')].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</p>
@@ -79,14 +79,14 @@ export function InvoiceA({ data: d }: { data: InvoiceAData }): React.JSX.Element
           <p>{d.email}</p>
         </div>
         <div>
-          <p className="text-ink-muted text-[11px] font-semibold uppercase tracking-[0.08em]">Order</p>
+          <p className="text-ink-muted text-[15px] font-semibold">Order</p>
           <p>{d.orderNumber}</p>
           <p>{d.express ? 'Express delivery' : 'Standard delivery'}</p>
         </div>
       </section>
       <table className="w-full border-collapse text-left">
         <thead>
-          <tr className="border-ink border-b text-[11px] uppercase tracking-[0.06em]">
+          <tr className="border-ink border-b text-[11px] ">
             <th className="py-1.5 font-semibold">Piece</th>
             <th className="py-1.5 text-right font-semibold">Qty</th>
             <th className="py-1.5 text-right font-semibold">Each</th>

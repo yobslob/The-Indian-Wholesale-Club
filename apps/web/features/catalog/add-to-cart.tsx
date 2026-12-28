@@ -6,12 +6,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   displayOption,
   displayTitle,
+  formatUsd,
   initialLook,
   lookKey,
   lookPhoto,
   optionAxes,
   optionPriceLabel,
-  priceRange,
   selectionOf,
   shownPack,
 } from '@repo/shared/domain';
@@ -27,6 +27,9 @@ import { BuyBar } from './buy-bar';
 import { lookPhotosOn } from './look-flag';
 import { GALLERY_MAIN_SIZES, useLook } from './look-store';
 import { OptionRows } from './option-rows';
+import { lineLabel, packLabel, per100 } from './pack';
+import { markdownFrom, type PreviousPrice } from './previous-price';
+import { SalePrice } from './sale-price';
 import { preloadPhoto } from './store-photo';
 
 import type { Media, Product, Variant } from '@repo/db/store';
@@ -41,6 +44,8 @@ interface Props {
   media: Media[];
   /** Shown just above the button (the delivery window, D-008). */
   delivery?: React.ReactNode;
+  /** What an option really sold for before, when that is on record: nowhere today (previous-price.ts). */
+  previous?: PreviousPrice;
 }
 
 const stepButton = 'grid size-11 place-items-center text-lg font-medium disabled:cursor-default disabled:text-line';
@@ -55,7 +60,7 @@ const stepButton = 'grid size-11 place-items-center text-lg font-medium disabled
  * Launch QA B-1: until a pick the price is "From $x" (the lowest in stock) when the options differ, so the price shown
  * is never one the bag then changes; after the pick it is that option's price, the one the bag line gets.
  */
-export function AddToCart({ product, variants: pageVariants, media, delivery }: Props): React.JSX.Element {
+export function AddToCart({ product, variants: pageVariants, media, delivery, previous }: Props): React.JSX.Element {
   // D-197: before any early return (rules of hooks)
   const money = useMoney();
   // D-208: the options priced in the visitor's country (the US: as the page has them)
@@ -117,8 +122,10 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
   const inBagNow = mounted && picked ? (lines.find((l) => l.variantId === variant.id)?.quantity ?? 0) : 0;
   const price = optionPriceLabel(variants, picked ? variant : null, money.format);
   const pack = shownPack(product.pack, variants.length, picked ? variant : null);
-  // D-190: follows the price shown, the picked option's or the lowest
-  const was = product.offer ? (picked ? variant.price_cents : (priceRange(variants)?.fromCents ?? variant.price_cents)) : null;
+  // what 100 g costs, once one price is shown (pack.ts); US prices only, as on the cards
+  const each = picked && product.product_type === 'food' ? per100(variant.price_cents, pack, product.name) : null;
+
+  const was = picked ? markdownFrom(previous, { variantId: variant.id, cents: variant.price_cents, basis: pack ?? null, market: money.market }) : null;
 
   const left = variant.available;
   const soldOut = left <= 0;
@@ -134,7 +141,7 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
         productSlug: product.slug,
         regionSlug: product.region_slug,
         regionName: product.region_name,
-        variantLabel: variant.label,
+        variantLabel: lineLabel(variant.label, pack),
         unitPriceCents: variant.price_cents,
         imagePath: photo,
         productType: product.product_type,
@@ -148,24 +155,16 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
 
   return (
     <div className="space-y-4">
-      <div className="font-ui flex items-baseline text-[22px] font-semibold leading-none">
-        {was ? (
-          <s className="was">
-            <Money cents={was} wasOf={product.product_type} />
-          </s>
-        ) : null}
+      <div className="product-price">
         {/* D-197: hidden until drawn in the visitor's dollars (.money) */}
-        <p
-          data-testid="product-price"
-          data-m={money.ready && pricesReady ? money.market : undefined}
-          className={was ? 'money now m-0' : 'money m-0'}
-        >
-          {price}
+        <p data-testid="product-price" data-m={money.ready && pricesReady ? money.market : undefined} className="money m-0">
+          {was !== null ? <SalePrice cents={variant.price_cents} wasCents={was} saving>{price}</SalePrice> : price}
         </p>
         {/* D-191, D-221: its weight, like the cards; with several options the picked one's, unless its name says it */}
-        {pack ? (
-          <span data-testid="product-pack" className="text-ink-muted ml-2.5 text-sm font-normal">
-            {pack}
+        {pack ? <span data-testid="product-pack">{packLabel(pack)}</span> : null}
+        {each ? (
+          <span className="unit-price">
+            {formatUsd(each.cents)} / 100 {each.unit}
           </span>
         ) : null}
       </div>
@@ -196,8 +195,7 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
         />
       </div>
 
-      <p className={`flex items-center gap-2 text-sm ${soldOut ? 'text-caution' : ''}`} aria-live="polite">
-        <span aria-hidden="true" className={`size-2 rounded-full ${soldOut ? 'bg-caution' : 'bg-region live-dot'}`} />
+      <p className={`m-0 flex items-center gap-2 text-[15px] font-semibold ${soldOut ? 'text-caution' : ''}`} aria-live="polite">
         {soldOut ? 'Sold out' : !picked ? 'In stock' : left <= 3 ? `Only ${left} left` : 'In stock'}
         {inBagNow > 0 ? <span className="text-ink-muted"> · {inBagNow} in your bag</span> : null}
       </p>
@@ -209,7 +207,7 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
         <div
           role="group"
           aria-label="Quantity"
-          className={`border-line bg-paper font-ui inline-flex h-14 flex-none items-center rounded-pill border ${soldOut ? 'opacity-50' : ''}`}
+          className={`border-edge bg-paper font-ui inline-flex h-[52px] flex-none items-center rounded-pill border ${soldOut ? 'opacity-50' : ''}`}
         >
           <button type="button" className={stepButton} aria-label="One fewer" disabled={soldOut || quantity <= 1} onClick={() => setQuantity((q) => q - 1)}>
             −
@@ -226,7 +224,7 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
           disabled={soldOut}
           ref={button}
           onClick={() => addToBag()}
-          className="bg-brand text-on-brand font-ui press relative min-h-14 flex-1 overflow-hidden rounded-pill px-5 text-[15px] font-medium disabled:opacity-50"
+          className="bg-brand text-on-brand font-ui press relative min-h-[52px] flex-1 overflow-hidden rounded-pill px-5 text-[16px] font-semibold disabled:opacity-50"
         >
           <span className={`block transition-[transform,opacity] duration-300 ${flash ? '-translate-y-6 opacity-0' : ''}`}>
             {soldOut ? 'Sold out' : mustChoose ? `Choose ${mustChoose}` : 'Add to bag'}
@@ -249,7 +247,6 @@ export function AddToCart({ product, variants: pageVariants, media, delivery }: 
           Added.{' '}
           <Link href="/cart" className="group text-ink inline-flex items-center gap-1 font-medium underline underline-offset-[3px]">
             View bag
-            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
           </Link>
         </p>
       ) : null}

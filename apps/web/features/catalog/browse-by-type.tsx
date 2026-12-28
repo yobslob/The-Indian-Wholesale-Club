@@ -3,6 +3,7 @@ import { type ProductType } from '@repo/shared/domain';
 import { PAGE, toBrowseFilter, type BrowseQuery } from './browse-query';
 import { BrowseView } from './browse-view';
 import { browseCached } from './data';
+import { guideKey, loadGuide } from './guides';
 import { TypeToggle } from './type-toggle';
 
 /**
@@ -16,22 +17,28 @@ export async function BrowseByType({
   title,
   emptyText,
   query,
+  pageNumber = 1,
 }: {
   productType: ProductType;
   title: string;
   emptyText: string;
   query: BrowseQuery;
+  /** ?page=, from 2 on: the list's next 24, as a page of its own. */
+  pageNumber?: number;
 }): Promise<React.JSX.Element> {
-  const page = await browseCached(toBrowseFilter(productType, query, 0, PAGE));
+  const start = (pageNumber - 1) * PAGE;
+  const [page, guide] = await Promise.all([
+    browseCached(toBrowseFilter(productType, query, start, PAGE)),
+    // the guide belongs to the list's first page; the others would only repeat it
+    productType === 'food' && start === 0 ? loadGuide(guideKey(query)) : null,
+  ]);
 
   return (
-    <div className="space-y-6">
+    <div>
       <TypeToggle current={productType} state={query.state} />
       {page.all_total === 0 ? (
         <>
-          <h1 className="font-heading text-ink text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.03em]">
-            {title}
-          </h1>
+          <h1 className="page-title">{title}</h1>
           <p className="text-ink-muted">{emptyText}</p>
         </>
       ) : (
@@ -40,6 +47,8 @@ export async function BrowseByType({
           title={title}
           initialQuery={query}
           initial={page}
+          guide={guide}
+          start={start}
         />
       )}
     </div>

@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { PRODUCT_TYPE_PATH, type ProductType } from '@repo/shared/domain';
+import { type ProductType } from '@repo/shared/domain';
 
 import { track } from '@/features/shell/track';
 
-import { browseHref, browseSearch, hasExtraFilters, inStatePage, PAGE, parseBrowseQuery, sameQuery, type BrowseQuery } from './browse-query';
+import { browseHref, browseSearch, hasExtraFilters, inStatePage, PAGE, parseBrowseQuery, sameQuery, stateType, type BrowseQuery } from './browse-query';
 
 import type { BrowsePage } from '@repo/db/store';
 
@@ -64,14 +64,13 @@ function readSnapshot(type: ProductType): Snapshot | null {
  */
 function addressQuery(initial: BrowseQuery): BrowseQuery {
   const q = parseBrowseQuery(new URLSearchParams(window.location.search));
-  return initial.inState ? inStatePage(q, initial.inState) : q;
+  return initial.inState ? inStatePage(q, initial.inState, initial.first) : q;
 }
 
-/** D-157: on a state's page, whether the address is this type's (?type=, none for Clothing). */
+/** D-157: on a state's page, whether the address is this type's. */
 function addressIsType(initial: BrowseQuery, productType: ProductType): boolean {
   if (!initial.inState) return true;
-  const type = new URLSearchParams(window.location.search).get('type');
-  return productType === 'clothing' ? !type || type === 'clothing' : type === PRODUCT_TYPE_PATH[productType].slice(1);
+  return stateType(window.location.search, initial.first ?? 'clothing') === productType;
 }
 
 interface Entry {
@@ -96,7 +95,7 @@ const entryOf = (snap: Snapshot): Entry => ({ id: (window.history.state as Recor
  * the reader exactly where they were, cards and all. A read that fails twice opens the address as an ordinary page when
  * the server has it built, else says so (`failed`) with Try again; the last filter's cards never stand under a new one.
  */
-export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, initial: BrowsePage) {
+export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, initial: BrowsePage, start = 0) {
   const [query, setQuery] = useState(initialQuery);
   const [meta, setMeta] = useState(() => metaOf(initial));
   const [products, setProducts] = useState(initial.products);
@@ -106,6 +105,8 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
   const scrollY = useRef(0);
   // A snapshot being drawn: its cards and where to scroll once they are on screen. Nothing is saved meanwhile (the
   // first render's 24 cards would overwrite it; React's development double mount does exactly that).
+  // ?page=2 opened as a page of its own (no JavaScript, a search engine's link): its cards start this far into the list
+  const [skipped, setSkipped] = useState(start);
   const restoreTo = useRef<{ y: number; products: Cards } | null>(null);
   const settled = useRef(false);
   // whether the cards drawn are the query's own: not from a filter's tap until its cards land, and nothing is saved then
@@ -143,6 +144,7 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
       matched.current = true;
       setMeta(metaOf(page));
       setProducts(page.products);
+      setSkipped(0);
     },
     [productType],
   );
@@ -178,11 +180,11 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
   );
 
   const showMore = useCallback(async (): Promise<void> => {
-    if (appending.current || loading === 'replace' || failed || products.length >= meta.total) return;
+    if (appending.current || loading === 'replace' || failed || skipped + products.length >= meta.total) return;
     appending.current = true;
     track('load_more', { product_type: productType, shown: products.length });
     const q = query;
-    const from = products.length;
+    const from = skipped + products.length;
     setStuck(false);
     setLoading('append');
     const page = await nextPage(q, from);
@@ -206,7 +208,7 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
     });
     const next = from + page.products.length;
     if (page.products.length > 0 && next < page.total) void nextPage(q, next);
-  }, [failed, loading, meta.total, nextPage, productType, products.length, query]);
+  }, [failed, loading, meta.total, nextPage, productType, products.length, query, skipped]);
 
   // On arrival: a snapshot of this entry (Back from a product) wins; else filters only the address has (the cached
   // page knows the state and category only) are read now.
@@ -300,5 +302,5 @@ export function useBrowse(productType: ProductType, initialQuery: BrowseQuery, i
     });
   }, [products]);
 
-  return { query, meta, products, loading, stuck, failed, apply, showMore, retry };
+  return { query, meta, products, skipped, loading, stuck, failed, apply, showMore, retry };
 }

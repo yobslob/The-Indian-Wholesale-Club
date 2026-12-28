@@ -110,7 +110,7 @@ export function SignInCard({
   }
 
   const heading = (text: string): React.JSX.Element => (
-    <h1 className="font-heading m-0 mb-1.5 text-[clamp(28px,2.6vw,40px)] font-medium leading-[1.1] tracking-[-0.02em] text-[#1D1A17]">
+    <h1 className="font-heading m-0 mb-1.5 text-[clamp(28px,2.6vw,40px)] font-medium leading-[1.1] tracking-[-0.02em] text-ink">
       {text}
     </h1>
   );

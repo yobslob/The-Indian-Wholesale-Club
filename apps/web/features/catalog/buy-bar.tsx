@@ -76,7 +76,7 @@ export function BuyBar({
         type="button"
         disabled={disabled}
         onClick={(e) => onAdd(e.currentTarget)}
-        className="bg-brand text-on-brand font-ui press h-12 w-[150px] flex-none rounded-pill text-[15px] font-medium disabled:opacity-50"
+        className="bg-brand text-on-brand font-ui press h-12 w-[150px] flex-none rounded-pill text-[15.5px] font-semibold disabled:opacity-50"
       >
         {added ? '✓ Added' : action}
       </button>

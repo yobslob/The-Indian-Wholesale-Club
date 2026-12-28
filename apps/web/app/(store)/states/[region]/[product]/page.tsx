@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { displayTitle, priceRange, PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, usableSummary } from '@repo/shared/domain';
+import { displayTitle, formatUsd, priceRange, PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, usableSummary } from '@repo/shared/domain';
 
 import { SaveButton } from '@/features/account/save-button';
 import { AddToCart } from '@/features/catalog/add-to-cart';
@@ -16,7 +16,6 @@ import { ProductRow } from '@/features/catalog/product-row';
 import { WaitingPieceView } from '@/features/launch/waiting-piece';
 import { ReviewsSection } from '@/features/reviews/reviews-section';
 import { Happened } from '@/features/shell/happened';
-import { PlainPage } from '@/features/shell/header-lights';
 import { worth } from '@/lib/analytics';
 
 import { productJsonLdText, productMetadata } from './product-seo';
@@ -71,7 +70,6 @@ export default async function ProductPage({
 
   return (
     <>
-      <PlainPage />
       <Happened
         key={product.id}
         name="view_item"
@@ -92,9 +90,9 @@ export default async function ProductPage({
         <ProductGallery productId={product.id} media={media} variants={variants} name={name} />
         <aside
           aria-label="Buy"
-          className="bg-surface rounded-lg p-[clamp(22px,2.6vw,44px)] md:sticky md:top-[calc(var(--top-h)+16px)]"
+          className="bg-surface rounded-lg p-[clamp(18px,2.4vw,40px)] md:sticky md:top-[calc(var(--top-h)+20px)]"
         >
-          <p className="font-ui text-ink-muted flex flex-wrap items-center gap-x-2 text-[13px] font-medium">
+          <p className="text-ink-muted flex flex-wrap items-center gap-x-2 text-[15px]">
             {product.region_slug ? (
               <>
                 <Link
@@ -106,17 +104,21 @@ export default async function ProductPage({
                 <span aria-hidden="true">·</span>
               </>
             ) : null}
-            <span>{PRODUCT_TYPE_LABEL[product.product_type]}</span>
+            <Link href={PRODUCT_TYPE_PATH[product.product_type]} className="hover:text-ink underline underline-offset-[3px]">
+              {PRODUCT_TYPE_LABEL[product.product_type]}
+            </Link>
             {product.category_name ? (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{product.category_name}</span>
+                <Link href={`${PRODUCT_TYPE_PATH[product.product_type]}?category=${product.category_slug}`} className="hover:text-ink underline underline-offset-[3px]">
+                  {product.category_name}
+                </Link>
               </>
             ) : null}
           </p>
           <div className="my-3 flex items-start justify-between gap-4">
             {/* D-140 (L5): 32 – 36 px, two lines at most, so the price and the sizes stay above the fold */}
-            <h1 className="font-display line-clamp-2 text-[clamp(30px,2.5vw,36px)] leading-[1.08] tracking-[-0.01em]">
+            <h1 className="product-title line-clamp-3">
               {name}
             </h1>
             <SaveButton productId={product.id} />
@@ -130,7 +132,7 @@ export default async function ProductPage({
               product={product}
               variants={variants}
               media={media}
-              delivery={<DeliveryNote days={days} fromUs={ships_from_us ? usDays : null} />}
+              delivery={<DeliveryNote days={days} fromUs={ships_from_us ? usDays : null} free={policy.free_shipping_min_cents ? formatUsd(policy.free_shipping_min_cents) : null} />}
             />
           ) : (
             <p className="text-ink-muted text-sm">Not available right now.</p>
@@ -141,7 +143,7 @@ export default async function ProductPage({
             </Disclosure>
             {chart ? <Disclosure title="Size chart">{chart}</Disclosure> : null}
           </div>
-          <p className="border-line font-display mt-4 border-t pt-4 text-[17px]">
+          <p className="border-line m-0 border-t pt-4 text-[15.5px] font-semibold">
             {/* D-171: a piece made elsewhere (Savana's) says only that it is imported, never "Made in India";
                 an India-made piece no longer adds "Imported", so the two lines read differently (D-179) */}
             {product.made_in_india === false

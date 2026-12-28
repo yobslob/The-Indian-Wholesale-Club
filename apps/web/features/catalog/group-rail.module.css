@@ -1,9 +1,9 @@
-/* D-191: the sub-categories' rail down the left of a See all or state page. */
+/* D-191: the kinds' picture rail down the left of a list. */
 
 /* The rail beside everything else; on a phone it reaches the screen's left edge, which leaves the cards the most room. */
 .withRail {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 74px minmax(0, 1fr);
   column-gap: 10px;
   align-items: start;
   margin-left: calc(-1 * var(--gut));
@@ -11,31 +11,52 @@
 
 .rail {
   position: sticky;
-  top: calc(var(--top-h) + 8px);
-  max-height: calc(100dvh - var(--top-h) - 16px);
+  top: calc(var(--top-h) + 60px); /* under the Filter row, which stays too */
+  max-height: calc(100dvh - var(--top-h) - 68px);
   overflow-y: auto;
-  overscroll-behavior: contain;
   border-right: 1px solid var(--line);
 }
 .rail ul {
   margin: 0;
-  padding: 0 0 24px;
+  padding: 0 0 72px; /* the last kind clears the bag's pill */
   list-style: none;
+}
+
+.skip {
+  position: absolute;
+  z-index: 1;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip:focus {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 10px 4px;
+  clip-path: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
 }
 
 .group {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   min-height: 44px;
-  padding: 8px 4px;
+  padding: 7px 4px;
   border-right: 3px solid transparent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
   color: var(--muted);
 }
 .group:hover {
@@ -45,6 +66,9 @@
   border-right-color: var(--brand);
   font-weight: 700;
   color: var(--ink);
+}
+.group:focus-visible {
+  outline-offset: -2px;
 }
 
 .photo {
@@ -62,6 +86,10 @@
   outline-offset: 1px;
 }
 
+.chooser {
+  display: none;
+}
+
 /* The page's own stand-in while it loads (browse-skeleton.tsx). */
 .ghost {
   height: 60vh;
@@ -71,10 +99,43 @@
 @media (min-width: 1024px) {
   .withRail {
     grid-template-columns: 92px minmax(0, 1fr);
-    column-gap: clamp(20px, 2vw, 32px);
+    column-gap: clamp(20px, 2vw, 30px);
     margin-left: 0;
   }
+  .rail {
+    top: calc(var(--top-h) + 20px);
+    max-height: calc(100dvh - var(--top-h) - 40px);
+  }
   .group {
-    font-size: 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* In em, so a reader's larger text folds it as a narrow screen does. */
+@media (max-width: 22em) {
+  .withRail {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+    margin-left: 0;
+  }
+  .rail,
+  .ghost {
+    display: none;
+  }
+  .chooser {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .chooser select {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8b8172;
+    border-radius: 999px;
+    background: var(--paper);
+    font-weight: 500;
   }
 }

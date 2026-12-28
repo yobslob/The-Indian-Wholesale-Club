@@ -85,6 +85,8 @@ test('the coupons in the bag: colour with Apply, grey with the reason, and the b
 
   // the coupon work ends with the bag; the same figures carry over and nothing is struck on the charges
   await box.getByRole('button', { name: 'Apply' }).click();
+  // the server is asked first (D-247)
+  await expect(box.getByText(/Applied/)).toBeVisible();
   const withCoupon = await totalOf(bill);
   await page.getByRole('link', { name: 'Checkout' }).click();
   await expect(page.getByRole('region', { name: 'Coupons' })).toHaveCount(0);

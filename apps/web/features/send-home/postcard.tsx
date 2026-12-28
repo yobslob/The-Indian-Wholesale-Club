@@ -43,7 +43,7 @@ export function Postcard({
         <br />
         {today.format(new Date())}
       </span>
-      <p className="font-ui text-ink-muted m-0 text-[10px] font-bold uppercase tracking-[0.14em]">{W.stamp}</p>
+      <p className="font-ui text-ink-muted m-0 text-[10px] font-bold ">{W.stamp}</p>
       <h2 className="font-heading text-ink mt-1.5 text-[clamp(20px,2.2vw,26px)] font-semibold leading-tight">
         {W.headline(inr, gift.callName)}
       </h2>

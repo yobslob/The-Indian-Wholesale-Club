@@ -1,23 +1,27 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { SendHomeCard } from '@/features/send-home/bag-card';
 import { CheckoutLink, SavingBillLine } from '@/features/send-home/bill-line';
 import { useMoney } from '@/features/shell/market';
 import { track } from '@/features/shell/track';
 import { worth } from '@/lib/analytics';
 
 import { BagGoalLine } from './bag-goal-line';
-import { BagLines } from './bag-lines';
+import { BagLines, UndoRemove } from './bag-lines';
 import { BillCard, billTotalLabel } from './bill-card';
 import { useBagCharges } from './charges';
 import { CouponCard } from './coupon-card';
+import { useFreshCoupon } from './coupon-fresh';
 import { useCart } from './store';
 import { useBagBill, type BagBill } from './use-bag-bill';
 
-export const checkoutButton = 'bg-brand text-on-brand font-ui inline-grid h-[52px] place-items-center rounded-pill px-7 text-base font-semibold';
+// off since D-222: its code comes only when the bag page draws it, not with the page (the 160 KB budget)
+const SendHomeCard = dynamic(() => import('@/features/send-home/bag-card').then((m) => m.SendHomeCard), { ssr: false });
+
+export const checkoutButton = 'bg-brand text-on-brand font-ui inline-grid h-[52px] place-items-center rounded-pill px-7 text-[16px] font-semibold';
 
 /** The empty bag's line with its link (D-161, the founder's pick of the plan's words): the page and the panel both start with it. */
 export function EmptyLine(): React.JSX.Element {
@@ -39,6 +43,7 @@ export function EmptyLine(): React.JSX.Element {
 export function BagExtras({ bag, onShop, gift = false }: { bag: BagBill; onShop?: () => void; gift?: boolean }): React.JSX.Element {
   const charges = useBagCharges();
   const free = charges?.freeMinCents ?? null;
+  const fresh = useFreshCoupon((s) => s.code);
   return (
     <div className="grid gap-3">
       <BagGoalLine couponOn={bag.coupon !== null} onShop={onShop} />
@@ -48,6 +53,7 @@ export function BagExtras({ bag, onShop, gift = false }: { bag: BagBill; onShop?
         bill={bag.bill}
         subtotalCents={bag.subtotalCents}
         updating={bag.updating}
+        fresh={fresh !== null && fresh === bag.coupon?.code}
         signInHref={bag.offers?.coins === null ? '/login?next=/cart' : undefined}
         after={gift ? <SavingBillLine goodsCents={bag.saveBaseCents} /> : null}
       />
@@ -62,6 +68,7 @@ export function TotalNow({ bag }: { bag: BagBill }): React.JSX.Element {
     <span className="font-ui block leading-tight">
       <small className="text-ink-muted block text-[12.5px]">{bag.bill ? billTotalLabel(bag.bill) : 'Subtotal'}</small>
       <b className="text-[17px] font-bold">{fmt(bag.bill?.totalCents ?? bag.subtotalCents)}</b>
+      {bag.bill && bag.bill.shippingCents > 0 ? <small className="text-ink-muted block text-[13px]">with {fmt(bag.bill.shippingCents)} shipping</small> : null}
     </span>
   );
 }
@@ -74,7 +81,7 @@ function BagSkeleton(): React.JSX.Element {
   const block = 'bg-land/70 motion-safe:animate-pulse rounded-md';
   return (
     // D-219: no season dress while the bag opens or has something in it (header-lights.tsx); the empty bag keeps it
-    <div aria-busy="true" data-plain="" className="border-line border-t">
+    <div aria-busy="true" className="border-line min-h-screen border-t">
       <span className="sr-only">Opening your bag</span>
       {[0, 1].map((i) => (
         <div key={i} aria-hidden="true" className="border-line flex items-center gap-5 border-b py-4">
@@ -103,6 +110,7 @@ export function CartView({ empty }: { empty: React.ReactNode }): React.JSX.Eleme
   if (lines.length === 0) {
     return (
       <div>
+        <UndoRemove />
         <EmptyLine />
         {empty}
       </div>
@@ -115,8 +123,9 @@ function FilledBag(): React.JSX.Element {
   const bag = useBagBill();
   useEffect(() => track('view_cart', worth(useCart.getState().lines)), []);
   return (
-    <div data-plain="">
-      <div className="grid items-start gap-3 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:gap-8">
+    <div>
+      <UndoRemove />
+      <div className="grid items-start gap-3 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:gap-4">
         <BagLines />
         <div className="grid gap-3 min-[900px]:sticky min-[900px]:top-[calc(var(--top-h)+16px)]">
           <BagExtras bag={bag} gift />
@@ -125,7 +134,7 @@ function FilledBag(): React.JSX.Element {
           </CheckoutLink>
         </div>
       </div>
-      <div className="bg-paper border-line sticky bottom-[max(8px,env(safe-area-inset-bottom))] z-10 mt-3 flex items-center justify-between gap-4 rounded-[20px] border py-2 pl-4 pr-2 shadow-[0_6px_24px_rgba(30,27,22,0.16)] min-[900px]:hidden">
+      <div className="bg-paper border-line sticky bottom-0 z-10 -mx-[var(--gut)] mt-3 flex items-center justify-between gap-4 border-t px-[var(--gut)] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 min-[900px]:hidden">
         <TotalNow bag={bag} />
         <CheckoutLink goodsCents={bag.saveBaseCents} className={`${checkoutButton} press h-12 px-8`}>
           Checkout

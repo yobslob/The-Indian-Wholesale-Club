@@ -6,8 +6,9 @@ import { sizeLabel } from '@repo/shared/domain';
 
 import { useMoney } from '@/features/shell/market';
 
-import { browseHref, priceRanges, sizeGroups, withFilter, WHO, WHO_LABEL, type BrowseQuery } from './browse-query';
+import { browseHref, priceRanges, sizeGroups, withFilter, type BrowseQuery } from './browse-query';
 import styles from './filters.module.css';
+import { samePacks } from './pack';
 import { PriceSlider } from './price-slider';
 
 import type { BrowseMeta } from './use-browse';
@@ -16,9 +17,22 @@ import type { ProductType } from '@repo/shared/domain';
 /** States shown before "Show all": the chosen one always among them. */
 const FIRST_STATES = 8;
 
+/** XXL and 2XL are one size: one box turns every spelling on or off, in the order given. */
+function sameSizes(sizes: { value: string; count: number }[]): { label: string; values: string[]; count: number }[] {
+  const boxes = new Map<string, { label: string; values: string[]; count: number }>();
+  for (const s of sizes) {
+    const label = sizeLabel(s.value).replace(/^X{2,}(?=L$)/, (x) => `${x.length}X`);
+    const box = boxes.get(label) ?? { label, values: [], count: 0 };
+    box.values.push(s.value);
+    box.count += s.count;
+    boxes.set(label, box);
+  }
+  return [...boxes.values()];
+}
+
 /**
- * See all's filter groups (D-136): For (clothing: Women · Men, D-140), Category, State, Price (a slider and four
- * ready-made ranges) and Size (Pack for food) as boxes that combine, grouped by kind (D-140). Every choice is a real link to its address (new tabs, no JavaScript, crawlers); a
+ * See all's filter groups (D-136): Category, State, Price (a slider and four ready-made ranges), then Size as boxes that
+ * combine, grouped by kind (D-140), or the packs folded behind their heading. Who a piece is for is above the list (who-tiles.tsx). Every choice is a real link to its address (new tabs, no JavaScript, crawlers); a
  * plain click applies it in place through `onChange`, without loading the page.
  */
 export function FilterPanel({
@@ -59,34 +73,12 @@ export function FilterPanel({
   const ranges = priceRanges(prices);
   const groups = sizeGroups(meta.sizes);
   const sizeCount = meta.sizes.length;
+  // every spelling of one pack is one box (pack.ts): "200 g", "200g", "200 g (Pack of 1)"
+  const packs = productType === 'clothing' ? null : samePacks(meta.sizes);
   const priced = query.min !== undefined || query.max !== undefined;
 
   return (
     <div className="font-ui">
-      {productType === 'clothing' && meta.wears ? (
-        <section className={styles.group} aria-labelledby="f-for">
-          <div className={styles.head}>
-            <h3 id="f-for">For</h3>
-          </div>
-          <ul className={styles.list}>
-            <li>
-              <a {...link({ who: undefined })} className={styles.item} aria-current={!query.who}>
-                <i aria-hidden="true" />
-                Everyone
-              </a>
-            </li>
-            {WHO.map((w) => (
-              <li key={w}>
-                <a {...link({ who: w })} className={styles.item} aria-current={query.who === w}>
-                  <i aria-hidden="true" />
-                  {WHO_LABEL[w]}
-                  <span>{meta.wears?.[w]}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
       {meta.categories.length > 1 || query.category ? (
         <section className={styles.group} aria-labelledby="f-category">
           <div className={styles.head}>
@@ -99,12 +91,11 @@ export function FilterPanel({
                 Everything
               </a>
             </li>
-            {meta.categories.map((c) => (
+            {[...meta.groups, ...meta.categories].map((c) => (
               <li key={c.slug}>
                 <a {...link({ category: c.slug })} className={styles.item} aria-current={query.category === c.slug}>
                   <i aria-hidden="true" />
                   {c.name}
-                  <span>{c.count}</span>
                 </a>
               </li>
             ))}
@@ -112,7 +103,8 @@ export function FilterPanel({
         </section>
       ) : null}
 
-      {states ? (
+      {/* one state, or a state that holds every piece in view, narrows nothing */}
+      {states && (query.state || regions.length > 1) ? (
         <section className={styles.group} aria-labelledby="f-state">
           <div className={styles.head}>
             <h3 id="f-state">State</h3>
@@ -122,7 +114,6 @@ export function FilterPanel({
               <a {...link({ state: undefined })} className={styles.item} aria-current={!query.state}>
                 <i aria-hidden="true" />
                 All states
-                <span>{meta.states_total ?? meta.all_total}</span>
               </a>
             </li>
             {shownStates.map((s) => (
@@ -130,14 +121,13 @@ export function FilterPanel({
                 <a {...link({ state: s.slug })} className={styles.item} aria-current={query.state === s.slug}>
                   <i aria-hidden="true" />
                   {s.name}
-                  <span>{s.count}</span>
                 </a>
               </li>
             ))}
           </ul>
           {shownStates.length < regions.length || allStates ? (
             <button type="button" className={styles.more} onClick={() => setAllStates((v) => !v)}>
-              {allStates ? 'Show fewer' : `Show all ${regions.length} states`}
+              {allStates ? 'Show fewer' : 'Show all states'}
             </button>
           ) : null}
         </section>
@@ -175,10 +165,47 @@ export function FilterPanel({
         </section>
       ) : null}
 
-      {sizeCount > 0 ? (
+      {packs && packs.length > 0 ? (
+        // many and seldom needed: folded, open while one is chosen
+        <details key={query.sizes.length > 0 ? 'on' : 'off'} className={`${styles.group} ${styles.fold}`} open={query.sizes.length > 0 || undefined}
+          // it opens at the panel's foot: bring what it holds into sight
+          onToggle={(e) => e.currentTarget.open && query.sizes.length === 0 && e.currentTarget.scrollIntoView({ block: 'nearest' })}
+        >
+          <summary>
+            <h3>
+              {productType === 'food' ? 'Pack size' : 'Size'}
+              {query.sizes.length > 0 ? <span> {packs.filter((p) => p.values.some((v) => query.sizes.includes(v))).length} chosen</span> : null}
+            </h3>
+          </summary>
+          <div className={styles.boxes}>
+            {packs.map((p) => {
+              const on = p.values.some((v) => query.sizes.includes(v));
+              const others = query.sizes.filter((x) => !p.values.includes(x));
+              return (
+                <a
+                  key={p.label}
+                  {...link({ sizes: on ? others : [...others, ...p.values] })}
+                  className={styles.box}
+                  role="button"
+                  aria-pressed={on}
+                >
+                  {p.label}
+                </a>
+              );
+            })}
+          </div>
+          {query.sizes.length > 0 ? (
+            <a {...link({ sizes: [] })} className={styles.clear}>
+              Any size
+            </a>
+          ) : null}
+        </details>
+      ) : null}
+
+      {!packs && sizeCount > 0 ? (
         <section className={styles.group} aria-labelledby="f-size">
           <div className={styles.head}>
-            <h3 id="f-size">{productType === 'food' ? 'Pack' : 'Size'}</h3>
+            <h3 id="f-size">Size</h3>
             {query.sizes.length > 0 ? (
               <a {...link({ sizes: [] })} className={styles.clear}>
                 Clear
@@ -189,18 +216,18 @@ export function FilterPanel({
             <div key={g.key} className={styles.sizeGroup}>
               {groups.length > 1 ? <p className={styles.sizeLabel}>{g.label}</p> : null}
               <div className={styles.boxes}>
-                {g.sizes.map((s) => {
-                  const on = query.sizes.includes(s.value);
+                {sameSizes(g.sizes).map((s) => {
+                  const on = s.values.some((v) => query.sizes.includes(v));
+                  const others = query.sizes.filter((x) => !s.values.includes(x));
                   return (
                     <a
-                      key={s.value}
-                      {...link({ sizes: on ? query.sizes.filter((x) => x !== s.value) : [...query.sizes, s.value] })}
+                      key={s.label}
+                      {...link({ sizes: on ? others : [...others, ...s.values] })}
                       className={styles.box}
                       role="button"
                       aria-pressed={on}
-                      title={`${s.count} ${s.count === 1 ? 'piece' : 'pieces'}`}
                     >
-                      {sizeLabel(s.value)}
+                      {s.label}
                     </a>
                   );
                 })}

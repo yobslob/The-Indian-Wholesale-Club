@@ -68,9 +68,9 @@ export function InfoBlocks({ blocks }: { blocks: Block[] }): React.JSX.Element {
         return (
           <div key={i}>
             {qa.map((item) => (
-              <details key={item.q} className="border-line border-b py-3">
-                <summary className="font-ui min-h-11 cursor-pointer font-medium">{item.q}</summary>
-                <div className="text-ink mt-2 space-y-2">
+              <details key={item.q} className="qa">
+                <summary className="font-ui">{item.q}</summary>
+                <div className="text-ink space-y-2 pb-5">
                   <InfoBlocks blocks={item.a} />
                 </div>
               </details>

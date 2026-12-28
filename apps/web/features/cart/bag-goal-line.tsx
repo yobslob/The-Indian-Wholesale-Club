@@ -38,9 +38,9 @@ export function BagGoalLine({ couponOn, onShop }: { couponOn: boolean; onShop?: 
         : null;
   if (!words || goal.kind === 'none') return null;
   return (
-    <section aria-live="polite" className="bg-paper border-line font-ui grid gap-2 rounded-lg border p-4">
+    <section aria-live="polite" className="bg-paper border-line font-ui grid gap-2 rounded-lg border px-4 py-3">
       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-        <p className="text-brand m-0 min-w-0 flex-1 basis-[140px] text-[13.5px] font-semibold">{words}</p>
+        <p className="text-brand m-0 min-w-0 flex-1 basis-[140px] text-[15px] font-semibold">{words}</p>
         {capped ? null : <BackToShopping onShop={onShop} />}
       </div>
       <Meter goal={goal} />
@@ -49,7 +49,7 @@ export function BagGoalLine({ couponOn, onShop }: { couponOn: boolean; onShop?: 
 }
 
 /**
- * The free-delivery pill's bar, in brand on cream (D-116), flaring when the bag grows; past the line its free part stays
+ * The free-delivery pill's bar, in wine on paper (D-116), flaring once when the bag grows; past the line its free part stays
  * full and the bulk saving fills the part after it (founder 2026-10-30).
  */
 function Meter({ goal }: { goal: Exclude<BagGoal, { kind: 'none' }> }): React.JSX.Element {

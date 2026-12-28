@@ -1,4 +1,4 @@
-import { PRODUCT_TYPE_PATH, sortBySize, type ProductType } from '@repo/shared/domain';
+import { PRODUCT_TYPE_PATH, PRODUCT_TYPES, sortBySize, type ProductType } from '@repo/shared/domain';
 
 import type { BrowseFilter, BrowsePage, BrowseSort } from '@repo/db/store';
 
@@ -23,11 +23,14 @@ export interface BrowseQuery {
    * state page's (/states/punjab?type=food&category=sweets) and there is no State filter. Set by the page, with `state`.
    */
   inState?: string;
+  /** D-247: the kind of goods that state's page opens on: the one its plain address means. Clothing unless its story says else. */
+  first?: ProductType;
 }
 
-/** D-195: the State filter's "every state, no all-India piece": Traditional wear (store_browse reads it). */
+/** D-195: the State filter's "every state, no all-India piece" (store_browse reads it). Its own page since; nothing links to it now. */
 export const ANY_STATE = 'any-state';
-export const TRADITIONAL_WEAR = 'Traditional wear';
+/** D-247: Traditional Wear is a group of Clothing's categories (category_groups), chosen like a category. */
+export const TRADITIONAL_WEAR = { slug: 'traditional-wear', name: 'Traditional Wear', href: '/clothing?category=traditional-wear' } as const;
 
 export const WHO = ['women', 'men'] as const;
 export type Who = (typeof WHO)[number];
@@ -113,7 +116,8 @@ export function browseHref(productType: ProductType, q: BrowseQuery): string {
   if (q.inState) {
     // the state page's own address: its type (Clothing has none) before the filters, the state in the path
     const rest = browseSearch({ ...q, state: undefined });
-    const type = productType === 'clothing' ? '' : `type=${PRODUCT_TYPE_PATH[productType].slice(1)}`;
+    // the plain address is the page's first kind; with filters and no kind it is Clothing, as it always was (stateType)
+    const type = productType === (rest ? 'clothing' : (q.first ?? 'clothing')) ? '' : `type=${PRODUCT_TYPE_PATH[productType].slice(1)}`;
     const search = [type, rest].filter(Boolean).join('&');
     return search ? `/states/${q.inState}?${search}` : `/states/${q.inState}`;
   }
@@ -123,7 +127,15 @@ export function browseHref(productType: ProductType, q: BrowseQuery): string {
 }
 
 /** D-157: a query on a state's own page: that state, always, and the state page's address. */
-export const inStatePage = (q: BrowseQuery, region: string): BrowseQuery => ({ ...q, state: region, inState: region });
+export const inStatePage = (q: BrowseQuery, region: string, first?: ProductType): BrowseQuery => ({ ...q, state: region, inState: region, ...(first ? { first } : {}) });
+
+/** The kind of goods a state page's address asks for. */
+export function stateType(search: string, first: ProductType): ProductType {
+  const p = new URLSearchParams(search);
+  const named = PRODUCT_TYPES.find((t) => PRODUCT_TYPE_PATH[t].slice(1) === p.get('type'));
+  if (named) return named;
+  return ['category', 'sub', 'for', 'size', 'min', 'max', 'sort'].some((k) => p.has(k)) ? 'clothing' : first;
+}
 
 /** The database read for a set of filters: cards offset … offset + limit. */
 export const toBrowseFilter = (productType: ProductType, q: BrowseQuery, offset: number, limit: number): BrowseFilter => ({

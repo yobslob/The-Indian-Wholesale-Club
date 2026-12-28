@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 import { isInfoPath } from '@/lib/site';
 
@@ -18,8 +19,12 @@ export function NavLink({
   href: string;
   children: React.ReactNode;
 }): React.JSX.Element {
+  // a See all page is built at an address of its own (next.config.js rewrites it): the browser's is known once it is drawn
+  const [here, setHere] = useState('');
   const path = usePathname();
-  const current = path === href || path.startsWith(`${href}/`);
+  useEffect(() => setHere(window.location.pathname), [path]);
+  // a piece's page (/states/<state>/<piece>) is not the States section: nothing is marked there
+  const current = here === href || (here.startsWith(`${href}/`) && !/^\/states\/[^/]+\/[^/]+/.test(here));
   const mark = current ? 'page' : undefined;
   return isInfoPath(href) ? (
     <Link href={href} prefetch={false} aria-current={mark}>

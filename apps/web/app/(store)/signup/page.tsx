@@ -1,5 +1,4 @@
 import { SignInCard } from '@/features/auth/sign-in-card';
-import { PlainPage } from '@/features/shell/header-lights';
 import { safeNextPath } from '@/lib/site';
 
 import type { Metadata } from 'next';
@@ -13,7 +12,6 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   const { next } = await searchParams;
   return (
     <>
-      <PlainPage />
       <SignInCard start="create" next={safeNextPath(next, '/account')} />
     </>
   );

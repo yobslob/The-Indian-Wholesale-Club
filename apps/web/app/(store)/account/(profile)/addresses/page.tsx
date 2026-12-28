@@ -35,7 +35,7 @@ export default async function AddressesPage({ searchParams }: { searchParams: Se
 
   return (
     <section aria-labelledby="addresses-h">
-      <h2 id="addresses-h" className="font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-[#1D1A17]">
+      <h2 id="addresses-h" className="font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-ink">
         Addresses
       </h2>
       {editing ? (

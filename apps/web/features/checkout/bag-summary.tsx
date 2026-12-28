@@ -1,6 +1,6 @@
 import { billOf, formatDeliveryWindow, type Bill } from '@repo/shared/domain';
 
-import { LinePhoto } from '@/features/cart/bag-lines';
+import { LinePhoto, optionWords } from '@/features/cart/bag-lines';
 import { BillCard } from '@/features/cart/bill-card';
 import { useMoney } from '@/features/shell/market';
 
@@ -42,7 +42,7 @@ export function BagSummary({
   return (
     <div className="grid gap-3">
       <div className="bg-paper border-line rounded-lg border px-4 pt-4">
-        <h3 className="font-heading m-0 mb-1.5 text-lg font-medium leading-none text-[#1D1A17]">{title}</h3>
+        <h3 className="font-heading m-0 mb-1.5 text-lg font-medium leading-none text-ink">{title}</h3>
         <ul className="m-0 list-none p-0">
           {lines.map((l) => (
             <li key={l.variantId} className="border-line font-ui grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 border-b py-2.5 last:border-b-0">
@@ -50,7 +50,7 @@ export function BagSummary({
               <span className="min-w-0">
                 <b className="block text-sm font-semibold leading-snug">{l.productName}</b>
                 <small className="text-ink-muted text-[13px]">
-                  {[l.variantLabel, l.regionName].filter(Boolean).join(' · ')} · × {l.quantity}
+                  {[optionWords(l.variantLabel), l.regionName, `× ${l.quantity}`].filter(Boolean).join(' · ')}
                 </small>
               </span>
               <span className="text-sm font-medium">{fmt(l.totalCents)}</span>

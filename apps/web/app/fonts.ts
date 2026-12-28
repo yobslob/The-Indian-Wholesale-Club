@@ -1,25 +1,30 @@
 import localFont from 'next/font/local';
 
 /**
- * The approved fonts (D-079, D-080), self-hosted from app/fonts (PR-6). The files are committed, Latin subset only (see
- * app/fonts/README.md), so neither `next dev` nor `next build` fetches anything from Google: a network that is served
- * different Google Fonts CSS broke Turbopack's dev server (2026-10-06).
- * Cinzel: the Home name, state names, product titles. Syne: page and section headings. Karla: everything else.
- * Georgia stays for the logo text only (D-077); Gelasio is its free look-alike and is not preloaded, so a browser only
- * downloads it where Georgia is missing.
+ * The website's two voices (docs/brand.md §Type), self-hosted, Latin subset (app/fonts/README.md). Cormorant Garamond, the
+ * hand Home has always spoken in, for a page's name and Home's and a state's large words. Karla for all shopping text.
+ * Cormorant's small letters are low, so it is drawn 12 % larger (size-adjust): a size in code looks like that size.
+ * Gelasio only stands in for Georgia in the logo where a device has no Georgia. The states' own scripts are Anek
+ * (features/regions/script-fonts.ts).
  */
 export const displayFont = localFont({
-  src: './fonts/cinzel-latin-variable.woff2',
-  weight: '400 500',
+  src: './fonts/cormorant-garamond-latin-variable.woff2',
+  weight: '400 700',
   variable: '--font-display',
   display: 'swap',
+  declarations: [{ prop: 'size-adjust', value: '112%' }],
+  adjustFontFallback: 'Times New Roman',
 });
 
-export const headingFont = localFont({
-  src: './fonts/syne-latin-variable.woff2',
-  weight: '500 600',
-  variable: '--font-heading',
+/** Home's one slanted word (home-room.tsx): loaded there only, letters only, 9 KB. */
+export const displayItalic = localFont({
+  src: './fonts/cormorant-garamond-italic-500.woff2',
+  weight: '500',
+  style: 'italic',
+  variable: '--font-display-italic',
   display: 'swap',
+  declarations: [{ prop: 'size-adjust', value: '112%' }],
+  adjustFontFallback: 'Times New Roman',
 });
 
 export const textFont = localFont({
@@ -38,4 +43,4 @@ export const georgiaFallback = localFont({
   adjustFontFallback: false,
 });
 
-export const fontVariables = [displayFont, headingFont, textFont, georgiaFallback].map((font) => font.variable).join(' ');
+export const fontVariables = [displayFont, textFont, georgiaFallback].map((font) => font.variable).join(' ');

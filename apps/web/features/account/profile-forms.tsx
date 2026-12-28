@@ -72,7 +72,7 @@ export function AddressForm({ address }: { address?: AddressValues }): React.JSX
   const was = (name: string, stored: string | null | undefined): string => answer.typed?.[name] ?? stored ?? '';
   return (
     <form action={action} key={JSON.stringify(answer.typed)} className="bg-surface grid max-w-xl gap-4 rounded-lg p-[clamp(18px,2vw,28px)]">
-      <h3 className="font-heading m-0 text-xl font-medium text-[#1D1A17]">{address ? 'Edit address' : 'Add an address'}</h3>
+      <h3 className="font-heading m-0 text-xl font-medium text-ink">{address ? 'Edit address' : 'Add an address'}</h3>
       <p className="text-ink-muted font-body m-0 text-sm">Addresses in the US. For another country, type yours at checkout.</p>
       <label className={field}>
         Label (optional)

@@ -12,6 +12,7 @@ import {
   getRecipe,
   getRecipes,
   getRegionHead,
+  getStateShelf,
   getStorePolicy,
   getWaitingPiece,
   isDemoStore,
@@ -61,8 +62,9 @@ export const recipeTag = (slug: string): string => `store:recipe:${slug}`;
 // v19: store_browse's drawer (D-144); v20: cards keep their options out of the cache and the page (D-145);
 // v21: the product carries made_in_india (D-171); v22: the simple store's Home, cards and policy (D-187);
 // v23: store_browse's sub-categories, the product's pack, Home's tiles (D-191); v24: store_recipes' words (D-216; v23's
-// entries reached the recipe search without them and /search?q= failed on 2026-12-02), and D-218's names and faiths
-const SHAPE = 'v24';
+// entries reached the recipe search without them and /search?q= failed on 2026-12-02), D-218's names and faiths;
+// v25: store_browse's groups and hand-set traditions (D-247)
+const SHAPE = 'v25';
 
 /**
  * During a deploy's build only: a read past the database's 3 s limit waits and tries again. Next's own retries (a page
@@ -119,6 +121,10 @@ export const getProductPageCached = cache((regionSlug: string, productSlug: stri
     getProductPage(storeClient(), regionSlug, productSlug),
   ),
 );
+
+/** D-247: the pieces a state's story names and the kinds it has itself, refreshed with the state. The story is part of the key. */
+export const getStateShelfCached = (regionSlug: string, slugs: string[]) =>
+  cached(['store-state-shelf', regionSlug, slugs.join(',')], [regionTag(regionSlug)], () => getStateShelf(storeClient(), regionSlug, slugs));
 
 /**
  * See all pages and their filters (/api/browse, D-136): light cards without stock, so a sale never has to refresh

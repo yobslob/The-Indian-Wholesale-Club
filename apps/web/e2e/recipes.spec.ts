@@ -30,7 +30,7 @@ for (const width of [390, 1280]) {
     const first = row.getByRole('link', { name: /Pav Bhaji/ }).first();
     await expect(first).toHaveAttribute('href', '/recipes/pav-bhaji');
     await expect(first).toContainText(KIT);
-    await expect(first).toContainText(WAS);
+    await expect(first.locator('s')).toHaveCount(0); // D-249: no price that was never charged
     await expect(row.getByRole('link', { name: 'All recipes' })).toHaveAttribute(
       'href',
       '/recipes',
@@ -47,7 +47,7 @@ test('the shelf filters by kind and its kit agrees with the page', async ({ page
   await page.goto('/recipes');
   const card = page.getByRole('link', { name: /Pav Bhaji/ }).first();
   await expect(card).toContainText(KIT);
-  await expect(card).toContainText(WAS);
+  await expect(card).not.toContainText(WAS);
   await page.getByRole('button', { name: 'Dinner' }).click();
   await expect(page).toHaveURL(/kind=dinner/);
   await expect(page.getByRole('link', { name: /Pav Bhaji/ })).toBeHidden();
@@ -69,7 +69,7 @@ test('every piece starts ticked, the swap unticked; Add puts the ticked ones in 
   const swap = kit.getByRole('checkbox', { name: /Coriander powder in the kit/ });
   await expect(swap).not.toBeChecked();
   await expect(kit.getByText(/in place of coriander/)).toBeVisible();
-  await expect(kit.getByTestId('kit-total')).toHaveText(`${WAS}${KIT}`);
+  await expect(kit.getByTestId('kit-total')).toHaveText(KIT);
   // Chromium has the Screen Wake Lock API, so Cook mode shows
   await expect(page.getByRole('switch', { name: /Cook mode/ })).toBeVisible();
 

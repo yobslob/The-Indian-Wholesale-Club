@@ -76,7 +76,7 @@ export default async function RecipePage({ params }: { params: Params }): Promis
             {KIND_LABEL[recipe.kind]}
           </Link>
         </p>
-        <h1 className="font-display mt-3 text-[30px] leading-[1.05] md:text-[40px]">{recipe.name}</h1>
+        <h1 className="page-title mt-3">{recipe.name}</h1>
         {recipe.blurb ? <p className="text-ink-muted mt-2">{recipe.blurb}</p> : null}
         <dl className="font-ui mt-4 grid grid-cols-3 gap-2 text-center">
           {[
@@ -100,7 +100,7 @@ export default async function RecipePage({ params }: { params: Params }): Promis
       />
 
       {local.length > 0 ? (
-        <section aria-labelledby="local-title" className="border-line rounded-lg border border-dashed p-[clamp(18px,2.4vw,28px)]">
+        <section aria-labelledby="local-title" className="border-line rounded-lg border p-[clamp(18px,2.4vw,28px)]">
           <h2 id="local-title" className="font-heading text-[20px] font-medium">
             From your local store
           </h2>
@@ -141,7 +141,7 @@ export default async function RecipePage({ params }: { params: Params }): Promis
           <h2 id="more-title" className="font-heading text-[22px] font-medium">
             More to cook
           </h2>
-          <ul className="-mx-[var(--gut)] mt-3 flex snap-x gap-[var(--gap)] overflow-x-auto px-[var(--gut)] pb-2">
+          <ul className="-mx-[var(--gut)] mt-3 flex snap-x scroll-px-[var(--gut)] gap-[var(--gap)] overflow-x-auto px-[var(--gut)] pb-2">
             {more.map((r) => (
               <li key={r.slug} className="w-[160px] flex-none snap-start">
                 <RecipeCard recipe={r} size="sm" />

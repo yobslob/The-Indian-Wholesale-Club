@@ -21,7 +21,7 @@ export const KIND_LABEL: Record<Recipe['kind'], string> = {
 
 /**
  * A recipe on the shelf (D-203, plan §4.2): the dish photo with its time, the name, "<state> · serves n" and the kit
- * price with its struck figure beside it (every kit, answer 5). Server-drawn; the prices are the visitor's dollars.
+ * price. Server-drawn; the prices are the visitor's dollars.
  */
 export function RecipeCard({ recipe, size = 'md' }: { recipe: Recipe; size?: 'md' | 'sm' }): React.JSX.Element {
   return (
@@ -36,18 +36,15 @@ export function RecipeCard({ recipe, size = 'md' }: { recipe: Recipe; size?: 'md
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : null}
-        <span className="bg-paper/90 font-ui absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[12px] font-semibold">
+        <span className="bg-paper/90 font-ui absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-[13px] font-semibold leading-tight">
           {recipeTime(recipe.minutes, recipe.soak_hours)}
         </span>
       </span>
-      <span className={`font-display mt-2 block leading-tight ${size === 'sm' ? 'text-[17px]' : 'text-[20px]'}`}>{recipe.name}</span>
-      <span className="text-ink-muted block text-[13px]">
+      <span className={`font-ui mt-2.5 block font-semibold leading-tight ${size === 'sm' ? 'text-[16px]' : 'text-[18px]'}`}>{recipe.name}</span>
+      <span className="text-ink-muted mt-1 block text-[15px]">
         {recipe.region_name ?? 'All of India'} · serves {recipe.serves}
       </span>
-      <span className="font-ui mt-0.5 block text-[14px]">
-        <s className="text-ink-muted mr-1.5" aria-label="Was">
-          <Money cents={recipe.kit_cents} of={{ recipe: recipe.slug }} wasOf="food" />
-        </s>
+      <span className="font-ui mt-1 block text-[15px]">
         <b className="font-semibold">
           Kit <Money cents={recipe.kit_cents} of={{ recipe: recipe.slug }} />
         </b>

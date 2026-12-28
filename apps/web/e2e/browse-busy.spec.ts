@@ -7,8 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 test.use({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
 
-/** The count beside the cards (a wide screen's). */
-const count = (page: Page) => page.locator('p[aria-live="polite"]').filter({ hasText: /pieces|not loaded/i });
+const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const cards = (page: Page) => page.locator('[data-card-grid] > article');
 
 /** Refuses the list's data while `busy`; counts what was asked. */
@@ -25,7 +24,9 @@ async function kurtas(page: Page): Promise<void> {
   await page.goto('/clothing');
   await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true));
   await page.getByRole('complementary', { name: 'Filters' }).getByRole('link', { name: /^Kurtas/ }).click();
-  await expect(count(page)).toHaveText(/^24 pieces/);
+  await expect(heading(page)).toContainText('Kurtas');
+  await expect(page.locator('[data-card-grid]')).toHaveAttribute('aria-busy', 'false');
+  for (const link of await cards(page).locator('.product-card-name').all()) await expect(link).toBeVisible();
 }
 const kept = (page: Page) => page.evaluate(() => (window as unknown as { kept?: boolean }).kept === true);
 
@@ -34,7 +35,7 @@ test('a refused filter says so, never shows the last filter’s cards, and Try a
   await kurtas(page);
   list.busy = true;
   list.asked = 0;
-  await page.getByLabel('Sort by').selectOption('price-asc');
+  await page.getByLabel('Sort by').filter({ visible: true }).selectOption('price-asc');
   await expect(page.getByText('These pieces did not load.')).toBeVisible();
   await expect(cards(page)).toHaveCount(0);
   await page.waitForTimeout(1_500);
@@ -52,10 +53,10 @@ test('one refusal is asked again without a word', async ({ page }) => {
   const list = await refusable(page);
   await kurtas(page);
   list.busy = true;
-  await page.getByLabel('Sort by').selectOption('price-asc');
+  await page.getByLabel('Sort by').filter({ visible: true }).selectOption('price-asc');
   await page.waitForTimeout(400);
   list.busy = false;
-  await expect(count(page)).toHaveText(/^24 pieces/);
+  await expect(page.locator('[data-card-grid]')).toHaveAttribute('aria-busy', 'false');
   await expect(cards(page)).toHaveCount(24);
   expect(await kept(page)).toBe(true);
 });
@@ -64,11 +65,11 @@ test('back to everything while refused: the built page, with all its pieces', as
   const list = await refusable(page);
   await kurtas(page);
   list.busy = true;
-  await page.getByRole('link', { name: 'Clear all' }).click();
-  // the server has this page built, so it is opened instead of asked for; its count is not the kurtas' 24
+  await page.getByRole('complementary', { name: 'Filters' }).getByRole('link', { name: 'Everything' }).click();
+  // the server has this page built, so it is opened instead of asked for
   await expect.poll(() => kept(page).catch(() => true)).toBe(false);
   await expect(page).toHaveURL(/\/clothing$/);
-  await expect(count(page)).toHaveText(/^\d{3} pieces/);
+  await expect(heading(page)).toHaveText('Clothing');
   list.busy = false;
   await cards(page).last().scrollIntoViewIfNeeded();
   await expect(cards(page)).toHaveCount(48);
@@ -80,13 +81,14 @@ test('a piece opened before the new cards land: Back shows the new filter’s ca
     await new Promise((done) => setTimeout(done, 4_000));
     await route.continue().catch(() => undefined); // the page left meanwhile
   });
-  await page.getByRole('link', { name: 'Clear all' }).click();
+  await page.getByRole('complementary', { name: 'Filters' }).getByRole('link', { name: 'Everything' }).click();
   await cards(page).first().locator('a[href*="/states/"]').first().click();
   await expect(page).toHaveURL(/\/states\/[^/]+\/[^/]+$/);
   await page.unroute('**/api/browse?**');
   await page.goBack();
   await expect(page).toHaveURL(/\/clothing$/);
-  await expect(count(page)).toHaveText(/^\d{3} pieces/);
+  await expect(heading(page)).toHaveText('Clothing');
+  await expect(page.getByRole('navigation', { name: 'Kinds' }).getByRole('link', { name: 'Silk Sarees' })).toBeVisible();
 });
 
 test('many new tabs on one connection leave the filters their own allowance', async ({ request }) => {

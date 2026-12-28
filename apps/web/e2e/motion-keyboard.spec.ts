@@ -32,16 +32,16 @@ test.describe('with motion', () => {
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveClass(/lenis/);
     await page.mouse.wheel(0, 400);
-    // Pick your home's heading, far below the first screen (Home's rows, the old target, left with D-212)
-    const heading = page.locator('#pick-home');
-    await expect(heading).not.toHaveAttribute('data-reveal', 'in');
-    await heading.scrollIntoViewIfNeeded();
-    await expect(heading).toHaveAttribute('data-reveal', 'in');
+    // the first card of Just in, to wear, far below the first screen
+    const photo = page.locator('#new-clothing [data-reveal]').first();
+    await expect(photo).not.toHaveAttribute('data-reveal', 'in');
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toHaveAttribute('data-reveal', 'in');
   });
 });
 
 test.describe('keyboard', () => {
-  test('skip link first; the hidden home logo shows when focused', async ({ page }) => {
+  test('skip link first, then the logo', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
@@ -52,13 +52,11 @@ test.describe('keyboard', () => {
   });
 
   test('Pick your home: search filters by typing; a focused name lights its state at once', async ({ page }) => {
-    await page.goto('/');
-    // launch QA C-2: Pick your home is drawn as it comes near
-    await page.locator('#pick').scrollIntoViewIfNeeded();
+    await page.goto('/states');
     const search = page.getByRole('searchbox', { name: 'Find your state' });
     await search.focus();
     await page.keyboard.type('pra');
-    await expect(page.locator('[data-name]:visible')).toHaveCount(5); // Andhra, Arunachal, Himachal, Madhya, Uttar
+    await expect(page.locator('main [data-name]:visible')).toHaveCount(5); // Andhra, Arunachal, Himachal, Madhya, Uttar
     await search.fill('');
     await page.locator('a[data-slug="odisha"]').focus();
     await expect(page.locator('svg [data-slug="odisha"]').first()).toHaveAttribute('data-on', '');

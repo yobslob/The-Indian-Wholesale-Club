@@ -7,6 +7,7 @@ import { bestCoupon, couponStanding, couponTerms, couponTitle, nextCoupon, promo
 import { useMoney } from '@/features/shell/market';
 
 import { BackToShopping } from './back-to-shopping';
+import { couponConfirmed, couponQuiet, useFreshCoupon } from './coupon-fresh';
 import { tryCode } from './offers';
 import { useCart } from './store';
 
@@ -15,22 +16,67 @@ import type { BagBill } from './use-bag-bill';
 const apply = 'bg-brand text-on-brand font-ui rounded-pill press min-h-10 shrink-0 px-5 text-sm font-semibold disabled:opacity-50';
 const quiet = 'text-ink-muted min-h-10 shrink-0 text-[13px] font-medium underline underline-offset-[3px]';
 const usableBox = 'bg-positive-soft border-positive/35 rounded-[14px] border px-3 py-2.5';
+/** A coupon one could use: plain until the server has said yes (D-247: green is for what is saved). */
+const offerBox = 'border-edge rounded-[14px] border px-3 py-2.5';
 const greyBox = 'bg-ink/5 text-ink-muted rounded-[14px] px-3 py-2.5';
 
 const Code = ({ code }: { code: string }): React.JSX.Element => (
   <span className="border-ink/25 rounded border border-dashed px-1.5 py-px text-[11.5px] font-semibold tracking-wide">{code}</span>
 );
 
+const REFUSED = { no: "That code can't be used on this bag.", unsure: "We couldn't check that just now. Try again." } as const;
+
+/** The check, drawn once as the coupon is confirmed; whole and still at any other time. */
+const Check = (): React.JSX.Element => (
+  <svg viewBox="0 0 20 20" aria-hidden="true" className="coupon-check" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 10.5 8.2 15 16 5.5" pathLength={1} />
+  </svg>
+);
+
 /**
  * D-192: the coupons, in the bag only. The best one for this bag in colour with Apply, what the next one takes beside Back
  * to shopping, and all of them in a sheet that rises from the bottom of the phone: usable in colour with Apply, the rest
- * greyed with the reason. Applying needs no request: the bill below moves at once and the server checks it at checkout.
+ * greyed with the reason. Apply asks the server first (D-247); on its yes the coupon, the bill's
+ * line and the total change together, with one quiet moment of green (coupon-fresh.ts).
  */
 export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: boolean; onShop?: () => void }): React.JSX.Element | null {
-  const setPicked = useCart((s) => s.setPromoCode);
+  const setCode = useCart((s) => s.setPromoCode);
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [refused, setRefused] = useState<keyof typeof REFUSED | null>(null);
+  const { code: fresh, said } = useFreshCoupon();
   const { format: fmt, say } = useMoney();
   const { offers, failed, retry, picked, coupon, subtotalCents, bulkCents } = bag;
+
+  /** Puts a code to the server and, on its yes, on the bag. False when it was refused or there was no answer. */
+  // the button pressed goes away with what it did: the keyboard moves to the one that undoes it
+  const card = useRef<HTMLElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    card.current?.querySelector<HTMLButtonElement>('[data-coupon-act]')?.focus({ preventScroll: true });
+  }, [picked]);
+  const pick = async (code: string | null): Promise<keyof typeof REFUSED | null> => {
+    setRefused(null);
+    if (code === null) {
+      couponQuiet();
+      moved.current = true;
+      setCode(null);
+      return null;
+    }
+    setAsking(code);
+    const answer = await tryCode(code);
+    setAsking(null);
+    if (answer === 'no' || answer === 'unsure') return answer;
+    const c = answer.coupons.find((x) => x.code === code);
+    moved.current = true;
+    setCode(code);
+    // one that does not count on this bag yet is kept, but it is no saving to be glad about
+    if (c && couponStanding(c, answer, subtotalCents, bulkCents).kind === 'usable') couponConfirmed(code, `${code} is on. ${fmt(promoDiscountCents(subtotalCents, c))} off.`);
+    return null;
+  };
+  const apply_ = (code: string): void => void pick(code).then(setRefused);
 
   if (!offers) {
     return failed ? (
@@ -55,7 +101,7 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
   const showNext = next && !waiting && (!freeGap || (!coupon && !best));
 
   return (
-    <section aria-label="Coupons" className="bg-paper border-line font-ui grid gap-2.5 rounded-lg border p-4 text-sm">
+    <section ref={card} aria-label="Coupons" className="bg-paper border-line font-ui grid gap-2.5 rounded-lg border p-4 text-sm">
       <div className="flex items-center justify-between gap-3">
         <h2 className="m-0 text-[15px] font-semibold">Coupons</h2>
         <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={quiet}>
@@ -63,13 +109,18 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
         </button>
       </div>
 
+      <p role="status" className="sr-only">
+        {coupon ? said : ''}
+      </p>
       {coupon ? (
-        <div className={`${usableBox} flex items-center justify-between gap-3`}>
+        <div className={`${usableBox} coupon-on flex items-center justify-between gap-3`} data-fresh={fresh === coupon.code || undefined}>
           <p className="m-0 min-w-0">
-            <span className="text-positive block font-semibold">✓ Applied: {fmt(promoDiscountCents(subtotalCents, coupon))} off</span>
+            <span className="text-positive flex items-center gap-1.5 font-semibold">
+              <Check /> Applied: {fmt(promoDiscountCents(subtotalCents, coupon))} off
+            </span>
             <Code code={coupon.code} />
           </p>
-          <button type="button" onClick={() => setPicked(null)} className={quiet}>
+          <button type="button" data-coupon-act="" onClick={() => void pick(null)} className={quiet}>
             Remove
           </button>
         </div>
@@ -82,7 +133,7 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
               <span className="block font-semibold">{say(couponTitle(waiting))}</span>
               <Code code={waiting.code} />
             </p>
-            <button type="button" onClick={() => setPicked(null)} className={quiet}>
+            <button type="button" onClick={() => void pick(null)} className={quiet}>
               Remove
             </button>
           </div>
@@ -98,17 +149,22 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
       ) : null}
 
       {showBest ? (
-        <div className={`${usableBox} flex items-center justify-between gap-3`}>
+        <div className={`${offerBox} flex items-center justify-between gap-3`}>
           <p className="m-0 min-w-0">
             <span className="block font-semibold">Save {fmt(promoDiscountCents(subtotalCents, showBest))}</span>
             <span className="text-ink-muted flex flex-wrap items-center gap-x-1.5 text-[13px]">
               <Code code={showBest.code} /> Best for your bag
             </span>
           </p>
-          <button type="button" onClick={() => setPicked(showBest.code)} className={apply}>
-            Apply
+          <button type="button" data-coupon-act="" disabled={asking !== null} onClick={() => apply_(showBest.code)} className={apply}>
+            {asking === showBest.code ? 'Checking…' : 'Apply'}
           </button>
         </div>
+      ) : null}
+      {refused ? (
+        <p role="alert" className="text-danger m-0 text-[13.5px]">
+          {REFUSED[refused]}
+        </p>
       ) : null}
 
       {showNext ? (
@@ -116,7 +172,6 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
           <span>
             Add <b className="font-semibold">{fmt(next.moreCents)}</b> more for {say(couponTitle(next.coupon))}
           </span>
-          <BackToShopping onShop={onShop} />
         </div>
       ) : null}
 
@@ -124,9 +179,11 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
         <CouponSheet
           bag={bag}
           onClose={() => setOpen(false)}
-          onPick={(code) => {
-            setPicked(code);
-            setOpen(false);
+          asking={asking}
+          onPick={async (code) => {
+            const no = await pick(code);
+            if (!no) setOpen(false);
+            return no;
           }}
           onShop={
             onShop
@@ -145,20 +202,27 @@ export function CouponCard({ bag, freeGap, onShop }: { bag: BagBill; freeGap: bo
 /** A native modal dialog: it keeps the focus inside, closes on Escape and hands the focus back. */
 function CouponSheet({
   bag,
+  asking,
   onClose,
   onPick,
   onShop,
 }: {
   bag: BagBill;
+  /** The code the server is being asked about. */
+  asking: string | null;
   onClose: () => void;
-  onPick: (code: string | null) => void;
+  onPick: (code: string | null) => Promise<keyof typeof REFUSED | null>;
   onShop?: () => void;
 }): React.JSX.Element {
   const box = useRef<HTMLDialogElement>(null);
   const { offers, picked, coupon, subtotalCents, bulkCents } = bag;
   const [typed, setTyped] = useState('');
-  const [checking, setChecking] = useState(false);
-  const [refused, setRefused] = useState(false);
+  const [refused, setRefused] = useState<keyof typeof REFUSED | null>(null);
+  const checking = asking !== null;
+  const pick = (code: string | null): void => {
+    setRefused(null);
+    void onPick(code).then(setRefused);
+  };
   useEffect(() => {
     const d = box.current;
     if (d && !d.open) d.showModal();
@@ -166,16 +230,10 @@ function CouponSheet({
   const list = offers ? sortedCoupons(offers, subtotalCents, bulkCents) : [];
   const bestCode = list[0]?.standing.kind === 'usable' ? list[0].coupon.code : null;
 
-  async function submit(e: React.FormEvent): Promise<void> {
+  function submit(e: React.FormEvent): void {
     e.preventDefault();
     const code = typed.trim().toUpperCase();
-    if (!code || checking) return;
-    setChecking(true);
-    setRefused(false);
-    const ok = await tryCode(code);
-    setChecking(false);
-    if (ok) onPick(code);
-    else setRefused(true);
+    if (code && !checking) pick(code);
   }
 
   return (
@@ -208,12 +266,13 @@ function CouponSheet({
               best={c.code === bestCode}
               applied={coupon?.code === c.code}
               picked={picked === c.code}
-              onPick={onPick}
+              asking={asking}
+              onPick={pick}
               onShop={onShop}
             />
           ))}
         </ul>
-        <form onSubmit={(e) => void submit(e)} className="border-line grid gap-1.5 border-t p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <form onSubmit={submit} className="border-line grid gap-1.5 border-t p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-2">
             <input
               aria-label="Coupon code"
@@ -223,17 +282,17 @@ function CouponSheet({
               value={typed}
               onChange={(e) => {
                 setTyped(e.target.value);
-                setRefused(false);
+                setRefused(null);
               }}
               className="border-line bg-paper min-h-10 w-full min-w-0 rounded-md border px-3 text-[16px]"
             />
             <button type="submit" disabled={checking || !typed.trim()} className="border-brand text-brand rounded-pill min-h-10 shrink-0 border px-5 text-sm font-semibold disabled:opacity-50">
-              {checking ? 'Checking…' : 'Apply'}
+              {asking !== null && asking === typed.trim().toUpperCase() ? 'Checking…' : 'Apply'}
             </button>
           </div>
           {refused ? (
             <p role="status" className="text-danger m-0 text-[13px]">
-              That code can&apos;t be used on this bag.
+              {REFUSED[refused]}
             </p>
           ) : null}
         </form>
@@ -248,6 +307,7 @@ function CouponRow({
   best,
   applied,
   picked,
+  asking,
   onPick,
   onShop,
 }: {
@@ -256,6 +316,7 @@ function CouponRow({
   best: boolean;
   applied: boolean;
   picked: boolean;
+  asking: string | null;
   onPick: (code: string | null) => void;
   onShop?: () => void;
 }): React.JSX.Element {
@@ -274,7 +335,7 @@ function CouponRow({
   );
   if (usable) {
     return (
-      <li className={`${usableBox} flex items-center justify-between gap-3`}>
+      <li className={`${applied ? usableBox : offerBox} flex items-center justify-between gap-3`}>
         {head}
         {applied ? (
           <span className="grid shrink-0 justify-items-end">
@@ -284,8 +345,8 @@ function CouponRow({
             </button>
           </span>
         ) : (
-          <button type="button" onClick={() => onPick(coupon.code)} className={apply}>
-            Apply
+          <button type="button" disabled={asking !== null} onClick={() => onPick(coupon.code)} className={apply}>
+            {asking === coupon.code ? 'Checking…' : 'Apply'}
           </button>
         )}
       </li>

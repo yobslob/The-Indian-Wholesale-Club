@@ -5,10 +5,10 @@ import { choose, displayOption, displayTitle, isAvailable, sizeLabel, type Optio
 import type { Variant } from '@repo/db/store';
 
 const pillClass = (selected: boolean, out: boolean): string =>
-  `font-ui bg-paper min-h-11 rounded-pill border px-4 text-sm font-medium ${
-    selected ? 'border-ink shadow-[inset_0_0_0_1px_theme(colors.ink)]' : 'border-line'
+  `font-ui min-h-11 min-w-12 rounded-pill border px-4 text-[15px] font-medium ${
+    selected ? 'border-ink bg-ink text-paper' : 'border-edge bg-paper hover:border-ink'
   } ${out ? 'line-through opacity-60' : ''}`;
-const legendClass = 'font-ui text-ink-muted mb-2 text-[11px] font-semibold uppercase tracking-[0.16em]';
+const legendClass = 'mb-2 text-[15px] font-semibold';
 
 /** A value as the page shows it: a size in its one spelling, anything else title-cased when the shop wrote it lower case (B-3, B-9). */
 const shown = (key: OptionAxis['key'], value: string): string => (key === 'size' ? sizeLabel(value) : displayTitle(value));
@@ -53,7 +53,7 @@ export function OptionRows({
           <fieldset key={axis.key}>
             <legend className={legendClass}>
               {axis.label}:{' '}
-              <span className={`normal-case tracking-normal ${open ? 'text-caution' : 'text-ink'}`}>
+              <span className={`font-medium ${open ? 'text-caution' : 'text-ink'}`}>
                 {open ? 'choose one' : current ? shown(axis.key, current) : null}
               </span>
             </legend>

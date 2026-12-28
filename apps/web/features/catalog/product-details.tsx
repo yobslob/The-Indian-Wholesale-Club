@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { clothingAttributesSchema, detailRows, netQuantity, sizeLabel, sortBySize, specPairs, type PhotoNote } from '@repo/shared/domain';
 
 import type { Product, Variant } from '@repo/db/store';
@@ -17,7 +19,10 @@ export function ProductDetails({
   photos: PhotoNote;
   variants: Variant[];
 }): React.JSX.Element {
-  const rows = detailRows({ ...product, net_quantity: netQuantity(variants) }, photos);
+  // where it is made has its own line under this section
+  const rows = detailRows({ ...product, net_quantity: netQuantity(variants) }, photos).filter(([label]) => label !== 'Made in');
+  // a food listing without its ingredients says so: an allergy cannot be left to guess (TODO(founder): approve the words)
+  const unknown = product.product_type === 'food' && !rows.some(([label]) => /ingredient/i.test(label));
   return (
     <div className="space-y-3">
       {product.description ? <Description text={product.description} /> : null}
@@ -36,6 +41,15 @@ export function ProductDetails({
             </div>
           ))}
         </dl>
+      ) : null}
+      {unknown ? (
+        <p className="m-0">
+          We don&rsquo;t have the ingredients and allergens for this one. If you have an allergy,{' '}
+          <Link href="/contact" prefetch={false} className="underline underline-offset-[3px]">
+            ask us
+          </Link>{' '}
+          before you order.
+        </p>
       ) : null}
       {product.story ? <p className="text-ink-muted whitespace-pre-line">{product.story}</p> : null}
     </div>
@@ -60,7 +74,7 @@ export function sizeChart(product: Product, variants: Variant[]): React.JSX.Elem
   return (
     <table className="w-full border-collapse text-[13px]">
       <thead>
-        <tr className="font-ui text-ink-muted text-left text-[11px] font-semibold uppercase tracking-[0.08em]">
+        <tr className="font-ui text-ink-muted text-left text-[15px] font-semibold">
           <th className="border-line border-b px-2 py-1.5">Size</th>
           <th className="border-line border-b px-2 py-1.5">Length</th>
         </tr>

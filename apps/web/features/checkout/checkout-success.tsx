@@ -76,7 +76,7 @@ export function CheckoutSuccess({
   return (
     <div className="grid items-start gap-[clamp(24px,4vw,64px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
       <div className="space-y-4">
-        <h1 className="font-heading text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.03em] text-[#1D1A17]">
+        <h1 className="font-heading text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.03em] text-ink">
           {lands ? (
             <>
               It lands {lands}. <span className="text-brand">Clear a shelf.</span>

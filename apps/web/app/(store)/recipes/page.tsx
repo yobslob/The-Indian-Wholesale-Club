@@ -29,8 +29,7 @@ export default async function RecipesPage(): Promise<React.JSX.Element> {
   return (
     <div className="space-y-[clamp(18px,2vw,28px)] py-[clamp(18px,2.4vw,40px)]">
       <header className="max-w-2xl">
-        <p className="font-ui text-brand text-[13px] font-semibold uppercase tracking-[0.12em]">Cook at home</p>
-        <h1 className="font-display mt-1 text-[clamp(30px,3vw,46px)] leading-[1.05]">What you&rsquo;d order out, made in your kitchen</h1>
+        <h1 className="page-title">What you&rsquo;d order out, made in your kitchen</h1>
         <p className="text-ink-muted mt-2">The recipe is free. The masalas and dals come from India, all in one tap. You bring the onions.</p>
       </header>
       <ShelfFilter kinds={kinds} labels={KIND_LABEL} />
@@ -40,7 +39,7 @@ export default async function RecipesPage(): Promise<React.JSX.Element> {
             <RecipeCard recipe={r} />
           </li>
         ))}
-        <li className="bg-surface rounded-lg p-4 text-[14px]">
+        <li className="bg-surface rounded-lg p-4 text-[15px]">
           <h2 className="font-heading text-[17px] font-medium">How a kit works</h2>
           <ol className="text-ink-muted mt-2 list-decimal space-y-1 pl-4">
             <li>Open a dish.</li>

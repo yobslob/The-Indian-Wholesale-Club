@@ -93,7 +93,6 @@ export function PickHome({ regions, launch }: { regions: RegionCard[]; launch?: 
           <div>
             <h3 className="font-ui text-ink-muted mb-3 flex justify-between text-[11px] font-semibold uppercase tracking-[0.16em]">
               <span>Open now</span>
-              <span>{live.length}</span>
             </h3>
             <StampGrid regions={live} />
           </div>
@@ -102,7 +101,6 @@ export function PickHome({ regions, launch }: { regions: RegionCard[]; launch?: 
         <div>
           <h3 className="font-ui text-ink-muted mb-3 flex justify-between text-[11px] font-semibold uppercase tracking-[0.16em]">
             <span>Coming soon</span>
-            <span>{soon.length}</span>
           </h3>
           {launch?.closed.length ? <p className="text-ink-muted -mt-1 mb-2 text-sm">Pick yours and we will tell you when it opens.</p> : null}
           <ul className={styles.names}>

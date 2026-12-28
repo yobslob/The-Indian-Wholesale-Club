@@ -41,7 +41,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
   return (
     <div className="grid gap-6">
       <section className="bg-brand text-on-brand rounded-lg p-[clamp(18px,2vw,28px)]">
-        <p className="font-ui m-0 text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">{W.kicker}</p>
+        <p className="font-ui m-0 text-[10px] font-bold opacity-80">{W.kicker}</p>
         <p className="font-display m-0 mt-1 text-[clamp(32px,4vw,44px)] leading-none">{formatInr(t.inr_paise)}</p>
         <p className="font-ui m-0 mt-2 text-[14px] opacity-90">
           {t.times > 0 && t.since ? W.totalLine(t.times, month.format(new Date(t.since)), formatUsd(t.usd_cents)) : W.nothingYet}

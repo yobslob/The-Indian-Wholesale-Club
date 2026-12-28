@@ -527,3 +527,48 @@ What it means for the build:
 - **Weights:** food's from its pack as it is added (D-133); home's from its own page and clothing's by class right after (D-134, D-132).
 - **Two readers put right, for every run:** Blinkit's search was read before its results had come (19 of 101 searches looked empty), and Amazon's names were read as the brand alone where the card prints it on its own line.
 - **Cost:** about 0.5 MB of photos a listing in R2; `--photo-gb` caps the run.
+
+**D-247 · 2026-12-28 · asked for by Jollwin (`IWC-Storefront-Refinements.md`, 13 items); amends D-248: what came back, state pages, guides, traditions** ·
+- **Back as they first were:** the States directory and Pick your home on Home (D-050 – D-052, D-080), without their counts; the beige − n + on tiles; the
+  wine pill with its flight path (D-111, D-116, D-161), without the shimmer and the breathing; the velvet Finishing touches (D-144); D-192's green;
+  the photo album's mosaic (D-051), standing still, as **Traditional Wear** on Home.
+- **Changed from D-248:** "Sizes" and "Options" are the round + again; the ink pill and the soft green are gone; an old price may show, but only a real
+  one for the same option, pack, country and currency (none is on record; D-190's multiples stay out).
+- **No catalogue counts** anywhere a shopper looks. The numbers still come with each read, for paging and Insights.
+- **Traditional Wear** is a group of categories (`category_groups`), at `/clothing?category=traditional-wear`. `?state=any-state` (D-195) still opens, as
+  "Clothing from every state".
+- **Spiritual by tradition** is set by a person, piece by piece (`product_traditions`, `catalogue/traditions.csv`), no longer read from names (D-218).
+  On the live store of 2026-12-27 the names had put 3 pooja mats under Muslim and 5 malas and bells under Christian, and everything else, 1,516
+  pieces, under Hindu. A piece without a tradition is in All. A tradition without a piece is not shown.
+- **State pages** from story files (`docs/state-pages.md`). `store_state_shelf()` reads the named pieces, the state's own only.
+- **Category guides** for Food (`docs/category-guides.md`), in the page from the server. For that a Food sub-category's address is a page of its own
+  (about 45 more cached pages, refreshed with the lists), and `?page=2` and on answer without JavaScript, drawn when asked and not kept. A
+  sub-category's canonical address stays its category's unless it has a guide of its own.
+- **Coupons:** Apply asks the server before anything comes off the bill (D-192 did it on the device alone).
+- **Not touched:** prices, fees, shipping rules, checkout's own calls, order tracking, the app.
+
+**D-248 · 2026-12-27 · asked for by Jollwin, whose design revision of that day is its source; replaces the look in D-249: IWC's own look, refined** ·
+Asked, verbatim: "our original website had a stronger personality, a more inviting atmosphere and a better underlying layout. Your
+responsibility now is to bring professional design discipline to that original identity." And: "Do not simply recolor your current
+implementation. Do not blindly revert everything either."
+- **The look** is `docs/brand.md`: the warm paper, the wine trolley and light name (D-226), the picture rail (D-191), large 3:4 photographs with the
+  round + (D-080), the pack on the photo (D-122), the four picture ways on Home (D-224). Two typefaces in place of six.
+- **Replaced from D-249:** the yellow boards, Anek for everything, square corners, the category strip, the Add bars, Home's board and line-up.
+- **Kept from D-249:** no struck-through price, price per 100 g with its conflict check (now food only), one box per pack, clear prices, Undo, the
+  keyboard's place, shipping said early, the bag's and checkout's order, the search on Page not found.
+- **New:** "Sizes" and "Options" in the plus's corner, and what is held named there; packs folded; the rail folds at large text; Home's room
+  without its season; the state names in local scripts stay off the live site until they are checked (`NAMES_CHECKED`).
+- **Not touched:** prices, checkout, routes, data, analytics events, the app.
+
+**D-249 · 2026-12-27 · proposed (asked for by Jollwin; awaiting the founder): the name board, a new look for the website · its look SUPERSEDED by D-248** · Replaces, on the
+website only, the look of D-049 – D-055, D-079, D-080, D-113 and D-219; the logo's colours of D-226; the struck prices of D-190; Home's order of D-187 and D-212
+Asked, verbatim: "Do not become emotionally attached to the existing design. Every existing visual decision is open to reconsideration."
+- **The look** is `docs/brand.md`: a state as its station's yellow board in its own script, one typeface (Anek), price first on a card.
+- **Not shown any more:** struck-through prices on cards, product pages and recipe kits (each was a fixed multiple of the price, never charged;
+  QA report of 2026-12-22, F1). Settings and the database are unchanged; the bag still strikes a delivery charge that is waived.
+- **Gone from Home:** the season's dress, the album, the hanging first-order ad. **Back on Home:** product rows (D-212 had taken them off).
+- **The state album** no longer moves by itself (WCAG 2.2.2; D-052 had accepted the exception).
+- **Not touched:** prices, checkout, routes, data, analytics events, the app.
+- **Waiting:** a reader of each script for the 36 names (`own-names.ts`), the words on Home (`home-words.ts`).
+
+(Numbers: the design work and its handover package call D-248 and D-249 by the two numbers before D-247. Both were taken here, so they moved on 2026-12-28 when the design was joined to this code.)

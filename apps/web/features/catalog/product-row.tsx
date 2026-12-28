@@ -7,9 +7,8 @@ import type { ProductCard as ProductCardData, RegionProductCard } from '@repo/db
 
 type CardData = ProductCardData & Partial<Pick<RegionProductCard, 'available' | 'quick_add'>>;
 
-export const sectionHeading = 'font-heading text-[clamp(26px,2.2vw,38px)] font-medium leading-tight tracking-[-0.025em]';
-export const seeAllPill =
-  'font-ui border-line bg-paper hover:border-ink group inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill border px-5 text-sm font-medium transition-colors';
+export const sectionHeading = 'section-title';
+export const seeAllPill = 'text-link inline-flex min-h-11 shrink-0 items-center whitespace-nowrap';
 
 /** Cards a row shows before it is scrolled sideways on a wide screen: only these get the scroll reveal. */
 const REVEALED = 5;
@@ -30,7 +29,7 @@ export function ProductStrip<T extends CardData>({
   headed?: boolean;
 }): React.JSX.Element {
   // phones: a smaller card, so more than two show at once (founder, 2026-10-24)
-  const width = size === 'sm' ? 'w-[clamp(148px,17vw,224px)]' : 'w-[148px] sm:w-[clamp(176px,23vw,304px)]';
+  const width = size === 'sm' ? 'w-[clamp(148px,15vw,208px)]' : 'w-[158px] sm:w-[clamp(176px,19.5vw,290px)]';
   return (
     <RowScroller label={label} headed={headed}>
       {products.map((p, i) => (
@@ -65,20 +64,17 @@ export function ProductRow<T extends CardData>({
 }): React.JSX.Element | null {
   if (products.length === 0) return null;
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-20 py-[clamp(24px,3vw,48px)]">
-      <div className="mb-[clamp(16px,1.8vw,24px)] flex items-end justify-between gap-4">
+    <section id={id} aria-labelledby={`${id}-h`} className="home-section">
+      <div className="section-head">
         <div className="min-w-0">
           <h2 id={`${id}-h`} className={sectionHeading} data-reveal="">
             {title}
           </h2>
-          {sub ? <p className="text-ink-muted mt-1.5 text-sm">{sub}</p> : null}
+          {sub ? <p>{sub}</p> : null}
         </div>
         {href ? (
           <Link href={href} prefetch={false} className={seeAllPill}>
             See all<span className="sr-only"> {title}</span>
-            <span aria-hidden="true" className="-mr-1 transition-transform duration-300 group-hover:translate-x-1">
-              →
-            </span>
           </Link>
         ) : null}
       </div>

@@ -1,14 +1,15 @@
 /* The jewellery drawer (D-144, plan F11): the inside of a jewellery box, a gold running stitch along its top edge. */
 .drawer {
   --gold: color-mix(in oklab, var(--caution) 55%, var(--land));
-  /* See all's grid (browse-view.tsx): 2 columns, 3 from 1024 px, 4 from 1536 px, so 24 cards fill 12, 8 or 6 rows */
+  /* the list's grid (globals.css .card-grid): 2 columns, 3 from 768 px, 4 from 1536 px, so 24 cards fill 12, 8 or 6 rows */
   --per: 12;
   /* the grid's scroll drift (D-116) leaves the band and its cards still */
   --sv: 0;
   position: relative;
+  min-width: 0;
   grid-column: 1 / -1;
   overflow: clip;
-  padding: 26px var(--gut) 6px;
+  padding: 26px var(--gut) 18px;
   border-radius: 22px;
   color: var(--paper);
   background:
@@ -17,7 +18,7 @@
     color-mix(in srgb, var(--brand) 22%, var(--ink));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 35%, transparent);
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .drawer {
     --per: 8;
   }
@@ -62,6 +63,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  margin-bottom: 12px;
 }
 .from {
   color: var(--gold);
@@ -86,7 +88,7 @@
 }
 
 /* The cards' words, light on the velvet. */
-.drawer :global(.text-ink-muted) {
+.drawer :global(:is(.text-ink-muted, .product-card-state, .unit-price)) {
   color: color-mix(in srgb, var(--paper) 72%, transparent);
 }
 

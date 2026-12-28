@@ -2,6 +2,7 @@
 
 import {
   loadStripe,
+  type Appearance,
   type Stripe,
   type StripeElements,
   type StripePaymentElement,
@@ -10,6 +11,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import { track } from '@/features/shell/track';
+import { colors } from '@/theme';
 
 import { paymentErrorMessage } from './payment-errors';
 
@@ -28,6 +30,17 @@ export function getStripe(): Promise<Stripe | null> {
   );
   return stripePromise;
 }
+
+/** Stripe's card fields in the site's corners, paper and ink (docs/brand.md); its own frame cannot take our font file. */
+const CARD_LOOK: Appearance = {
+  theme: 'stripe',
+  variables: { colorPrimary: colors.brand, colorBackground: colors.paper, colorText: colors.ink, colorTextSecondary: colors['ink-muted'], colorDanger: colors.danger, borderRadius: '12px', fontSizeBase: '16px' },
+  rules: {
+    '.Input': { border: `1px solid ${colors.edge}`, boxShadow: 'none' },
+    '.Input:focus': { border: `1px solid ${colors.ink}`, boxShadow: `0 0 0 2px ${colors.ink}` },
+    '.Tab, .AccordionItem': { boxShadow: 'none' },
+  },
+};
 
 /** How long the card form may take to appear before we offer Retry (a blocked frame never says so itself). */
 const READY_TIMEOUT_MS = 20_000;
@@ -93,7 +106,7 @@ export function PaymentForm({
           setLoadFailed(true);
           return;
         }
-        const els = s.elements({ clientSecret });
+        const els = s.elements({ clientSecret, appearance: CARD_LOOK });
         element = els.create(
           'payment',
           billing ? { defaultValues: { billingDetails: billing } } : {},

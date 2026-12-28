@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 
-import styles from './launch-hero.module.css';
 import { LAUNCH, timeLeft } from './words';
 
 const UNITS = ['days', 'hours', 'minutes', 'seconds'] as const;
@@ -23,9 +22,9 @@ export function Countdown({ to }: { to: string }): React.JSX.Element {
     return () => window.clearInterval(timer);
   }, []);
   const left = now === null ? undefined : timeLeft(to, now);
-  if (left === null) return <span className={styles.moment}>{LAUNCH.anyMoment}</span>;
+  if (left === null) return <span className="launch-moment">{LAUNCH.anyMoment}</span>;
   return (
-    <span className={styles.count} aria-hidden="true" data-countdown="">
+    <span className="launch-count" aria-hidden="true" data-countdown="">
       {UNITS.map((u) => (
         <span key={u}>
           <b>{left ? String(left[u]).padStart(2, '0') : '\u2007\u2007'}</b>

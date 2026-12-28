@@ -28,7 +28,7 @@ export default async function ProfileLayout({ children }: { children: React.Reac
   const people = (await getSendHome(me.client).catch(() => null)) !== null;
   return (
     <div>
-      <h1 className="font-heading m-0 pb-5 text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.02em] text-[#1D1A17]">
+      <h1 className="font-heading m-0 pb-5 text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.02em] text-ink">
         Your account
       </h1>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[clamp(24px,3vw,48px)] min-[821px]:grid-cols-[220px_minmax(0,1fr)]">

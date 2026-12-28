@@ -75,11 +75,13 @@ describe("See all's cached route (R-6)", () => {
   it('has no ?show= rule and no [show] segment: an old ?show= link lands on the first page', async () => {
     const { beforeFiles } = await config.rewrites();
     const seeAll = beforeFiles.filter((r) => r.destination.startsWith('/see-all/'));
-    assert.equal(seeAll.length, 8, 'state, category and for, each with or without');
+    assert.equal(seeAll.length, 9, 'state, category and for, each with or without, and a Food sub-category');
     for (const r of seeAll) {
       assert.equal(r.destination.split('/').length, 6, r.destination);
       assert.ok(!(r.has ?? []).some((h) => h.key === 'show'));
     }
+    // D-247: ?page=2 and on is drawn when asked, so it never takes a place in the page cache
+    assert.equal(beforeFiles.filter((r) => (r.has ?? []).some((h) => h.key === 'page')).length, 1);
     assert.ok(!beforeFiles.some((r) => r.source.includes('7-day')));
   });
 });

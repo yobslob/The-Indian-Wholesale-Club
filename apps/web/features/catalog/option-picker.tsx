@@ -43,7 +43,8 @@ export function OptionRibbon({
   product: Product;
   options: CardOption[];
   onPick: (o: CardOption, from: HTMLElement) => void;
-  onClose: () => void;
+  /** `back`: closed by hand, so the keyboard returns to the button that opened it. */
+  onClose: (back?: boolean) => void;
 }): React.JSX.Element {
   const { format } = useMoney();
   const ref = useRef<HTMLDivElement>(null);
@@ -65,12 +66,12 @@ export function OptionRibbon({
 
   useEffect(() => {
     const el = ref.current;
-    el?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus({ preventScroll: true });
+    el?.querySelector<HTMLButtonElement>('button:not([disabled]):not([data-close])')?.focus({ preventScroll: true });
     const outside = (e: PointerEvent): void => {
       if (el && !el.contains(e.target as Node) && !(e.target as Element).closest?.('[data-card-plus]')) onClose();
     };
     const key = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onClose(true);
     };
     const card = el?.closest('article');
     const seen = new IntersectionObserver(([entry]) => {
@@ -90,11 +91,17 @@ export function OptionRibbon({
   return (
     <>
     {lookOnCard ? (
-      <span data-testid="card-look" aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden rounded-lg">
+      <span data-testid="card-look" aria-hidden="true" className={`bg-surface pointer-events-none absolute inset-x-0 top-0 z-[1] overflow-hidden aspect-[3/4] rounded-lg`}>
         <StorePhoto key={lookOnCard} src={mediaUrl(lookOnCard)} alt="" sizes={CARD_PHOTO_SIZES} className="look-in object-cover" />
       </span>
     ) : null}
-    <div ref={ref} role="dialog" aria-label={`Choose for ${product.name}`} className="card-ribbon absolute inset-x-1.5 bottom-1.5 z-[3] rounded-[16px] p-2">
+    <div ref={ref} role="dialog" aria-label={`Choose for ${product.name}`} className="card-ribbon absolute inset-x-1.5 bottom-1.5 z-[3] rounded-[16px] p-2.5">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <b className="text-[15px]">{colour === null ? 'Choose a colour' : product.product_type === 'clothing' ? 'Choose a size' : 'Choose one'}</b>
+        <button type="button" data-close="" aria-label="Close" onClick={() => onClose(true)} className="-my-2 -mr-2 grid size-11 place-items-center rounded-full text-[20px] leading-none">
+          ×
+        </button>
+      </div>
       {colour === null ? (
         <div role="group" aria-label="Colour" className="flex flex-wrap gap-1.5" onKeyDown={onArrows}>
           {colours.map((c, i) => (
@@ -156,7 +163,7 @@ export function OptionSheet({
   options: CardOption[];
   counts: Map<string, number>;
   onChange: (o: CardOption, next: number, from: HTMLElement) => void;
-  onClose: () => void;
+  onClose: (back?: boolean) => void;
 }): React.JSX.Element {
   const { format } = useMoney();
   const close = useRef<HTMLButtonElement>(null);
@@ -175,7 +182,7 @@ export function OptionSheet({
   useEffect(() => {
     close.current?.focus();
     const key = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onClose(true);
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
@@ -185,10 +192,10 @@ export function OptionSheet({
   // on the page itself: a card's reveal uses a transform, which would pin a fixed sheet to the card
   return createPortal(
     <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label={`Choose for ${product.name}`}>
-      <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[rgb(20_17_15/0.4)]" />
+      <button type="button" aria-label="Close" tabIndex={-1} onClick={() => onClose(true)} className="absolute inset-0 bg-[rgb(20_17_15/0.4)]" />
       <div className="card-sheet bg-canvas absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[22px] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-4 md:inset-x-auto md:right-6 md:bottom-6 md:w-[380px] md:rounded-[22px]">
         <div className="mb-3 flex items-center gap-3">
-          <span className="bg-land relative block h-16 w-12 flex-none overflow-hidden rounded-[10px]">
+          <span className="bg-land relative block h-16 w-14 flex-none overflow-hidden rounded-[10px]">
             {small ? <StorePhoto key={small} src={mediaUrl(small)} alt="" sizes="48px" className="object-cover" /> : null}
           </span>
           <span className="font-ui flex-1 text-[15px] leading-snug">
@@ -196,7 +203,7 @@ export function OptionSheet({
             {/* launch QA B-1: the price as the card and the product page say it, before a size is chosen */}
             <span className="text-ink-muted text-[13.5px]">{optionPriceLabel(options, null, format)}</span>
           </span>
-          <button ref={close} type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full text-[20px]">
+          <button ref={close} type="button" onClick={() => onClose(true)} aria-label="Close" className="grid h-11 w-11 place-items-center text-[20px]">
             ×
           </button>
         </div>

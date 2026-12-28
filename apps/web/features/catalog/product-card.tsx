@@ -1,47 +1,48 @@
-import { displayTitle, priceRange, productPath } from '@repo/shared/domain';
+import { displayTitle, formatUsd, priceRange, productPath } from '@repo/shared/domain';
 
 import { SaveButton } from '@/features/account/save-button';
 import { Money } from '@/features/shell/market';
 import { mediaUrl } from '@/lib/site';
 
 import { CardLink } from './card-link';
+import { per100, tilePack } from './pack';
+import { markdownFrom, type PreviousPrice } from './previous-price';
 import { QuickAdd } from './quick-add';
+import { SalePrice } from './sale-price';
 import { StorePhoto } from './store-photo';
 
 import type { ProductCard as ProductCardData, RegionProductCard } from '@repo/db/store';
 
 // price_varies: set by the website's cache when a card's options differ in price (slim-cards.ts, launch QA B-1)
-type CardData = ProductCardData & Partial<Pick<RegionProductCard, 'available' | 'quick_add'>> & { price_varies?: boolean };
+type CardData = ProductCardData & Partial<Pick<RegionProductCard, 'available' | 'quick_add'>> & { price_varies?: boolean; previous?: PreviousPrice };
 
 /**
  * The photo's `sizes`: the width the card really has at each screen width, so the browser downloads exactly the
- * pixels it shows (sharp, never upscaled, nothing wasted; PR-6). Rows: the fixed widths of product-row.tsx
- * (clamp(176px, 23vw, 304px) and clamp(148px, 17vw, 224px)). Grids: ProductGrid's columns at Tailwind's md (768)
- * and xl (1280).
+ * pixels it shows (sharp, never upscaled, nothing wasted; PR-6). Rows: the fixed widths of product-row.tsx. Grids:
+ * ProductGrid's columns. `side`: a list beside its picture rail, two columns on a phone, three from 768, four from 1536.
  */
 const SIZES = {
   row: {
-    md: '(min-width: 1322px) 304px, (min-width: 766px) 23vw, (min-width: 640px) 176px, 148px',
-    sm: '(min-width: 1318px) 224px, (min-width: 871px) 17vw, 148px',
+    md: '(min-width: 1487px) 290px, (min-width: 903px) 19.5vw, (min-width: 640px) 176px, 158px',
+    sm: '(min-width: 1387px) 208px, (min-width: 987px) 15vw, 148px',
   },
   grid: {
-    md: '(min-width: 1280px) 25vw, 50vw',
+    md: '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw',
     sm: '(min-width: 1280px) 20vw, (min-width: 768px) 34vw, 50vw',
   },
-  // See all's grid beside the filter panel (D-136): three columns from lg (1024), four from 2xl (1536); two beside the
-  // groups' rail on a phone (D-190), which leaves each card about 38% of the screen
   side: {
-    md: '(min-width: 1536px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 38vw',
-    sm: '(min-width: 1536px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 38vw',
+    md: '(min-width: 1536px) 18vw, (min-width: 1024px) 23vw, (min-width: 768px) 29vw, 38vw',
+    sm: '(min-width: 1536px) 18vw, (min-width: 1024px) 23vw, (min-width: 768px) 29vw, 38vw',
   },
 } as const;
 
 /**
- * The founder's reference card (D-050): a rounded 3 : 4 photo with a round + on it (D-080), then the name and
- * price · region across the card's full width; a food piece's pack size sits on its photo (D-122). `size="sm"` is the smaller card of the product page grids (D-051).
- * D-187: one line says its delivery days, its words from Settings through a CSS variable the store layout sets
- * (`.product-card-days`, globals.css), so a card carries no days and no script of its own.
- * Server component; the + and the heart (D-140) are its client islands.
+ * The tile (docs/brand.md §The tile; D-050, D-080, D-122): the photograph in 3 : 4 with soft corners, the heart at its top
+ * right, the pack at its lower left and the round plus at its lower right; under it, in no box, the name and then the price.
+ * The price sits at the foot of the words, so a row's prices stand on one line. The price per 100 g beside it only when the
+ * pack states its amount plainly and the name agrees (pack.ts; US prices only: abroad each piece carries its own freight,
+ * D-208). Delivery days are said once over a list, not here. A struck price only where one was really charged (sale-price.tsx).
+ * Server component; the plus and the heart (D-140) are its client islands.
  */
 export function ProductCard({
   product,
@@ -75,43 +76,34 @@ export function ProductCard({
       from={range ? range.varies : product.price_varies === true}
     />
   );
-  // D-190: struck through beside the price it is worked out from (`.was`, globals.css)
-  const lowest = range?.fromCents ?? product.price_cents;
+  const varies = range ? range.varies : product.price_varies === true;
+  // food only: what a hundred grams of a spoon or a statue costs helps nobody choose
+  const each = varies || product.product_type !== 'food' ? null : per100(range?.fromCents ?? product.price_cents, product.pack, product.name);
+  // only a price this very option was sold at before (previous-price.ts): none is on record today
+  const only = product.options?.length === 1 ? product.options[0]! : null;
+  const was = only && !varies ? markdownFrom(product.previous, { variantId: only.id, cents: only.price_cents, basis: product.pack ?? null, market: 'us' }) : null;
+  const pack = tilePack(product.pack, product.name);
   return (
-    <article className="product-card relative min-w-0">
-      <div className="relative">
-        <CardLink
-          href={href}
-          className={`bg-land group relative block aspect-[3/4] overflow-hidden ${small ? 'rounded-[18px]' : 'rounded-lg'}`}
-          data-reveal={reveal ? '' : undefined}
-        >
+    <article className="product-card relative flex h-full min-w-0 flex-col" data-small={small || undefined}>
+      <div className="tile-photo">
+        <CardLink href={href} className="bg-land group relative block aspect-[3/4] overflow-hidden" data-reveal={reveal ? '' : undefined}>
           {product.primary_image_path ? (
             <StorePhoto
               src={mediaUrl(product.primary_image_path)}
               alt={name}
               sizes={SIZES[layout][size]}
-              className="duration-slow object-cover transition-transform group-hover:scale-[1.025]"
+              className="object-cover transition-transform duration-slow group-hover:scale-[1.02]"
             />
           ) : (
-            <span className="text-ink font-ui absolute inset-0 grid place-items-center px-2 text-center text-xs">
-              Photo coming soon
-            </span>
+            <span className="text-ink-muted absolute inset-0 grid place-items-center p-4 text-center text-[13px]">Photo coming soon</span>
           )}
-          {/* launch QA B-6: a tag never runs under the heart (44 px at the top right): it wraps within the width left */}
-          {badge ? (
-            <span className="bg-paper font-ui rounded-pill absolute left-3.5 top-3.5 max-w-[calc(100%-4.5rem)] px-3 py-1.5 text-xs font-medium leading-tight">
-              {badge}
-            </span>
-          ) : null}
-          {product.pack ? (
-            // D-122: a food piece's pack size, so two prices read side by side make sense
-            <span className="product-card-chip bg-paper/75 font-ui rounded-pill absolute bottom-3.5 left-3.5 max-w-[calc(100%-4.5rem)] px-2.5 py-1 text-xs font-semibold leading-tight backdrop-blur-md">
-              {product.pack}
-            </span>
-          ) : null}
         </CardLink>
+        {badge ? <span className="tile-tag font-ui">{badge}</span> : null}
+        {pack ? <span className="tile-pack font-ui">{pack}</span> : null}
+        {/* D-140 (F6): save from any card, top right of the photo */}
+        <div className="tile-spot tile-heart">{corner ?? <SaveButton productId={product.id} small />}</div>
         <QuickAdd
-          // only what the + uses: the page carries each card's props once more as data (D-145)
+          // only what the plus uses: the page carries each card's props once more as data (D-145)
           product={{
             id: product.id,
             name,
@@ -120,6 +112,7 @@ export function ProductCard({
             region_name: product.region_name,
             primary_image_path: product.primary_image_path,
             product_type: product.product_type,
+            pack: product.pack,
           }}
           quickAdd={product.quick_add}
           options={product.options}
@@ -128,33 +121,26 @@ export function ProductCard({
           available={product.available}
           href={href}
         />
-        {/* D-140 (F6): save from any card, top right of the photo */}
-        <div className="absolute right-2.5 top-2.5 z-[2]">{corner ?? <SaveButton productId={product.id} small />}</div>
       </div>
-      <div className={`product-card-text ${small ? 'pl-2 pt-2.5' : 'pl-3.5 pr-1.5 pt-3.5'}`}>
-        <CardLink
-          href={href}
-          className={`product-card-name font-ui line-clamp-2 font-semibold leading-snug ${small ? 'text-[13.5px]' : 'text-[15px]'}`}
-        >
+      <div className="product-card-text font-ui">
+        <CardLink href={href} className="product-card-name line-clamp-3 sm:line-clamp-2">
           {name}
         </CardLink>
-        <span className={`product-card-meta text-ink-muted ${small ? 'text-[13px]' : 'text-sm'}`}>
-          {product.offer ? (
-            <s className="was">
-              <Money cents={lowest} of={{ product: product.id }} wasOf={product.product_type} />
-            </s>
+        {product.region_name ? <p className="product-card-state">{product.region_name}</p> : null}
+        <p className="product-card-price" data-weighed={product.product_type === 'food' || undefined}>
+          {only && was !== null ? <SalePrice cents={only.price_cents} wasCents={was}><b>{price}</b></SalePrice> : <b>{price}</b>}
+          {each ? (
+            <span className="unit-price">
+              {formatUsd(each.cents)} / 100 {each.unit}
+            </span>
           ) : null}
-          {product.offer ? <span className="now">{price}</span> : price}
-          {/* the dot is .card-state's (globals.css): beside the groups' rail the state takes its own line */}
-          {product.region_name ? <span className="card-state">{product.region_name}</span> : null}
-        </span>
-        <span className="product-card-days" data-days={product.product_type === 'food' ? 'food' : 'standard'} />
+        </p>
       </div>
     </article>
   );
 }
 
-/** The reference grid: four equal columns (five for small cards), two on phones. */
+/** The grid of a page with no rail: four large columns (five for small cards), two on phones. */
 export function ProductGrid({
   children,
   size = 'md',
@@ -167,7 +153,7 @@ export function ProductGrid({
       className={
         size === 'sm'
           ? 'grid grid-cols-2 gap-x-[var(--gap)] gap-y-7 md:grid-cols-3 xl:grid-cols-5'
-          : 'grid grid-cols-2 gap-x-[var(--gap)] gap-y-[clamp(28px,3vw,44px)] xl:grid-cols-4'
+          : 'grid grid-cols-2 gap-x-[var(--gap)] gap-y-[clamp(28px,3vw,44px)] md:grid-cols-3 xl:grid-cols-4'
       }
     >
       {children}

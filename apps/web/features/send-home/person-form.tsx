@@ -38,7 +38,7 @@ export function PersonForm({ person, regions }: { person?: Person; regions: { id
   const [upi, setUpi] = useState('');
   return (
     <form action={action} className="bg-surface grid max-w-xl gap-4 rounded-lg p-[clamp(18px,2vw,28px)]">
-      <h3 className="font-heading m-0 text-xl font-medium text-[#1D1A17]">{person ? W.people.edit : W.people.add}</h3>
+      <h3 className="font-heading m-0 text-xl font-medium text-ink">{person ? W.people.edit : W.people.add}</h3>
       <label className={field}>
         {W.people.relation}
         <select

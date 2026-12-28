@@ -1,14 +1,14 @@
-import { formatUsd } from '@repo/shared/domain';
-
 import { getCountriesCached, getHomeCached, getLaunchCached, getStorePolicyCached } from '@/features/catalog/data';
+import { ProductRow } from '@/features/catalog/product-row';
 import { CategoryTiles } from '@/features/home/category-tiles';
 import { CookAtHome } from '@/features/home/cook-at-home';
 import { DeliveryBand } from '@/features/home/delivery-band';
 import { FirstOrderBand } from '@/features/home/first-order-band';
-import { HomeHero } from '@/features/home/home-hero';
-import { HomecomingDusk } from '@/features/home/homecoming-windows';
-import { LazyAlbum, LazyPickHome } from '@/features/home/lazy-sections';
-import { ALBUM_MINIMUM } from '@/features/regions/region-album';
+import { HomeRoom } from '@/features/home/home-room';
+import { LazyPickHome } from '@/features/home/lazy-sections';
+import { WearAlbum } from '@/features/home/wear-album';
+import { LaunchPoster } from '@/features/launch/launch-hero';
+import { boardFont } from '@/features/regions/directory-fonts';
 import { jsonLdText, storeJsonLd } from '@/lib/json-ld';
 import { SITE_NAME } from '@/lib/site';
 
@@ -23,13 +23,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home (D-187, the founder's order; dressed for Homecoming, D-196): the hero, Cook at home (D-204), the album of all of India (the drifting mosaic),
- * the first-order band, the category tiles, the season's dusk with the flight inside, Pick your home and the delivery band. The founder
- * took the product rows off Home on 2026-11-26 (What everyone missed this week, The kirana counter, Just listed Clothing and Home & gifts).
- * One cached store_home() call (PR-1, PR-2). Runs edge to edge (data-bleed); sections keep the gutter. Launch QA C-2: the
- * first screen, Cook at home, the season's window, the tiles, the headings and the band are server-rendered; the album and Pick your
- * home's map and stamps are drawn in the browser as they come near (features/home/lazy-sections.tsx), from data the page carries, so
- * the page stays one cached page.
+ * Home (docs/brand.md §Home): the room with its few words and the four ways in, small things to start with, the store by
+ * category, Cook at home, Traditional Wear, what is just in to wear, Pick your home, the first order's offer, and how buying works. A state's opening
+ * stands above it all while an admin shows it (D-240). One cached store_home() call (PR-1, PR-2), all server-rendered: no part
+ * of Home waits for a script.
  */
 export default async function HomePage(): Promise<React.JSX.Element> {
   const [home, policy, countries, launch] = await Promise.all([getHomeCached(), getStorePolicyCached(), getCountriesCached(), getLaunchCached()]);
@@ -37,59 +34,35 @@ export default async function HomePage(): Promise<React.JSX.Element> {
   return (
     <div data-bleed>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(storeJsonLd(countries.map((c) => c.code))) }} />
-      <HomeHero
-        foodDays={{ min: policy.food_delivery_days_min, max: policy.food_delivery_days_max }}
-        storeDays={{ min: policy.delivery_days_min, max: policy.delivery_days_max }}
-        freeCents={policy.free_shipping_min_cents}
-        launch={launch.launch}
-      />
-
+      {launch.launch ? <LaunchPoster launch={launch.launch} /> : null}
+      <HomeRoom policy={policy} />
       <div className="px-[var(--gut)]">
-        {/* D-204: Cook at home right under the hero, where the season's three arches were */}
-        <CookAtHome recipes={home.recipes} />
-        {home.album.length >= ALBUM_MINIMUM ? <LazyAlbum photos={home.album} /> : null}
-        <FirstOrderBand />
+        {/* a ranking of real orders: hidden until there are enough to be one */}
+        {home.most_ordered.length >= 4 ? <ProductRow id="most-ordered" title="On its way to someone this week" products={home.most_ordered} /> : null}
+        <ProductRow id="under-5" title="Small things under $5" sub="The ones you used to buy with the change." products={home.under_5} href="/food?sort=price-asc" />
         <CategoryTiles categories={home.categories} />
-        <HomecomingDusk
-          free={
-            home.band?.free_min_cents
-              ? `Free delivery from ${formatUsd(home.band.free_min_cents)}`
-              : null
-          }
-        />
+        <CookAtHome recipes={home.recipes} />
+        <WearAlbum album={home.album} categories={home.categories} />
+        <ProductRow id="new-clothing" title="Just in, to wear" products={home.just_listed_types.clothing ?? []} href="/clothing?sort=new" />
       </div>
 
-      <section
-        id="pick"
-        aria-labelledby="pick-home"
-        className="px-[var(--gut)] py-[clamp(28px,3.4vw,56px)]"
-      >
+      {/* as it first stood, straight after the clothes (D-247) */}
+      <section id="pick" aria-labelledby="pick-home" className="px-[var(--gut)] py-[clamp(28px,3.4vw,56px)]">
         <div className="mb-[clamp(18px,2vw,28px)]">
-          <h2
-            id="pick-home"
-            className="font-heading text-[clamp(26px,2.2vw,38px)] font-medium leading-tight tracking-[-0.025em]"
-            data-reveal=""
-          >
+          <h2 id="pick-home" className={`${boardFont.className} text-[clamp(26px,2.2vw,38px)] font-medium leading-tight tracking-[-0.025em]`} data-reveal="">
             Pick your home
           </h2>
-          <p className="text-ink-muted mt-1.5 text-sm">
-            All 28 states and 8 union territories. Find yours on the map or by name.
-          </p>
+          <p className="text-ink-muted mt-1.5 text-sm">All 28 states and 8 union territories. Find yours on the map or by name.</p>
         </div>
         <LazyPickHome
           launch={launch}
           // only what the map and stamps read: the greetings and taglines stay out of the page
-          regions={home.regions.map(({ slug, name, is_live, accent_color, hero_image_path }) => ({
-            slug,
-            name,
-            is_live,
-            accent_color,
-            hero_image_path,
-          }))}
+          regions={home.regions.map(({ slug, name, is_live, accent_color, hero_image_path }) => ({ slug, name, is_live, accent_color, hero_image_path }))}
         />
       </section>
 
       <div className="px-[var(--gut)]">
+        <FirstOrderBand />
         <DeliveryBand band={home.band} policy={policy} />
       </div>
     </div>

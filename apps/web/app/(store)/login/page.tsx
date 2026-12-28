@@ -1,5 +1,4 @@
 import { SignInCard } from '@/features/auth/sign-in-card';
-import { PlainPage } from '@/features/shell/header-lights';
 import { safeNextPath } from '@/lib/site';
 
 import type { Metadata } from 'next';
@@ -16,7 +15,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const { next, link } = await searchParams;
   return (
     <>
-      <PlainPage />
       {link === 'expired' ? (
         <p className="bg-surface font-body mx-auto mt-4 max-w-[440px] rounded-md px-4 py-3 text-sm" role="status">
           That link has expired or was already used. Ask for a new one below.

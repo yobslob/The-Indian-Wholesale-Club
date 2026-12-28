@@ -228,7 +228,7 @@ export function MarketSwitch({ light = false }: { light?: boolean }): React.JSX.
   const { market } = useMoney();
   const countries = useCountries();
   return (
-    <span className={`inline-flex items-center gap-2 ${light ? 'text-ink text-sm' : 'text-canvas text-xs'}`}>
+    <span className={`inline-flex items-center gap-2 ${light ? 'text-ink text-[16px]' : 'text-canvas text-[14px]'}`}>
       <span>
         {countryName(countries, market)} ({marketPrefix(market)})
       </span>

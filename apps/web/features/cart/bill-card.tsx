@@ -17,10 +17,10 @@ export function CoinIcon(): React.JSX.Element {
   );
 }
 
-function Row({ label, children, good = false }: { label: React.ReactNode; children: React.ReactNode; good?: boolean }): React.JSX.Element {
+function Row({ label, children, good = false, strong = false, fresh = false }: { label: React.ReactNode; children: React.ReactNode; good?: boolean; strong?: boolean; fresh?: boolean }): React.JSX.Element {
   return (
-    <div className={`flex items-baseline justify-between gap-3 ${good ? 'text-positive font-medium' : ''}`}>
-      <dt className={good ? '' : 'text-ink-muted'}>{label}</dt>
+    <div className={`flex items-baseline justify-between gap-3 ${good ? 'text-positive font-medium' : strong ? 'font-semibold' : ''}`} data-coupon-fresh={fresh || undefined}>
+      <dt className={good || strong ? '' : 'text-ink-muted'}>{label}</dt>
       <dd className="m-0 whitespace-nowrap">{children}</dd>
     </div>
   );
@@ -48,6 +48,7 @@ export function BillCard({
   charged = false,
   gift = null,
   after = null,
+  fresh = false,
 }: {
   bill: Bill | null;
   subtotalCents: number;
@@ -60,18 +61,25 @@ export function BillCard({
   gift?: { detail: string | null; onRemove?: () => void } | null;
   /** D-211: a quiet line under everything, outside the sum (the bag's 5% back). */
   after?: React.ReactNode;
+  /** The server has this moment confirmed the coupon: its lines come in once, gently (D-247). */
+  fresh?: boolean;
 }): React.JSX.Element {
   const { format: fmt, charged: usd, estimates } = useMoney();
   return (
-    <section aria-label="Bill" className="bg-paper border-line font-ui rounded-lg border p-4 text-sm">
+    <section aria-label="Bill" className="bg-paper border-line font-ui rounded-lg border p-4 text-[15px]">
       <dl className={`m-0 grid gap-2 transition-opacity ${updating ? 'opacity-60' : ''}`} aria-busy={updating || bill === null}>
         <Row label="Subtotal">{fmt(bill?.subtotalCents ?? subtotalCents)}</Row>
         {bill ? (
           <>
             {bill.couponCents > 0 ? (
-              <Row good label={`Coupon (${bill.couponCode ?? ''})`}>
-                −{fmt(bill.couponCents)}
-              </Row>
+              <>
+                <Row good fresh={fresh} label={`Coupon (${bill.couponCode ?? ''})`}>
+                  −{fmt(bill.couponCents)}
+                </Row>
+                <Row strong label="After coupon">
+                  {fmt(bill.subtotalCents - bill.couponCents)}
+                </Row>
+              </>
             ) : null}
             {bill.bulkCents > 0 ? (
               <Row good label="Bulk saving">
@@ -137,7 +145,7 @@ export function BillCard({
                 {fmt(bill.homeGiftCents)}
               </Row>
             ) : null}
-            <div className="border-line text-ink mt-1 flex items-baseline justify-between gap-3 border-t pt-3 text-base font-bold">
+            <div className="border-line text-ink mt-1 flex items-baseline justify-between gap-3 border-t pt-3 text-[18px] font-bold">
               <dt>{billTotalLabel(bill)}</dt>
               <dd className="m-0">{fmt(bill.totalCents)}</dd>
             </div>
@@ -152,7 +160,7 @@ export function BillCard({
       </dl>
       {charged && bill ? <UsdNote className="mt-1.5" /> : null}
       {bill && bill.savingCents > 0 ? (
-        <p className="bg-positive-soft text-positive m-0 mt-3 flex items-baseline justify-between gap-3 rounded-[10px] px-3 py-2 font-semibold">
+        <p data-saving="" data-coupon-fresh={fresh || undefined} className="bg-positive-soft text-positive m-0 mt-3 flex items-baseline justify-between gap-3 rounded-[10px] px-3 py-2 font-semibold">
           <span>You&apos;re saving</span>
           <span>{fmt(bill.savingCents)}</span>
         </p>

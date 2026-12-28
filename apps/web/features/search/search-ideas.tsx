@@ -4,7 +4,7 @@ import { PRODUCT_TYPE_PATH } from '@repo/shared/domain';
 
 import type { SearchIdeas } from './search-load';
 
-const label = 'font-ui text-ink-muted text-[11px] font-semibold uppercase tracking-[0.16em]';
+const label = 'font-ui text-ink-muted text-[15px] font-semibold';
 const chip = 'font-ui border-line bg-paper hover:border-ink inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3.5 text-[13px]';
 const link = 'text-ink underline underline-offset-[3px]';
 const count = (n: number): string => n.toLocaleString('en-US');

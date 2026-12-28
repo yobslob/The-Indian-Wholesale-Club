@@ -10,7 +10,7 @@ export function OrderGift({ gift }: { gift: OrderHomeGift }): React.JSX.Element 
   const inr = formatInr(gift.inr_paise);
   return (
     <section aria-label={SEND_HOME_WORDS.card.kicker} className="bg-paper border-brand/60 grid gap-2.5 rounded-[18px] border p-4">
-      <p className="font-ui text-ink-muted m-0 text-[10px] font-bold uppercase tracking-[0.14em]">{SEND_HOME_WORDS.postcard.stamp}</p>
+      <p className="font-ui text-ink-muted m-0 text-[10px] font-bold ">{SEND_HOME_WORDS.postcard.stamp}</p>
       <p className="font-heading text-ink m-0 text-[17px] font-semibold">
         {SEND_HOME_WORDS.bill.lineTo(inr, gift.call_name)}
         {gift.region_name ? <span className="font-ui text-ink-muted text-[13px] font-normal"> · {gift.region_name}</span> : null}
