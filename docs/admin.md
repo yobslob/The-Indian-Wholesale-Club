@@ -308,7 +308,8 @@ runner in `tools/sourcing-runner/` (its README says how to set it up on the PC a
   frames: a flat box; textiles: a poly bag; wood and metal: a box). Every reading is checked: a package lighter than
   its piece, or a weight impossible for its box size (a "1 g" brass lamp), is not priced and is marked for the hub.
   An option without its own page takes another option's (similar); a listing no page weighs is looked up on Amazon and
-  Flipkart (two must agree). The box's weight by size is kept in the note for Q-36. The hub's scale, then an admin's
+  Flipkart (two must agree). A bottle's or a pan's litres are what it holds, never its weight: cookware with only
+  litres on its page waits for the hub's scale. The box's weight by size is kept in the note for Q-36. The hub's scale, then an admin's
   weight, come first; customers never see a home weight.
 - **The weight estimator (D-131), food and home & gifts.** On the founder's laptop: `pnpm weights run` gives every option without a weight a
   packed weight from a local model on the GPU, checked against the most similar weights IWC knows (weighed at the hub
