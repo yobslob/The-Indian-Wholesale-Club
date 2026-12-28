@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 
 import {
   approvedBrands,
+  isBlinkitShelfEnd,
   isSellingAisle,
   packsCell,
   readBlinkitShelfPage,
@@ -60,6 +61,9 @@ describe('the shelf reader', () => {
     assert.equal(readBlinkitShelfPage(page('https://elsewhere.example/x'))!.next, null);
     assert.equal(readBlinkitShelfPage({ response: { snippets: [], pagination: { next_url: '/v1/layout/listing_widgets?x' } } })!.next, null);
     assert.equal(readBlinkitShelfPage({ error: 'refused' }), null);
+    // past its 200th product Blinkit says yes with no list; a refusal is not that
+    assert.ok(isBlinkitShelfEnd({ is_success: true, response: { snippets: null, pagination: { next_url: '/v1/x' } } }));
+    assert.ok(!isBlinkitShelfEnd({ error: 'refused' }) && !isBlinkitShelfEnd({ is_success: false, response: { snippets: null } }));
   });
 });
 
