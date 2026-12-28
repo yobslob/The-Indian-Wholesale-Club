@@ -527,3 +527,12 @@ What it means for the build:
 - **Weights:** food's from its pack as it is added (D-133); home's from its own page and clothing's by class right after (D-134, D-132).
 - **Two readers put right, for every run:** Blinkit's search was read before its results had come (19 of 101 searches looked empty), and Amazon's names were read as the brand alone where the card prints it on its own line.
 - **Cost:** about 0.5 MB of photos a listing in R2; `--photo-gb` caps the run.
+
+**D-246 · 2026-12-28 · founder: more from Blinkit, and eight brands that are Gujarat's own** · Follows D-240, D-241, D-245
+
+Founder, verbatim: "I need more from blinkit" · asked whether Balaji, Gopal, Induben Khakhrawala, Jagdish Farshan, Samrat, Wagh Bakri, Jivraj and Ramdev are Gujarat's own: "Mark all eight All eight brands' foods will say Gujarat; other brands stay without a state"
+
+What it means for the build:
+- **The eight brands** say yes in `targets/gujarat-brands.csv`, so their foods are listed with the state (D-004); Vadilal and Amul were not asked about and stay without one.
+- **More from Blinkit:** a search ranks by reviews, which Blinkit does not show, so 562 of the food run's 606 came from Amazon. Blinkit's own Ahmedabad shelves are read whole instead (`pnpm sourcing shelf`, D-240) and the best of them join as drafts.
+- **Their foods already added without it** say it from Admin → Products → Drafts: search the brand, **Say Gujarat on all**. Drafts only, so no store page is refreshed.
