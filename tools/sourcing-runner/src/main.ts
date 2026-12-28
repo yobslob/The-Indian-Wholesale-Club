@@ -13,7 +13,7 @@ import { Db } from './db';
 import { ROOT, loadEnv } from './env';
 import { findForTarget } from './find';
 import { weighFood } from './food';
-import { weighHome } from './home';
+import { weighHome, weighStateHome } from './home';
 import { Lanes } from './lanes';
 import { checkLiquids } from './liquids';
 import { errorText, log, setLogTag, ShopStats } from './log';
@@ -406,9 +406,13 @@ async function food(): Promise<number> {
 
 /**
  * D-134: home weights alone, from each option's own page (`--dry`: nothing written, home-weights.csv to look at;
- * `--all`: read weights already read; `--limit 200`: listings per go, 40 by default). Its own browser profile.
+ * `--all`: read weights already read; `--limit 200`: listings per go, 40 by default; `--state gujarat`: that state's
+ * pieces alone, all of them unless --limit says less, D-245). Its own browser profile.
  */
 async function home(): Promise<number> {
+  const state = flag(args, '--state');
+  if (args.includes('--state') && (!state || args.includes('--dry') || args.includes('--all')))
+    throw new Error('--state takes a state (gujarat) and goes without --dry and --all');
   const env = loadEnv(true);
   const db = await Db.signIn(env);
   const context = await openBrowser(env, {
@@ -439,11 +443,14 @@ async function home(): Promise<number> {
     now: new Date(),
   };
   try {
-    const n = await weighHome(ctx, {
-      limit: Number(flag(args, '--limit')) || 40,
-      dry: args.includes('--dry'),
-      all: args.includes('--all'),
-    });
+    const limit = Number(flag(args, '--limit'));
+    const n = state
+      ? await weighStateHome(ctx, { state, limit: limit || Infinity })
+      : await weighHome(ctx, {
+          limit: limit || 40,
+          dry: args.includes('--dry'),
+          all: args.includes('--all'),
+        });
     log(`done: ${n} home options weighed; shops: ${JSON.stringify(ctx.stats.toJSON())}`);
   } finally {
     await context.close();
