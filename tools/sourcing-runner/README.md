@@ -53,7 +53,8 @@ pnpm sourcing classes          only clothing by class (D-132): no browser, no sh
 pnpm sourcing food [--all]     only food's net weights (D-133, D-135: the label's net quantity): no browser, nothing added
 pnpm sourcing liquids [--dry]  only the liquid check (D-135): liquids archived and shown as coming soon; no browser
 pnpm sourcing home [--dry]     only home weights from each option's own page (D-134; --dry writes home-weights.csv,
-                               --all reads weights already read, --limit 200 takes more listings than 40)
+                               --all reads weights already read, --limit 200 takes more listings than 40;
+                               --state gujarat takes that state's pieces alone, each once, D-245)
 pnpm sourcing run --type clothing --shops nishorama.com    one type (and one shop) only; two terminals can run
 pnpm sourcing run --type food                              at once: each claims only its own targets and checks,
                                uses its own browser profile (the main one copied the first time, so the hub's
@@ -257,3 +258,19 @@ For a state's own store (Admin → States). Its own browser profile per city; Bl
 
 `out/shelf-blinkit-<city>-<date>.csv`: `mark` (own: the state's, listed with its state; everyday: no state, on that state's page only; skip) with `why`, and an empty `founder` column that wins over it (`everywhere`: no state, in the whole store, D-241). `targets/<state>-brands.csv`: a brand
 counts only with yes in `approved`. The rules: `packages/shared/src/sourcing/auto/shelf.ts` (tests: `packages/shared/tests/blinkit-shelf.test.ts`).
+
+## Targets for a state's own store (D-245)
+The store must be saved in Admin → States first. Add the list (`targets/gujarat.csv`) in Admin → Import → Auto-sourcing, then one type after another
+(the photos are the slow part, and three at once load the live database):
+
+```
+pnpm sourcing run --targets --type food --only "Gujarat:" --place <store> --pin <pincode> --photo-gb 1
+pnpm sourcing run --targets --type home --only "Gujarat:" --place <store> --pin <pincode> --photo-gb 1
+pnpm sourcing run --targets --type clothing --only "Gujarat:" --place <store> --pin <pincode> --photo-gb 1
+```
+
+`<store>` is the store's name as Admin → States saved it; add `--lat` and `--lon` when it has no spot there. `--only` is how the names of the
+list's targets begin, and a store's run needs it: the other queued targets, the hub's own, go straight back to the queue. The shops deliver to that spot and pincode in a browser profile of the run's own, begun
+empty; no street address is typed. The pieces are drafts that ship from the store: with the state when their target has it, else on
+the state's page only. Afterwards `pnpm sourcing classes`, `pnpm sourcing home --state <state>` and
+`pnpm sourcing food` finish the weights. `try` takes the same `--place`, `--lat`, `--lon` and `--pin` and writes nothing.

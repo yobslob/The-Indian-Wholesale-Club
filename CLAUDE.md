@@ -46,7 +46,8 @@ should be; report a mismatch instead of picking a side. "Done/works/fixed" needs
 | what IWC is, the words to use (glossary) | `docs/product.md` |
 | schema, queries, RLS, seed | `docs/data-model.md` (+ the migration itself) |
 | orders, buying from the shops, shipping, stock | `docs/flows.md` |
-| customer pages (web or app), brand, voice, tokens, motion | `docs/storefront.md` |
+| the website's look: colour, type, components, pictures | `docs/brand.md` |
+| customer pages (web or app), routes, voice, the app's tokens | `docs/storefront.md` |
 | admin (web or app), importing, auto-sourcing | `docs/admin.md` |
 | prices, fees, every pricing number and where it is set | `docs/product.md` §Prices and numbers |
 | performance, tests, tooling, code style | `docs/engineering.md` |

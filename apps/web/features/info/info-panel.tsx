@@ -55,7 +55,7 @@ export function InfoPanel({ title, children }: { title: string; children: React.
           </button>
         </header>
         <div ref={body} className="info-body">
-          <h2 className="font-heading text-[clamp(28px,3vw,40px)] font-medium leading-[1.1] tracking-[-0.02em] text-[#1D1A17]">
+          <h2 className="font-heading text-[clamp(28px,3vw,40px)] font-medium leading-[1.1] tracking-[-0.02em] text-ink">
             {title}
           </h2>
           <div className="text-ink mt-3.5 max-w-[64ch] space-y-3 text-base leading-relaxed">{children}</div>

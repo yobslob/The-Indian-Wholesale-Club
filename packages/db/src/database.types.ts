@@ -2610,6 +2610,9 @@ isOneToOne: false
 "store_region_page":
 { Args: { "p_region_slug": string }; Returns: Json
                            },
+"store_state_shelf":
+{ Args: { "p_region_slug": string,"p_slugs"?: string[] }; Returns: Json
+                           },
 "store_search":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query": string,"p_record"?: boolean }; Returns: {
               "attributes": NonNullable<Json>,

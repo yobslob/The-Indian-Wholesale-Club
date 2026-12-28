@@ -57,7 +57,7 @@ export function PhoneSearch(): React.JSX.Element {
         aria-hidden={!open}
       >
         <HeaderIcon name="search" />
-        <input ref={input} type="search" name="q" maxLength={100} placeholder="Search pieces, states…" aria-label="Search" enterKeyHint="search" />
+        <input ref={input} type="search" name="q" maxLength={100} placeholder="Search bhujia, gongura…" aria-label="Search" enterKeyHint="search" />
         <SuggestFor input={input} />
         <button
           type="button"

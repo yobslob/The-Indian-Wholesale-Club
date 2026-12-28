@@ -77,7 +77,15 @@ export async function openOrderAsGuest(page: Page, orderNumber: string): Promise
  */
 export async function clickPay(page: Page): Promise<void> {
   const pay = page.getByRole('button', { name: /^Pay (US)?\$/ });
-  await pay.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await expect.poll(async () => ((await pay.boundingBox())?.y ?? 0) < (page.viewportSize()?.height ?? 720) - 160).toBe(true);
+  // Stripe's form may still grow after the card is typed (its "Save my information" row): scroll again until it holds
+  await expect
+    .poll(
+      async () => {
+        await pay.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        return ((await pay.boundingBox())?.y ?? 0) < (page.viewportSize()?.height ?? 720) - 160;
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   await pay.click();
 }

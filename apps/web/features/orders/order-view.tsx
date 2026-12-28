@@ -116,7 +116,7 @@ export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element 
       <span className="min-w-0">
         <b className="block text-[15px] font-semibold leading-snug">{item.product_name}</b>
         <small className="text-ink-muted text-[13px]">
-          {[item.variant_label, item.region_name].filter(Boolean).join(' · ')} · × {item.quantity}
+          {[/^one size$/i.test(item.variant_label ?? '') ? null : item.variant_label, item.region_name, `× ${item.quantity}`].filter(Boolean).join(' · ')}
         </small>
         {item.status !== 'active' ? (
           <span className="text-caution block text-[13px]">
@@ -133,7 +133,7 @@ export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element 
     <div className="max-w-[860px] space-y-6">
       <section className="bg-surface rounded-lg p-[clamp(22px,2.6vw,36px)]">
         <p className="font-ui text-ink-muted m-0 text-sm font-medium">Order {o.order_number}</p>
-        <h1 className="font-heading mt-2.5 text-[clamp(30px,3.4vw,48px)] font-medium leading-tight tracking-[-0.02em] text-[#1D1A17]">
+        <h1 className="font-heading mt-2.5 text-[clamp(30px,3.4vw,48px)] font-medium leading-tight tracking-[-0.02em] text-ink">
           {CUSTOMER_STATUS_LABEL[o.customer_status]}
         </h1>
         {o.est_delivery_from && o.est_delivery_to ? (
@@ -289,7 +289,7 @@ export function OrderView({ order }: { order: OrderDetail }): React.JSX.Element 
 
       {order.events.length > 0 ? (
         <section>
-          <h2 className="font-heading m-0 mb-2.5 text-lg font-medium leading-none text-[#1D1A17]">
+          <h2 className="font-heading m-0 mb-2.5 text-lg font-medium leading-none text-ink">
             Updates
           </h2>
           <ul className="font-body m-0 grid list-none gap-1.5 p-0 text-sm">

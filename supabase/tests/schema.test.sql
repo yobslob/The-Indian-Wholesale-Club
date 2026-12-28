@@ -44,7 +44,7 @@ select tests.assert(
   = array['dev_preview', 'is_product_visible', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_prices',
           'store_home', 'store_launch', 'store_next_delivery', 'store_policy',
           'store_product_page', 'store_recipe', 'store_recipes', 'store_region_head', 'store_region_page',
-          'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_type_rows', 'store_waiting_piece'],
+          'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_state_shelf', 'store_type_rows', 'store_waiting_piece'],
   'anon can execute only the store-facing functions');
 
 select tests.assert(
@@ -64,7 +64,7 @@ select tests.assert(
           'keep_after_delay', 'mark_pickup', 'refund_order_item',
           'set_send_home_rate', 'ship_order', 'ship_shipment', 'shipment_cancel_cents', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_prices', 'store_home', 'store_launch', 'store_my_order', 'store_my_people', 'store_next_delivery',
           'store_policy', 'store_product_page', 'store_recipe', 'store_recipes', 'store_region_head',
-          'store_region_page', 'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_type_rows', 'store_waiting_piece',
+          'store_region_page', 'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_state_shelf', 'store_type_rows', 'store_waiting_piece',
           
           
           'worker_clothing_plan', 'worker_description_plan', 'worker_description_set', 'worker_estimate_plan', 'worker_food_plan', 'worker_food_prices', 'worker_home_plan', 'worker_label_plan', 'worker_liquid_plan', 'worker_look_photo_plan', 'worker_look_photo_tag', 'worker_look_photos_add', 'worker_look_photos_undo', 'worker_may_add_photos', 'worker_photo_redo_drop', 'worker_photo_redo_plan',

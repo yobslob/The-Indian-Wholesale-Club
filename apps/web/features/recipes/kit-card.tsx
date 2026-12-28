@@ -142,16 +142,7 @@ export function KitCard({
     toAdd.length === 0
       ? 'Nothing ticked'
       : `Add ${toAdd.length} ${toAdd.length === 1 ? 'piece' : 'pieces'} to bag`;
-  const Price = (): React.JSX.Element => (
-    <>
-      {total.cents > 0 ? (
-        <s className="text-ink-muted mr-1.5 text-[0.85em] font-normal" aria-label="Was">
-          <Money cents={total.cents} of={kitOf} wasOf="food" />
-        </s>
-      ) : null}
-      <Money cents={total.cents} of={kitOf} />
-    </>
-  );
+  const Price = (): React.JSX.Element => <Money cents={total.cents} of={kitOf} />;
 
   return (
     <>

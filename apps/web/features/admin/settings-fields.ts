@@ -33,7 +33,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
         label: 'Struck-through prices: % of listings (D-190; 0 = none)',
         kind: 'int',
         required: true,
-        hint: 'Display only, on a random set of the listings priced by the rules. The price charged does not change.',
+        hint: 'The website no longer shows these (D-249); the app does, on a random set of the listings priced by the rules. The price charged does not change.',
       },
     ],
   },

@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import { PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, PRODUCT_TYPES, type ProductType } from '@repo/shared/domain';
 
 import { fetchBrowse } from '@/features/catalog/browse-fetch';
-import { browseSearch, inStatePage, PAGE, parseBrowseQuery } from '@/features/catalog/browse-query';
+import { browseSearch, inStatePage, PAGE, parseBrowseQuery, stateType } from '@/features/catalog/browse-query';
 import { BrowseSkeleton } from '@/features/catalog/browse-skeleton';
 import { BrowseView } from '@/features/catalog/browse-view';
-import { typeSwitch, typeSwitchItem } from '@/features/catalog/type-switch-style';
+
+import { SHELF_EVENT } from './shelf-link';
 
 import type { BrowsePage } from '@repo/db/store';
 
@@ -19,21 +20,22 @@ export interface RegionTab {
   count: number;
 }
 
-/** The type the address names (?type=, or an older link's #food), else null. */
-function addressType(tabs: RegionTab[]): string | null {
-  const type = new URLSearchParams(window.location.search).get('type') ?? window.location.hash.slice(1);
-  return tabs.some((t) => t.slug === type) ? type : null;
+/** The type the address asks for: an older link's #food, ?type=, else the page's first. */
+function addressType(tabs: RegionTab[], first: string): string {
+  const old = window.location.hash.slice(1);
+  if (tabs.some((t) => t.slug === old)) return old;
+  return PRODUCT_TYPE_PATH[stateType(window.location.search, typeOf(first) ?? 'clothing')].slice(1);
 }
 
 const typeOf = (slug: string): ProductType | undefined => PRODUCT_TYPES.find((t) => PRODUCT_TYPE_PATH[t] === `/${slug}`);
 
 /**
- * A state's Clothing · Food · Home & gifts (D-156, D-157): the See all pages' frosted switch with each type's count,
+ * A state's Clothing · Food · Home & gifts (D-156, D-157): one pill switch,
  * over that type's inventory as See all draws it (its filters, chips, sort and Show more). The first type is drawn on
  * the server (`firstView`); another is read the first time it is opened, from the same cached /api/browse answer See
  * all uses (its shape on screen meanwhile), so the page's build reads one inventory per state, not three (the build
  * ran past the database's statement limit with three, 2026-10-24). The address names the type
- * (/states/punjab?type=food; Clothing has none) and keeps its filters, so Back, a refresh and a shared link open the
+ * (/states/punjab?type=food; the first has none) and keeps its filters, so Back, a refresh and a shared link open the
  * same view. Switching while scrolled down brings the reader back to the top of the inventory.
  */
 export function RegionTypeTabs({
@@ -50,9 +52,11 @@ export function RegionTypeTabs({
   firstView: React.ReactNode;
 }): React.JSX.Element {
   const [open, setOpen] = useState(first);
+  // a link higher on the page opened a kind here: the view is drawn again and reads the address (shelf-link.tsx)
+  const [visit, setVisit] = useState(0);
   const [pages, setPages] = useState<Record<string, BrowsePage | 'failed'>>({});
   const top = useRef<HTMLDivElement>(null);
-  const query = inStatePage(parseBrowseQuery({}), region);
+  const query = inStatePage(parseBrowseQuery({}), region, typeOf(first));
   const type = typeOf(open);
   const count = tabs.find((t) => t.slug === open)?.count ?? 0;
   const page = pages[open];
@@ -71,17 +75,25 @@ export function RegionTypeTabs({
   }, [open, first, type, count, page]);
 
   useEffect(() => {
-    const read = (): void => setOpen(addressType(tabs) ?? first);
+    const read = (): void => setOpen(addressType(tabs, first));
     read();
+    const come = (): void => {
+      read();
+      setVisit((n) => n + 1);
+    };
     window.addEventListener('popstate', read);
-    return () => window.removeEventListener('popstate', read);
+    window.addEventListener(SHELF_EVENT, come);
+    return () => {
+      window.removeEventListener('popstate', read);
+      window.removeEventListener(SHELF_EVENT, come);
+    };
   }, [tabs, first]);
 
   const choose = (slug: string): void => {
     if (slug === open) return;
     try {
       // a new type starts with no filters: they belong to the type left
-      const href = slug === 'clothing' ? `/states/${region}` : `/states/${region}?type=${slug}`;
+      const href = slug === first ? `/states/${region}` : `/states/${region}?type=${slug}`;
       window.history.replaceState(window.history.state, '', href);
     } catch {
       // the address keeps the last type; the switch still works
@@ -95,12 +107,12 @@ export function RegionTypeTabs({
   };
 
   return (
-    <div ref={top} className="space-y-6 pt-[clamp(8px,1.5vw,24px)]">
-      {/* phones: three equal cells, the count under the name, so all three fit at 320 px */}
-      <div
+    <div ref={top} className="space-y-4 pt-[clamp(4px,1vw,14px)]">
+      {/* one kind of goods is no choice */}
+      {tabs.filter((t) => t.count > 0).length > 1 ? <div
         role="tablist"
         aria-label="Clothing, food or home & gifts"
-        className={`${typeSwitch} grid w-full grid-cols-3 sm:inline-flex sm:w-auto`}
+        className="type-switch font-ui"
       >
         {tabs.map((t) => (
           <button
@@ -111,7 +123,6 @@ export function RegionTypeTabs({
             aria-selected={open === t.slug}
             aria-controls={`panel-${t.slug}`}
             tabIndex={open === t.slug ? 0 : -1}
-            className={`${typeSwitchItem(open === t.slug)} flex-col justify-center gap-0.5 !px-2 leading-tight sm:flex-row sm:gap-2 sm:!px-5`}
             onClick={() => choose(t.slug)}
             onKeyDown={(e) => {
               if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -124,14 +135,11 @@ export function RegionTypeTabs({
             }}
           >
             <span className="whitespace-nowrap">{t.label}</span>
-            <span className={`text-xs ${open === t.slug ? 'text-paper/70' : 'text-ink-muted'}`}>
-              {t.count.toLocaleString('en-US')}
-            </span>
           </button>
         ))}
-      </div>
+      </div> : null}
       {/* only the open type is drawn: each view keeps its own filters, Show more and Back history (use-browse.ts) */}
-      <div key={open} role="tabpanel" id={`panel-${open}`} aria-labelledby={`tab-${open}`}>
+      <div key={`${open}-${visit}`} role="tabpanel" id={`panel-${open}`} aria-labelledby={`tab-${open}`}>
         {open === first ? (
           firstView
         ) : !type || count === 0 ? (
@@ -161,7 +169,7 @@ export function RegionTypeTabs({
             initial={page}
           />
         ) : (
-          <BrowseSkeleton dense={type !== 'clothing'} />
+          <BrowseSkeleton />
         )}
       </div>
     </div>

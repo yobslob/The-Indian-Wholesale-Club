@@ -35,7 +35,7 @@ export function NewPasswordCard({ next }: { next: string }): React.JSX.Element {
         }}
         className="bg-surface w-full max-w-[440px] rounded-lg p-[clamp(24px,3vw,36px)]"
       >
-        <h1 className="font-heading m-0 mb-1.5 text-[clamp(28px,2.6vw,40px)] font-medium leading-[1.1] tracking-[-0.02em] text-[#1D1A17]">
+        <h1 className="font-heading m-0 mb-1.5 text-[clamp(28px,2.6vw,40px)] font-medium leading-[1.1] tracking-[-0.02em] text-ink">
           Set a new password
         </h1>
         <p className="text-ink-muted font-body mb-5 text-[15px]">At least 8 characters.</p>

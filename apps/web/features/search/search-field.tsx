@@ -35,9 +35,9 @@ export function SearchField({ defaultValue, placeholder }: { defaultValue: strin
         placeholder={placeholder}
         maxLength={100}
         enterKeyHint="search"
-        className="border-line bg-paper focus:border-ink min-h-12 flex-1 rounded-pill border px-4 pr-[52px] text-[15px] outline-none md:pr-4"
+        className="border-edge bg-paper focus:border-ink min-h-12 min-w-0 flex-1 rounded-pill border px-5 pr-[56px] text-[16px] md:pr-4"
       />
-      <button type="submit" aria-label="Search" className="bg-brand text-on-brand absolute right-1 top-1 grid size-10 place-items-center rounded-full md:hidden">
+      <button type="submit" aria-label="Search" className="bg-brand text-on-brand absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-full md:hidden">
         <HeaderIcon name="search" />
       </button>
       <SuggestFor input={input} />

@@ -6,7 +6,7 @@ import { getHomeCached, getLaunchCached } from '@/features/catalog/data';
 import { ProductCard, ProductGrid } from '@/features/catalog/product-card';
 import { ProductRow } from '@/features/catalog/product-row';
 import { CLOSED, LAUNCH, openingDay, SIGN_UP } from '@/features/launch/words';
-import { StampGrid } from '@/features/regions/region-stamp';
+import { StateCards } from '@/features/regions/state-card';
 import { Happened } from '@/features/shell/happened';
 import { scrub } from '@/lib/analytics';
 import { isLimitedLocal } from '@/lib/rate-limit';
@@ -20,16 +20,14 @@ import { asCame, PAGE, readSearch, searchHref, withFilters, type SearchParams } 
 
 export type { SearchParams } from './search-url';
 
-const h2 = 'font-heading text-[clamp(22px,1.8vw,30px)] font-medium tracking-[-0.02em] text-[#1D1A17]';
-const label = 'font-ui text-ink-muted text-[11px] font-semibold uppercase tracking-[0.16em]';
+const h2 = 'section-title';
+const label = 'font-ui text-ink-muted text-[15px] font-semibold';
 const link = 'text-ink underline underline-offset-[3px]';
-const plural = (n: number, word: string, more = false): string =>
-  `${n.toLocaleString('en-US')}${more ? '+' : ''} ${word}${n === 1 && !more ? '' : 's'}`;
 
 /**
  * Search (/search): products and regions in one round trip
  * (store_search_page, D-160: stems, synonyms, spelling fixes, "some of your words", the counts). No session.
- * Results come 24 at a time with "Show more" (?show=). D-085: the count with the words under the box; matching
+ * Results come 24 at a time with "Show more" (?show=). D-085: the words under the box (no count, D-247); matching
  * states as the D-080 stamps; with no words, the open states and Just listed, so the page is never a dead end. D-160:
  * the type, category and state filters and Sort by as links; "Showing results for" a fixed spelling.
  * Launch QA: every search has one address (search-url.ts: lower case, its parameters in one order, nothing else), so
@@ -76,13 +74,11 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
   const stateName = (slug: string): string => home.regions.find((r) => r.slug === slug)?.name ?? slug;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {q && !failed ? <Happened key={q} name="search" params={{ search_term: scrub(q), results: found ? page.total : 0 }} /> : null}
       <div>
-        <h1 className="font-heading text-ink text-[clamp(32px,3vw,52px)] font-medium leading-tight tracking-[-0.03em]">
-          Search
-        </h1>
-        <form action={base} className="mt-6 flex max-w-3xl gap-2" role="search">
+        <h1 className="page-title">Search</h1>
+        <form action={base} className="mt-4 flex max-w-3xl gap-2" role="search">
           <label htmlFor="q" className="sr-only">
             Search
           </label>
@@ -101,12 +97,8 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
             ) : null}
             {!limited && !failed ? (
               <p>
-                {regions.length > 0 ? <b className="text-ink font-medium">{plural(regions.length, 'state')}</b> : null}
-                {regions.length > 0 && found ? ' and ' : null}
-                {found || regions.length === 0 ? (
-                  <b className="text-ink font-medium">{plural(found ? page.total : 0, 'piece', found && page.capped)}</b>
-                ) : null}
-                {` for “${page.fixed ?? q}”`}
+                {found || regions.length > 0 ? 'Results for ' : 'Nothing matches '}
+                <b className="text-ink font-medium">“{page.fixed ?? q}”</b>
               </p>
             ) : null}
           </div>
@@ -127,7 +119,7 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
           <h2 className={h2}>States</h2>
           {open.length > 0 ? (
             <div className="max-w-[660px]">
-              <StampGrid regions={open} />
+              <StateCards regions={open} />
             </div>
           ) : null}
           {shut.map((r) => (
@@ -159,7 +151,8 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
 
       {q && !limited && !failed && (products.length > 0 || regions.length === 0) ? (
         <section className="space-y-4">
-          <h2 className={h2}>Products</h2>
+          {/* named only where something else stands above them */}
+          <h2 className={regions.length > 0 ? h2 : 'sr-only'}>Products</h2>
           {!found ? (
             <p className="text-ink-muted text-[15px]">
               {`No products match “${q}”. `}
@@ -198,7 +191,7 @@ export async function SearchView({ searchParams }: { searchParams: SearchParams 
             <section className="space-y-3">
               <p className={label}>Open now</p>
               <div className="max-w-[660px]">
-                <StampGrid regions={home.regions.filter((r) => r.is_live)} />
+                <StateCards regions={home.regions.filter((r) => r.is_live)} />
               </div>
             </section>
           ) : null}

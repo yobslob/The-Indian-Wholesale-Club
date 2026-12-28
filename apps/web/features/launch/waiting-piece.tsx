@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { displayTitle, PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH } from '@repo/shared/domain';
 
 import { StorePhoto } from '@/features/catalog/store-photo';
-import { PlainPage } from '@/features/shell/header-lights';
 import { mediaUrl } from '@/lib/site';
 
 import { StateSignUp } from './sign-up';
@@ -20,7 +19,6 @@ export function WaitingPieceView({ piece }: { piece: WaitingPiece }): React.JSX.
   const type = PRODUCT_TYPE_LABEL[piece.product_type];
   return (
     <>
-      <PlainPage />
       <div className="grid items-start gap-[var(--gap)] md:grid-cols-2">
         <div className="bg-surface relative aspect-[4/5] max-h-[70svh] w-full overflow-hidden rounded-lg">
           {piece.image_path ? (

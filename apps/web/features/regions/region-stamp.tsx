@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { StorePhoto } from '@/features/catalog/store-photo';
 import { mediaUrl } from '@/lib/site';
 
+import { stampFont } from './directory-fonts';
 import { StampPager } from './stamp-pager';
 import styles from './stamps.module.css';
 
@@ -36,7 +37,7 @@ export function RegionStamp({
         ) : null}
       </span>
       <span className={styles.caption}>
-        <em className="font-display">{r.name}</em>
+        <em className={stampFont.className}>{r.name}</em>
         <b className="font-ui">{badge}</b>
       </span>
       <svg className={styles.postmark} viewBox="0 0 100 100" aria-hidden="true">

@@ -12,6 +12,7 @@ import {
   removePlaceStaff,
   saveLaunch,
   savePlace,
+  sayStateOnStoreFoods,
 } from '@repo/db/admin';
 
 import { STORE_TAG } from '@/features/catalog/data';
@@ -180,4 +181,11 @@ export async function removeStaffAction(stateId: string, email: string): Promise
   const { client } = await requireAdminAction();
   await removePlaceStaff(client, z.string().email().parse(email));
   revalidatePath(`${PAGE}/${stateId}`);
+}
+
+/** D-246: a brand's store foods, found by the words in their name, say the state. Drafts only, so no store page changes. */
+export async function sayStateAction(words: string, regionId: string): Promise<void> {
+  const { client } = await requireAdminAction();
+  await sayStateOnStoreFoods(client, z.string().trim().min(3).max(100).parse(words), id.parse(regionId));
+  revalidatePath('/admin/catalog');
 }

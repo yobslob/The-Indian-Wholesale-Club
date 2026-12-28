@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, PRODUCT_TYPES, type ProductType } from '@repo/shared/domain';
 
 import { BrowseByType } from '@/features/catalog/browse-by-type';
-import { ANY_STATE, browseHref, parseBrowseQuery, TRADITIONAL_WEAR } from '@/features/catalog/browse-query';
+import { ANY_STATE, browseHref, parseBrowseQuery } from '@/features/catalog/browse-query';
 import { getHomeCached } from '@/features/catalog/data';
+import { guideKey } from '@/features/catalog/guides';
 import { TYPE_EMPTY } from '@/features/catalog/type-toggle';
 import { listWords } from '@/lib/seo-categories';
 
@@ -23,6 +24,8 @@ export async function generateStaticParams(): Promise<{ type: string; state: str
     ...PRODUCT_TYPES.map((t) => ({ type: PRODUCT_TYPE_PATH[t].slice(1), state: 'all', category: 'all', for: 'all' })),
     // D-140: the header's and the tiles' Women and Men
     ...(['women', 'men'] as const).map((w) => ({ type: 'clothing', state: 'all', category: 'all', for: w })),
+    // D-247: Home's Traditional Wear
+    { type: 'clothing', state: 'all', category: 'traditional-wear', for: 'all' },
   ];
 }
 
@@ -32,17 +35,20 @@ async function read(params: Params) {
   const p = await params;
   const productType = typeOf(p.type);
   if (!productType) notFound();
+  // a Food sub-category's page: category~sub (next.config.js)
+  const [category, sub] = decodeURIComponent(p.category).split('~');
   const query = parseBrowseQuery({
     state: p.state === 'all' ? undefined : p.state,
-    category: p.category === 'all' ? undefined : p.category,
+    category: category === 'all' ? undefined : category,
+    sub,
     for: p.for === 'all' ? undefined : p.for,
   });
   return { productType, query };
 }
 
-/** D-195: Clothing from every state is Traditional wear. */
+/** D-195: Clothing that comes from a state, whichever it is. */
 const titleOf = (productType: ProductType, state: string | undefined): string =>
-  productType === 'clothing' && state === ANY_STATE ? TRADITIONAL_WEAR : PRODUCT_TYPE_LABEL[productType];
+  productType === 'clothing' && state === ANY_STATE ? 'Clothing from every state' : PRODUCT_TYPE_LABEL[productType];
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { productType, query } = await read(params);
@@ -53,8 +59,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: words.title,
     description: words.description,
-    // the address customers use, never this route's
-    alternates: { canonical: browseHref(productType, query) },
+    // the address customers use, never this route's; a sub-category is its category's page to a search engine, unless it has words
+    // of its own (D-247)
+    alternates: { canonical: browseHref(productType, query.sub && guideKey(query) !== query.sub ? { ...query, sub: undefined } : query) },
   };
 }
 

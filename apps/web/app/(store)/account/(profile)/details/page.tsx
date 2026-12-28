@@ -14,7 +14,7 @@ export default async function DetailsPage(): Promise<React.JSX.Element | null> {
   const profile = await getMyProfile(me.client, me.user.id);
   return (
     <section aria-labelledby="details-h">
-      <h2 id="details-h" className="font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-[#1D1A17]">
+      <h2 id="details-h" className="font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-ink">
         Your details
       </h2>
       <DetailsForm email={profile?.email ?? me.user.email ?? null} fullName={profile?.full_name ?? ''} phone={profile?.phone ?? ''} />

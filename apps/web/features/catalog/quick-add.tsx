@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
+import { displayOption } from '@repo/shared/domain';
+
 import { flyToBag } from '@/features/cart/fly-to-bag';
 import { MAX_QTY_PER_LINE } from '@/features/cart/limits';
 import { useCart } from '@/features/cart/store';
@@ -12,7 +14,7 @@ import { useCountryVariants } from '@/features/shell/country-variants';
 import { mediaUrl } from '@/lib/site';
 
 
-import { bagLine, loadCardOptions, optionPhoto, preloadCardOptions, ribbonWidth } from './card-options';
+import { bagLine, chipLabel, coloursOf, loadCardOptions, optionPhoto, preloadCardOptions, ribbonWidth } from './card-options';
 
 import type { CardOption, ProductCard, QuickAdd as QuickAddData } from '@repo/db/store';
 
@@ -22,20 +24,23 @@ const loadPicker = () => import('./option-picker');
 const OptionRibbon = dynamic(() => loadPicker().then((m) => m.OptionRibbon), { ssr: false });
 const OptionSheet = dynamic(() => loadPicker().then((m) => m.OptionSheet), { ssr: false });
 
-/** On the card's photo, bottom right (D-080): a round + so the name keeps the card's full width. */
-const spot = 'font-ui absolute bottom-2.5 right-2.5 z-[2]';
-// Hover turns the + a quarter and lifts the button; once added it fills with the brand colour and a ring ripples out (D-116).
-const round = `${spot} quick-add grid size-11 place-items-center rounded-full border border-line bg-paper text-black shadow-sm hover:border-ink`;
-const pillButton = 'grid h-11 w-11 place-items-center rounded-full text-[18px] leading-none hover:bg-surface';
-
-function Icon({ d }: { d: string }): React.JSX.Element {
+/** The plus and the minus, drawn: a font's own signs sit off centre. */
+function Sign({ minus = false }: { minus?: boolean }): React.JSX.Element {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
+    <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <path d={minus ? 'M4 10h12' : 'M4 10h12M10 4v12'} />
     </svg>
   );
 }
-const PLUS = 'M12 5v14M5 12h14';
+
+function heldName(type: string | undefined, options: CardOption[], line: { variantId: string; variantLabel: string }): string {
+  const o = options.find((x) => x.id === line.variantId);
+  if (!o) return displayOption(line.variantLabel);
+  const name = chipLabel(o, type as ProductCard['product_type'], false);
+  const said = type === 'clothing' && /^\d/.test(name) ? `Size ${name}` : name;
+  const colour = coloursOf(options).length > 0 ? o.options?.colour : undefined;
+  return colour && colour !== name ? `${displayOption(colour)} ${said}` : said;
+}
 
 const noop = (): (() => void) => () => undefined;
 
@@ -65,12 +70,12 @@ function whenNear(el: Element, run: () => void): () => void {
 const useHydrated = (): boolean => useSyncExternalStore(noop, () => true, () => false);
 
 /**
- * A card's + (D-080), since D-140 (plan F8, F9): tap anywhere else on the card for the product page. A piece with one
- * choice is added at once and flies to the bag; one with sizes, packs or flavours opens the ribbon on the photo (or a
- * bottom sheet for many options or a narrow card) to pick one there. Once it is in the bag the + becomes − n +: n is
- * every size of it in the bag; with one size there − and + change it (− at 1 takes it out), with several they open the
- * sheet with each size's own count. All instant: the bag is on the device (rule 0.1). Prices are for display only:
- * checkout re-prices and re-checks stock on the server.
+ * The tile's plus (docs/brand.md §The plus; D-080, D-140), lower right on the photo. A piece with one choice: one press adds one,
+ * it flies to the bag, and the plus opens in place into − n +, the plus still under the finger; − at 1 takes it out. A piece
+ * one must choose for has the same plus (D-247), and nothing is ever chosen for the shopper: a ribbon on the photo (a
+ * sheet for many options or a narrow card) asks. Once in the bag it names what is held ("M × 1", or "3 in bag" for several) and
+ * a press opens the sheet, where each option has its own − n +, so it is always clear which one changes. All instant: the bag is
+ * on the device (rule 0.1). Prices are for display only: checkout re-prices and re-checks stock on the server.
  * D-145: a piece with several options comes with only their number (`choices`); they are read when the + is pressed
  * (the read starts as the finger or mouse goes down), and a failed read opens the product page instead.
  */
@@ -83,7 +88,7 @@ export function QuickAdd({
   available,
   href,
 }: {
-  product: Pick<ProductCard, 'id' | 'name' | 'slug' | 'region_slug' | 'region_name' | 'primary_image_path' | 'product_type'>;
+  product: Pick<ProductCard, 'id' | 'name' | 'slug' | 'region_slug' | 'region_name' | 'primary_image_path' | 'product_type' | 'pack'>;
   quickAdd: QuickAddData | null | undefined;
   options?: CardOption[] | null;
   /** How many options there are when the page left them out (D-145). */
@@ -101,7 +106,12 @@ export function QuickAdd({
   const [refused, setRefused] = useState(false);
   const [loaded, setLoaded] = useState<CardOption[] | null>(null);
   const self = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
+  // where the keyboard goes once the bar has changed under it: the same place on the card, never the top of the page
+  const [focus, setFocus] = useState<'more' | 'add' | null>(null);
+  const close = useCallback((back?: boolean) => {
+    setOpen(false);
+    if (back) setFocus('add');
+  }, []);
   // the + becomes − n + (another element) once the bag on this device has the piece
   const held = hydrated && mine.length > 0;
   // 2026-10-30: a several-option card's options (and the picker's code) are read as it comes on screen, so + opens at once
@@ -138,6 +148,12 @@ export function QuickAdd({
     if (choices && !loaded) loadCardOptions(product.id).catch(() => undefined);
     if (choices) void loadPicker();
   };
+  useEffect(() => {
+    if (!focus) return;
+    const buttons = self.current?.querySelectorAll<HTMLButtonElement>('[data-card-plus] button, button[data-card-plus]');
+    buttons?.[buttons.length - 1]?.focus({ preventScroll: true });
+    setFocus(null);
+  }, [focus, held]);
   const inBag = hydrated ? mine : [];
   const count = inBag.reduce((n, l) => n + l.quantity, 0);
   const counts = new Map(inBag.map((l) => [l.variantId, l.quantity]));
@@ -169,6 +185,7 @@ export function QuickAdd({
         onPick={(o: CardOption, from: HTMLElement) => {
           put(o, (counts.get(o.id) ?? 0) + 1, from);
           setOpen(false);
+          setFocus('more');
         }}
       />
     ) : open === 'sheet' ? (
@@ -178,89 +195,114 @@ export function QuickAdd({
   const soldOut =
     available === 0 || (loaded || !choices ? options.length > 0 && options.every((o) => o.available <= 0) : allSoldOut === true);
   if (soldOut && count === 0) {
-    return <span className={`${spot} bg-paper text-ink-muted rounded-pill px-3 py-1.5 text-xs font-medium`}>Sold out</span>;
+    return (
+      <span className="tile-spot tile-plus cue font-ui" data-out="">
+        Sold out
+      </span>
+    );
   }
+  // said to a screen reader: "size" unless the choice is a colour, a pack or a flavour
+  const sized = product.product_type === 'clothing' && !(loaded && loaded.every((o) => !o.options?.size));
   if (many === 0) {
     // no options known (an old cached card): choose on the product page
     return (
-      <Link href={href} className={round} aria-label={`Choose options for ${product.name}`}>
-        <Icon d={PLUS} />
+      <Link href={href} className="tile-spot tile-plus round" aria-label={`Choose an option for ${product.name}`}>
+        <Sign />
       </Link>
     );
   }
 
-  if (count > 0) {
-    // one size of it in the bag: − and + change that one
+  if (many > 1) {
     const one = inBag.length === 1 ? inBag[0]! : undefined;
-    const more = async (from: HTMLElement): Promise<void> => {
-      const list = await need();
-      if (!list) return;
-      const o = one && list.find((x) => x.id === one.variantId);
-      if (o && list.length === 1) put(o, one.quantity + 1, from);
-      else if (one) choose(list);
-      else setOpen('sheet');
-    };
+    // "M × 1", "Size 4 × 1", "Red M × 1": the colour only when there are several to tell apart
+    const words = one ? `${heldName(product.product_type, options, one)} × ${one.quantity}` : `${count} in bag`;
+    const ask = sized ? 'Choose size for' : 'Choose an option for';
+    return (
+      <div ref={self}>
+        <div className="tile-spot tile-plus">
+          <button
+            type="button"
+            data-card-plus=""
+            data-held={count > 0 || undefined}
+            className={count > 0 ? 'cue font-ui' : 'round'}
+            aria-haspopup="dialog"
+            aria-expanded={open ? true : false}
+            aria-label={count > 0 ? `${words}: change ${product.name} in your bag` : `${ask} ${product.name}`}
+            onPointerDown={warm}
+            onFocus={warm}
+            onClick={async () => {
+              if (open) return setOpen(false);
+              const list = await need();
+              if (!list) return;
+              if (count > 0) setOpen('sheet');
+              else choose(list);
+            }}
+          >
+            {count > 0 ? <span>{words}</span> : <Sign />}
+          </button>
+        </div>
+        {picker}
+      </div>
+    );
+  }
+
+  if (count > 0) {
+    const held = inBag[0]!;
+    const only = options.find((o) => o.id === held.variantId) ?? options[0];
     return (
       <div ref={self}>
         <div
           data-card-plus=""
-          className={`${spot} bg-paper border-line font-ui rise-in flex items-center rounded-full border shadow-sm ${refused ? 'card-refused' : ''}`}
+          data-fresh=""
+          className={`tile-spot tile-plus stepper font-ui ${refused ? 'card-refused' : ''}`}
           role="group"
           aria-label={`${product.name}: ${count} in your bag`}
         >
           <button
             type="button"
-            className={pillButton}
-            aria-label={one ? `One less ${product.name}` : `Change the sizes of ${product.name} in your bag`}
-            onPointerDown={warm}
-            onClick={() => (one ? setQuantity(one.variantId, one.quantity - 1) : void need().then((l) => l && setOpen('sheet')))}
+            aria-label={`One less ${product.name}`}
+            onClick={() => {
+              setQuantity(held.variantId, held.quantity - 1);
+              if (held.quantity === 1) setFocus('add');
+            }}
           >
-            −
+            <Sign minus />
           </button>
-          <span className="min-w-5 text-center text-[14px] font-bold" aria-live="polite">
-            {count}
-          </span>
-          <button
-            type="button"
-            className={pillButton}
-            aria-label={one && many === 1 ? `One more ${product.name}` : `Add another size of ${product.name}`}
-            onPointerDown={warm}
-            onClick={(e) => void more(e.currentTarget)}
-          >
-            +
+          <output aria-live="polite">{count}</output>
+          <button type="button" aria-label={`One more ${product.name}`} onClick={(e) => only && put(only, held.quantity + 1, e.currentTarget)}>
+            <Sign />
           </button>
         </div>
         {refused ? (
-          <span role="status" className="font-ui bg-ink text-paper absolute bottom-16 right-2.5 z-[3] rounded-full px-2.5 py-1 text-[12px]">
-            Only {options.find((o) => counts.has(o.id))?.available ?? ''} left
+          <span role="status" className="tile-only font-ui">
+            {(only?.available ?? 0) > MAX_QTY_PER_LINE ? `${MAX_QTY_PER_LINE} at most` : `Only ${only?.available ?? held.quantity} left`}
           </span>
         ) : null}
-        {picker}
       </div>
     );
   }
 
   return (
     <div ref={self}>
-      <button
-        type="button"
-        data-card-plus=""
-        className={round}
-        aria-expanded={open ? true : undefined}
-        aria-label={many === 1 ? `Add ${product.name} to your bag` : `Choose ${product.product_type === 'clothing' ? 'a size' : 'one'} of ${product.name}`}
-        onPointerDown={warm}
-        onFocus={warm}
-        onClick={async (e) => {
-          if (open) return setOpen(false);
-          const from = e.currentTarget;
-          const list = await need();
-          if (!list) return;
-          if (list.length === 1) return put(list[0]!, 1, from);
-          choose(list);
-        }}
-      >
-        <Icon d={PLUS} />
-      </button>
+      <div className="tile-spot tile-plus">
+        <button
+          type="button"
+          data-card-plus=""
+          className="round"
+          aria-label={`Add ${product.name} to your bag`}
+          onClick={async (e) => {
+            const from = e.currentTarget;
+            const list = await need();
+            if (!list) return;
+            // the page's count was old: it has become a piece one chooses for
+            if (list.length > 1) return choose(list);
+            put(list[0]!, 1, from);
+            setFocus('more');
+          }}
+        >
+          <Sign />
+        </button>
+      </div>
       {picker}
     </div>
   );

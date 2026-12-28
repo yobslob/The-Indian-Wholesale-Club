@@ -1,6 +1,7 @@
 import { displayOption, formatUsd, sortBySize } from '@repo/shared/domain';
 
 import { lookPhotosOn } from './look-flag';
+import { lineLabel } from './pack';
 
 import type { CardOption, ProductCard } from '@repo/db/store';
 
@@ -54,6 +55,7 @@ export const colourPhoto = (options: CardOption[], colour: string): string | nul
 export function bagLine(
   product: Pick<ProductCard, 'id' | 'name' | 'slug' | 'region_slug' | 'region_name' | 'primary_image_path'> & {
     product_type?: string;
+    pack?: string | null;
   },
   o: Pick<CardOption, 'id' | 'label' | 'price_cents' | 'image_path'>,
 ) {
@@ -64,7 +66,8 @@ export function bagLine(
     productSlug: product.slug,
     regionSlug: product.region_slug,
     regionName: product.region_name,
-    variantLabel: o.label,
+    // a jar's one option has no name of its own: its pack says what it is, in the bag and at checkout too
+    variantLabel: lineLabel(o.label, product.pack),
     unitPriceCents: o.price_cents,
     imagePath: optionPhoto(o) ?? product.primary_image_path,
     ...(product.product_type ? { productType: product.product_type } : {}),

@@ -92,7 +92,7 @@ export function WhoSheet({ relation, then }: { relation: Relation | null; then: 
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-ui text-ink-muted m-0 text-[10px] font-bold uppercase tracking-[0.14em]">{W.kicker(inr)}</p>
+            <p className="font-ui text-ink-muted m-0 text-[10px] font-bold ">{W.kicker(inr)}</p>
             <h2 id={`${id}-t`} className="font-heading text-ink m-0 text-[20px] font-semibold">
               {W.title}
             </h2>

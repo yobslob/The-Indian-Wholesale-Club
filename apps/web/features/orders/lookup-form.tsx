@@ -24,7 +24,7 @@ export function LookupForm({
         key={JSON.stringify(state.typed)}
         className="bg-surface grid w-full max-w-[460px] gap-4 rounded-lg p-[clamp(24px,3vw,36px)]"
       >
-        <h1 className="font-heading mb-1 text-[clamp(28px,2.6vw,40px)] font-medium leading-tight tracking-[-0.02em] text-[#1D1A17]">
+        <h1 className="font-heading mb-1 text-[clamp(28px,2.6vw,40px)] font-medium leading-tight tracking-[-0.02em] text-ink">
           {title}
         </h1>
         <label className="font-ui text-ink block text-[13px] font-medium">

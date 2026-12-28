@@ -1,0 +1,70 @@
+/* The album's own blocks (features/regions/album-tiles.ts), four cells high. Phone: 4 + 2 cells, then 3 + 3. Wide: 4 + 2 + 5 + 3. */
+.frame {
+  container-type: inline-size;
+}
+.album {
+  --n: 6;
+  --cell: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n));
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  grid-auto-rows: var(--cell);
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.album li {
+  position: relative;
+  min-width: 0;
+}
+.album a {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: theme('colors.land');
+}
+.photo {
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+}
+.album span {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, theme('colors.paper') 94%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.album a:hover span {
+  background: theme('colors.paper');
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.album li:nth-child(1) { grid-area: 1 / 1 / span 2 / span 4; }
+.album li:nth-child(2) { grid-area: 3 / 1 / span 2 / span 2; }
+.album li:nth-child(3) { grid-area: 3 / 3 / span 2 / span 2; }
+.album li:nth-child(4) { grid-area: 1 / 5 / span 2 / span 2; }
+.album li:nth-child(5) { grid-area: 3 / 5 / span 2 / span 2; }
+.album li:nth-child(6) { grid-area: 5 / 1 / span 4 / span 3; }
+.album li:nth-child(7) { grid-area: 5 / 4 / span 2 / span 3; }
+.album li:nth-child(8) { grid-area: 7 / 4 / span 2 / span 3; }
+@media (min-width: 700px) {
+  .album {
+    --n: 14;
+  }
+  .album li:nth-child(6) { grid-area: 1 / 7 / span 4 / span 5; }
+  .album li:nth-child(7) { grid-area: 1 / 12 / span 2 / span 3; }
+  .album li:nth-child(8) { grid-area: 3 / 12 / span 2 / span 3; }
+}
+@media (min-width: 1024px) {
+  .album span {
+    bottom: 12px;
+    left: 12px;
+    font-size: 14px;
+  }
+}

@@ -56,7 +56,7 @@
   width: 16px;
   height: 16px;
   flex: none;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid #8b8172;
   border-radius: 999px;
   background: var(--paper);
 }
@@ -178,7 +178,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
 }
 .chip:hover {
@@ -197,63 +197,56 @@
 }
 .sizeLabel {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
-/* D-179 (founder 2026-11-03): below 420 px food and home & gifts keep three cards a row (globals.css's phone
-   `data-dense` rules); what is crowded on a card of about 108 px gets smaller instead. The heart and + draw at 28 px,
-   and each keeps a 44 px tap area that reaches past its edge (::after). Tags take the width left of the heart
-   and stop at one line. One class more specific than globals.css. */
-@media (max-width: 419px) {
-  .cards[data-card-grid][data-dense] {
-    column-gap: 8px;
-  }
-  .cards[data-dense] :global(.product-card .heart),
-  .cards[data-dense] :global(.product-card .quick-add) {
-    width: 28px;
-    height: 28px;
-  }
-  .cards[data-dense] :global(.product-card .heart) {
-    position: relative;
-  }
-  .cards[data-dense] :global(.product-card .heart::after),
-  .cards[data-dense] :global(.product-card .quick-add::after),
-  .cards[data-dense] :global(.product-card [data-card-plus] button::after) {
-    content: '';
-    position: absolute;
-    inset: -8px;
-  }
-  .cards[data-dense] :global(.product-card [data-card-plus] button) {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    font-size: 14px;
-  }
-  .cards[data-dense] :global(.product-card .heart svg),
-  .cards[data-dense] :global(.product-card .quick-add svg) {
-    width: 14px;
-    height: 14px;
-  }
-  .cards[data-dense] :global(.product-card-chip) {
-    max-width: calc(100% - 42px);
-    padding: 2px 5px;
-    font-size: 9.5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .cards[data-dense] :global(.product-card-name) {
-    font-size: 12px;
-  }
-  .cards[data-dense] :global(.product-card-meta) {
-    font-size: 11px;
-  }
-  /* "12 – 16 delivery days" on one line in a third of a phone */
-  .cards[data-dense] :global(.product-card-days) {
-    font-size: 10px;
-  }
+/* a long group behind its own heading: the packs */
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary::after {
+  content: '+';
+  font-size: 20px;
+  line-height: 1;
+}
+.fold[open] summary::after {
+  content: '\2212';
+}
+.fold[open] summary {
+  margin-bottom: 10px;
+}
+.fold h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fold h3 span {
+  font-weight: 500;
+  color: var(--muted);
+}
+.fold .clear {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+/* the way to a category's guide, beside its name (browse-view.tsx) */
+.about {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

@@ -64,7 +64,7 @@ export function StateSignUp({
       <label htmlFor={id} className="mb-2 block text-[14px] font-medium">
         {SIGN_UP.label(name)}
       </label>
-      <span className="border-line bg-paper text-ink rounded-pill focus-within:border-ink flex min-h-12 items-center gap-1 border p-1 pl-4">
+      <span className="border-edge bg-paper text-ink focus-within:border-ink flex min-h-12 items-center gap-1 rounded-pill border p-1 pl-4">
         <input
           id={id}
           name="email"
@@ -87,7 +87,7 @@ export function StateSignUp({
         <button
           type="submit"
           disabled={phase === 'busy'}
-          className="bg-brand text-on-brand rounded-pill min-h-11 px-5 text-[15px] font-medium disabled:opacity-60"
+          className="bg-brand text-on-brand min-h-11 rounded-pill px-5 text-[15px] font-semibold disabled:opacity-60"
         >
           {SIGN_UP.button}
         </button>
@@ -98,7 +98,7 @@ export function StateSignUp({
         </span>
       ) : (
         <small
-          className={`mt-2 block text-[12px] leading-snug ${dark ? 'opacity-80' : 'text-ink-muted'}`}
+          className={`mt-2 block text-[14px] leading-snug ${dark ? '' : 'text-ink-muted'}`}
         >
           {SIGN_UP.consent(name)}
         </small>

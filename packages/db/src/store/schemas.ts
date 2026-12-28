@@ -193,6 +193,12 @@ export const regionHeadSchema = regionPageSchema.pick({ region: true, album: tru
   type_counts: z.object({ clothing: z.number().int(), food: z.number().int(), home: z.number().int() }),
 });
 
+/** D-247, store_state_shelf(): the state's own pieces its page names, in order, and the kinds of goods it has itself. */
+export const stateShelfSchema = z.object({
+  picks: z.array(regionProductCardSchema),
+  kinds: z.array(z.object({ product_type: productType, slug: z.string(), name: z.string(), count: z.number().int() })),
+});
+
 /** Stars from customers who received the piece (store_reviews, D-239): no words and nothing of who gave them (INV-1). */
 export const reviewsSummarySchema = z.object({
   count: z.number().int(),
@@ -353,7 +359,7 @@ export const typeRowSchema = z.object({
 export type TypeRow = z.infer<typeof typeRowSchema>;
 
 /** store_browse(): one page of a See all list, its total, and the counts behind the state and category filters. */
-const filterCountSchema = z.object({ slug: z.string(), name: z.string(), count: z.number().int() });
+const filterCountSchema = z.object({ slug: z.string(), name: z.string(), count: z.number().int(), own: z.boolean().optional() });
 export const browsePageSchema = z.object({
   total: z.number().int(),
   /** Every piece of the type, whatever the filters (D-122); optional until migration 52. */
@@ -362,6 +368,8 @@ export const browsePageSchema = z.object({
   regions: z.array(filterCountSchema),
   /** The categories within the chosen state (the category filter), biggest first. */
   categories: z.array(filterCountSchema),
+  /** D-247: groups of categories (Traditional Wear), chosen like a category. Absent until migration 20261228090100. */
+  groups: z.array(filterCountSchema).default([]),
   /** D-191: the rail: the sub-categories in view, each with its first piece's photo. */
   subcategories: z
     .array(
@@ -370,6 +378,8 @@ export const browsePageSchema = z.object({
         name: z.string(),
         category_slug: z.string(),
         count: z.number().int(),
+        /** D-247: on a state's page, the state itself has some of it. */
+        own: z.boolean().optional(),
         image_path: z.string().nullable(),
       }),
     )
@@ -399,6 +409,7 @@ export type Variant = z.infer<typeof variantSchema>;
 export type Media = z.infer<typeof mediaSchema>;
 export type HomeData = z.infer<typeof homeSchema>;
 export type RegionPage = z.infer<typeof regionPageSchema>;
+export type StateShelf = z.infer<typeof stateShelfSchema>;
 export type RegionHead = z.infer<typeof regionHeadSchema>;
 export type ProductPage = z.infer<typeof productPageSchema>;
 export type CustomerStatus = z.infer<typeof customerStatusSchema>;

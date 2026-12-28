@@ -18,16 +18,12 @@ import { cartCount, useCart, type CartLine } from './store';
 
 
 /**
- * The free-delivery pill (D-111, D-116): once a piece is in the bag, a slim pill floats at the bottom of every store
- * page with the newest photo and the bag's count, how much more unlocks free delivery and, under that line, a bar
- * that fills with light: a glowing head, a shimmer running through the filled part, a flare each time the bag grows.
- * At the line the bar is full and a sheen runs across the pill once; from there the bar fills again with the bulk
- * saving until its cap (D-119, from $99.99, D-187). A tap opens the bag. Not on the bag page, which shows the same bars
- * in its summary. One goal, one bar (founder, 2026-10-24; bag-goal.ts).
- * D-161 (the homesick plan): the bar is a flight path, India to a little house, "$12.40 more and the flight's on us",
- * and each add says "Coming home in 7 – 12 delivery days" for three seconds. The look is `.fd-*` in globals.css.
- * Founder 2026-10-30: the goal is picked from the bag as it is now, from its first draw (charges.ts, bag-goal.ts), and
- * past the free line the bar keeps its full part to the house while the pill grows a second part for the bulk saving.
+ * The bag's pill (D-111, D-116, D-161; the first store's own, back with D-247): once a piece is in the bag, a slim wine pill floats at
+ * the bottom of every store page with the newest photo and the count, how much more unlocks free delivery and, under that line, the
+ * flight path from India to a little house. The fill has a lit edge that flares once as the bag grows and settles; at the line a
+ * sheen crosses the pill once and the house lights up; from there four dollar signs turn green with the bulk saving (D-119). Not on
+ * the bag page, which has the same bar. One goal, one bar (bag-goal.ts), picked from the bag as it is now (charges.ts). Each add
+ * says "Coming home in 7 – 12 delivery days" for three seconds.
  */
 export function FreeDeliveryBar(): React.JSX.Element | null {
   const lines = useCart((s) => s.lines);
@@ -68,7 +64,7 @@ export function FreeDeliveryBar(): React.JSX.Element | null {
   return (
     <Link
         href="/cart"
-        className={`fd-pill bg-brand text-on-brand font-ui rounded-pill fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[44] mx-auto flex h-14 ${more === null ? 'max-w-[440px]' : 'max-w-[520px]'} items-center gap-3 pl-2 pr-4 [html[data-buy-bar]_&]:bottom-[84px] md:[html[data-buy-bar]_&]:bottom-[max(12px,env(safe-area-inset-bottom))] ${
+        className={`fd-pill bg-brand text-on-brand font-ui rounded-pill fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[44] mx-auto flex min-h-14 ${more === null ? 'max-w-[440px]' : 'max-w-[520px]'} items-center gap-3 py-1.5 pl-2 pr-4 [html[data-buy-bar]_&]:bottom-[84px] md:[html[data-buy-bar]_&]:bottom-[max(12px,env(safe-area-inset-bottom))] ${
           shown ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-5 scale-[.96] opacity-0'
         }`}
         data-free={free || undefined}
@@ -102,16 +98,16 @@ export function FreeDeliveryBar(): React.JSX.Element | null {
           <b
             key={count}
             aria-hidden="true"
-            className="fd-count bg-ink text-paper ring-brand absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-semibold leading-none ring-2"
+            className="fd-count bg-ink text-paper ring-brand absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-bold leading-none ring-2"
           >
             {count}
           </b>
         </span>
-        <span className="relative z-[1] grid min-w-0 flex-1 gap-[7px]">
+        <span className="relative z-[1] grid min-w-0 flex-1 gap-1.5">
           {/* launch QA B-11: only the words are live (one sentence read out), not the bar and its "$ $ $ $" picture */}
-          <span aria-live="polite" className="truncate text-[13.5px] font-medium leading-none sm:text-[14.5px]">
+          <span aria-live="polite" className="text-[14.5px] font-medium leading-[1.15] sm:text-[15px]">
             {home ? (
-              <span key={home.key} className="rise-in inline-block">
+              <span key={home.key} className="rise-in block truncate">
                 Coming home <b className="font-bold">in {home.days}</b>
               </span>
             ) : goal.kind !== 'none' ? (

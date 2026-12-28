@@ -16,8 +16,10 @@ export function amazonRows(page: Page): Promise<AmazonRow[]> {
       .slice(0, 60)
       .map((el) => ({
         asin: el.getAttribute('data-asin') ?? '',
-        // the h2 alone: the title block also holds the "Sponsored" label
-        title: text(el.querySelector('h2')),
+        // the h2s alone: the title block also holds the "Sponsored" label. Clothing and some food have the brand in an h2
+        // of its own before the name's
+        title: text(Array.from(el.querySelectorAll('h2')).at(-1)),
+        brand: el.querySelectorAll('h2').length > 1 ? text(el.querySelector('h2')) : '',
         price: text(el.querySelector('.a-price:not(.a-text-price) .a-offscreen')),
         // the struck-through MRP, not the "(₹92.80/100 g)" unit price
         mrp: text(el.querySelector('.a-price[data-a-strike="true"] .a-offscreen')),
@@ -130,7 +132,8 @@ export async function blinkitState(page: Page, part: 'search' | 'pdp'): Promise<
         const w = window as unknown as {
           __reduxStore__?: { getState(): { ui?: Record<string, unknown> } };
         };
-        return JSON.stringify(w.__reduxStore__?.getState().ui?.[p] ?? {}).includes('product_id');
+        // the key itself: a page still searching already says "processed_product_ids" (2026-12-28: 19 of 101 searches read empty)
+        return JSON.stringify(w.__reduxStore__?.getState().ui?.[p] ?? {}).includes('"product_id":');
       },
       part,
       { timeout: 15_000 },

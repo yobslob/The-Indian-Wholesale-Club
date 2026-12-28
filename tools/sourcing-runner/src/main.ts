@@ -7,17 +7,19 @@ import { PhotoBudget, startBudget } from './budget';
 import { ITEM_PAGES_PER_LISTING, runLooks, undoLooks } from './looks';
 import { runChecks } from './check';
 import { sortNewClothing } from './classes';
+import { claimOnly } from './claim';
 import { DEFAULT_SHOPS, type RunContext } from './context';
 import { Db } from './db';
 import { ROOT, loadEnv } from './env';
 import { findForTarget } from './find';
 import { weighFood } from './food';
-import { weighHome } from './home';
+import { weighHome, weighStateHome } from './home';
 import { Lanes } from './lanes';
 import { checkLiquids } from './liquids';
 import { errorText, log, setLogTag, ShopStats } from './log';
 import { heapFull, heapText, isChild, keepRunning, RESTART_CODE } from './memory';
 import { describeNetError, resolveOverHttps } from './net';
+import { placeOf, placeProfile, standFor, type Place } from './place';
 import { Redo } from './redo';
 import { readShelves } from './shelf';
 import { importShelf } from './shelf-import';
@@ -46,6 +48,9 @@ import type { BrowserContext } from 'playwright';
  *   pnpm sourcing run --type clothing --shops nishorama.com    one product type (and shop) only, so two runners
  *                                        can run at once in two terminals, each with its own browser profile
  *   pnpm sourcing run --targets --photo-gb 1.8    at most 1.8 GB of new photos in the store this run (D-171)
+ *   pnpm sourcing run --targets --only "Gujarat:" --place ahmedabad --pin <pincode>    for a state's own store (D-240): the
+ *                                        shops deliver there, the new pieces ship from it and stay drafts (place.ts); only
+ *                                        the queued targets whose names begin so (claim.ts)
  *   pnpm sourcing run --weights          only clothing by class (D-132) and the weights listings lack (D-129; `run`
  *                                        ends with them too)
  *   pnpm sourcing classes                only clothing by class (D-132): no browser, no shops, no new listings
@@ -138,11 +143,28 @@ async function run(args: string[]): Promise<number> {
       .replace(/\/.*$/, '') ?? null;
   if (site && !type)
     throw new Error('--shops needs --type (for example: --type clothing --shops nishorama.com)');
-  setLogTag([type, site].filter(Boolean).join(' '));
+  const at = placeOf(args);
+  // the weekly checks and the weight searches are about the hub's pieces: read at another place, their stock would be wrong
+  if (at && !args.includes('--targets')) throw new Error('--place needs --targets: only new pieces are looked for there');
+  const only = flag(args, '--only')?.trim() || null;
+  // a run takes every waiting target of its type: without this the hub's own would be bought to this store
+  if (at && !only) throw new Error('--place needs --only "Gujarat:" (how the names of this store\'s targets begin)');
+  if (only && !args.includes('--targets')) throw new Error('--only needs --targets');
+  setLogTag([at?.name, type, site].filter(Boolean).join(' '));
   const db = await Db.signIn(env);
+  const store = at ? (await db.places()).find((p) => p.slug === at.name) : null;
+  if (at && !store) throw new Error(`save the store in ${at.name} first (Admin → States): its pieces must say where they ship from`);
+  const spot: Place | null = at && store ? { ...at, lat: at.lat ?? (store.lat ? String(store.lat) : null), lon: at.lon ?? (store.lon ? String(store.lon) : null) } : null;
   const weightsOnly = args.includes('--weights');
   const plan = await db.plan(args.includes('--targets') || weightsOnly ? 0 : 400, { type, site });
-  const targets = args.includes('--checks') || weightsOnly ? [] : plan.targets;
+  const targets =
+    args.includes('--checks') || weightsOnly
+      ? []
+      : only
+        ? await claimOnly(only, plan.targets, async () => (await db.plan(0, { type, site })).targets, (id) =>
+            db.releaseTarget(id, null),
+          )
+        : plan.targets;
   log(
     `run: ${plan.checks.length} checks due, ${targets.length} targets, ${plan.shops.length} shops`,
   );
@@ -168,10 +190,17 @@ async function run(args: string[]): Promise<number> {
   process.once('SIGTERM', stop);
   const context = await openBrowser(env, {
     images: false,
-    profile: profileFor(env, type),
+    profile: spot ? placeProfile(env, spot, type) : profileFor(env, type),
   });
+  if (spot)
+    await standFor(context, spot).catch(async (error: unknown) => {
+      await context.close();
+      await Promise.all([...unsearched].map((id) => db.releaseTarget(id, 'the shops did not take the address; searched again next run')));
+      throw error;
+    });
   const ctx: RunContext = {
     db,
+    store: store ? { slug: store.slug, state: store.state } : null,
     plan,
     lanes: new Lanes(context),
     stats: new ShopStats(),
@@ -228,7 +257,7 @@ async function run(args: string[]): Promise<number> {
     let searched = targets.length;
     try {
       await searchAll(targets);
-      while (targets.length && !stopping && !heapFull() && !spent()) {
+      while (!only && targets.length && !stopping && !heapFull() && !spent()) {
         const next = await db.plan(0, { type, site });
         for (const key of next.known) ctx.known.add(key);
         const fresh = next.targets.filter((t) => !seen.has(t.id));
@@ -319,9 +348,16 @@ async function dryRun(args: string[]): Promise<void> {
     checks: [],
     known: [],
   };
+  const spot = placeOf(args);
   const context = await openBrowser(env, {
     images: false,
+    ...(spot ? { profile: placeProfile(env, spot, type) } : {}),
   });
+  if (spot)
+    await standFor(context, spot).catch(async (error: unknown) => {
+      await context.close();
+      throw error;
+    });
   const ctx: RunContext = {
     db: null,
     plan,
@@ -370,9 +406,13 @@ async function food(): Promise<number> {
 
 /**
  * D-134: home weights alone, from each option's own page (`--dry`: nothing written, home-weights.csv to look at;
- * `--all`: read weights already read; `--limit 200`: listings per go, 40 by default). Its own browser profile.
+ * `--all`: read weights already read; `--limit 200`: listings per go, 40 by default; `--state gujarat`: that state's
+ * pieces alone, all of them unless --limit says less, D-245). Its own browser profile.
  */
 async function home(): Promise<number> {
+  const state = flag(args, '--state');
+  if (args.includes('--state') && (!state || args.includes('--dry') || args.includes('--all')))
+    throw new Error('--state takes a state (gujarat) and goes without --dry and --all');
   const env = loadEnv(true);
   const db = await Db.signIn(env);
   const context = await openBrowser(env, {
@@ -403,11 +443,14 @@ async function home(): Promise<number> {
     now: new Date(),
   };
   try {
-    const n = await weighHome(ctx, {
-      limit: Number(flag(args, '--limit')) || 40,
-      dry: args.includes('--dry'),
-      all: args.includes('--all'),
-    });
+    const limit = Number(flag(args, '--limit'));
+    const n = state
+      ? await weighStateHome(ctx, { state, limit: limit || Infinity })
+      : await weighHome(ctx, {
+          limit: limit || 40,
+          dry: args.includes('--dry'),
+          all: args.includes('--all'),
+        });
     log(`done: ${n} home options weighed; shops: ${JSON.stringify(ctx.stats.toJSON())}`);
   } finally {
     await context.close();
@@ -592,7 +635,7 @@ async function verify(args: string[]): Promise<number> {
     log('verify: stopping after this page (Ctrl+C again stops at once); the same command goes on from here');
   });
   while (!ended && !stopping && seen < limit) {
-    const context = await openBrowser(env, { images: false, profile: profileFor(env, place ? `shelf-${place.slug}` : type) });
+    const context = await openBrowser(env, { images: false, profile: place ? placeProfile(env, { name: place.slug }, 'shelf') : profileFor(env, type) });
     if (place?.lat && place.lon) await standAt(context, { city: place.slug, state: place.state, lat: String(place.lat), lon: String(place.lon) });
     const ctx: RunContext = {
       db,
@@ -674,6 +717,17 @@ async function standAt(context: BrowserContext, spot: Spot): Promise<void> {
   const cookie = (name: string, value: string) => ({ name, value, domain: 'blinkit.com', path: '/' });
   await context.clearCookies({ name: 'gr_1_locality' });
   await context.addCookies([cookie('gr_1_lat', spot.lat), cookie('gr_1_lon', spot.lon)]);
+  // a profile that remembers another place puts it back as its first page opens (2026-12-28: Delhi's prices and stock)
+  const page = await context.newPage();
+  try {
+    await page.goto('https://blinkit.com/', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.waitForTimeout(4000);
+    const at = (await context.cookies('https://blinkit.com')).find((c) => c.name === 'gr_1_lat')?.value;
+    if (!at || Math.abs(Number(at) - Number(spot.lat)) > 0.05)
+      throw new Error(`Blinkit does not stand in ${spot.city}: nothing was read. Run it again`);
+  } finally {
+    await page.close();
+  }
 }
 
 /** D-240: a city's whole shelf into a CSV sorted for its state (shelf.ts). Needs no database: with the worker's sign-in it knows the store's spot. */
@@ -716,7 +770,7 @@ async function shelfImport(args: string[]): Promise<number> {
   const spot = spotOf(args, places);
   if (!places.some((p) => p.slug === spot.city)) throw new Error(`save the store in ${spot.city} first (Admin → States): its pieces must say where they ship from`);
   startBudget(dry || gb === null ? null : Number(gb));
-  const context = await openBrowser(env, { images: false, profile: profileFor(env, `shelf-${spot.city}`) });
+  const context = await openBrowser(env, { images: false, profile: placeProfile(env, { name: spot.city }, 'shelf') });
   try {
     await standAt(context, spot);
     const ctx: RunContext = {
@@ -742,7 +796,8 @@ async function shelfImport(args: string[]): Promise<number> {
       stats: new ShopStats(),
       known: new Set(),
       now: new Date(),
-      redo: null,
+      // D-168: these photos are made again before they go up too, as a run's are
+      redo: dry ? null : await Redo.start(db),
       budget: PhotoBudget.load(),
     };
     return await importShelf(ctx, file, { slug: spot.city, state: spot.state }, Number(flag(args, '--limit')) || Number.POSITIVE_INFINITY);

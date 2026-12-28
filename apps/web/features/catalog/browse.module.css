@@ -1,18 +1,17 @@
 /* See all (D-084, D-098, D-136): the phone Filter bar and its panel. */
 
-/* Phones: one Filter bar pinned under the header; once the page is scrolled it shrinks to a round icon button where
-   the bar was (D-084). */
+/* Phones: Filter and the sort on one bar under the header (D-084). */
 .bar {
   position: sticky;
   top: var(--top-h);
   z-index: 15;
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 0 calc(-1 * var(--gut));
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px calc(-1 * var(--gut)) 0;
   padding: 8px var(--gut);
   background: var(--canvas);
-  transition: background-color 0.2s;
 }
 .button {
   display: inline-flex;
@@ -20,71 +19,29 @@
   align-items: center;
   gap: 8px;
   height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
+  border: 1px solid #8b8172;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 14px;
+  background: var(--paper);
+  font-size: 15px;
   font-weight: 600;
-  transition:
-    padding 0.3s ease,
-    gap 0.3s ease,
-    width 0.3s ease,
-    height 0.3s ease;
 }
 .button svg {
   width: 18px;
   height: 18px;
   flex: none;
 }
-.label {
-  display: inline-block;
-  max-width: 60px;
-  overflow: hidden;
-  transition:
-    max-width 0.3s ease,
-    opacity 0.2s ease;
-}
-.summary {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  transition: opacity 0.2s ease;
-}
-.summary small {
-  display: block;
+.active {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
   font-size: 12px;
-  color: var(--muted);
 }
-.bar[data-stuck] {
-  /* D-190: at the right, where it covers neither the groups' rail nor a card's name */
-  justify-content: flex-end;
-  background: transparent;
-  pointer-events: none;
-}
-.bar[data-stuck] .button {
-  width: 48px;
-  height: 48px;
-  justify-content: center;
-  gap: 0;
-  padding: 0;
-  pointer-events: auto;
-  box-shadow: 0 4px 12px rgb(20 17 15 / 0.18);
-}
-.bar[data-stuck] .label,
-.bar[data-stuck] .summary {
-  max-width: 0;
-  opacity: 0;
-}
-.bar[data-stuck] .summary {
-  flex: none;
-}
-
 /* The Filter panel's lists (the panel itself is the menu's, globals.css .site-panel). */
 .head {
   display: flex;
@@ -98,7 +55,7 @@
   font-size: 22px;
   font-weight: 500;
   line-height: 1;
-  color: #1d1a17;
+  color: var(--ink);
 }
 .clearAll {
   font-size: 14px;
@@ -111,10 +68,11 @@
 /* The panel's foot (D-136): back to the cards once the filters are set. */
 .done {
   position: sticky;
-  bottom: 0;
-  margin: 20px -4px 0;
-  padding: 12px 4px 4px;
-  background: linear-gradient(to bottom, transparent, var(--paper) 30%);
+  bottom: -24px; /* over the panel's own padding: nothing shows under it */
+  margin: 20px -16px 0 -20px;
+  padding: 12px 16px 16px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
 }
 .done button {
   width: 100%;

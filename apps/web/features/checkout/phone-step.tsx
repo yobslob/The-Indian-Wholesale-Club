@@ -59,7 +59,7 @@ export function PhoneStep({ value, onDone }: { value: string | null; onDone: (di
           />
         ) : (
           <span className="mt-1.5 flex">
-            <span className="border-line bg-surface inline-flex min-h-12 items-center gap-1.5 rounded-l-md border border-r-0 px-3 text-[15px] font-medium">
+            <span className="border-edge bg-surface inline-flex min-h-12 items-center gap-1.5 rounded-l-md border border-r-0 px-3 text-[15px] font-medium">
               <UsFlag />
               <span className="sr-only">United States</span>+1
             </span>
@@ -73,7 +73,7 @@ export function PhoneStep({ value, onDone }: { value: string | null; onDone: (di
               placeholder="(732) 555-0142"
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? 'phone-error' : undefined}
-              className={`${input} mt-0 rounded-l-none`}
+              className={`${input} !mt-0 rounded-l-none`}
             />
           </span>
         )}

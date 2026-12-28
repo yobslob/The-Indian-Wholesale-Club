@@ -32,7 +32,7 @@ export function StockProblems({
   if (problems.length === 0) return null;
   return (
     <section aria-label="Pieces to sort out" role="alert" className="bg-surface border-caution mb-4 rounded-lg border p-[18px]">
-      <h2 className="font-heading m-0 text-lg font-medium leading-tight text-[#1D1A17]">
+      <h2 className="font-heading m-0 text-lg font-medium leading-tight text-ink">
         {problems.length === 1 ? 'One piece in your bag changed' : `${problems.length} pieces in your bag changed`}
       </h2>
       <p className="text-ink-muted m-0 mt-1 text-sm">Sort {problems.length === 1 ? 'it' : 'them'} out and you can pay.</p>

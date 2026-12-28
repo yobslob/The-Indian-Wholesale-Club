@@ -13,12 +13,15 @@ export function MoreOnScroll({
   busy,
   stuck,
   count,
+  href,
 }: {
   onNear: () => void | Promise<void>;
   busy: boolean;
   stuck: boolean;
   /** Cards drawn so far: a new observer each time, so a short page that leaves this in view asks again. */
   count: number;
+  /** The next page's own address: how the list goes on without JavaScript, and what a search engine follows. */
+  href?: string;
 }): React.JSX.Element {
   const self = useRef<HTMLDivElement>(null);
   const call = useRef(onNear);
@@ -50,6 +53,20 @@ export function MoreOnScroll({
         >
           Try again
         </button>
+      ) : href && !busy ? (
+        // the next cards come by themselves as this nears; a press brings them too
+        <a
+          href={href}
+          rel="next"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            void call.current();
+          }}
+          className="text-link font-ui inline-flex min-h-11 items-center"
+        >
+          Show more
+        </a>
       ) : (
         <svg
           viewBox="0 0 40 40"

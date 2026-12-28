@@ -2,11 +2,12 @@ import { attributesSchemaFor } from '../../domain/attributes';
 import { specPairs } from '../../domain/product-details';
 import { variantLabel, type VariantOptions } from '../../domain/listing';
 import { guessDetails } from '../guess';
+import { holdsLitres } from '../estimate/home';
 import { liquidReason } from '../liquid';
 import { shorten } from '../text';
 import { cleanTitle } from '../title';
 import { cleanOptions, packGrams } from '../variants';
-import { bestWeight, readWeights } from '../weight';
+import { bestWeight, parseWeight, readWeights } from '../weight';
 
 import { inBand, offerDeliveryDays, shopMaxDays } from './cluster';
 import { packedFoodVariants } from './food-weights';
@@ -203,8 +204,13 @@ export function buildListing(input: {
   }
   if (!items.length && product.pricePaise) {
     // the shop's own pack field first ("900 g"); the title only when the page has none (its "27g Protein" is no pack)
+    const packOf = (text: string): number | null => {
+      const w = parseWeight(text);
+      // a pan's "1.5 L" is what it holds: no "1.5 kg" pack to choose, no weight
+      return w && !(w.liquid && target.product_type === 'home' && holdsLitres(product.title)) ? w.grams : null;
+    };
     const grams =
-      target.product_type === 'clothing' ? null : (packGrams(product.pack ?? '') ?? packGrams(product.title));
+      target.product_type === 'clothing' ? null : (packOf(product.pack ?? '') ?? packOf(product.title));
     const options: VariantOptions = grams ? { pack: formatPack(grams) } : {};
     items = [
       {

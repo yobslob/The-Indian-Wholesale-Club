@@ -17,7 +17,7 @@ export default async function SavedPage(): Promise<React.JSX.Element | null> {
   return (
     <section aria-labelledby="saved-h">
       <JoinDeviceSaves />
-      <h2 id="saved-h" className="font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-[#1D1A17]">
+      <h2 id="saved-h" className="font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-ink">
         Saved
       </h2>
       {products.length === 0 ? (

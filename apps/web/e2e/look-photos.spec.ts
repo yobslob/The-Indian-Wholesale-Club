@@ -97,7 +97,7 @@ test('a listing without looks has no change at all', async ({ page }) => {
 test('on a card, a colour shows its photo until the ribbon closes, and the bag line keeps it', async ({ page }) => {
   await answerPhotos(page);
   await page.goto('/clothing?category=kurtas');
-  const plus = page.getByRole('button', { name: 'Choose a size of Demo Looks Kurta' });
+  const plus = page.getByRole('button', { name: 'Choose size for Demo Looks Kurta' });
   await plus.scrollIntoViewIfNeeded();
   await plus.click();
   const ribbon = page.getByRole('dialog', { name: 'Choose for Demo Looks Kurta' });
@@ -113,7 +113,7 @@ test('on a card, a colour shows its photo until the ribbon closes, and the bag l
   await plus.click();
   await ribbon.getByRole('button', { name: 'Maroon' }).click();
   await ribbon.getByRole('button', { name: /^M\b/ }).click();
-  await expect(page.getByRole('group', { name: 'Demo Looks Kurta: 1 in your bag' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Maroon M × 1: change Demo Looks Kurta in your bag' })).toBeVisible();
   const path = await page.evaluate(() => JSON.parse(localStorage.getItem('iwc-cart') ?? '{}').state.lines[0].imagePath as string);
   expect(path).toContain('/s/maroon.');
 });

@@ -2,7 +2,7 @@
 import { StorePhoto } from '@/features/catalog/store-photo';
 import { mediaUrl } from '@/lib/site';
 
-import { albumTiles, TILES_PER_PATTERN } from './album-tiles';
+import { albumTiles } from './album-tiles';
 
 import type { RegionPage } from '@repo/db/store';
 
@@ -10,9 +10,6 @@ type Photo = RegionPage['album'][number];
 
 /** Below this the album would repeat one or two photos over and over; the page leaves it out. */
 export const ALBUM_MINIMUM = 3;
-
-/** One pattern's drift (D-193: faster than the old 110 s). */
-const ALBUM_SECONDS = 75;
 
 function Mosaic({ photos, hidden }: { photos: Photo[]; hidden?: boolean }): React.JSX.Element {
   const tiles = albumTiles(photos.length).map((t) => ({ ...t, photo: photos[t.photo]! }));
@@ -37,9 +34,9 @@ function Mosaic({ photos, hidden }: { photos: Photo[]; hidden?: boolean }): Reac
 }
 
 /**
- * The region album (D-051, D-052): the region's photos as a mosaic that drifts sideways by itself, between Most
- * wanted and Curated for you. Not interactive and no pause control (founder's decision); still for reduced
- * motion, and it keeps moving off screen (D-193). Server-rendered, no client code of its own.
+ * The region album (D-051, D-052): the region's photos as a mosaic one scrolls sideways, between Most
+ * wanted and Curated for you. It no longer drifts by itself: moving pictures with no way to stop them fail WCAG 2.2.2.
+ * Server-rendered, no client code of its own.
  * Home shows it (D-113; since D-169 the founder's own Home photos, in the admin's order) with `reveal`: it opens with the clip-and-scale reveal and floats with a
  * gentle parallax as the page scrolls (motion.tsx's [data-reveal] and [data-speed]).
  */
@@ -53,7 +50,6 @@ export function RegionAlbum({
   reveal?: boolean;
 }): React.JSX.Element | null {
   if (photos.length < ALBUM_MINIMUM) return null;
-  const patterns = Math.max(1, Math.ceil(photos.length / TILES_PER_PATTERN));
   return (
     <section
       aria-label={`Photos of ${regionName}`}
@@ -63,11 +59,12 @@ export function RegionAlbum({
       <div
         className="album"
         data-speed={reveal ? '0.05' : undefined}
-        style={{ ['--album-duration' as string]: `${ALBUM_SECONDS * patterns}s` }}
+        tabIndex={0}
+        role="group"
+        aria-label={`Photos of ${regionName}, scroll sideways`}
       >
         <div className="album-track">
           <Mosaic photos={photos} />
-          <Mosaic photos={photos} hidden />
         </div>
       </div>
     </section>

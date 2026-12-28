@@ -88,15 +88,18 @@ async function load(): Promise<void> {
   }
 }
 
-/** A code typed by hand: true when the server knows it and it may be used. */
-export async function tryCode(code: string): Promise<boolean> {
+/**
+ * A coupon, picked or typed, put to the server (D-247): the offers it answers with when the code is among them, `no` when it is not
+ * (unknown, ended, used up), `unsure` when there was no answer. Nothing is taken off the bill before this has said yes.
+ */
+export async function tryCode(code: string): Promise<CheckoutOffers | 'no' | 'unsure'> {
   try {
     const offers = await read(code);
-    if (!offers) return false;
+    if (!offers) return 'unsure';
     setOffers(offers);
-    return offers.coupons.some((c) => c.code === code);
+    return offers.coupons.some((c) => c.code === code) ? offers : 'no';
   } catch {
-    return false;
+    return 'unsure';
   }
 }
 

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import {
   approvedBrands,
+  isBlinkitShelfEnd,
   isSellingAisle,
   packsCell,
   readBlinkitShelfPage,
@@ -155,6 +156,11 @@ export async function readShelves(profile: string, o: ShelfOptions): Promise<str
       let whole = false;
       for (let n = 0; n < MOST_PAGES && path; n++) {
         const a = await call(page, o.where, path, {});
+        if (found.size && a.status === 200 && isBlinkitShelfEnd(a.json)) {
+          wait.ok();
+          whole = true;
+          break;
+        }
         const read = a.status === 200 ? readBlinkitShelfPage(a.json) : null;
         if (!read) {
           if (await wait.failed(a.status === 200 ? 598 : a.status)) {

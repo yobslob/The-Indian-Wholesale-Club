@@ -148,8 +148,14 @@ export class Db implements FoodPassDb {
 
   /** D-240: one reviewed row of a store's shelf, as a draft that ships from that store. */
   shelfAdd(place: string, shows: 'own' | 'state_page' | 'everywhere', type: ProductType, category: string, listing: unknown): Promise<{ product_id: string; created: boolean }> {
-    return this.rpc('worker_shelf_add', { p_place: place, p_shows: shows, p_type: type, p_category: category, p_listing: listing });
+    // one after another: two first pieces of a category at once would both make its shelf target
+    const added = this.shelf.then(() =>
+      this.rpc<{ product_id: string; created: boolean }>('worker_shelf_add', { p_place: place, p_shows: shows, p_type: type, p_category: category, p_listing: listing }),
+    );
+    this.shelf = added.catch(() => undefined);
+    return added;
   }
+  private shelf: Promise<unknown> = Promise.resolve();
 
   media(
     product: string,
@@ -231,7 +237,7 @@ export class Db implements FoodPassDb {
    * D-158: while a run claims target after target, a target it hands back waits here until the run ends, so the
    * run's next claim does not take it again at once.
    */
-  private held: { target: string; note: string }[] | null = null;
+  private held: { target: string; note: string | null }[] | null = null;
 
   holdReleases(): void {
     this.held ??= [];
@@ -246,7 +252,7 @@ export class Db implements FoodPassDb {
 
   /** Back to the queue: no shop answered, so nothing is known yet. Before the deploy (no such function) it stays
    * claimed and the database queues it again after 6 hours. */
-  async releaseTarget(target: string, note: string): Promise<void> {
+  async releaseTarget(target: string, note: string | null): Promise<void> {
     if (this.held) {
       this.held.push({ target, note });
       return;

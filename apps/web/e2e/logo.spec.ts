@@ -17,12 +17,9 @@ for (const width of [320, 360, 375, 390, 430]) {
   });
 }
 
-test('the logo is cream on the photo and wine on a light page', async ({ page }) => {
-  const fill = (): Promise<string> => page.locator('.site-logo .site-mark').evaluate((el) => getComputedStyle(el).fill);
-  await page.goto('/');
-  expect(await fill()).toBe('rgb(245, 239, 231)');
-  await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
-  await expect.poll(fill).toBe('rgb(87, 20, 27)');
-  await page.goto('/faq');
-  expect(await fill()).toBe('rgb(87, 20, 27)');
+test('the logo is the same wine on every page', async ({ page }) => {
+  for (const path of ['/', '/faq', '/cart']) {
+    await page.goto(path);
+    expect(await page.locator('.site-logo .site-mark').evaluate((el) => getComputedStyle(el).fill), path).toBe('rgb(87, 20, 27)');
+  }
 });

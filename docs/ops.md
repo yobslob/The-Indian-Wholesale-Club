@@ -62,6 +62,7 @@ Reading `process.env.X` for a variable not listed here = add it here in the same
 | `GA_API_SECRET` | web server | Google Analytics' Measurement Protocol API secret (D-223): checkout steps and paid orders told by our server (`lib/measure.ts`). Production only. Unset: Google sees visits and the bag up to the bag page, no checkout and no sales |
 | `NEXT_PUBLIC_VERCEL_ANALYTICS` | web (build) | `on` = Vercel Web Analytics and Speed Insights (D-223). Production only, after both are enabled in the Vercel project (else every visit asks for a script that is not there). Read at build time |
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | app | app clients |
+| `STORE_PREVIEW` | browser tests | never set. The design work's own copy used it to open test pages that are not in this code; `e2e/storefront-refinements.spec.ts` reads it to check that `/preview/…` answers 404 (D-247) |
 No longer read by any code (safe to delete from your own `.env` files): `CARRIER_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`,
 `RAZORPAY_KEY_SECRET`, `TRACKING_PROXY_API_URL`, `TRACKING_PROXY_API_KEY`, `DIRECT_URL`, `DATABASE_URL`, `CONTACT_EMAIL`.
 

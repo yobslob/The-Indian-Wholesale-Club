@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'Your account', robots: { index: false } };
 
 const placed = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-const h2 = 'font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-[#1D1A17]';
+const h2 = 'font-heading m-0 mb-4 text-[22px] font-medium leading-tight text-ink';
 
 /**
  * Orders, the profile's first section (D-089): a card per order with the first piece's photo ("+n" for the rest), the

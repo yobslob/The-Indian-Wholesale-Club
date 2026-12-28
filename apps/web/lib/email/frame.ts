@@ -5,7 +5,7 @@ import type { OrderDetail } from '@repo/db/store';
 
 /**
  * The customer emails' frame (D-094): the cream page, the logo as an image at the top, the message in a card with a
- * heading, Syne / Karla where the email app allows web fonts (served from our own site, so opening an email tells no
+ * heading, Karla where the email app allows web fonts (served from our own site, so opening an email tells no
  * one else), the button in the brand colour, the pieces with small photos, and a footer with the useful links.
  * Email-safe HTML only: tables and inline styles. Pure, so it has unit tests (tests/order-email.test.ts).
  */
@@ -30,7 +30,7 @@ const C = {
   panel: c.surface,
   heading: '#1D1A17',
 };
-const HEAD = "font-family:Syne,'Helvetica Neue',Helvetica,Arial,sans-serif";
+const HEAD = "font-family:Karla,'Helvetica Neue',Helvetica,Arial,sans-serif";
 export const TEXT = "font-family:Karla,'Helvetica Neue',Helvetica,Arial,sans-serif";
 
 export function escapeHtml(value: string | null | undefined): string {
@@ -92,7 +92,6 @@ export function totals(rows: [string, string][]): string {
 function fontFaces(siteUrl: string): string {
   return `<style>
 @font-face{font-family:Karla;font-style:normal;font-weight:400 700;src:url(${siteUrl}/email/karla.woff2) format('woff2')}
-@font-face{font-family:Syne;font-style:normal;font-weight:500 600;src:url(${siteUrl}/email/syne.woff2) format('woff2')}
 </style>`;
 }
 
@@ -119,7 +118,7 @@ export function frame(ctx: EmailContext, parts: { title: string; orderLine: stri
     <tr><td style="padding:14px 32px 22px"><a href="${escapeHtml(ctx.siteUrl)}"><img src="${escapeHtml(ctx.siteUrl)}/email/logo.png" width="234" height="46" alt="${escapeHtml(ctx.siteName)}" style="display:block;border:0;width:234px;height:46px"></a></td></tr>
     <tr><td style="background:${C.card};border-radius:22px;padding:28px 32px 26px">
       <p style="margin:0 0 6px;${TEXT};font-size:13px;color:${C.muted}">${escapeHtml(parts.orderLine)}</p>
-      <h1 style="margin:0 0 16px;${HEAD};font-size:26px;line-height:1.15;font-weight:500;color:${C.heading}">${escapeHtml(parts.heading)}</h1>
+      <h1 style="margin:0 0 16px;${HEAD};font-size:25px;line-height:1.2;font-weight:700;color:${C.heading}">${escapeHtml(parts.heading)}</h1>
       ${parts.body}
     </td></tr>
     ${footer(ctx, parts.why)}

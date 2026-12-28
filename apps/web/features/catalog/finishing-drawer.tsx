@@ -14,7 +14,7 @@ export const DRAWER_EVERY = 24;
 export const DRAWER_SIZE = 12;
 
 /**
- * The jewellery drawer (D-144, plan F11): on Clothing's default view, accessories and turbans leave the price order
+ * The jewellery drawer (D-144, plan F11; its velvet brought back by D-247): on Clothing's default view, accessories and turbans leave the price order
  * and open as a dark velvet band after the second row of each 24 cards, a sideways row of smaller cards with their
  * + and − n +. It sits after every card in the page source and takes its row in the grid (`placed`), so the cards'
  * columns are unchanged. See all opens the accessories in place.
@@ -45,7 +45,7 @@ export function FinishingDrawer({
       style={{ '--d': index } as React.CSSProperties}
     >
       <div className={styles.head}>
-        <h2 id={`${id}-h`} className="font-heading m-0 text-[clamp(22px,1.8vw,30px)] font-medium leading-tight tracking-[-0.02em]">
+        <h2 id={`${id}-h`} className="section-title">
           Finishing touches{' '}
           <span className={styles.from}>
             <span className={styles.dot}>· </span>from {cheapest ? <Money cents={cheapest.price_cents} of={{ product: cheapest.id }} whole /> : null}

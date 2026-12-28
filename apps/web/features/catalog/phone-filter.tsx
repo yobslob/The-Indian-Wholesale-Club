@@ -17,40 +17,29 @@ function FilterIcon(): React.JSX.Element {
 }
 
 /**
- * Phones and tablets (D-084): one Filter bar pinned under the header, with what is chosen and the count; once the page
- * is scrolled it shrinks to a round icon button in the same place. The button opens the menu's side panel (D-079
- * motion) with the filter groups (D-136); each choice applies at once behind the panel, which stays open until
- * "Show n pieces".
+ * Phones and tablets (D-084): Filter and the sort on one bar that stays under the header while the list scrolls. The
+ * button opens the menu's side panel (D-079 motion) with the filter groups (D-136); each choice applies at once behind the
+ * panel, which stays open until "Show the pieces".
  */
 export function PhoneFilter({
   chosen,
-  count,
+  active,
+  beside,
   onClear,
   children,
 }: {
   chosen: string;
-  count: string;
+  /** How many filters are on: said on the button. */
+  active: number;
+  /** The sort, on the bar's right. */
+  beside: React.ReactNode;
   /** Shown only when something is chosen. */
   onClear: (() => void) | null;
   children: React.ReactNode;
 }): React.JSX.Element {
   const [open, setOpen] = useState(false);
-  const [stuck, setStuck] = useState(false);
-  const sentinel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el) return;
-    // The sentinel sits just above the bar: once it has gone under the header, the bar is pinned there.
-    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 56;
-    const io = new IntersectionObserver(([e]) => setStuck(e ? !e.isIntersecting && e.boundingClientRect.top < top + 1 : false), {
-      rootMargin: `-${top + 1}px 0px 0px 0px`,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -66,26 +55,25 @@ export function PhoneFilter({
 
   return (
     <div className="contents lg:hidden">
-      <div ref={sentinel} aria-hidden="true" className="h-px" />
-      <div className={`${styles.bar} font-ui`} data-stuck={stuck || undefined}>
+      <div className={`${styles.bar} font-ui`}>
         <button
           ref={button}
           type="button"
           className={styles.button}
-          aria-label={`Filter: ${chosen}, ${count}`}
+          aria-label={`Filter${active > 0 ? ` ${active}` : ''}: ${chosen}`}
           aria-expanded={open}
           aria-controls="filter-panel"
           onClick={() => setOpen(true)}
         >
           <FilterIcon />
-          <span className={styles.label} aria-hidden="true">
-            Filter
-          </span>
+          <span aria-hidden="true">Filter</span>{' '}
+          {active > 0 ? (
+            <b className={styles.active} aria-hidden="true">
+              {active}
+            </b>
+          ) : null}
         </button>
-        <p className={`${styles.summary} m-0`} aria-hidden="true">
-          {chosen}
-          <small>{count}</small>
-        </p>
+        {beside}
       </div>
       <div className="site-scrim" data-open={open || undefined} aria-hidden="true" onClick={() => setOpen(false)} />
       <aside id="filter-panel" className="site-panel font-ui" data-open={open || undefined} aria-label="Filter">
@@ -118,7 +106,7 @@ export function PhoneFilter({
               button.current?.focus();
             }}
           >
-            Show {count}
+            Show the pieces
           </button>
         </div>
       </aside>

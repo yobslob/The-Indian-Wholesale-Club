@@ -4,7 +4,6 @@ import { CartLink } from '@/features/cart/cart-link';
 import { isInfoPath } from '@/lib/site';
 
 import { HeaderIcon } from './header-icons';
-import { HeaderLights } from './header-lights';
 import { IntentLink } from './intent-link';
 import { Logo } from './logo';
 import { MenuMarket } from './market';
@@ -22,14 +21,11 @@ const MORE = [
 ] as const;
 
 /**
- * Store header (D-079, D-113, D-140): Search (a pill that grows into a bar on scroll) · Clothing (Women · Men on hover
- * or focus) · Food · Home & gifts · States, then Saved, Bag and Profile as icons (About us lives in the menu and the
- * footer); below 1024 px the types move into the menu, which phones and tablets open from the menu button; on phones the
- * logo, the icons and a menu button that opens a side panel over the page. Server-rendered with
- * no session reads, so pages stay static (PR-1); the bag count, the search pill, the menu and the current-section mark are the only client
- * islands. Its links read their page ahead on intent, never on sight (intent-link.tsx, launch QA C-6). Its look
- * on Home (on the photo, logo fading in on scroll) is CSS in app/globals.css. String lights hang under it for the season (D-219, header-lights.tsx). No admin
- * link anywhere (D-006).
+ * Store header (docs/brand.md): logo · a search field that is always open · Clothing (Women · Men on hover or
+ * focus) · Food · Home & gifts · States · Saved, Bag, Profile. Below 1024 px the types move into the menu; on phones Search is an icon
+ * that opens over the bar. The page's own paper on every page, Home too. Server-rendered with no session reads, so pages stay static (PR-1);
+ * the bag count, the search field, the menu and the current-section mark are the only client islands. Its links read their
+ * page ahead on intent, never on sight (intent-link.tsx, launch QA C-6). No admin link anywhere (D-006).
  */
 export function SiteHeader(): React.JSX.Element {
   return (
@@ -41,11 +37,11 @@ export function SiteHeader(): React.JSX.Element {
         Skip to content
       </a>
       <div className="site-bar font-ui">
-        <IntentLink href="/" aria-label="Indian Wholesale Club, home" className="site-logo font-logo mr-auto">
+        <IntentLink href="/" aria-label="Indian Wholesale Club, home" className="site-logo">
           <Logo />
         </IntentLink>
+        <SearchPill />
         <nav aria-label="Main" className="site-links">
-          <SearchPill />
           {/* D-140 (S1): shopping by type from every page; no Kids at launch */}
           <div className="site-drop site-type">
             <NavLink href="/clothing">Clothing</NavLink>
@@ -123,7 +119,6 @@ export function SiteHeader(): React.JSX.Element {
           </SiteMenu>
         </div>
       </div>
-      <HeaderLights />
     </header>
   );
 }

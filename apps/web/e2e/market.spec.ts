@@ -12,7 +12,7 @@ import { DEMO_PRODUCT } from './env';
 async function firstCardPrice(page: Page, query = ''): Promise<Locator> {
   for (const path of ['/clothing', '/food', '/home-and-gifts']) {
     await page.goto(`${path}${query}`);
-    const price = page.locator('.product-card .product-card-meta .money:not(s .money)').first();
+    const price = page.locator('.product-card .product-card-price .money').first();
     if ((await price.count()) > 0) return price;
   }
   throw new Error('no product card in the local catalogue');
@@ -28,10 +28,9 @@ test.describe('a Canadian clock', () => {
     await expect(price).toBeVisible();
     await page.locator('.product-card a').first().click();
     await expect(page.getByTestId('product-price')).toHaveText(/^(From )?CA\$[\d,]+\.\d{2}$/);
-    // the caps are in the visitor's dollars too, "under" at the next whole one (D-244)
+    // the caps are in the visitor's dollars too (D-244)
     await page.goto('/');
-    await expect(page.locator('[data-home-hero]')).toContainText(/from CA\$70\.64/);
-    await expect(page.getByRole('link', { name: 'Shop under CA$140' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'How buying works' })).toContainText(/from CA\$70\.64/);
   });
 });
 
@@ -48,7 +47,7 @@ test.describe('an Australian clock', () => {
     await row.getByRole('radio', { name: /United States/ }).click();
     await page.goto(back);
     await expect(page.locator('html')).toHaveAttribute('data-market', 'us');
-    await expect(page.locator('.product-card .product-card-meta .money:not(s .money)').first()).toHaveText(/^(From )?\$[\d,]+\.\d{2}$/);
+    await expect(page.locator('.product-card .product-card-price .money').first()).toHaveText(/^(From )?\$[\d,]+\.\d{2}$/);
   });
 });
 

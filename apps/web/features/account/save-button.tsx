@@ -44,15 +44,15 @@ export function SaveButton({
         onClick={(e) => {
           if (e.detail === 0) toggle(productId);
         }}
-        className={`heart border-line bg-paper hover:border-ink grid ${small ? 'size-11' : 'size-12'} flex-none place-items-center rounded-full border`}
+        className={small ? 'heart round' : 'heart border-line bg-paper hover:border-ink grid size-12 flex-none place-items-center rounded-full border'}
         data-on={saved || undefined}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-[22px] stroke-[1.8] ${saved ? 'fill-brand stroke-brand' : 'stroke-ink fill-none'}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-[22px] stroke-[1.7] ${saved ? 'fill-brand stroke-brand' : 'stroke-ink fill-none'}`}>
           <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z" />
         </svg>
       </button>
       {failed ? (
-        <span role="alert" className="font-ui bg-ink text-paper absolute right-0 top-full z-[4] mt-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px]">
+        <span role="alert" className="font-ui bg-ink text-paper absolute right-0 top-full z-[4] mt-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px]">
           Couldn&apos;t save
         </span>
       ) : hint ? (

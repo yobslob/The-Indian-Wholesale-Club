@@ -17,6 +17,8 @@ export interface RunContext {
   redo?: Redo | null;
   /** D-171: the photo store space this run may still use (`--photo-gb`); absent: no cap. */
   budget?: PhotoBudget | null;
+  /** D-240: the run fills a state's own store: its pieces ship from there and stay drafts until they are gone through. */
+  store?: { slug: string; state: string } | null;
 }
 
 export const shopOf = (ctx: RunContext, site: string): SourcingShop | undefined =>

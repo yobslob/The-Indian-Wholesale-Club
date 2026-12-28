@@ -69,17 +69,16 @@ function FooterLink({ href, className, children }: { href: string; className: st
 
 /**
  * Store footer (D-079): Karla; four columns from tablet up, without Clothing and Food (their pages stay); on phones one
- * small block. Carries the map's licence credit (D-052). D-219: a pine garland along its top edge for the season (CSS,
- * `.site-footer::before`).
+ * small block. Carries the map's licence credit (D-052).
  */
 export function SiteFooter(): React.JSX.Element {
   return (
     <footer className="site-footer bg-ink font-foot mt-[clamp(24px,3vw,48px)] px-[var(--gut)] text-[#D8D0C4]">
-      <div className="hidden pb-10 pt-[clamp(40px,4vw,64px)] text-sm md:block">
+      <div className="hidden pb-10 pt-[clamp(40px,4vw,64px)] text-[15px] md:block">
         <div className="grid grid-cols-4 gap-x-[var(--gap)] gap-y-8">
           <div>
             <LogoMark again />
-            <p className="text-canvas mb-2.5 mt-3 text-lg">{SITE_NAME}</p>
+            <p className="text-canvas font-logo mb-2.5 mt-3 text-[19px]">{SITE_NAME}</p>
             {/* TODO(founder): approve the footer line (storefront.md voice, D-019). */}
             <p className="max-w-[30ch]">
               Clothing, food and gifts from all of India, delivered in <YourCountry otherwise="most of the world" />.
@@ -87,7 +86,7 @@ export function SiteFooter(): React.JSX.Element {
           </div>
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <h2 className="mb-3.5 text-xs font-medium uppercase tracking-[0.08em] text-[#A89F92]">{col.title}</h2>
+              <h2 className="mb-3 text-[15px] font-semibold text-[#B5AC9F]">{col.title}</h2>
               <ul className="grid gap-2">
                 {col.links.map((link) => (
                   <li key={link.href}>
@@ -100,13 +99,13 @@ export function SiteFooter(): React.JSX.Element {
             </div>
           ))}
         </div>
-        <div className="mt-9 flex flex-wrap justify-between gap-3 border-t border-[#3A332D] pt-4 text-xs text-[#A89F92]">
+        <div className="mt-9 flex flex-wrap justify-between gap-3 border-t border-[#3A332D] pt-4 text-[14px] text-[#B5AC9F]">
           <span>© {SITE_NAME}</span>
           <MarketSwitch />
           <span>Map data: {MAP_CREDIT}</span>
         </div>
       </div>
-      <div className="py-5 text-xs md:hidden">
+      <div className="py-5 text-[15px] md:hidden">
         {/* 44 x 44 px targets (launch QA C-7): the padding keeps the words 16 px apart, as the gap did */}
         <nav aria-label="Footer" className="-mx-2 flex flex-wrap">
           {MINI.map((link) => (
@@ -115,10 +114,10 @@ export function SiteFooter(): React.JSX.Element {
             </FooterLink>
           ))}
         </nav>
-        <p className="text-[11px] text-[#A89F92]">
+        <p className="text-[14px] text-[#B5AC9F]">
           © {SITE_NAME} · Map: {MAP_CREDIT}
         </p>
-        <div className="mt-3 text-[11px] text-[#A89F92]">
+        <div className="mt-3 text-[14px] text-[#B5AC9F]">
           <MarketSwitch />
         </div>
       </div>

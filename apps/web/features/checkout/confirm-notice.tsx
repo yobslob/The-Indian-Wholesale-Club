@@ -53,7 +53,7 @@ export function ConfirmNotice({
     <div className="max-w-[60ch] space-y-4" aria-live="polite">
       {status.phase === 'gave_up' && status.paid ? (
         <>
-          <h1 className="font-heading text-[clamp(28px,2.6vw,44px)] font-medium leading-tight tracking-[-0.03em] text-[#1D1A17]">
+          <h1 className="font-heading text-[clamp(28px,2.6vw,44px)] font-medium leading-tight tracking-[-0.03em] text-ink">
             Thank you. Your payment went through.
           </h1>
           <p className="text-ink">

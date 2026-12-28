@@ -22,6 +22,7 @@ import {
   toAdminFilter,
 } from '@/features/admin/product-filters';
 import { Section } from '@/features/admin/section';
+import { SayState } from '@/features/admin/states/say-state';
 import { PageHead, Tabs } from '@/features/admin/ui';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -127,6 +128,11 @@ export default async function CatalogPage({
         shops={shops.map((site) => ({ value: site, label: siteLabel(site) }))}
         clearHref={filtered ? `/admin/catalog${tabQuery ? `?${tabQuery}` : ''}` : null}
       />
+      {status === 'draft' && view.q.length > 2 ? (
+        <Section fallback={null} failed={null}>
+          <SayState words={view.q} />
+        </Section>
+      ) : null}
       <Section
         fallback={
           <>

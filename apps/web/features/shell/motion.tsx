@@ -37,6 +37,7 @@ export function Motion(): null {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
       if (!(a instanceof HTMLAnchorElement) || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      if (a.hasAttribute('aria-controls')) return; // it opens a panel over this page (the bag, the phone's search)
       const to = new URL(a.href, location.href);
       if (to.origin === location.origin && to.pathname !== location.pathname) navStart();
     };

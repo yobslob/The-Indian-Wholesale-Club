@@ -49,6 +49,10 @@ export interface BlinkitShelfPage {
   next: string | null;
 }
 
+/** Past 200 products Blinkit answers "yes" with no list at all (2026-12-28): the shelf's end, once some of it was read. */
+export const isBlinkitShelfEnd = (json: unknown): boolean =>
+  isObj(json) && json.is_success === true && isObj(json.response) && json.response.snippets === null;
+
 /** One answer of a shelf; null when it is not one (a refusal dressed as an answer). */
 export function readBlinkitShelfPage(json: unknown): BlinkitShelfPage | null {
   const response = isObj(json) && isObj(json.response) ? json.response : null;

@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { homeVariants, pieceWeight } from '../src/sourcing/auto';
+import { homeVariants, homeWanting, pieceWeight, type VerifyListing } from '../src/sourcing/auto';
+import { cleanTitle } from '../src/sourcing';
 import { boxVolume, homePacking, homeWeight, vesselWeight } from '../src/sourcing/estimate';
 
 const page = (title: string, specs: [string, string][]) => ({ title, specs });
@@ -130,7 +131,10 @@ describe('a bottle or lunch box: its litres are what it holds, not its weight', 
     assert.equal(w.source, 'packed');
   });
   it('a lunch box from its option "1.2 L": 700 g; a tiffin with a bottle is a lunch box', () => {
-    assert.equal(homeWeight(page('Steel Lunch Box, 3 containers', []), { labels: ['1.2 L'] }).grams, 700);
+    assert.equal(
+      homeWeight(page('Steel Lunch Box, 3 containers', []), { labels: ['1.2 L'] }).grams,
+      700,
+    );
     assert.equal(homeWeight(page('Tiffin with bottle', []), { labels: ['750 ml'] }).grams, 700);
   });
   it('a weight in grams on its page still wins', () => {
@@ -142,7 +146,80 @@ describe('a bottle or lunch box: its litres are what it holds, not its weight', 
     assert.equal(vesselWeight('Brass Kalash'), null);
     assert.equal(vesselWeight('Copper water bottle')?.grams, 500);
   });
-  it('the weights pass ignores a bottle\'s litres too', () => {
+  it("the weights pass ignores a bottle's litres too", () => {
     assert.equal(pieceWeight({ title: 'Cello Steel Bottle 1000 ml', specs: [] }, 'home'), null);
+  });
+});
+
+describe('cookware: its litres are what it holds, not its weight (2026-12-28)', () => {
+  it('a pan, a tope or a kadai with only litres has no weight: the hub weighs it', () => {
+    for (const [title, label] of [
+      ['CutTales 1.5 L Sauce Pan (Stainless Steel)', '1.5 L'],
+      ['HAZEL Stainless Steel Tope with Lid, 2900 ml, Silver', '1 set'],
+      ['Food Grade Iron Kadai', '3 litre'],
+    ] as const)
+      assert.equal(homeWeight(page(title, []), { labels: [label] }).grams, null, title);
+    assert.equal(pieceWeight({ title: 'Steel Casserole 1500 ml', specs: [] }, 'home'), null);
+  });
+  it('its grams still count, beside its litres', () => {
+    const w = homeWeight(page('Sauce Pan 1.5 L', [['Item Weight', '480 g']]), { labels: ['1.5 L'] });
+    assert.ok(w.grams! > 480 && w.grams! < 700);
+  });
+  it('a name keeps no "by" whose brand is gone', () => {
+    const name = (title: string, brand: string) => cleanTitle(title, { brand, productType: 'home' });
+    assert.equal(name('Rope by - Chandar', 'Chandar'), 'Rope');
+    assert.equal(name('Judge by Prestige Non-Stick Tawa', 'Judge'), 'Prestige Non-Stick Tawa');
+    assert.equal(name('eCraftIndia Ganesha Idol in Palm by (6.2 inch)', 'eCraftIndia'), 'Ganesha Idol in Palm (6.2 inch)');
+    assert.equal(name('Hand Block Printed by Artisans Table Runner', 'X Home'), 'Hand Block Printed by Artisans Table Runner');
+  });
+});
+
+describe('one state’s home pieces that want a weight (D-245)', () => {
+  const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  const piece = (n: number, w: number | null, source: string | null, more = {}): VerifyListing => ({
+    product_id: id(n),
+    name: `Piece ${n}`,
+    status: 'draft',
+    product_type: 'home',
+    shop_title: null,
+    sources: [
+      {
+        id: id(n),
+        variant_id: id(n),
+        site: 'amazon.in',
+        page_url: 'https://www.amazon.in/dp/A',
+        item_url: 'https://www.amazon.in/dp/B',
+        item_key: 'B',
+        label: 'Small',
+        options: { size: 'Small', odd: 3 },
+      },
+    ],
+    variants: [
+      {
+        id: id(n),
+        label: 'Small',
+        weight_g: w,
+        weight_source: source,
+        net_qty: null,
+        is_active: true,
+      },
+    ],
+    ...more,
+  });
+  it('no weight first, then a borrowed one; never a read, weighed or archived one', () => {
+    const got = homeWanting([
+      piece(1, 300, 'similar'),
+      piece(2, null, null),
+      piece(3, 300, 'shop'),
+      piece(4, 300, 'admin'),
+      piece(5, null, null, { status: 'archived' }),
+      piece(6, 300, 'weighed'),
+    ]);
+    assert.deepEqual(
+      got.map((l) => l.name),
+      ['Piece 2', 'Piece 1'],
+    );
+    assert.deepEqual(got[0]!.variants[0]!.options, { size: 'Small' });
+    assert.equal(got[0]!.sources[0]!.item_url, 'https://www.amazon.in/dp/B');
   });
 });

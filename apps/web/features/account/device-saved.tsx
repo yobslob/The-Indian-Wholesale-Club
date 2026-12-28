@@ -41,7 +41,7 @@ export function DeviceSaved(): React.JSX.Element | null {
   if (shown.length === 0) return null;
   return (
     <section aria-labelledby="device-saved-h" className="pt-2">
-      <h2 id="device-saved-h" className="font-heading m-0 mb-1 text-[22px] font-medium leading-tight text-[#1D1A17]">
+      <h2 id="device-saved-h" className="font-heading m-0 mb-1 text-[22px] font-medium leading-tight text-ink">
         Saved on this device
       </h2>
       <p className="text-ink-muted font-body mb-4 text-[15px]">Sign in below to keep them on every device.</p>

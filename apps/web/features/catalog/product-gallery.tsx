@@ -61,12 +61,12 @@ export function ProductGallery({
   return (
     // Pointing at or tabbing to a photo starts the viewer's download, so the click opens it at once.
     <figure className="m-0" onPointerEnter={() => void loadViewer()} onFocus={() => void loadViewer()}>
-      <div className={`flex flex-col gap-[var(--gap)] ${tall} min-[1100px]:flex-row`}>
+      <div className={`flex flex-col gap-[var(--gap)] min-[1100px]:flex-row ${tall}`}>
         <button
           type="button"
           onClick={show(0)}
           aria-label={`Open photo 1 of ${media.length}`}
-          className="bg-surface focus-visible:outline-brand relative aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-lg min-[1100px]:h-full min-[1100px]:w-auto"
+          className="bg-land relative aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-lg min-[1100px]:h-full min-[1100px]:w-auto"
         >
           <StorePhoto
             key={main.storage_path}
@@ -74,7 +74,7 @@ export function ProductGallery({
             alt={main.alt_text || name}
             priority
             sizes={GALLERY_MAIN_SIZES}
-            className={picked === null ? 'object-cover' : 'look-in object-cover'}
+            className={`${picked === null ? '' : 'look-in '}object-cover`}
           />
         </button>
         {small.length > 0 ? (
@@ -85,7 +85,7 @@ export function ProductGallery({
                 type="button"
                 onClick={show(i + 1)}
                 aria-label={`Open photo ${i + 2} of ${media.length}`}
-                className="bg-surface focus-visible:outline-brand relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-md min-[1100px]:h-[calc((100%-2*var(--gap))/3)] min-[1100px]:w-auto"
+                className="bg-land relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-md min-[1100px]:h-[calc((100%-2*var(--gap))/3)] min-[1100px]:w-auto"
               >
                 <StorePhoto src={mediaUrl(m.storage_path)} alt="" sizes="(min-width: 1100px) 12vw, (min-width: 768px) 17vw, 33vw" className="object-cover" />
               </button>

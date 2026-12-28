@@ -1,4 +1,4 @@
--- D-218: Spiritual's faiths and Cookware & Kitchen's sub-categories, read from each listing's name.
+-- D-218, D-247: Cookware & Kitchen's sub-categories are read from each listing's name; Spiritual's traditions never are: a person sets them.
 begin;
 select tests.setup();
 insert into public.categories (product_type, slug, name, sort_order)
@@ -38,20 +38,27 @@ $$;
 select tests.assert(
   (select string_agg(pg_temp.sub_of(s), ',' order by s) from unnest(array[
      'sp-bowl', 'sp-divo', 'sp-ganesh', 'sp-kara', 'sp-menorah', 'sp-navkar', 'sp-quran', 'sp-rosary']) s)
-  = 'faith-buddhist,faith-parsi,faith-hindu,faith-sikh,faith-jewish,faith-jain,faith-muslim,faith-christian',
-  'each faith''s piece lands in its faith');
-select tests.assert(pg_temp.sub_of('sp-agarbatti') = 'faith-hindu', 'a piece naming no other faith is Hindu');
+  is null, 'no name puts a piece in a tradition');
+insert into public.product_traditions (product_id, tradition, because)
+select p.id, x.t, 'a test' from (values ('sp-quran', 'faith-muslim'), ('sp-kara', 'faith-sikh'), ('sp-bowl', 'faith-buddhist'), ('sp-bowl', 'faith-hindu')) x(slug, t)
+join public.products p on p.slug = x.slug;
 select tests.assert(pg_temp.sub_of('ck-cooker') = 'cookware', 'a cooker is in Pots, Pans & Cookers');
 select tests.assert(pg_temp.sub_of('ck-dabba') = 'kitchen-tools', 'a masala dabba is a kitchen tool, not storage');
 select tests.assert(pg_temp.sub_of('ck-tiffin') = 'lunch-and-storage', 'the serveware keeps its sub-categories');
 
 set local role anon;
 select tests.assert(
-  (select count(*) = 8
+  (select count(*) = 4 and bool_and((s ->> 'count')::int >= 1)
    from public.store_browse('home', p_category => 'pooja-and-spiritual', p_sort => 'popular') b
    cross join jsonb_array_elements(b -> 'subcategories') s
    where s ->> 'category_slug' = 'pooja-and-spiritual'),
-  'Spiritual''s page lists its faiths with their counts');
+  'Spiritual''s page lists the traditions that have a piece, and no other');
+select tests.assert(
+  (select count(*) = 1 from jsonb_array_elements(public.store_browse('home', p_category => 'pooja-and-spiritual', p_limit => 500) -> 'products') c
+   where c ->> 'slug' = 'sp-bowl')
+  and (select count(*) = 1 from jsonb_array_elements(public.store_browse('home', p_category => 'pooja-and-spiritual', p_limit => 500) -> 'products') c
+   where c ->> 'slug' = 'sp-agarbatti'),
+  'All has every piece once: one with two traditions, one with none');
 reset role;
 
 rollback;

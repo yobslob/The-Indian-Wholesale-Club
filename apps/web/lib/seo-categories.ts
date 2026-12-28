@@ -31,6 +31,7 @@ export const TYPE_WORDS: Record<ProductType, Words> = {
 
 export const CATEGORY_WORDS: Record<ProductType, Record<string, Words>> = {
   clothing: {
+    'traditional-wear': { title: 'Indian traditional wear online', description: 'Sarees, lehengas, suits, kurtas, dupattas, shawls, dhotis and turbans from India.' },
     sarees: { title: 'Sarees online', description: 'Silk, cotton and everyday sarees from India, with the state each one comes from when it has one.' },
     kurtas: { title: 'Kurtas and kurtis online', description: 'Kurtas for men and kurtis for women, from plain cotton for the week to the one you keep for Diwali.' },
     'suits-and-sets': { title: 'Salwar suits and kurta sets online', description: 'Salwar suits, Anarkalis and kurta sets that come complete: top, bottom and usually the dupatta.' },

@@ -2,82 +2,54 @@ import Link from 'next/link';
 
 import { PRODUCT_TYPE_PATH } from '@repo/shared/domain';
 
-import { ANY_STATE, TRADITIONAL_WEAR } from '@/features/catalog/browse-query';
-import { sectionHeading } from '@/features/catalog/product-row';
 import { StorePhoto } from '@/features/catalog/store-photo';
 import { mediaUrl } from '@/lib/site';
 
+import { HomeHeading } from './home-heading';
 import { TILE_PHOTOS } from './tile-photos';
 
 import type { HomeData } from '@repo/db/store';
 
-/** Every square: the photos' own grey behind them, a hairline of wine round it. */
-const tile = 'border-brand relative block aspect-square overflow-hidden rounded-lg border bg-[#e0dada]';
+const SIZES = '(min-width: 1024px) 12vw, (min-width: 640px) 20vw, 32vw';
+
+function Tile({ href, name, own, photo }: { href: string; name: string; own: string | null; photo: string | null }): React.JSX.Element {
+  return (
+    <li>
+      <Link href={href} prefetch={false}>
+        <span className="kind-photo">
+          {/* the founder's photo whole (2026-11-26); a newest piece's photo fills the square */}
+          {(own ?? photo) ? <StorePhoto src={(own ?? photo)!} alt="" sizes={SIZES} className={own ? 'object-contain' : 'object-cover'} /> : null}
+        </span>
+        <span className="kind-name">{name}</span>
+      </Link>
+    </li>
+  );
+}
 
 /**
- * D-187: Home's category tiles, biggest first, each with its photo and its count: the founder's own (tile-photos.ts),
- * else the photo of its newest piece. A tile opens that category's See all page (/food?category=sweets); Shirts and
- * Tops share a category and open it for men or women (D-190). From store_home(), so no read of its own. Server-drawn.
- * D-195: Traditional wear comes first when there is clothing: Clothing with only the pieces from a state.
- * Founder 2026-11-26: the new photos show whole (no zoom, no crop, no zoom on hover) on their own grey, and every square
- * has a very thin wine border.
+ * Shop by category (D-187): every category as a photograph with its name, the founder's own photos first (tile-photos.ts), else
+ * its newest piece's. Two rows one slides on phones and tablets; two full rows, the sixteen biggest, on a wide screen (each list's filters
+ * hold them all). From store_home(), so no read of its own. Traditional Wear has a section of its own (D-247). Server-drawn.
  */
 export function CategoryTiles({ categories }: { categories: HomeData['categories'] }): React.JSX.Element | null {
   if (categories.length < 2) return null;
   return (
-    <section id="categories" aria-labelledby="categories-h" className="scroll-mt-20 py-[clamp(24px,3vw,48px)]">
-      <h2 id="categories-h" className={`${sectionHeading} mb-[clamp(16px,1.8vw,24px)]`} data-reveal="">
-        Shop by category
-      </h2>
-      <ul className="m-0 grid list-none grid-cols-3 gap-[var(--gap)] p-0 sm:grid-cols-4 lg:grid-cols-6">
-        {categories.some((c) => c.product_type === 'clothing') ? (
-          <li>
-            <Link href={`/clothing?state=${ANY_STATE}`} prefetch={false} className="group block">
-              <span className={tile}>
-                {TILE_PHOTOS['traditional-wear'] ? (
-                  <StorePhoto
-                    src={TILE_PHOTOS['traditional-wear']}
-                    alt=""
-                    sizes="(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 33vw"
-                    className="object-cover"
-                  />
-                ) : null}
-              </span>
-              <span className="font-ui text-ink mt-2 block text-sm font-semibold leading-tight">{TRADITIONAL_WEAR}</span>
-              <span className="text-ink-muted font-ui block text-xs">From every state</span>
-            </Link>
-          </li>
-        ) : null}
+    <section id="categories" aria-labelledby="categories-h" className="home-section">
+      <HomeHeading
+        id="categories-h"
+        title="Shop by category"
+      />
+      <ul className="kinds no-scrollbar font-ui">
         {categories.map((c) => {
           const key = c.for ? `${c.slug}:${c.for}` : c.slug;
-          const own = TILE_PHOTOS[key];
-          const photo = own ?? (c.image_path ? mediaUrl(c.image_path) : null);
-          const path = PRODUCT_TYPE_PATH[c.product_type];
           return (
-            <li key={key}>
-              <Link
-                href={`${path}?category=${c.slug}${c.for ? `&for=${c.for}` : ''}`}
-                prefetch={false}
-                className="group block"
-              >
-                {/* founder 2026-10-31: no shelf under the tiles */}
-                <span className={tile}>
-                  {photo ? (
-                    <StorePhoto
-                      src={photo}
-                      alt=""
-                      sizes="(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 33vw"
-                      // the founder's photo whole; a newest piece's photo still fills the square
-                      className={own ? 'object-contain' : 'object-cover'}
-                    />
-                  ) : null}
-                </span>
-                <span className="font-ui text-ink mt-2 block text-sm font-semibold leading-tight">{c.name}</span>
-                <span className="text-ink-muted font-ui block text-xs">
-                  {c.count} {c.count === 1 ? 'piece' : 'pieces'}
-                </span>
-              </Link>
-            </li>
+            <Tile
+              key={key}
+              href={`${PRODUCT_TYPE_PATH[c.product_type]}?category=${c.slug}${c.for ? `&for=${c.for}` : ''}`}
+              name={c.name}
+              own={TILE_PHOTOS[key] ?? null}
+              photo={c.image_path ? mediaUrl(c.image_path) : null}
+            />
           );
         })}
       </ul>

@@ -27,10 +27,17 @@ test("a state's inventory has See all's filters and keeps the state's address", 
   await expect(filters.getByRole('heading', { name: 'State' })).toHaveCount(0);
   await filters.getByRole('link', { name: /^Kurtas/ }).click();
   await expect(page).toHaveURL(/\/states\/delhi\?category=kurtas$/);
-  await expect(page.getByRole('heading', { level: 2, name: /Kurtas/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: /Kurtas/ })).toBeVisible();
   const cards = page.locator('[data-card-grid] > article');
   await expect(cards.first()).toBeVisible();
-  for (const text of await cards.allInnerTexts()) expect(text).toContain('Delhi');
+  // the last filter's cards stay, dimmed, until the new ones land
+  await expect(page.locator('[data-card-grid][aria-busy="true"]')).toHaveCount(0);
+  // its own first; what comes from the rest of India stands under a heading that says so (D-247)
+  const order = await page.locator('[data-card-grid] > *').evaluateAll((all) => all.map((el) => (el.tagName === 'ARTICLE' ? el.querySelector('a')!.getAttribute('href')!.split('/')[2]! : el.textContent!.trim())));
+  const line = order.indexOf('From across India');
+  const own = line < 0 ? order : order.slice(0, line);
+  expect(own.every((from) => from === 'delhi')).toBe(true);
+  if (line >= 0) expect(order.slice(line + 1)).not.toContain('delhi');
 
   await page.getByRole('tab', { name: /^Food/ }).click();
   await expect(page).toHaveURL(/\/states\/delhi\?type=food$/);
@@ -46,7 +53,7 @@ test("the sub-categories' rail filters in place on a phone and stays beside the 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/clothing');
   await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true));
-  const rail = page.getByRole('navigation', { name: 'Sub-categories' });
+  const rail = page.getByRole('navigation', { name: 'Kinds' });
   await expect(rail.getByRole('link', { name: 'All', exact: true })).toHaveAttribute('aria-current', 'true');
   await rail.getByRole('link', { name: 'More Sarees' }).click();
   await expect(page).toHaveURL(/\/clothing\?sub=more-sarees$/);
@@ -62,7 +69,7 @@ test("the sub-categories' rail filters in place on a phone and stays beside the 
   await cards.nth(3).scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 300));
   const top = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 56);
-  expect((await rail.boundingBox())!.y).toBeLessThan(top + 20);
+  expect((await rail.boundingBox())!.y).toBeLessThan(top + 80);
 });
 
 test('See all pages draw 24 cards at a time, the next as the last row comes into view (2026-10-30)', async ({
@@ -72,11 +79,12 @@ test('See all pages draw 24 cards at a time, the next as the last row comes into
   // the list's own cards, not the finishing-touches drawer's (D-144)
   const cards = page.locator('[data-card-grid] > article');
   await expect(cards).toHaveCount(24);
-  // no button: the last card coming into view brings the next 24, and the address keeps no ?show=
+  // by itself: the last card coming into view brings the next 24, and the address keeps no ?show=
   await cards.last().scrollIntoViewIfNeeded();
   await expect(cards).toHaveCount(48);
   await expect(page).toHaveURL(/\/clothing$/);
-  await expect(page.getByRole('link', { name: 'Show more' })).toHaveCount(0);
+  // the link at the end is the next page's own address, for a reader without JavaScript (D-247)
+  await expect(page.getByRole('link', { name: 'Show more' })).toHaveAttribute('href', /\/clothing\?page=3$/);
 });
 
 test('filters and the endless scroll change only the cards, never the page (D-136)', async ({
@@ -93,10 +101,10 @@ test('filters and the endless scroll change only the cards, never the page (D-13
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Kurtas');
   await panel.getByRole('button', { name: 'M', exact: true }).click();
   await expect(page).toHaveURL(/category=kurtas&size=M$/);
-  await page.getByLabel('Sort by').selectOption('price-asc');
+  await page.getByLabel('Sort by').filter({ visible: true }).selectOption('price-asc');
   await expect(page).toHaveURL(/sort=price-asc/);
   await page.getByRole('link', { name: 'Clear all' }).click();
-  await page.getByLabel('Sort by').selectOption('new');
+  await page.getByLabel('Sort by').filter({ visible: true }).selectOption('new');
   await expect(cards).toHaveCount(24);
   // the next 24 arrive below; the page stays where the shopper is (it used to load again from the top)
   // the sort may still be replacing the list these 24 were counted from

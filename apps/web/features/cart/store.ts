@@ -5,6 +5,8 @@ import { persist } from 'zustand/middleware';
 
 import { MAX_QTY_PER_LINE } from './limits';
 
+import type { PreviousPrice } from '@/features/catalog/previous-price';
+
 /**
  * The cart lives on the device (storefront.md). Prices here are only for
  * display: checkout re-prices every line from the catalog on the server.
@@ -25,6 +27,8 @@ export interface CartLine {
   productType?: string;
   /** D-208: the country unitPriceCents is for (absent: the US, or not yet repriced); country-bag.ts keeps it the visitor's. */
   priceCountry?: string;
+  /** What this option really sold for before, when that is on record (features/catalog/previous-price.ts); never today. */
+  previous?: PreviousPrice;
 }
 
 interface CartState {
