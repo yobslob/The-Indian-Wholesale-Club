@@ -3,7 +3,7 @@ import { wasCents } from './pricing';
 /**
  * D-203, Cook at home: a kit is a shortcut to pieces the store already sells. Its price is the sum of the ticked,
  * available pieces' store prices; its struck figure is that sum × food's factor (D-190's rule, applied to every kit),
- * display only. Adding a kit puts each piece in the bag as an ordinary line, once.
+ * display only. What a shopper chooses on the recipe's page is recipe-picks.ts (D-254).
  */
 
 /** What the kit card knows about one IWC line. */
@@ -44,30 +44,19 @@ export function kitWasCents(kitCents: number): number {
   return wasCents(kitCents, 'food');
 }
 
-/**
- * The pieces Add puts in the bag: ticked and available, not already in the bag (a piece already there is left as it
- * is, never doubled), each once.
- */
-export function kitPiecesToAdd<T extends KitPiece>(
-  pieces: readonly T[],
-  ticked: ReadonlySet<string>,
-  inBag: ReadonlySet<string>,
-): (T & { variantId: string; priceCents: number })[] {
-  const seen = new Set<string>();
-  const out: (T & { variantId: string; priceCents: number })[] = [];
-  for (const p of pieces) {
-    if (!kitPieceBuyable(p) || !ticked.has(p.variantId) || inBag.has(p.variantId) || seen.has(p.variantId))
-      continue;
-    seen.add(p.variantId);
-    out.push(p);
-  }
-  return out;
+/** The page's "Time" fact: "40 min", "1 h 15 min". */
+export function cookTime(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-/** The page's "Time" fact: "40 min", "1 h 15 min", plus the soak ("+ 8 h soak"). */
+/** The soak, in the words one plans by: "30 min soak", "8 h soak". Null when there is none. */
+export function soakTime(soakHours: number | null): string | null {
+  return soakHours ? `${cookTime(soakHours * 60)} soak` : null;
+}
+
+/** For a card's corner: "40 min", "1 h 15 min + soak"; how long a soak is stands on the recipe. */
 export function recipeTime(minutes: number, soakHours: number | null = null): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  const cook = h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m} min`;
-  return soakHours ? `${cook} + ${soakHours} h soak` : cook;
+  return `${cookTime(minutes)}${soakHours ? ' + soak' : ''}`;
 }

@@ -1,0 +1,130 @@
+/* Cook mode (D-254): read at arm's length, pressed with one clean knuckle. */
+.cook {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 max(var(--gut), calc(50vw - 420px)) max(16px, env(safe-area-inset-bottom));
+  border: 0;
+  background: theme('colors.canvas');
+  color: theme('colors.ink');
+}
+.cook[open] {
+  display: flex;
+  flex-direction: column;
+}
+.cook > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+}
+.cook > header p {
+  margin: 0 auto 0 0;
+  font-size: 16px;
+  font-variant-numeric: lining-nums;
+}
+.cook > header [aria-pressed='true'] {
+  background: theme('colors.brand');
+  color: theme('colors.on-brand');
+}
+.progress {
+  flex: none;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(theme('colors.brand'), theme('colors.brand')) left / calc(var(--done) * 100%) 100% no-repeat theme('colors.line');
+  transition: background-size 0.25s;
+}
+.running {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.running button {
+  min-height: 36px;
+}
+.running [data-done] {
+  color: theme('colors.brand');
+}
+.step {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(22px, 5vh, 56px) 0 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.text {
+  margin: 0;
+  font-size: clamp(27px, 7.4vw, 40px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.uses,
+.all {
+  display: grid;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.uses {
+  margin-top: 26px;
+}
+.uses b,
+.all b {
+  font-weight: 700;
+}
+.timer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+.timer[data-up] {
+  color: theme('colors.brand');
+}
+.timer button {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.cook > footer {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 10px;
+}
+.cook > footer button {
+  height: 62px;
+  border-radius: 999px;
+  background: theme('colors.surface');
+  font-size: 19px;
+  font-weight: 600;
+}
+.cook > footer button:last-child {
+  background: theme('colors.brand');
+  color: theme('colors.on-brand');
+}
+.cook > footer button:disabled {
+  color: theme('colors.edge');
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    transition: none;
+  }
+}

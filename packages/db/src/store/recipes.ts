@@ -99,11 +99,15 @@ export const recipePageSchema = recipeCardSchema.extend({
   lines: z.array(recipeLineSchema),
 });
 
+/** D-254: a listing for one of the tools a recipe may ask for (recipe-tools.ts says which). */
+export const recipeToolSchema = choiceSchema.extend({ tool: z.string(), option_count: z.number().int() });
+
 export type RecipeCard = z.infer<typeof recipeCardSchema>;
 export type RecipeStep = z.infer<typeof recipeStepSchema>;
 export type RecipeLine = z.infer<typeof recipeLineSchema>;
 export type RecipeIwcLine = z.infer<typeof iwcLineSchema>;
 export type RecipeChoice = z.infer<typeof choiceSchema>;
+export type RecipeTool = z.infer<typeof recipeToolSchema>;
 export type RecipePage = z.infer<typeof recipePageSchema>;
 
 /** /recipes: the live recipes as cards, shelf order (1 round trip). */
@@ -116,4 +120,10 @@ export async function getRecipes(client: IwcClient): Promise<RecipeCard[]> {
 export async function getRecipe(client: IwcClient, slug: string): Promise<RecipePage | null> {
   const data = unwrap(await client.rpc('store_recipe', { p_slug: slug }, { get: true }));
   return data ? recipePageSchema.parse(data) : null;
+}
+
+/** The cookware for "Tools you'll need", up to three listings for each tool, the same for every recipe (1 round trip). */
+export async function getRecipeTools(client: IwcClient): Promise<RecipeTool[]> {
+  const data = unwrap(await client.rpc('store_recipe_tools', undefined, { get: true }));
+  return z.array(recipeToolSchema).parse(data ?? []);
 }

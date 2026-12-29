@@ -345,6 +345,53 @@ select tests.assert(
   not exists (select 1 from tests.json_keys(public.store_recipe('test-naan')) k where k = any (tests.forbidden_keys())),
   'INV-1: no operations fields in a recipe''s choices');
 reset role;
+-- D-254: the right product, not the cheapest one that shares its words
+do $$
+declare
+  t record;
+begin
+  for t in select * from (values
+      -- line's words, listing's name, dish, must suit
+      ('basmati rice', 'Freshcon Ready - to - Eat Basmati Jeera Rice', 'Chicken Biryani', false),
+      ('basmati rice', 'BestValue Mini Mogra Basmati Rice', 'Chicken Biryani', false),
+      ('basmati rice', 'BestValue Mini Mogra Basmati Rice', 'Kheer', true),
+      ('basmati rice', 'Daawat Biryani Pure Basmati Rice (Extra Long Grain)', 'Chicken Biryani', true),
+      ('atta', 'Maggi Nutri-Licious Masala Veg Atta Noodles, Instant Noodles', 'Koki', false),
+      ('atta', 'Deepak Rice Atta', 'Koki', false),
+      ('atta', 'Aashirvaad Truly Organic Whole Wheat Atta', 'Koki', true),
+      ('atta noodles', 'Maggi Nutri-Licious Masala Veg Atta Noodles, Instant Noodles', 'Masala Atta Noodles', true),
+      ('maida', 'Savita Kitchen Maida Nimki, Namak Para with Kalonji', 'Samosa', false),
+      ('almonds', 'MOM California Flavoured Almonds (Roasted & Salted)', 'Kheer', false),
+      ('almonds', 'Krishival Almonds Raw & Natural Almonds', 'Kheer', true),
+      ('moong dal', 'Haldiram''s Moong Dal', 'Dal Tadka', false),
+      ('moong dal', 'FarMart Pantry Yellow Moong Dal Split', 'Dal Tadka', true),
+      ('chana dal', 'Nandi Besan Chana Dal Gram Flour', 'Dal', false),
+      ('tamarind', 'Mother''s Recipe Tamarind Date Chutney Pouch', 'Pani Puri', false),
+      ('tamarind chutney', 'Mother''s Recipe Tamarind Date Chutney Pouch', 'Samosa', true),
+      ('chai masala', 'BLUE TEA - Indian Chai Masala Tea', 'Masala Chai', false),
+      ('tandoori masala', 'KILRR Tandoori Blast Chicken Masala', 'Paneer Tikka', false),
+      ('tandoori masala', 'KILRR Tandoori Blast Chicken Masala', 'Tandoori Chicken', true),
+      ('biryani masala', 'Everest Eazy Chef Veg Biryani Masala', 'Chicken Biryani', false),
+      ('green cardamom', 'Catch Black Cardamom Whole', 'Kheer', false),
+      ('hing', 'L.G. Hing Cake', 'Dal', true)) v(words, name, dish, suits) loop
+    perform tests.assert(
+      (public._recipe_suits(t.words, btrim(regexp_replace(lower(t.name), '[^a-z0-9]+', ' ', 'g')), public._recipe_dish(t.dish)) > 0) = t.suits,
+      format('D-254: %s %s %s', t.name, case when t.suits then 'suits' else 'never stands for' end, t.words || ' in ' || t.dish));
+  end loop;
+end $$;
+select tests.assert(
+  public._recipe_suits('basmati rice', 'daawat biryani pure basmati rice extra long grain', '{biryani}')
+    > public._recipe_suits('basmati rice', 'zeeba everyday basmati rice', '{biryani}'),
+  'D-254: a biryani''s rice comes before an everyday one');
+-- the tools are anyone's to read, carry no operations fields and are never more than three of one
+set local role anon;
+select tests.assert(
+  (select coalesce(max(n), 0) <= 3 from (select count(*) n from jsonb_array_elements(public.store_recipe_tools()) x group by x ->> 'tool') c),
+  'D-254: at most three listings for a tool');
+select tests.assert(
+  not exists (select 1 from tests.json_keys(public.store_recipe_tools()) k where k = any (tests.forbidden_keys())),
+  'INV-1: no operations fields in the tools');
+reset role;
 -- the shelf's cards carry their ingredients' words for search
 update public.recipes set status = 'archived' where id = tests.id('r_naan');
 update public.recipes set status = 'live' where id = tests.id('r_all');

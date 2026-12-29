@@ -1,0 +1,523 @@
+/* A recipe's page (D-254): the dish, a shelf for each ingredient, the tools, the method. Space parts them; nothing is boxed. */
+
+/* ---- the opening */
+.opening {
+  margin: -1rem calc(var(--gut) * -1) 0;
+}
+.photo {
+  margin: 0;
+}
+.photo > div {
+  position: relative;
+  aspect-ratio: 39 / 28;
+  overflow: hidden;
+  background: theme('colors.land');
+}
+.photo > figcaption {
+  padding: 0 var(--gut);
+}
+.words {
+  padding: 14px var(--gut) 0;
+}
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 0;
+  font-size: 14.5px;
+}
+.trail a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: theme('colors.ink-muted');
+}
+.trail a:hover {
+  color: theme('colors.ink');
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.words h1 {
+  margin: 2px 0 0;
+  font-family: theme('fontFamily.display');
+  font-size: max(min(42px, 10.8vw), min(4.6vw, 72px));
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.blurb {
+  max-width: 30em;
+  margin: 10px 0 0;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(26px, 3vw, 46px);
+  margin: 18px 0 0;
+  font-variant-numeric: lining-nums;
+}
+.facts li {
+  display: grid;
+}
+.facts b {
+  font-size: clamp(20px, 1.7vw, 25px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.facts span {
+  color: theme('colors.ink-muted');
+  font-size: 14.5px;
+}
+
+/* ---- the shop */
+.shop {
+  padding-top: clamp(28px, 4vw, 60px);
+}
+.shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(22px, 3vw, 42px);
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px clamp(28px, 3vw, 48px);
+  margin-top: 8px;
+}
+.shelf h3 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.shelf h3 span {
+  color: theme('colors.ink-muted');
+  font-weight: 400;
+}
+/* a shelf stands closer than a row of cards does */
+.shelf ul {
+  --gap: 10px;
+}
+.pack {
+  flex: none;
+  width: 100px;
+  scroll-snap-align: start;
+}
+.pack > div {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: theme('borderRadius.md');
+  background: theme('colors.land');
+}
+.pack > div > button {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.pack > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0 theme('colors.brand');
+  transition: box-shadow 0.15s;
+  pointer-events: none;
+}
+.pack[data-on] > div::after {
+  box-shadow: inset 0 0 0 2.5px theme('colors.brand');
+}
+.pack > div > button:focus-visible {
+  outline-offset: -5px;
+}
+.tick {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid theme('colors.edge');
+  border-radius: 50%;
+  background: color-mix(in srgb, theme('colors.paper') 92%, transparent);
+  color: theme('colors.on-brand');
+}
+.pack[data-on] .tick {
+  border-color: theme('colors.brand');
+  background: theme('colors.brand');
+}
+.tick svg,
+.count svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.count {
+  position: absolute;
+  z-index: 1;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 34px;
+  border-radius: 999px;
+  background: theme('colors.paper');
+  box-shadow: 0 1px 5px rgb(30 27 22 / 22%);
+}
+.count button {
+  display: grid;
+  height: 34px;
+  place-items: center;
+  border-radius: 999px;
+}
+.count button:disabled {
+  opacity: 0.35;
+}
+.count output {
+  min-width: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: center;
+}
+.pack > a {
+  display: block;
+  padding-top: 7px;
+  font-size: 14px;
+  line-height: 1.28;
+}
+.pack > a:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pack > a > span,
+.pack > a > span + small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pack > a small {
+  color: theme('colors.ink-muted');
+  font-size: 13px;
+}
+.pack > a b {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+.shelves h2 + .shelf {
+  margin-top: 14px;
+}
+.fresh {
+  max-width: 44em;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.fresh b {
+  font-weight: 600;
+}
+
+/* ---- what it comes to */
+.sum {
+  margin-top: 20px;
+}
+.sum > ul {
+  display: none;
+}
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  font-size: 16px;
+}
+.total b {
+  font-size: 23px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+.add {
+  display: grid;
+  width: 100%;
+  height: 50px;
+  place-items: center;
+  border-radius: 999px;
+  background: theme('colors.brand');
+  color: theme('colors.on-brand');
+  font-size: 16px;
+  font-weight: 600;
+}
+.sum .add {
+  margin-top: 12px;
+}
+.add:disabled {
+  background: theme('colors.surface');
+  color: theme('colors.ink-muted');
+}
+.add[data-done] {
+  background: theme('colors.ink');
+}
+.terms {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 0;
+  color: theme('colors.ink-muted');
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.terms button {
+  flex: none;
+  min-height: 32px;
+  margin-top: -6px;
+  color: theme('colors.ink');
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bar {
+  position: fixed;
+  z-index: 35;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr minmax(150px, 52%);
+  align-items: center;
+  gap: 14px;
+  padding: 9px var(--gut) max(11px, env(safe-area-inset-bottom));
+  background: theme('colors.canvas');
+  box-shadow: 0 -1px 0 theme('colors.line');
+  transform: translateY(105%);
+  transition: transform 0.25s;
+}
+.bar[data-shown] {
+  transform: none;
+}
+.bar b {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: lining-nums;
+}
+.bar small {
+  color: theme('colors.ink-muted');
+  font-size: 14px;
+}
+
+/* ---- the method */
+.method {
+  padding-top: clamp(34px, 5vw, 80px);
+  scroll-margin-top: calc(var(--top-h) - 20px);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.amounts {
+  columns: 2;
+  column-gap: 22px;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.amounts li {
+  padding: 4px 0;
+  break-inside: avoid;
+}
+.amounts b {
+  font-weight: 700;
+}
+.steps {
+  display: grid;
+  gap: 22px;
+  margin-top: 24px;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+.steps li > span {
+  font-family: theme('fontFamily.display');
+  font-size: 34px;
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  line-height: 0.86;
+}
+.steps time {
+  grid-row: 2;
+  padding-top: 7px;
+  color: theme('colors.brand');
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.steps p {
+  grid-row: 1 / -1;
+  grid-column: 2;
+  max-width: 34em;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.more {
+  padding-top: clamp(34px, 5vw, 80px);
+}
+
+@media (min-width: 768px) {
+  .opening {
+    margin-top: -2rem;
+  }
+  .opening[data-photo] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 54%;
+    align-items: center;
+  }
+  .opening[data-photo] .photo {
+    order: 2;
+  }
+  .photo > div {
+    aspect-ratio: auto;
+    height: clamp(340px, 34vw, 540px);
+  }
+  .photo > figcaption {
+    padding-left: 0;
+    text-align: right;
+  }
+  .words {
+    padding-block: 28px;
+    padding-right: clamp(24px, 4vw, 72px);
+  }
+  .opening:not([data-photo]) .words {
+    padding-top: clamp(30px, 4vw, 60px);
+  }
+  .pack {
+    width: 124px;
+  }
+  .pack > a {
+    font-size: 14.5px;
+  }
+  .amounts {
+    columns: 3;
+  }
+  .steps p {
+    font-size: 19px;
+  }
+  .steps li {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .shop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 340px);
+    gap: clamp(40px, 5vw, 88px);
+  }
+  .shelves {
+    --gut: 0px;
+  }
+  .sum {
+    position: sticky;
+    top: calc(var(--top-h) + 28px);
+    align-self: start;
+    margin-top: 4px;
+  }
+  .sum > ul {
+    display: grid;
+    gap: 9px;
+    max-height: 42vh;
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    overflow-y: auto;
+    border-bottom: 1px solid theme('colors.line');
+    font-size: 15.5px;
+    line-height: 1.3;
+  }
+  .sum > ul:empty {
+    display: none;
+  }
+  .sum small {
+    color: theme('colors.ink-muted');
+    font-size: 14px;
+  }
+  .sum > ul li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .bar {
+    display: none;
+  }
+  /* the quantities stay beside the steps */
+  .method {
+    display: grid;
+    grid-template-columns: clamp(230px, 22vw, 310px) minmax(0, 1fr);
+    column-gap: clamp(40px, 6vw, 110px);
+  }
+  .head {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 22px;
+  }
+  .amounts {
+    position: sticky;
+    top: calc(var(--top-h) + 28px);
+    align-self: start;
+    columns: 1;
+    margin-top: 22px;
+    font-size: 16.5px;
+  }
+  .steps {
+    gap: 32px;
+    margin-top: 26px;
+  }
+}
+@media (min-width: 1280px) {
+  .group {
+    row-gap: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* very large text, or a very narrow screen */
+@media (max-width: 19em) {
+  .amounts {
+    columns: 1;
+  }
+  .steps li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps p,
+  .steps time {
+    grid-row: auto;
+    grid-column: 1;
+    padding-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .pack > div::after {
+    transition: none;
+  }
+}

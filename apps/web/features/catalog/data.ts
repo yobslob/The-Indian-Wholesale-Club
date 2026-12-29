@@ -11,6 +11,7 @@ import {
   getProductPage,
   getRecipe,
   getRecipes,
+  getRecipeTools,
   getRegionHead,
   getPickedCards,
   getStateOwn,
@@ -112,6 +113,11 @@ export const getRecipesCached = () => cached(['store-recipes'], [recipesTag], ()
  */
 export const getRecipeCached = cache((slug: string) =>
   cached(['store-recipe', 'choices', slug], [recipeTag(slug)], () => getRecipe(storeClient(), slug)),
+);
+
+/** D-254: the tools' listings, one entry for every recipe page. None (or a database without the migration yet): no tools shown. */
+export const getRecipeToolsCached = cache(() =>
+  cached(['store-recipe-tools'], [listingsTag], () => getRecipeTools(storeClient())).catch(() => []),
 );
 
 /** D-157: a state's page head (no card lists), refreshed like the region page with the state. */
