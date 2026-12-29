@@ -9,7 +9,7 @@ import type { ProductType } from './product-types';
  * the free-delivery line, "under $99", coupons and savings. Prices are still worked out in US dollars by the founder's
  * rules (non-negotiable 5): this only shows them in another currency, so they are estimates. The card is charged in US
  * dollars, written US$ abroad (formatCharged): checkout's Pay, orders, emails and invoices. No permission is asked: the country comes from the device's time zone, a
- * `?market=` link or the footer's switch (MARKET_SCRIPT below, run before the first paint).
+ * `?market=` link or Profile's pick (MARKET_SCRIPT below, run before the first paint).
  */
 /**
  * D-208: the visitor's country, any country IWC sells in (a lower-case ISO 3166 code; the open list is the database's,
@@ -35,7 +35,7 @@ export const MARKET_NAME: Record<(typeof MARKETS)[number], string> = {
   sg: 'Singapore',
 };
 
-/** The cookie a choice is kept in (a `?market=` link or the footer's switch); a time-zone guess is never stored. */
+/** The cookie a pick on Profile is kept in (chosenCookie); a link, a guess and a fallback never are (D-250). */
 export const MARKET_COOKIE = 'iwc_market';
 
 /** A country code as the store keeps it (the database says which are open). */
@@ -109,17 +109,17 @@ export function localDollars(text: string, market: Market, rates: MarketRates, u
 }
 
 /** Countries English puts "the" before in a sentence. */
-const WITH_THE = new Set('ae bq bs cc cf ck do fk fo gb gm im io km ky mh mp mv nl ph ps sb sc tc us va vg vi'.split(' '));
+export const COUNTRY_WITH_THE = new Set('ae bq bs cc cf ck do fk fo gb gm im io km ky mh mp mv nl ph ps sb sc tc us va vg vi'.split(' '));
 
 /** The two the browser's list names like labels ("Congo - Kinshasa"). */
-const OWN_WORDS: Record<string, string> = { cd: 'the Democratic Republic of the Congo', cg: 'the Republic of the Congo' };
+export const COUNTRY_OWN_WORDS: Record<string, string> = { cd: 'the Democratic Republic of the Congo', cg: 'the Republic of the Congo' };
 
 /**
  * A country as a sentence says it (D-224): "the United States", "Canada", "the Netherlands". `name`: the store's own name
  * for it, used where the device has no list of countries (the app).
  */
 export function countryWords(code: Market, name?: string): string {
-  if (code in OWN_WORDS) return OWN_WORDS[code]!;
+  if (code in COUNTRY_OWN_WORDS) return COUNTRY_OWN_WORDS[code]!;
   let said = name ?? '';
   try {
     said = new Intl.DisplayNames(['en'], { type: 'region' }).of(code.toUpperCase()) ?? said;
@@ -128,7 +128,7 @@ export function countryWords(code: Market, name?: string): string {
   }
   // "Hong Kong SAR China", "Myanmar (Burma)", "St. Lucia"
   said = (said || code.toUpperCase()).replace(/ SAR China$/, '').replace(/ \(.*\)$/, '').replace(/^The /, '');
-  return WITH_THE.has(code) ? `the ${said}` : said;
+  return COUNTRY_WITH_THE.has(code) ? `the ${said}` : said;
 }
 
 /** Canada's IANA time zones (the `Canada/*` aliases are matched by their prefix). */
@@ -180,9 +180,42 @@ export function marketFromTimeZone(zone: string | null | undefined): Market {
   return 'us';
 }
 
+/** The US's own zones, said to be sure of the US; a clock in none of the zones above says nothing yet (D-250). */
+const US_ZONE = /^(US\/|America\/(New_York|Detroit|Chicago|Menominee|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Indiana\/|Kentucky\/|North_Dakota\/|Indianapolis|Louisville)|Pacific\/Honolulu)/;
+
+/** Kept for the tab only (D-250): the country a `?market=` link asked for, and the one /api/country answered ('' = none). */
+export const MARKET_LINK_KEY = 'iwc_market_link';
+export const MARKET_IP_KEY = 'iwc_market_ip';
+
+/** What a pick on Profile is kept as: "sg.1". The ".1" says a person picked it (D-250). */
+export const chosenCookie = (market: Market): string => `${MARKET_COOKIE}=${market}.1;path=/;max-age=31536000;samesite=lax`;
+
 /**
- * Inline in <head> (app/layout.tsx), before the first paint: sets <html data-market> and the flag (`--flag`, D-208). A `?market=` link wins and is
- * kept in the cookie, then the cookie, then the time zone. The same rules as marketFromTimeZone (markets.test.ts runs
- * this very script against it). No request, no permission prompt.
+ * The country a person picked, from document.cookie; null when nobody did. D-250: until 2026-12-29 a fallback and any
+ * `?market=us` link also wrote "us" here for a year, so a shopper in Singapore stayed in the US. That bare "us" is not a pick.
  */
-export const MARKET_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(MARKET_COOKIE)},m=null,q=/[?&]market=([a-z]{2})(?:&|$)/.exec(location.search);if(q){m=q[1];document.cookie=k+'='+m+';path=/;max-age=31536000;samesite=lax'}else{var c=new RegExp('(?:^|; )'+k+'=([a-z]{2})(?:;|$)').exec(document.cookie);if(c)m=c[1]}if(!m){try{var s=sessionStorage.getItem('iwc_market_ip');if(s&&/^[a-z]{2}$/.test(s))m=s}catch(e){}}if(!m){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}m=${AU_ZONE}.test(z)?'au':${NZ_ZONE}.test(z)?'nz':${SG_ZONE}.test(z)?'sg':(${CA_ZONE}.test(z)||${JSON.stringify(CANADA_ZONES)}.indexOf(z)>=0)?'ca':'us'}d.setAttribute('data-market',m);d.style&&d.style.setProperty('--flag','url(/flags/'+m+'.svg)')}catch(e){}})();`;
+export function chosenMarket(cookie: string): Market | null {
+  const m = new RegExp(`(?:^|; )${MARKET_COOKIE}=([a-z]{2})(\\.1)?(?:;|$)`).exec(cookie);
+  return m && (m[2] || m[1] !== 'us') ? m[1]! : null;
+}
+
+/**
+ * Inline in <head> (app/layout.tsx), before the first paint: sets <html data-market> and the flag (`--flag`, D-208). A
+ * `?market=` link wins and holds for the tab (D-250), then the pick on Profile, then the tab's settled country, then the
+ * clock's zone. `data-market-sure` says it is known and not a stand-in, so a page may name it. The same rules as
+ * marketFromTimeZone and chosenMarket (markets.test.ts runs this very script against them). No request, no permission prompt.
+ */
+export const MARKET_SCRIPT = `(function(){try{
+var d=document.documentElement,C=/^[a-z]{2}$/,m=null,z='';
+function kept(k){try{var v=sessionStorage.getItem(k);return v&&C.test(v)?v:null}catch(e){return null}}
+var q=/[?&]market=([a-z]{2})(?:&|$)/.exec(location.search);
+if(q){m=q[1];try{sessionStorage.setItem('${MARKET_LINK_KEY}',m)}catch(e){}}
+if(!m)m=kept('${MARKET_LINK_KEY}');
+if(!m){var c=/(?:^|; )${MARKET_COOKIE}=([a-z]{2})(\\.1)?(?:;|$)/.exec(document.cookie);if(c&&(c[2]||c[1]!=='us'))m=c[1]}
+if(!m)m=kept('${MARKET_IP_KEY}');
+var sure=!!m;
+if(!m){try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+m=${AU_ZONE}.test(z)?'au':${NZ_ZONE}.test(z)?'nz':${SG_ZONE}.test(z)?'sg':(${CA_ZONE}.test(z)||${JSON.stringify(CANADA_ZONES)}.indexOf(z)>=0)?'ca':'us';
+sure=m!=='us'||${US_ZONE}.test(z)}
+d.setAttribute('data-market',m);if(sure)d.setAttribute('data-market-sure','');
+d.style&&d.style.setProperty('--flag','url(/flags/'+m+'.svg)')}catch(e){}})();`;

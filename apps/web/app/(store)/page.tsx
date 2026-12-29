@@ -1,11 +1,13 @@
-import { getCountriesCached, getHomeCached, getLaunchCached, getStorePolicyCached } from '@/features/catalog/data';
+import { getCountriesCached, getHomeCached, getLaunchCached, getPickedCached, getStorePolicyCached } from '@/features/catalog/data';
 import { ProductRow } from '@/features/catalog/product-row';
 import { CategoryTiles } from '@/features/home/category-tiles';
 import { CookAtHome } from '@/features/home/cook-at-home';
 import { DeliveryBand } from '@/features/home/delivery-band';
 import { FirstOrderBand } from '@/features/home/first-order-band';
-import { HomeRoom } from '@/features/home/home-room';
+import { HomeHero } from '@/features/home/home-hero';
+import { UNDER_5 } from '@/features/home/home-words';
 import { LazyPickHome } from '@/features/home/lazy-sections';
+import { UnderFiveRow } from '@/features/home/under-five';
 import { WearAlbum } from '@/features/home/wear-album';
 import { LaunchPoster } from '@/features/launch/launch-hero';
 import { boardFont } from '@/features/regions/directory-fonts';
@@ -23,23 +25,29 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home (docs/brand.md §Home): the room with its few words and the four ways in, small things to start with, the store by
+ * Home (docs/brand.md §Home): the slides and the four ways in, Under $5 (D-250), the store by
  * category, Cook at home, Traditional Wear, what is just in to wear, Pick your home, the first order's offer, and how buying works. A state's opening
  * stands above it all while an admin shows it (D-240). One cached store_home() call (PR-1, PR-2), all server-rendered: no part
  * of Home waits for a script.
  */
 export default async function HomePage(): Promise<React.JSX.Element> {
-  const [home, policy, countries, launch] = await Promise.all([getHomeCached(), getStorePolicyCached(), getCountriesCached(), getLaunchCached()]);
+  const [home, policy, countries, launch, picked] = await Promise.all([
+    getHomeCached(),
+    getStorePolicyCached(),
+    getCountriesCached(),
+    getLaunchCached(),
+    getPickedCached(UNDER_5).catch(() => []), // then the cheapest stand in
+  ]);
 
   return (
-    <div data-bleed>
+    <div data-bleed="" data-home="">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(storeJsonLd(countries.map((c) => c.code))) }} />
       {launch.launch ? <LaunchPoster launch={launch.launch} /> : null}
-      <HomeRoom policy={policy} />
+      <HomeHero />
       <div className="px-[var(--gut)]">
+        <UnderFiveRow picked={picked} cheapest={home.under_5} />
         {/* a ranking of real orders: hidden until there are enough to be one */}
         {home.most_ordered.length >= 4 ? <ProductRow id="most-ordered" title="On its way to someone this week" products={home.most_ordered} /> : null}
-        <ProductRow id="under-5" title="Small things under $5" sub="The ones you used to buy with the change." products={home.under_5} href="/food?sort=price-asc" />
         <CategoryTiles categories={home.categories} />
         <CookAtHome recipes={home.recipes} />
         <WearAlbum album={home.album} categories={home.categories} />

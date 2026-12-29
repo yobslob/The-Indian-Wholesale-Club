@@ -12,6 +12,7 @@ import {
   getRecipe,
   getRecipes,
   getRegionHead,
+  getPickedCards,
   getStateShelf,
   getStorePolicy,
   getWaitingPiece,
@@ -96,6 +97,10 @@ const cached = <T>(key: string[], tags: string[], load: () => Promise<T>): Promi
 // v2: Home's album (D-113); a new key so no entry cached before it (without the album) is read back. v3: its recipe
 // (D-203), only Home's own entry read again.
 export const getHomeCached = () => cached(['store-home-v4'], [homeTag], () => getHome(storeClient()));
+
+/** D-250: Home's Under $5, refreshed with Home; its slugs are in the key, so a changed list is read at once. */
+export const getPickedCached = (slugs: readonly string[]) =>
+  cached(['store-picked', slugs.join(',')], [homeTag], () => getPickedCards(storeClient(), slugs));
 
 /** D-203: the shelf, refreshed when a recipe is published, changed or its kit's pieces change (features/admin/refresh-recipes.ts). */
 export const getRecipesCached = () => cached(['store-recipes'], [recipesTag], () => getRecipes(storeClient()));

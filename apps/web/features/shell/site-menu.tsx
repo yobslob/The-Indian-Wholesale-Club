@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HeaderIcon } from './header-icons';
 
 /**
- * The phone menu (D-079): a side panel from the right over the page, in and out with the same motion, icons only. A real
+ * The phone menu (D-079): a side panel from the left, where its button is (D-250), over the page, in and out with the same motion, icons only. A real
  * button (keyboard and screen readers), Escape and a tap on the dimmed page close it, and it closes when the page
  * changes. The panel's links are server-rendered children; this only opens and closes it.
  */
@@ -44,7 +44,7 @@ export function SiteMenu({ children }: { children: React.ReactNode }): React.JSX
         <HeaderIcon name="menu" />
       </button>
       <div className="site-scrim" data-open={open || undefined} aria-hidden="true" onClick={() => setOpen(false)} />
-      <aside id="site-panel" className="site-panel font-ui" data-open={open || undefined} aria-label="Menu">
+      <aside id="site-panel" className="site-panel site-panel-left font-ui" data-open={open || undefined} aria-label="Menu">
         <button
           ref={close}
           type="button"

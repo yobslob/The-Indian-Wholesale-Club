@@ -36,12 +36,12 @@ Two voices, plus the logo's own Georgia.
 | **Karla** 400 – 700 | Everything one reads to shop or presses |
 
 **One exception:** the States directory, on `/states` and on Home, keeps its first faces, Cinzel on the stamps and Syne over them (D-247).
-One slanted word on the whole site, on Home. No small capitals, no wide letter-spacing. Names in Indian scripts are Anek 500
+One slanted line, on Home's slides, and only there small spaced capitals (D-250). Names in Indian scripts are Anek 500
 (`features/regions/script-fonts.ts`), one small file per script.
 
 ## §Logo
-The trolley (D-226) in deep wine and the name beside it on one light line; cream on the footer. Never boxed. Under 360 px the name
-takes two lines. Icon files: `app/icon.svg`, `apple-icon.png`, `favicon.ico`.
+The trolley (D-226) in deep wine and the name beside it on one light line; cream on the footer. Never boxed. On phones the name
+stands alone in the middle of the bar (D-250). Icon files: `app/icon.svg`, `apple-icon.png`, `favicon.ico`.
 
 ## §The tile
 `features/catalog/product-card.tsx`. Read in this order: photo, name, price.
@@ -94,11 +94,12 @@ draws, its line comes in and the green settles, half a second, once, never on a 
 The field, what was found, one row of the store's parts, Filter and Sort folded behind their buttons, then four large tiles across.
 
 ## §Home
-`app/(store)/page.tsx`: the room; four ways in, each a photograph; small things under $5; the store by category (the founder's photos cut from their grey, standing on
+`app/(store)/page.tsx`: the founder's drawing of 2026-12-29 (D-250, `home-hero.tsx`): the header on the picture, three slides one moves by hand, an opening
+line that ends with the shopper's country, four ways in with their names on the photographs, Under $5 three across a phone, each pack cut out on a pale card. Its
+wine (#600c16) and warm ground (#f3dcc6) are Home's only (`globals.css`, `[data-home]`; `--u` is one pixel of the drawing). Then the store by category (the founder's photos cut from their grey, standing on
 `surface`: sixteen at most on a wide screen); Cook at home; Traditional Wear, the first store's photo
-mosaic standing still; just in to wear; Pick your home; the first order's offer; how buying works. The room is IWC's own poster (AI-generated, rights held: D-055) with the
-Christmas pieces painted out by `project/tools/everyday-room.js`. The line "Pass the achaar." ran from Homecoming to Thanksgiving; the
-sentence under it is *draft*. A season may change the photo and the line. It never hangs lights or tags on the page.
+mosaic standing still; just in to wear; Pick your home; the first order's offer; how buying works. The slides' pictures are IWC's own series (AI-generated, rights held: D-055). "Pass the achaar." ran from
+Homecoming to Thanksgiving; the line under it is the store's own, with the country at its end. A season may change the photo and the line. It never hangs lights or tags on the page.
 
 ## §States
 **The directory** (`/states`, and Pick your home on Home) is the first store's, exactly: map, stamps, names. Do not restyle it.

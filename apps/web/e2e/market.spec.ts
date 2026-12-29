@@ -6,7 +6,7 @@ import { DEMO_PRODUCT } from './env';
  * D-197, D-198, D-243: Canada, Australia, New Zealand and Singapore see every price in their own dollars, worked out from the US price at
  * the rate in Settings, the caps too (the free-delivery line, "under $99", coupons and savings, D-244); the US sees "$"
  * as always. The country comes from the device's clock (no permission),
- * a ?market= link or the footer's switch. The local catalogue may hold only some product types, so the first See all
+ * a ?market= link (for the tab) or Profile's pick. The local catalogue may hold only some product types, so the first See all
  * page with a card is used.
  */
 async function firstCardPrice(page: Page, query = ''): Promise<Locator> {

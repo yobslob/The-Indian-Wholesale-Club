@@ -1265,8 +1265,33 @@ h1.font-heading {
     gap: 0;
   }
   .site-logo {
-    /* as large as four 44 px icons leave it: 16 px from 389 wide */
-    font-size: min(16px, calc((100vw - 198px) / 11.9));
+    /* D-250: the name alone, in the middle of the screen, as large as the icons at its sides leave it */
+    position: absolute;
+    left: 46.5%;
+    transform: translateX(-50%);
+    margin: 0;
+    /* the logo's own lettering (founder, 2026-12-29) */
+    font-size: min(18px, calc((100vw - 176px) / 10.8));
+    color: #600c16;
+  }
+  .site-logo > .site-mark,
+  .site-bar .site-profile {
+    display: none;
+  }
+  .site-icons {
+    margin-left: auto;
+  }
+  .site-bar > .site-burger,
+  .site-bar > .site-icons {
+    margin-inline: -7px;
+  }
+  .site-bar > .site-icons {
+    margin-left: auto;
+  }
+  .site-bar > .site-burger .site-svg,
+  .site-bar > .site-icons > .site-icon > .site-svg {
+    width: 26px;
+    height: 26px;
   }
   .site-search,
   .site-links {
@@ -1274,14 +1299,6 @@ h1.font-heading {
   }
 }
 @media (max-width: 359px) {
-  .site-logo {
-    font-size: 13px;
-  }
-  .site-logo > span {
-    width: 7.2em;
-    line-height: 1.1;
-    white-space: normal;
-  }
   .site-icons {
     margin-right: -8px;
   }
@@ -1802,59 +1819,6 @@ html[data-market]:not([data-market='us']) .unit-price {
   font-weight: 600;
   color: var(--brand);
 }
-/* ---- Home (home-room.tsx): one real room, a few words on its wall, and four ways in */
-.room {
-  /* the photo and the words share one cell, so longer or larger words stretch the photo instead of being cut */
-  display: grid;
-  overflow: hidden;
-  background: #d9a889;
-}
-.room > * {
-  grid-area: 1 / 1;
-}
-.room > picture {
-  position: relative;
-  min-height: clamp(400px, 40vw, 600px);
-}
-.room-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-}
-.room-words {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  max-width: min(41%, 620px); /* the wall ends at the door */
-  padding: 24px 0 24px clamp(16px, 4.4vw, 72px);
-  color: var(--ink);
-}
-.room h1 {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  margin: 0;
-  font-family: theme('fontFamily.display');
-  font-size: clamp(44px, 5.9vw, 92px);
-  font-weight: 500;
-  line-height: 0.96;
-  letter-spacing: -0.02em;
-}
-.room h1 em {
-  display: block;
-  font-family: var(--font-display-italic), theme('fontFamily.display');
-  color: #6e1a1f;
-}
-.room-words p {
-  max-width: 25em;
-  margin: clamp(14px, 1.4vw, 22px) 0 0;
-  font-size: clamp(16px, 1.25vw, 19px);
-  line-height: 1.45;
-}
 .main-button {
   display: inline-flex;
   align-items: center;
@@ -1869,17 +1833,6 @@ html[data-market]:not([data-market='us']) .unit-price {
 }
 .main-button:hover {
   background: theme('colors.brand-deep');
-}
-.room .room-free {
-  /* said again at the foot of Home, where it grows with the reader's text; here it would run onto the dress */
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  margin-top: 12px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.room-words .main-button {
-  margin-top: clamp(16px, 1.6vw, 26px);
 }
 .ways {
   display: grid;
@@ -1919,28 +1872,6 @@ html[data-market]:not([data-market='us']) .unit-price {
   max-width: 820px;
 }
 @media (max-width: 767px) {
-  .room > picture {
-    min-height: clamp(330px, 104vw, 520px);
-  }
-  .room-photo {
-    object-position: 0 30%;
-  }
-  .room-words {
-    justify-content: flex-start;
-    max-width: 50%;
-    padding: clamp(20px, 6vw, 40px) 0 20px var(--gut);
-  }
-  .room h1 {
-    font-size: clamp(38px, 11.6vw, 64px);
-  }
-  .room .room-free {
-    max-width: 7.5em;
-    line-height: 1.3;
-  }
-  .room-words p {
-    font-size: 15.5px;
-    line-height: 1.38;
-  }
   .ways[data-count='3'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 760px;
@@ -2558,5 +2489,430 @@ body:has(#bag-panel[data-open]) .fd-pill {
   from {
     opacity: 0;
     transform: translateY(-4px);
+  }
+}
+
+/* ---- the menu from its button's side, Profile first (D-250) */
+.site-panel-left {
+  right: auto;
+  left: 0;
+  border-right: 1px solid var(--line);
+  border-left: 0;
+  transform: translateX(-105%);
+}
+.site-burger {
+  margin-left: -10px;
+}
+.site-panel-left .site-panel-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  margin: 0;
+}
+.site-panel-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  margin-right: 52px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.site-panel-profile > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: #600c16;
+  color: #fff;
+}
+.site-panel-profile .site-svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---- Home as the founder drew it (D-250; home-hero.tsx, under-five.tsx). --u is one pixel of the drawing, 738 wide */
+[data-home] {
+  --wine: #600c16;
+  --u: calc(min(100vw, 500px) / 738);
+  /* the rest of Home's panels, warmed to its ground */
+  --surface: #f8e8d9;
+  --land: #ecd2b9;
+  --line: #dcc0a4;
+  --brand: #600c16;
+  background: #f3dcc6;
+}
+[data-home] .bg-surface {
+  background-color: var(--surface);
+}
+[data-home] .bg-land {
+  background-color: var(--land);
+}
+/* the header lies on the picture until the slides have scrolled away; not under a state's opening, which stands above them */
+.site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) {
+  margin-bottom: calc(-1 * var(--bar-h, 72px));
+}
+@media (max-width: 767px) {
+  .site-top {
+    --bar-h: 56px;
+  }
+}
+.site-top:has(~ .store-main [data-home]) .site-header {
+  background-color: #f3dcc6;
+  color: #600c16;
+  box-shadow: none;
+}
+html:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) .site-header:not(:has([data-open])) {
+  background-color: transparent;
+}
+html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) .site-header:not(:has([data-open])) {
+  color: #fff3e4;
+}
+html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) .site-header:not(:has([data-open])) :is(.site-logo, .site-mark) {
+  color: inherit;
+  fill: currentColor;
+}
+.site-top:has(~ .store-main [data-home]) .site-count {
+  background: #600c16;
+}
+.hero-frame {
+  position: relative;
+}
+.hero-strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+.hero-strip:focus-visible {
+  outline-offset: -4px;
+}
+.hero-slide {
+  /* the picture and the words share one cell, so longer or larger words stretch the picture instead of being cut */
+  position: relative;
+  display: grid;
+  flex: 0 0 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #e0ba97;
+  color: #600c16;
+}
+.hero-slide[data-dark] {
+  background: #2a1810;
+  color: #fff3e4;
+}
+.hero-slide > * {
+  grid-area: 1 / 1;
+}
+.hero-slide > picture {
+  position: relative;
+  min-height: calc(942 * var(--u));
+}
+.hero-slide > picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 100%;
+}
+.hero-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 54%;
+  padding: calc(208 * var(--u)) 0 calc(56 * var(--u)) calc(43 * var(--u));
+}
+:where(.hero-words p) {
+  margin: 0;
+}
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  font-size: max(10px, calc(19 * var(--u)));
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hero-kicker::after {
+  content: '';
+  width: calc(82 * var(--u));
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+.hero-words :is(h1, h2) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  margin: calc(44 * var(--u)) 0 0;
+  font-family: theme('fontFamily.display');
+  font-size: calc(73 * var(--u));
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+.hero-words em {
+  display: block;
+  font-family: var(--font-display-italic), theme('fontFamily.display');
+  font-weight: 500;
+}
+.hero-line {
+  padding-top: calc(38 * var(--u));
+  max-width: calc(318 * var(--u)); /* the wall ends at the sleeve */
+  font-size: max(12.5px, calc(26.5 * var(--u)));
+  line-height: 1.4;
+}
+.hero-go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(17 * var(--u));
+  min-height: max(34px, calc(66 * var(--u)));
+  margin-top: calc(36 * var(--u));
+  padding: 0 calc(26 * var(--u));
+  border-radius: 999px;
+  background: #600c16;
+  color: #fff6ea;
+  font-size: max(12.5px, calc(23 * var(--u)));
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hero-go::after {
+  /* 44 px for a thumb, whatever the button looks like */
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.hero-go:hover {
+  background: #470710;
+}
+.hero-slide[data-dark] .hero-go {
+  background: #fff3e4;
+  color: #600c16;
+}
+.hero-go svg,
+.under-head svg {
+  width: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-count {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-top: auto;
+  padding-top: calc(60 * var(--u));
+  font-size: max(10.5px, calc(18 * var(--u)));
+  line-height: 1;
+}
+.hero-count i {
+  width: calc(22 * var(--u));
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.hero-count i:last-child {
+  width: calc(58 * var(--u));
+}
+.hero-arrows {
+  display: none;
+}
+.hero-ways {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(11 * var(--u));
+  margin: 0;
+  padding: calc(38 * var(--u)) calc(26 * var(--u)) 0;
+  list-style: none;
+}
+.hero-ways a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 163 / 201;
+  border: 1px solid #d6b394;
+  border-radius: calc(20 * var(--u));
+  color: #fff;
+}
+.hero-ways img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 0.5s ease;
+}
+.hero-ways a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(48 24 12 / 0.92) 4%, rgb(48 24 12 / 0.72) 24%, rgb(48 24 12 / 0) 60%);
+}
+.hero-ways a:hover img {
+  transform: scale(1.03);
+}
+.hero-ways span {
+  position: absolute;
+  z-index: 1;
+  right: 2px;
+  bottom: calc(11 * var(--u));
+  left: 2px;
+  font-size: max(11.5px, calc(23.5 * var(--u)));
+  font-weight: 400;
+  line-height: 1.24;
+  text-align: center;
+  text-wrap: balance;
+}
+.under {
+  padding-top: calc(62 * var(--u));
+}
+.under-head {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  margin-bottom: calc(24 * var(--u));
+  color: #600c16;
+}
+.under-head h2 {
+  margin: 0;
+  font-family: theme('fontFamily.display');
+  font-size: max(22px, calc(49 * var(--u)));
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.under-head i {
+  flex: 1;
+  height: 1px;
+  background: #c1a08b;
+}
+.under-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-block: -8px;
+  font-size: max(12.5px, calc(21 * var(--u)));
+  font-weight: 500;
+}
+/* three packs across, each cut out and standing on a pale card with a white edge; a photo that is not cut out fills its card */
+.under .under-card {
+  width: calc((100vw - 2 * var(--gut) - 2 * 7px) / 3);
+}
+.under ul {
+  gap: 7px;
+}
+.under .tile-photo > a {
+  aspect-ratio: 4 / 5;
+  border: 1px solid #fff6ec;
+  border-radius: 11px;
+  background: #f6e5d6;
+}
+.under .tile-photo img[src^='/visuals/'] {
+  padding: 26px 10px 12px;
+  filter: drop-shadow(0 5px 6px rgb(96 54 22 / 0.28));
+  object-fit: contain;
+}
+.under .tile-spot .round::before {
+  border-color: transparent;
+  background: transparent;
+}
+.under .tile-spot.tile-plus.round::before,
+.under .tile-spot.tile-plus .round::before {
+  inset: 7px;
+  border-color: #dcbfa6;
+  background: #fff8f0;
+}
+.under .tile-heart {
+  color: #600c16;
+}
+.under .tile-pack {
+  display: none; /* said under the name here */
+}
+@media (max-width: 767px) {
+  .under .product-card-name {
+    font-size: 13px;
+  }
+  .under .product-card-price b {
+    font-size: 15px;
+  }
+  .under .unit-price {
+    font-size: 11.5px;
+  }
+}
+.hero-line b {
+  font-weight: 700;
+}
+@media (min-width: 768px) {
+  .hero-line {
+    max-width: 25em;
+  }
+  [data-home] {
+    --u: calc(clamp(620px, 52vw, 860px) / 942); /* the slide's height is the drawing's */
+  }
+  .hero-slide > picture > img {
+    object-position: 100% 40%;
+  }
+  .hero-words {
+    max-width: min(48%, 700px);
+    padding: calc(200 * var(--u)) 0 calc(56 * var(--u)) clamp(40px, 6vw, 120px);
+  }
+  .hero-words :is(h1, h2) {
+    font-size: calc(104 * var(--u));
+  }
+  .hero-arrows {
+    position: absolute;
+    right: var(--gut);
+    bottom: 20px;
+    display: flex;
+    gap: 4px;
+  }
+  .hero-arrows .round > span {
+    position: relative;
+  }
+  .hero-arrows .round:disabled {
+    opacity: 0.45;
+  }
+  /* the drawing's own shape, no larger than its photos are */
+  .hero-ways {
+    grid-template-columns: repeat(4, minmax(0, 260px));
+    justify-content: center;
+    gap: clamp(14px, 2.2vw, 32px);
+    padding: clamp(24px, 2.6vw, 40px) var(--gut) 0;
+  }
+  .hero-ways a {
+    border-radius: 20px;
+  }
+  .hero-ways span {
+    bottom: 18px;
+    font-size: clamp(17px, 1.6vw, 24px);
+  }
+  .under {
+    padding-top: clamp(34px, 3.6vw, 56px);
+  }
+  .under-head {
+    gap: 28px;
+    margin-bottom: 18px;
+  }
+  .under-head h2 {
+    font-size: clamp(30px, 2.7vw, 42px);
+  }
+  .under-head a {
+    font-size: 16px;
+  }
+  .under ul {
+    gap: var(--gap);
+  }
+  .under .under-card {
+    width: clamp(150px, 15.4vw, 236px);
   }
 }

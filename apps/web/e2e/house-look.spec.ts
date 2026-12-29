@@ -32,11 +32,34 @@ test('all 36 states by name on the directory, and a state in its own script on i
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Kerala');
 });
 
-test('Home opens on the room and four ways into the store', async ({ page }) => {
+test('Home opens on the festive slides and four ways into the store (D-250)', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pass the achaar.');
   const ways = page.getByRole('navigation', { name: 'Shop', exact: true }).getByRole('link');
-  await expect(ways).toHaveText(['Clothing', 'Food', 'Home & gifts', 'Indian states']);
+  await expect(ways).toHaveText(['Clothing', 'Food', 'Home decor', 'Order from your state']);
+  // one row of small prices, and every price in it is one (founder, 2026-12-29)
+  const under = page.getByRole('region', { name: 'Under $5' });
+  expect(await under.count()).toBeLessThanOrEqual(1); // none where the catalogue has nothing that cheap
+  const prices = await under.locator('.product-card-price b').allTextContents();
+  for (const p of prices) expect(Number(p.replace(/[^\d.]/g, '')), p).toBeLessThan(5);
+});
+
+test('on a phone the menu opens from the left with Profile first (D-250)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/food');
+  await expect(page.locator('.site-icons').getByRole('link', { name: 'Profile' })).toBeHidden();
+  const button = page.getByRole('button', { name: 'Menu', exact: true });
+  expect((await button.boundingBox())!.x).toBeLessThan(30);
+  await button.click();
+  const panel = page.locator('#site-panel');
+  const profile = panel.getByRole('link', { name: 'Profile' });
+  await expect(profile).toBeVisible();
+  await expect.poll(async () => Math.round((await panel.boundingBox())!.x)).toBe(0);
+  const top = (await profile.boundingBox())!.y;
+  for (const name of ['Change', 'Clothing', 'Food', 'Saved']) expect((await panel.getByRole('link', { name, exact: true }).boundingBox())!.y, name).toBeGreaterThan(top);
+  await profile.click();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(panel).toBeHidden();
 });
 
 test('the plus: quick taps each add one, up to the stock, the pack size stays in sight, nothing below moves', async ({ page }) => {

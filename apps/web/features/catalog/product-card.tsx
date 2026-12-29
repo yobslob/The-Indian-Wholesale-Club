@@ -51,6 +51,7 @@ export function ProductCard({
   reveal = true,
   layout = 'grid',
   corner,
+  photo,
 }: {
   product: CardData;
   size?: 'md' | 'sm';
@@ -59,6 +60,8 @@ export function ProductCard({
   badge?: React.ReactNode;
   /** Top right of the photo: the profile's filled heart that removes a saved piece (D-089). */
   corner?: React.ReactNode;
+  /** A picture made for this place (Home's Under $5, D-250) instead of the listing's own photo. */
+  photo?: string;
   /** The scroll reveal (D-049). Off for cards that start off to the side in a row: animating dozens made scrolling stutter. */
   reveal?: boolean;
 }): React.JSX.Element {
@@ -87,9 +90,9 @@ export function ProductCard({
     <article className="product-card relative flex h-full min-w-0 flex-col" data-small={small || undefined}>
       <div className="tile-photo">
         <CardLink href={href} className="bg-land group relative block aspect-[3/4] overflow-hidden" data-reveal={reveal ? '' : undefined}>
-          {product.primary_image_path ? (
+          {photo || product.primary_image_path ? (
             <StorePhoto
-              src={mediaUrl(product.primary_image_path)}
+              src={photo ?? mediaUrl(product.primary_image_path!)}
               alt={name}
               sizes={SIZES[layout][size]}
               className="object-cover transition-transform duration-slow group-hover:scale-[1.02]"

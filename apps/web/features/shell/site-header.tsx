@@ -21,9 +21,9 @@ const MORE = [
 ] as const;
 
 /**
- * Store header (docs/brand.md): logo · a search field that is always open · Clothing (Women · Men on hover or
- * focus) · Food · Home & gifts · States · Saved, Bag, Profile. Below 1024 px the types move into the menu; on phones Search is an icon
- * that opens over the bar. The page's own paper on every page, Home too. Server-rendered with no session reads, so pages stay static (PR-1);
+ * Store header (docs/brand.md): below 1024 px the menu button first (D-250) · logo · a search field that is always open · Clothing (Women · Men on hover or
+ * focus) · Food · Home & gifts · States · Saved, Bag, Profile. Below 1024 px the types move into the menu; on phones the name stands in the
+ * middle, Profile is the menu's first line and Search is an icon that opens over the bar. On Home it lies on the picture. Server-rendered with no session reads, so pages stay static (PR-1);
  * the bag count, the search field, the menu and the current-section mark are the only client islands. Its links read their
  * page ahead on intent, never on sight (intent-link.tsx, launch QA C-6). No admin link anywhere (D-006).
  */
@@ -37,6 +37,59 @@ export function SiteHeader(): React.JSX.Element {
         Skip to content
       </a>
       <div className="site-bar font-ui">
+        <SiteMenu>
+          {/* D-250: Profile first, with its own round picture */}
+          <IntentLink href="/account" className="site-panel-profile">
+            <span aria-hidden="true">
+              <HeaderIcon name="person" />
+            </span>
+            Profile
+          </IntentLink>
+          <MenuMarket />
+          <form action="/search" role="search" className="site-panel-search">
+            <HeaderIcon name="search" />
+            <input type="search" name="q" placeholder="Search" aria-label="Search" />
+          </form>
+          <ul className="site-panel-big">
+            <li>
+              <IntentLink href="/clothing">Clothing</IntentLink>
+              <span className="site-panel-sub">
+                <IntentLink href="/clothing?for=women">Women</IntentLink>
+                <IntentLink href="/clothing?for=men">Men</IntentLink>
+              </span>
+            </li>
+            <li>
+              <IntentLink href="/food">Food</IntentLink>
+            </li>
+            <li>
+              <IntentLink href="/home-and-gifts">Home &amp; gifts</IntentLink>
+            </li>
+            <li>
+              <IntentLink href="/states">States</IntentLink>
+            </li>
+            <li>
+              <Link href="/about" prefetch={false}>
+                About us
+              </Link>
+            </li>
+            <li>
+              <IntentLink href="/account/saved">Saved</IntentLink>
+            </li>
+          </ul>
+          <ul className="site-panel-small">
+            {MORE.map((l) => (
+              <li key={l.href}>
+                {isInfoPath(l.href) ? (
+                  <Link href={l.href} prefetch={false}>
+                    {l.label}
+                  </Link>
+                ) : (
+                  <IntentLink href={l.href}>{l.label}</IntentLink>
+                )}
+              </li>
+            ))}
+          </ul>
+        </SiteMenu>
         <IntentLink href="/" aria-label="Indian Wholesale Club, home" className="site-logo">
           <Logo />
         </IntentLink>
@@ -66,57 +119,11 @@ export function SiteHeader(): React.JSX.Element {
           </IntentLink>
           <PhoneSearch />
           <CartLink />
-          <IntentLink href="/account" className="site-icon" aria-label="Profile">
+          <IntentLink href="/account" className="site-icon site-profile" aria-label="Profile">
             <HeaderIcon name="person" />
             {/* D-199: the visitor's flag abroad (CSS from html[data-market]); the menu's first line says it in words */}
             <span className="site-flag" aria-hidden="true" />
           </IntentLink>
-          <SiteMenu>
-            <MenuMarket />
-            <form action="/search" role="search" className="site-panel-search">
-              <HeaderIcon name="search" />
-              <input type="search" name="q" placeholder="Search" aria-label="Search" />
-            </form>
-            <ul className="site-panel-big">
-              <li>
-                <IntentLink href="/clothing">Clothing</IntentLink>
-                <span className="site-panel-sub">
-                  <IntentLink href="/clothing?for=women">Women</IntentLink>
-                  <IntentLink href="/clothing?for=men">Men</IntentLink>
-                </span>
-              </li>
-              <li>
-                <IntentLink href="/food">Food</IntentLink>
-              </li>
-              <li>
-                <IntentLink href="/home-and-gifts">Home &amp; gifts</IntentLink>
-              </li>
-              <li>
-                <IntentLink href="/states">States</IntentLink>
-              </li>
-              <li>
-                <Link href="/about" prefetch={false}>
-                  About us
-                </Link>
-              </li>
-              <li>
-                <IntentLink href="/account/saved">Saved</IntentLink>
-              </li>
-            </ul>
-            <ul className="site-panel-small">
-              {MORE.map((l) => (
-                <li key={l.href}>
-                  {isInfoPath(l.href) ? (
-                    <Link href={l.href} prefetch={false}>
-                      {l.label}
-                    </Link>
-                  ) : (
-                    <IntentLink href={l.href}>{l.label}</IntentLink>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </SiteMenu>
         </div>
       </div>
     </header>

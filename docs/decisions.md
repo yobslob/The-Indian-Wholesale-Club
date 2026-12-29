@@ -581,3 +581,21 @@ Asked, verbatim: "Do not become emotionally attached to the existing design. Eve
 - **Waiting:** a reader of each script for the 36 names (`own-names.ts`), the words on Home (`home-words.ts`).
 
 (Numbers: the design work and its handover package call D-248 and D-249 by the two numbers before D-247. Both were taken here, so they moved on 2026-12-28 when the design was joined to this code.)
+
+**D-250 · 2026-12-29 · founder: Home as they drew it, the shopper's country in its opening line, one Under $5 row, Profile first in the menu; Singapore is never the USA** · Changes D-247's Home (the room, Small things under $5), D-224's and D-230's four ways, D-116's phone header, D-208's way of finding the country, D-197's `?market=` link
+> "I want the home section to exactly look like this. The profile section should be shifted on the top of opened menu with a pfp icon and Profile. Instead of tradition in modern form write something which include's the country's name which will be a variable, and it should pick it automatically from user's browser. […] one of my friend said it showed usa even in singapore so fix that."
+>
+> "Use the original text of our brand, also no need to write tradition in modern form, it is taking too much space, we had to smartly sneak in the country variable, so the user knows that the website is for them. Also food essentials and get items under $5 are not different categories, make a new one instead as 'Under $5'"
+- **Home opens on their drawing:** the header on the picture; three slides one moves by hand; the ways in as pictures with their names on them (Clothing, Food,
+  Home decor, Order from your state). The rest of Home follows as it was, on the same warm ground.
+- **The words are the store's own:** "Pass the achaar.", then "The food, clothes and gifts you miss from India, sent to your door **in Singapore**." While the
+  country is not known, or IWC does not sell there, the line ends at "door.": it never names a guess. Written before the first paint (`hero-country-script.ts`).
+- **Under $5:** one row in place of the drawing's Food Essentials and Small things under $5: ten known packs cut out of their own photos (`UNDER_5` in
+  `features/home/home-words.ts`), each under $5 in the US; abroad the name is in the shopper's dollars (D-244) and a pack that costs more there leaves the row.
+- **Phones and tablets:** the menu's button is on the left and its panel opens from there, Profile first. The header's Profile icon stays from 768 px up. The bag is a trolley with its count, 0 too.
+- **Why Singapore saw the USA**, each reproduced: (1) a fallback, and any `?market=us` link, wrote "us" into the cookie for a year; (2) a connection that
+  says US (a VPN, an office network) beat the phone's own clock. Now the cookie holds only a pick on Profile ("sg.1"; an old bare "us" is
+  not one), a link holds for its tab, and the connection counts only where its country keeps the device's time, else the clock says the country (`lib/visitor-country.ts`).
+- **Cost:** two more small reads each time Home is refreshed (`getPickedCards`), kept with it; no migration, no new dependency.
+
+*Interpretation (proposed, confirm when convenient):* "the original text of our brand" read as the store's own words and the logo's own lettering; slides 2 and 3 (Cook at home, Pick your home: words Home already says, over the store's own earlier pictures); Traditional Wear is where "Shop the Edit" leads.
