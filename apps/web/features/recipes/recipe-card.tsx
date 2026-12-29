@@ -20,8 +20,8 @@ export const KIND_LABEL: Record<Recipe['kind'], string> = {
 };
 
 /**
- * A recipe on the shelf (D-203, plan §4.2): the dish photo with its time, the name, "<state> · serves n" and the kit
- * price. Server-drawn; the prices are the visitor's dollars.
+ * A recipe on the shelf (D-203, plan §4.2): the dish photo with its time, the name, its state when it has one, how many it
+ * serves and what its ingredients come to (one of each, IWC's picks: what its page starts with; D-254). Server-drawn; the prices are the visitor's dollars.
  */
 export function RecipeCard({ recipe, size = 'md' }: { recipe: Recipe; size?: 'md' | 'sm' }): React.JSX.Element {
   return (
@@ -42,14 +42,16 @@ export function RecipeCard({ recipe, size = 'md' }: { recipe: Recipe; size?: 'md
       </span>
       <span className={`font-ui mt-2.5 block font-semibold leading-tight ${size === 'sm' ? 'text-[16px]' : 'text-[18px]'}`}>{recipe.name}</span>
       <span className="text-ink-muted mt-1 block text-[15px]">
-        {recipe.region_name ?? 'All of India'} · serves {recipe.serves}
+        {recipe.region_name ? `${recipe.region_name}, serves` : 'Serves'} {recipe.serves}
       </span>
-      <span className="font-ui mt-1 block text-[15px]">
-        <b className="font-semibold">
-          Kit <Money cents={recipe.kit_cents} of={{ recipe: recipe.slug }} />
-        </b>
-        <span className="text-ink-muted"> · {recipe.kit_count} {recipe.kit_count === 1 ? 'piece' : 'pieces'}</span>
-      </span>
+      {recipe.kit_count > 0 ? (
+        <span className="font-ui mt-1 block text-[15px]">
+          Ingredients{' '}
+          <b className="font-semibold">
+            <Money cents={recipe.kit_cents} of={{ recipe: recipe.slug }} />
+          </b>
+        </span>
+      ) : null}
     </Link>
   );
 }

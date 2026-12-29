@@ -147,7 +147,7 @@ test('Publish all puts a draft recipe live with the cheapest listing', async ({ 
 
     await page.goto(`/recipes/${slug}`);
     await expect(page.getByRole('heading', { name: 'E2E Dhania Rice' })).toBeVisible();
-    await expect(page.locator('#kit')).toContainText('Demo Coriander Powder');
+    await expect(page.getByRole('button', { name: /^Demo Coriander Powder/ })).toBeVisible();
   } finally {
     await service.from('recipes').delete().eq('id', recipe.id);
   }

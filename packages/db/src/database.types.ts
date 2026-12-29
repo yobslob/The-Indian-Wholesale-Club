@@ -2601,6 +2601,9 @@ isOneToOne: false
 "store_recipe":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"store_recipe_tools":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "store_recipes":
 { Args: { "p_kind"?: string }; Returns: Json
                            },

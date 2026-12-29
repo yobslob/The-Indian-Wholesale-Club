@@ -10,7 +10,7 @@ import { HeaderIcon } from '@/features/shell/header-icons';
 type Row = [slug: string, name: string, place: string, words: string | null];
 
 /**
- * The shelf's search box and kinds (plan §4.2, D-216): both filter the server-drawn cards without a reload (D-136), kept
+ * The top of the recipe shelf (D-216, D-254): its name, the search and the kinds. Both filter the server-drawn cards without a reload (D-136), kept
  * in `?q=` and `?kind=` so a shared link (and the store's search, "See all n recipes") opens the same shelf. The words a
  * dish is found by (its ingredients too) are read once, when the box is first used (/api/search/recipes, from the CDN),
  * so the page carries none of them. Matches come best first (the grid's `order`), the rest hide.
@@ -77,10 +77,7 @@ export function ShelfFilter({
     let n = 0;
     document.querySelectorAll<HTMLLIElement>('[data-shelf] > li').forEach((li) => {
       const card = li.querySelector<HTMLAnchorElement>('a[data-kind]');
-      if (!card) {
-        li.hidden = Boolean(words); // How a kit works: not while searching
-        return;
-      }
+      if (!card) return;
       const at = ranked?.get(card.pathname.split('/').pop() ?? '');
       const ok = (kind === null || card.dataset.kind === kind) && (!ranked || at !== undefined);
       li.hidden = !ok;
@@ -111,14 +108,10 @@ export function ShelfFilter({
   );
 
   return (
-    <div className="space-y-3">
-      <div role="search" className="relative max-w-xl">
-        <span
-          aria-hidden="true"
-          className="text-ink-muted pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
-        >
-          <HeaderIcon name="search" />
-        </span>
+    <header className="recipe-top font-ui">
+      <h1 className="page-title">Recipes</h1>
+      <div role="search">
+        <HeaderIcon name="search" />
         <input
           type="search"
           value={q}
@@ -130,33 +123,29 @@ export function ShelfFilter({
           maxLength={100}
           enterKeyHint="search"
           aria-label="Search recipes"
-          placeholder="Search a dish or an ingredient"
-          className="border-line bg-paper focus:border-ink font-ui rounded-pill min-h-12 w-full border pl-12 pr-4 text-[15px] outline-none"
+          placeholder="Dish or ingredient"
         />
       </div>
       {kinds.length > 1 ? (
         <div role="group" aria-label="Kind of dish" className="recipe-kinds">
-          <div ref={tabs} className="no-scrollbar font-ui">
+          <div ref={tabs} className="no-scrollbar">
             {chip(null, 'All')}
             {kinds.map((k) => chip(k, labels[k] ?? k))}
           </div>
         </div>
       ) : null}
-      <p role="status" className="text-ink-muted font-ui min-h-5 text-[14px]">
+      <p role="status">
         {shown === null ? null : shown > 0 ? (
           `${shown} ${shown === 1 ? 'recipe' : 'recipes'} for “${q.trim()}”`
         ) : (
           <>
             No recipe for &ldquo;{q.trim()}&rdquo; yet.{' '}
-            <Link
-              href={`/search?q=${encodeURIComponent(q.trim().toLowerCase())}`}
-              className="text-ink underline underline-offset-[3px]"
-            >
+            <Link href={`/search?q=${encodeURIComponent(q.trim().toLowerCase())}`} className="text-ink underline underline-offset-[3px]">
               Search the store for it
             </Link>
           </>
         )}
       </p>
-    </div>
+    </header>
   );
 }

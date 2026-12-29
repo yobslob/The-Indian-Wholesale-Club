@@ -43,7 +43,7 @@ select tests.assert(
    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute'))
   = array['dev_preview', 'is_product_visible', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_prices',
           'store_home', 'store_launch', 'store_next_delivery', 'store_policy',
-          'store_product_page', 'store_recipe', 'store_recipes', 'store_region_head', 'store_region_page',
+          'store_product_page', 'store_recipe', 'store_recipe_tools', 'store_recipes', 'store_region_head', 'store_region_page',
           'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_state_shelf', 'store_type_rows', 'store_waiting_piece'],
   'anon can execute only the store-facing functions');
 
@@ -63,7 +63,7 @@ select tests.assert(
           'dev_preview', 'is_admin', 'is_product_visible', 'is_worker', 'item_refund_cents',
           'keep_after_delay', 'mark_pickup', 'refund_order_item',
           'set_send_home_rate', 'ship_order', 'ship_shipment', 'shipment_cancel_cents', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_prices', 'store_home', 'store_launch', 'store_my_order', 'store_my_people', 'store_next_delivery',
-          'store_policy', 'store_product_page', 'store_recipe', 'store_recipes', 'store_region_head',
+          'store_policy', 'store_product_page', 'store_recipe', 'store_recipe_tools', 'store_recipes', 'store_region_head',
           'store_region_page', 'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_state_shelf', 'store_type_rows', 'store_waiting_piece',
           
           

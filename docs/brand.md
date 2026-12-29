@@ -115,6 +115,11 @@ underline is for a link inside a sentence.
 **Kinds of recipe** (`.recipe-kinds`, D-252) are tabs: words on a hairline, the one shown in wine with the line drawn thicker under it. The same on Home and over the
 recipe shelf. They slide sideways only.
 
+**A shelf to choose from** (`features/recipes/pick-shelf.tsx`, D-254): square photographs, close together, each ingredient's name over its own. A press takes or leaves a product: a wine line
+round it, a tick, and − n + on it. It is not the round +, because nothing goes in the bag until Add. Space parts the shelves; no boxes, no rules.
+
+**A recipe** (D-254): the photograph and the name open it as a state's page is opened; times stand in wine in the margin of the steps; Cook mode sets a step at 27 – 40 px.
+
 **The phone menu** (D-252): Profile on wine; the country and its money in one row that opens the list in place; the four ways to shop, large; a line; the
 quiet links. No search in it: the header has one. The bag's pill steps away while it is open.
 

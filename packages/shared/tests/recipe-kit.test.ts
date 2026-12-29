@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { kitPiecesToAdd, kitTotal, kitWasCents, recipeTime } from '../src/domain';
+import { cookTime, kitTotal, kitWasCents, recipeTime, soakTime } from '../src/domain';
 
 const masala = { variantId: 'm', priceCents: 399, available: true };
 const dal = { variantId: 'd', priceCents: 250, available: true };
@@ -20,17 +20,13 @@ describe('a recipe kit (D-203)', () => {
     assert.deepEqual(kitTotal([masala], new Set()), { cents: 0, wasCents: 0, count: 0 });
   });
 
-  it('Add skips unavailable pieces and never doubles one already in the bag', () => {
-    const ticked = new Set(['m', 'd', 'g']);
-    assert.deepEqual(
-      kitPiecesToAdd([masala, dal, gone, masala], ticked, new Set(['d'])).map((p) => p.variantId),
-      ['m'],
-    );
-  });
-
   it('the time fact', () => {
     assert.equal(recipeTime(40), '40 min');
     assert.equal(recipeTime(75), '1 h 15 min');
-    assert.equal(recipeTime(120, 8), '2 h + 8 h soak');
+    assert.equal(recipeTime(120, 8), '2 h + soak');
+    assert.equal(soakTime(0.5), '30 min soak');
+    assert.equal(cookTime(240), '4 h');
+    assert.equal(soakTime(1.5), '1 h 30 min soak');
+    assert.equal(soakTime(null), null);
   });
 });
