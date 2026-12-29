@@ -22,7 +22,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 ## Next for the founder
 0. **The new look (D-247 – D-249) is merged (#51, 2026-12-28)** and its two migrations are deployed; the website ships it at 09:00 UTC. Yours to settle: the album photos' rights, the draft words, Punjab's line ("still working on the front") while Punjab sells, the state names in local scripts.
 0-2. **D-252 and D-253 are merged (#53, 2026-12-29).** The founder reads two drafts: "Avakaya, putharekulu, Araku coffee and Venkatagiri cotton." and "Start with the pickle".
-0-3. **The recipes made over (D-254), branch `feat/recipes-kitchen`, not pushed, on `main` at `f05af14f`.** One migration, `20261229090000` (it chooses every recipe's products again): run the Deploy workflow before the website ships. Without it the pages work, with the old picks and no tools.
+0-3. **The recipes made over (D-254), branch `feat/recipes-kitchen`, pull request open, on `main` at `f05af14f`.** One migration, `20261229090000` (it chooses every recipe's products again): run the Deploy workflow before the website ships. Without it the pages work, with the old picks and no tools.
 0a. **D-233 – D-242 (merged 2026-12-24, #47, #48, NOT live):** Deploy stopped twice at `20261224090400` (six migrations before it are in, the website is still the old one); merge `fix/deploy-star-ratings`, then run the **Deploy workflow** again (seven migrations,
    `20261223090000` – `20261224090400`, 10 seconds on a copy of the catalogue; the website needs them, and the daily deploy
    ships it at 09:00 UTC). Then: sign up once with your own email and a code; Products → **Check before live** (464 foods
