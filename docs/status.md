@@ -21,7 +21,7 @@ Short on purpose (the audit warns past 10 KB): **replace** lines when something 
 
 ## Next for the founder
 0. **The new look (D-247 – D-249) is merged (#51, 2026-12-28)** and its two migrations are deployed; the website ships it at 09:00 UTC. Yours to settle: the album photos' rights, the draft words, Punjab's line ("still working on the front") while Punjab sells, the state names in local scripts.
-0-2. **Home as the founder drew it, and the wrong country (D-250, D-251, branch `feat/home-festive`, not pushed):** no migration. The footer's line stays as the founder wrote it (D-251). Look at slides 2 and 3.
+0-2. **Nine refinements to Home, the footer and the phone menu (D-252) and the state pages made simple (D-253), branch `feat/home-menu-states`, not pushed,** on `main` at `6874b4c7`. No migration. The founder reads two drafts: "Avakaya, putharekulu, Araku coffee and Venkatagiri cotton." and "Start with the pickle".
 0a. **D-233 – D-242 (merged 2026-12-24, #47, #48, NOT live):** Deploy stopped twice at `20261224090400` (six migrations before it are in, the website is still the old one); merge `fix/deploy-star-ratings`, then run the **Deploy workflow** again (seven migrations,
    `20261223090000` – `20261224090400`, 10 seconds on a copy of the catalogue; the website needs them, and the daily deploy
    ships it at 09:00 UTC). Then: sign up once with your own email and a code; Products → **Check before live** (464 foods
@@ -93,4 +93,5 @@ The production weak spots, each with its risk and fix, are `monitoring.md` §9. 
 <!-- The check skill replaces this row. -->
 | Date | Commit | Where | Result |
 |---|---|---|---|
+| 2026-12-29 | branch `feat/home-menu-states` (D-252, D-253) on `main` at `6874b4c7` | Claude Code, the founder's Windows machine, throwaway databases | docs, typecheck, lint, test (945) and build OK. e2e 148 passed, 3 skipped, 3 failed: `insights-live` (the copy has no realtime service), a 3-D Secure payment (Stripe's test page came late) and `a state still to open` (it looked for the old heading; corrected); the last two passed on a re-run. SQL not run (no database change). **Not checked:** real phones, Safari, the live site |
 | 2026-12-29 | branch `feat/home-festive` (D-250, D-251) on `main` at `2951b372` | Claude Code, the founder's Windows machine, throwaway databases | docs, typecheck, lint, test (938) and build OK. e2e 146 passed, 3 skipped, 2 failed: `insights-live` (the copy has no realtime service) and `market`, which looked for the delivery list D-251 removed; corrected and its file passed on a re-run. SQL not run (no database change). **Not checked:** real phones, Safari, the live site, Vercel's own country header |

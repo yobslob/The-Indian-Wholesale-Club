@@ -32,12 +32,14 @@ test('all 36 states by name on the directory, and a state in its own script on i
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Kerala');
 });
 
-test('Home opens on the festive slides and four ways into the store (D-250)', async ({ page }) => {
+test('Home opens on one picture, one question and four ways into the store (D-250, D-252)', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Forgot something in India?');
   await expect(page.getByRole('link', { name: 'Get it here' })).toHaveAttribute('href', '/search');
   // D-251: where delivery turns free is the store's own number; the page signs off in the footer, with no offer or list above it
   await expect(page.locator('.hero-line').first()).toHaveText(/^Free delivery from \$\d+(\.\d\d)?$/);
+  await expect(page.locator('[data-home-hero] picture img[fetchpriority]')).toHaveCount(1);
+  await expect(page.locator('[data-home-hero]').getByRole('button')).toHaveCount(0); // nothing to turn (D-252)
   await expect(page.locator('.sign-off')).toBeVisible();
   await expect(page.getByText(/off your first order/)).toHaveCount(0);
   const ways = page.getByRole('navigation', { name: 'Shop', exact: true }).getByRole('link');
@@ -61,10 +63,51 @@ test('on a phone the menu opens from the left with Profile first (D-250)', async
   await expect(profile).toBeVisible();
   await expect.poll(async () => Math.round((await panel.boundingBox())!.x)).toBe(0);
   const top = (await profile.boundingBox())!.y;
-  for (const name of ['Change', 'Clothing', 'Food', 'Saved']) expect((await panel.getByRole('link', { name, exact: true }).boundingBox())!.y, name).toBeGreaterThan(top);
+  for (const name of ['Clothing', 'Food', 'Saved']) expect((await panel.getByRole('link', { name, exact: true }).boundingBox())!.y, name).toBeGreaterThan(top);
+  // D-252: no search and no Women or Men in here; the country opens its list in place and keeps the finger's place
+  await expect(panel.getByRole('searchbox')).toHaveCount(0);
+  await expect(panel.getByRole('link', { name: /^(Women|Men)$/ })).toHaveCount(0);
+  const country = panel.getByRole('button', { name: /^Country and currency/ });
+  expect((await country.boundingBox())!.y).toBeGreaterThan(top);
+  await country.click();
+  await panel.getByRole('radio', { name: /^United States/ }).click();
+  await expect(country).toBeFocused();
+  await expect(country).toHaveAttribute('aria-expanded', 'false');
   await profile.click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(panel).toBeHidden();
+});
+
+test('on a phone the circles under Shop by category follow the row, and the recipe kinds slide sideways only (D-252)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const dots = page.locator('.kinds-dots i');
+  const row = page.locator('.kinds');
+  if (await row.evaluate((el) => el.scrollWidth > el.clientWidth + 8)) {
+    await expect(dots.first()).toHaveAttribute('data-on', '');
+    await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+    await expect(dots.last()).toHaveAttribute('data-on', '');
+    await expect(page.locator('.kinds-dots i[data-on]')).toHaveCount(1);
+  } else await expect(dots).toHaveCount(0);
+  for (const path of ['/', '/recipes']) {
+    await page.goto(path);
+    for (const strip of await page.locator('.recipe-kinds > *').all()) {
+      expect(await strip.evaluate((el) => el.scrollHeight - el.clientHeight), path).toBe(0);
+      await expect(strip.locator('[aria-current="true"], [aria-pressed="true"]')).toHaveText('All');
+    }
+  }
+});
+
+test('the open menu is over the bag\u2019s pill (D-252)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/food');
+  await page.getByRole('button', { name: /^Add .* to your bag$/ }).first().click();
+  const pill = page.locator('.fd-pill');
+  await expect(pill).toHaveCSS('opacity', '1');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(pill).toHaveCSS('opacity', '0');
+  await page.keyboard.press('Escape');
+  await expect(pill).toHaveCSS('opacity', '1');
 });
 
 test('the plus: quick taps each add one, up to the stock, the pack size stays in sight, nothing below moves', async ({ page }) => {
@@ -89,6 +132,19 @@ test('the plus: quick taps each add one, up to the stock, the pack size stays in
     await page.goBack();
     await expect(page.getByRole('group', { name: `${name}: 2 in your bag` })).toBeVisible();
   }
+});
+
+test("a state's kinds open its shelf in place, and the page is the band, the kinds, one row and everything (D-253)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/states/andhra-pradesh');
+  const kinds = page.getByRole('navigation', { name: 'Kinds of goods from Andhra Pradesh' }).getByRole('link');
+  if ((await kinds.count()) === 0) return; // a short shelf is the whole page
+  await expect(page.locator('main h2.section-title')).toHaveCount(2);
+  const name = (await kinds.nth(1).textContent())!.trim();
+  await kinds.nth(1).click();
+  await expect(page).toHaveURL(/\/states\/andhra-pradesh\?type=[a-z-]+&category=[a-z-]+#shop$/);
+  await expect(page.locator('#shop').getByRole('heading', { level: 3, name })).toBeVisible();
+  await expect(page.locator('#shop')).toBeInViewport();
 });
 
 test('no wide Add button under a tile, anywhere tiles are', async ({ page }) => {

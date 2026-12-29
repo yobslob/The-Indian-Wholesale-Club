@@ -94,25 +94,29 @@ draws, its line comes in and the green settles, half a second, once, never on a 
 The field, what was found, one row of the store's parts, Filter and Sort folded behind their buttons, then four large tiles across.
 
 ## §Home
-`app/(store)/page.tsx`: the founder's drawing of 2026-12-29 (D-250, `home-hero.tsx`): the header on the picture, three slides one moves by hand, a house and
-the shopper's country, one question, one button and where delivery turns free (D-251), four ways in with their names on the photographs, Under $5 three across a phone, each pack cut out on a pale card. Its
+`app/(store)/page.tsx`: the founder's drawing of 2026-12-29 (D-250, `home-hero.tsx`): the header on one picture (D-252), a house and
+the shopper's country, one question, one button and, under a hairline, where delivery turns free (D-251), four ways in with their names on the photographs, Under $5 three across a phone, each pack cut out on a pale card. Its
 wine (#600c16) and warm ground (#f3dcc6) are Home's only (`globals.css`, `[data-home]`; `--u` is one pixel of the drawing). Then the store by category (the founder's photos cut from their grey, standing on
 `surface`: sixteen at most on a wide screen); Cook at home; Traditional Wear, the first store's photo
-mosaic standing still; just in to wear; Pick your home; then the footer's sign-off (D-251). The slides' pictures are IWC's own series (AI-generated, rights held: D-055). A season may
+mosaic standing still; New arrivals; Pick your home; then the footer's sign-off (D-251). Under $5's figures are lining. Small circles under Shop by category follow its row where it slides. A season may
 change the photo and the question. It never hangs lights or tags on the page.
 
 ## §States
 **The directory** (`/states`, and Pick your home on Home) is the first store's, exactly: map, stamps, names. Do not restyle it.
 
-**A state's own page** (`features/regions/state-page.tsx`) is one photograph, a few things to buy, one closer look, then the whole shelf. What makes
-two states' pages differ is their story file, not a colour: `docs/state-pages.md`. An object may stand on the page's own ground and run off its
-edge, as Andhra Pradesh's plate does. Without a photograph the state's own letters are the picture. Without either, its name on the paper is
-enough. National pieces stand under "From across India", never among the state's own. **The names in local scripts are unchecked drafts:** they
+**A state's own page** (`features/regions/state-page.tsx`, D-253) is a small Home: its name and one picture on its own pale ground, its kinds as tiles, one row to start with, then
+everything. Personality is the ground, the picture, one line and what the row holds, nothing more: `docs/state-pages.md`. National pieces stand under "From across India", never among the state's own. **The names in local scripts are unchecked drafts:** they
 show on local and preview builds only until `NAMES_CHECKED` in `state-card.tsx` is true.
 
 ## §Shape and icons
-**The quiet button** (`.soft-button`, D-251) opens more: See all, Show more, a kind, Change. 34 px, a 10 % tint of its own colour, no underline, no arrow. An
+**The quiet button** (`.soft-button`, D-251) opens more: See all, Show more, the footer's Change. 34 px, a 10 % tint of its own colour, no underline, no arrow. An
 underline is for a link inside a sentence.
+
+**Kinds of recipe** (`.recipe-kinds`, D-252) are tabs: words on a hairline, the one shown in wine with the line drawn thicker under it. The same on Home and over the
+recipe shelf. They slide sideways only.
+
+**The phone menu** (D-252): Profile on wine; the country and its money in one row that opens the list in place; the four ways to shop, large; a line; the
+quiet links. No search in it: the header has one. The bag's pill steps away while it is open.
 
 Round for what one presses, 14 – 20 px corners for photographs and panels. One soft shadow, for what floats (a menu, the bag's pill). Line
 icons, 1.5 px, round ends.

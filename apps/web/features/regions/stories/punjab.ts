@@ -1,12 +1,12 @@
 import type { StateStory } from './types';
 
-/** Still to open: the unfinished side of the cloth. No pieces are named until there are pieces. */
 export const PUNJAB: StateStory = {
-  line: 'This is the back of a shawl from Punjab. We are still working on the front.',
   opening: {
     as: 'photo',
-    wide: { name: 'punjab-wide', width: 1500, height: 1000, alt: 'The reverse of a red Punjabi shawl: rows of small teal and violet stitches with their loose ends' },
-    tall: { name: 'punjab-tall', width: 1000, height: 800, alt: '' },
+    name: 'punjab-tall',
+    width: 1000,
+    height: 800,
+    alt: 'A red Punjabi shawl up close: rows of small teal and violet stitches',
     credit: {
       title: 'Embroidery on a shawl from Punjab 05',
       author: 'Kritzolina',
@@ -15,5 +15,4 @@ export const PUNJAB: StateStory = {
       licence_url: 'https://creativecommons.org/licenses/by-sa/4.0/',
     },
   },
-  sections: [],
 };

@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation';
 import { PRODUCT_TYPES } from '@repo/shared/domain';
 
 import { inStatePage, PAGE, parseBrowseQuery, toBrowseFilter } from '@/features/catalog/browse-query';
-import { browseStateCached, getHomeCached, getLaunchCached, getRegionHeadCached, getStateShelfCached } from '@/features/catalog/data';
+import { browseStateCached, getHomeCached, getLaunchCached, getRegionHeadCached, getStateOwnCached, getStateShelfCached } from '@/features/catalog/data';
 import { CLOSED, LAUNCH, openingTime } from '@/features/launch/words';
 import { StatePage } from '@/features/regions/state-page';
-import { storyOf, storyPicks } from '@/features/regions/stories';
+import { biggestType, crossSection } from '@/features/regions/state-shelves';
+import { storyOf } from '@/features/regions/stories';
 import { Happened } from '@/features/shell/happened';
 import { DELIVERED } from '@/lib/seo-categories';
 import { SITE_NAME } from '@/lib/site';
@@ -20,20 +21,23 @@ type Params = Promise<{ region: string }>;
 /** A state page's reads, all cached: its head and its first type's first 24 cards (D-157). */
 async function regionReads(slug: string) {
   const story = storyOf(slug);
-  const [page, { closed, launch }, shelf] = await Promise.all([getRegionHeadCached(slug), getLaunchCached(), getStateShelfCached(slug, storyPicks(story))]);
+  const [page, { closed, launch }, own] = await Promise.all([getRegionHeadCached(slug), getLaunchCached(), getStateOwnCached(slug)]);
   if (!page) return null;
+  // the cards of the row its page starts with: its story's, and one of each kind where nobody chose
+  const shelf = await getStateShelfCached(slug, [...new Set([...(story?.start?.picks ?? []), ...crossSection(own)])]);
   // D-240: closed by an admin: its own pieces wait, the ones from all of India stay
   const isClosed = closed.includes(slug);
   const opensAt = launch?.slug === slug && !launch.open ? launch.opens_at : null;
   const counts = page.type_counts;
-  // what its story leads with, else Clothing, or the first type the state has
-  const firstType = (story?.first && counts[story.first] > 0 ? story.first : PRODUCT_TYPES.find((t) => counts[t] > 0)) ?? 'clothing';
+  // what its story leads with, else what the state itself has most of, else the first type there is anything of
+  const wanted = story?.first ?? biggestType(shelf.kinds);
+  const firstType = (wanted && counts[wanted] > 0 ? wanted : PRODUCT_TYPES.find((t) => counts[t] > 0)) ?? 'clothing';
   const query = inStatePage(parseBrowseQuery({}), slug, firstType);
   const initial =
-    (page.region.is_live || isClosed) && counts[firstType] > 0
+    page.region.is_live && !isClosed && counts[firstType] > 0
       ? await browseStateCached({ ...toBrowseFilter(firstType, query, 0, PAGE), regionSlug: slug })
       : null;
-  return { page, shelf, story, firstType, query, initial, isClosed, opensAt };
+  return { page, shelf, own, story, firstType, query, initial, isClosed, opensAt };
 }
 
 /** The 36 region pages are built ahead of time and refreshed from the cache (PR-1). */
@@ -85,13 +89,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function RegionPage({ params }: { params: Params }): Promise<React.JSX.Element> {
   const reads = await regionReads((await params).region);
   if (!reads) notFound();
-  const { page, shelf, story, firstType, query, initial, isClosed, opensAt } = reads;
+  const { page, shelf, own, story, firstType, query, initial, isClosed, opensAt } = reads;
   const { region } = page;
-  const openStates = region.is_live ? [] : (await getHomeCached()).regions.filter((r) => r.is_live).slice(0, 4);
+  // the same cached answer Home reads: no query of this page's own
+  const home = region.is_live ? null : await getHomeCached();
+  const meanwhile = home ? { states: home.regions.filter((r) => r.is_live).slice(0, 4), arrivals: home.just_listed_types.clothing ?? [] } : undefined;
   return (
     <>
       <Happened key={region.slug} name="view_state" params={{ state: region.slug, open: region.is_live }} />
-      <StatePage head={page} shelf={shelf} story={story} firstType={firstType} query={query} initial={initial} isClosed={isClosed} opensAt={opensAt} openStates={openStates} />
+      <StatePage head={page} shelf={shelf} own={own} story={story} firstType={firstType} query={query} initial={initial} isClosed={isClosed} opensAt={opensAt} meanwhile={meanwhile} />
     </>
   );
 }

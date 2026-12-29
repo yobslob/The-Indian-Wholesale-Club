@@ -32,7 +32,7 @@ test.describe('with motion', () => {
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveClass(/lenis/);
     await page.mouse.wheel(0, 400);
-    // the first card of Just in, to wear, far below the first screen
+    // the first card of New arrivals, far below the first screen
     const photo = page.locator('#new-clothing [data-reveal]').first();
     await expect(photo).not.toHaveAttribute('data-reveal', 'in');
     await photo.scrollIntoViewIfNeeded();

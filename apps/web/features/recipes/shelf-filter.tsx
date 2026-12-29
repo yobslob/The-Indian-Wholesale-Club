@@ -10,7 +10,7 @@ import { HeaderIcon } from '@/features/shell/header-icons';
 type Row = [slug: string, name: string, place: string, words: string | null];
 
 /**
- * The shelf's search box and chips (plan §4.2, D-216): both filter the server-drawn cards without a reload (D-136), kept
+ * The shelf's search box and kinds (plan §4.2, D-216): both filter the server-drawn cards without a reload (D-136), kept
  * in `?q=` and `?kind=` so a shared link (and the store's search, "See all n recipes") opens the same shelf. The words a
  * dish is found by (its ingredients too) are read once, when the box is first used (/api/search/recipes, from the CDN),
  * so the page carries none of them. Matches come best first (the grid's `order`), the rest hide.
@@ -27,6 +27,14 @@ export function ShelfFilter({
   const [index, setIndex] = useState<RecipeSearchable[] | null>(null);
   const [shown, setShown] = useState<number | null>(null);
   const asked = useRef(false);
+  const tabs = useRef<HTMLDivElement>(null);
+
+  // a kind chosen on Home can stand past the strip's edge on a phone: slide the strip, never the page
+  useEffect(() => {
+    const strip = tabs.current;
+    const on = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (strip && on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
+  }, [kind]);
 
   const load = useCallback((): void => {
     if (asked.current) return;
@@ -97,9 +105,6 @@ export function ShelfFilter({
       type="button"
       aria-pressed={kind === k}
       onClick={() => setKind(k)}
-      className={`font-ui rounded-pill h-10 whitespace-nowrap border px-4 text-[14px] font-medium ${
-        kind === k ? 'bg-ink text-paper border-ink' : 'border-line bg-paper text-ink'
-      }`}
     >
       {label}
     </button>
@@ -130,13 +135,11 @@ export function ShelfFilter({
         />
       </div>
       {kinds.length > 1 ? (
-        <div
-          role="group"
-          aria-label="Kind of dish"
-          className="-mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] pb-1"
-        >
-          {chip(null, 'All')}
-          {kinds.map((k) => chip(k, labels[k] ?? k))}
+        <div role="group" aria-label="Kind of dish" className="recipe-kinds">
+          <div ref={tabs} className="no-scrollbar font-ui">
+            {chip(null, 'All')}
+            {kinds.map((k) => chip(k, labels[k] ?? k))}
+          </div>
         </div>
       ) : null}
       <p role="status" className="text-ink-muted font-ui min-h-5 text-[14px]">

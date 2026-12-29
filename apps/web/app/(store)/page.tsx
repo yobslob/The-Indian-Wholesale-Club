@@ -23,8 +23,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home (docs/brand.md §Home): the slides and the four ways in, Under $5 (D-250), the store by
- * category, Cook at home, Traditional Wear, what is just in to wear and Pick your home; the footer signs off (D-251). A state's opening
+ * Home (docs/brand.md §Home): the opening and the four ways in, Under $5 (D-250), the store by
+ * category, Cook at home, Traditional Wear, New arrivals and Pick your home; the footer signs off (D-251). A state's opening
  * stands above it all while an admin shows it (D-240). One cached store_home() call (PR-1, PR-2), all server-rendered: no part
  * of Home waits for a script.
  */
@@ -49,7 +49,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
         <CategoryTiles categories={home.categories} />
         <CookAtHome recipes={home.recipes} />
         <WearAlbum album={home.album} categories={home.categories} />
-        <ProductRow id="new-clothing" title="Just in, to wear" products={home.just_listed_types.clothing ?? []} href="/clothing?sort=new" />
+        <ProductRow id="new-clothing" title="New arrivals" products={home.just_listed_types.clothing ?? []} href="/clothing?sort=new" />
       </div>
 
       {/* as it first stood, straight after the clothes (D-247) */}

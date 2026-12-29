@@ -1,9 +1,12 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useEffect, useRef, useState } from 'react';
 
 import { HeaderIcon } from './header-icons';
+
+/** Whether the panel is open, for what it holds (menu-country.tsx folds itself away with it). */
+export const MenuOpen = createContext(false);
 
 /**
  * The phone menu (D-079): a side panel from the left, where its button is (D-250), over the page, in and out with the same motion, icons only. A real
@@ -57,7 +60,7 @@ export function SiteMenu({ children }: { children: React.ReactNode }): React.JSX
         >
           <HeaderIcon name="close" />
         </button>
-        {children}
+        <MenuOpen.Provider value={open}>{children}</MenuOpen.Provider>
       </aside>
     </>
   );

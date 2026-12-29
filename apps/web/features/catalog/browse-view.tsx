@@ -88,7 +88,7 @@ export function BrowseView({
   // the kind is marked in the rail, Women or Men above the list, and from 1024 px the category in the panel: only the rest
   // needs a chip
   const narrowed = Boolean((query.state && !inState) || price || query.sizes.length);
-  const active = [query.state && !inState, query.category, price, query.sizes.length > 0].filter(Boolean).length;
+  const active = [query.state && !inState, inState && query.who, query.category, price, query.sizes.length > 0].filter(Boolean).length;
 
   /** A filter applied: the cards swap in place; if the reader is far down, back to the top of the cards. */
   const [changed, setChanged] = useState(false);
@@ -130,11 +130,12 @@ export function BrowseView({
   const railMeta = { ...meta, subcategories: productType !== 'home' ? kinds : spiritual ? inTraditionOrder(kinds) : kinds.filter((s) => s.category_slug !== SPIRITUAL) };
   const panelMeta = inState ? { ...meta, groups: [], categories: ownOnly(meta.categories, query.category) } : meta;
   // D-191: only where there are kinds to jump between
-  const railed = railMeta.subcategories.length > 1 || Boolean(query.sub);
+  // D-253: a state's page has its kinds in pictures above the shelf, so no rail, and no doors: who a piece is for is in the filters
+  const railed = !inState && (railMeta.subcategories.length > 1 || Boolean(query.sub));
   // three jars and no choices to make between them: no empty column beside them
   const choices = Boolean(chosen || meta.categories.length > 1 || meta.sizes.length > 0 || (!inState && meta.regions.length > 1) || (meta.prices && meta.prices.max - meta.prices.min >= 500));
   const panel = (
-    <FilterPanel productType={productType} query={query} meta={panelMeta} onChange={change} states={!inState} />
+    <FilterPanel productType={productType} query={query} meta={panelMeta} onChange={change} states={!inState} wears={inState && productType === 'clothing' ? meta.wears : null} />
   );
 
   // beside Filter on a phone, above the cards from 1024 px
@@ -178,8 +179,8 @@ export function BrowseView({
         {/* said once here instead of on every card; the words are the store layout's CSS variables, so a list carries none */}
         <p className="list-days lg:hidden" data-days={productType === 'food' ? 'food' : 'standard'} />
       </div>
-      {productType === 'clothing' && meta.wears ? <WhoTiles query={query} counts={meta.wears} onChange={change} /> : null}
-      {productType === 'home' ? <SectionTiles query={query} meta={meta} onChange={change} /> : null}
+      {!inState && productType === 'clothing' && meta.wears ? <WhoTiles query={query} counts={meta.wears} onChange={change} /> : null}
+      {!inState && productType === 'home' ? <SectionTiles query={query} meta={meta} onChange={change} /> : null}
       <PhoneFilter
         chosen={`${whoName ? `${whoName} · ` : ''}${inState ? '' : `${stateName ?? 'All states'} · `}${subName ?? categoryName ?? 'Everything'}${price ? ` · ${price}` : ''}`}
         active={active}

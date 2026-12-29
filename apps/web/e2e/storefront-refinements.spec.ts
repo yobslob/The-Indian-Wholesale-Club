@@ -83,7 +83,8 @@ test('a state still to open says so and leads on', async ({ page }) => {
   test.skip(!soon, 'Every state is open in this catalogue');
   await page.goto(soon!);
   await expect(page.getByText('Coming soon.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Meanwhile, from the rest of India' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Shop all of India' })).toBeVisible();
+  await expect(page.locator('main').getByRole('link', { name: 'Food', exact: true }).first()).toBeVisible();
 });
 
 test('test pages do not exist on an ordinary server', async ({ page }) => {

@@ -80,11 +80,8 @@ a search for a closed state says so. The link to the state shares `/share/states
 "Opening any moment now." until an admin opens it. A closed piece's address says **Sold out** (`waiting-piece.tsx`). Not shown: the season's poster, as before.
 
 ## The region page (core experience)
-1. Greeting in the region's own script, large, with its Latin transliteration and meaning beneath.
-2. Tagline and a short story: why this place feels like home.
-3. The accent colour re-themes the page (one CSS variable from `regions.accent_color`).
-4. **The state's inventory is See all (D-157):** under the hero, the album, Most wanted and Picked for you (rows that
-   scroll sideways, D-062), **Clothing · Food · Home & gifts** as the See all pages' frosted switch with each type's
+**D-253: how the page is made is in `docs/state-pages.md`: the name and a picture, the kinds, one row, then everything.** The app keeps its own page.
+4. **The state's inventory is See all (D-157):** under the row it starts with, **Clothing · Food · Home & gifts** as the See all pages' frosted switch with each type's
    count (`features/regions/region-type-tabs.tsx`; three equal cells with the count under the name on phones; ← and →
    move). Each type is drawn as See all draws it (`browse-view.tsx`): the filter panel from 1024 px, the Filter bar
    below it, the chips, Sort by, the grid, Show more; the state is the page's (no State filter or chip; Clear all keeps
@@ -95,17 +92,13 @@ a search for a closed state says so. The link to the state shares `/share/states
    "Sold out" there at once); another type is read the first time it is opened (its shape on screen meanwhile, "Try
    again" if it fails), and the other filters in the browser (`/api/browse`). Its option picker (the + ribbon and sheet) loads on the
    first touch of a +, as on every page. A
-   switch is instant and brings a reader who had scrolled down back to the top of the inventory. It opens on Clothing,
-   or the first type the state has.
+   switch is instant and brings a reader who had scrolled down back to the top of the inventory. It opens on what the state has most of
+   (D-253). No picture rail and no doors there: the kinds are above it, and who a piece is for is in the filters.
 5. **All-India listings fill every state (D-121):** a listing without a state (a Myntra kurta from no state in
    particular) shows on every state's page and under every state in See all, after the state's own pieces, with no
    state on its card. New arrivals, the first row, is the state's own pieces only (D-122).
 6. Regions with no live products show "Coming soon" (`regions.is_live = false`). Anything more, like a notify-me feature, needs founder approval.
 7. A **coming-soon** piece (D-135: a liquid, not sent; archived for admins) appears nowhere: every `store_*` read and search leave it out and its product page answers 404 until it is on sale (plan Y-9).
-**Target (D-051; built in C1 and C2; the lists are rows, D-062; the album shows once a region has three album photos):** below the hero (greeting, tagline, story, image): Clothing / Food filter pills, then
-**New arrivals → Most wanted → a photo album that scrolls sideways by itself (not interactive) → Curated for you (a card)
-→ Leaving soon** (almost out of stock). Curated for you = admin picks per region, Leaving soon = 1–2 left (D-056); Most wanted = most pieces ordered in the last 30 days (D-058); the album has no pause control (founder, D-052).
-
 ## The product page
 **Looks (D-194):** tapping a colour, pack, flavour or type chip swaps the gallery and the viewer to that look's photos (150 ms fade, none with reduced motion; the box keeps its size). A size never changes them. A look with no photo of its own, and a listing with one look, show every photo as before. The page opens on the main photo's look when that photo is tagged and in stock, otherwise as before. The bag line and the card's + carry the look's photo.
 
