@@ -40,7 +40,7 @@ describe('the nightly live audit (D-233)', () => {
   it('finds promises that disagree and settings that emptied a page', () => {
     assert.deepEqual(checkTogether(good), []);
     const bad = [
-      page('/', '10% off'),
+      page('/', '10% off your first order'),
       page('/shipping', 'Food can come back', { html: page('/', '').html }),
       page('/contact', ''),
       page('/terms', 'Every order saves 5% of what its pieces cost. Unworn clothing can come back'),

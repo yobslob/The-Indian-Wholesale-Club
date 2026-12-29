@@ -6,6 +6,13 @@ const PATHS = {
       <path d="M9 8V6a3 3 0 0 1 6 0v2" />
     </>
   ),
+  trolley: (
+    <>
+      <path d="M2.5 4h2.6l2.7 11.2h10.4L20.5 7H6" />
+      <circle cx="9" cy="19" r="1.4" />
+      <circle cx="17" cy="19" r="1.4" />
+    </>
+  ),
   person: (
     <>
       <circle cx="12" cy="8" r="4" />

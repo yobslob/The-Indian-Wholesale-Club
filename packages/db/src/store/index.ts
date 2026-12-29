@@ -30,6 +30,7 @@ import {
   type ProductPage,
   type RegionHead,
   type RegionPage,
+  type RegionProductCard,
   type StateShelf,
   type StorePolicy,
   type TypeRow,
@@ -185,6 +186,31 @@ export async function searchProducts(
       .select(PRODUCT_CARD_COLUMNS),
   );
   return z.array(productCardSchema).parse(data);
+}
+
+/**
+ * Cards for a hand-picked list (Home's Under $5, D-250), in the list's order: only what is live and in stock. Two small
+ * reads of the public views; `pack` is the one option's own label.
+ */
+export async function getPickedCards(client: IwcClient, slugs: readonly string[]): Promise<RegionProductCard[]> {
+  const data = unwrap(await client.from('store_products').select(PRODUCT_CARD_COLUMNS).in('slug', [...slugs]).limit(48));
+  const cards = z.array(productCardSchema).parse(data);
+  const options = await getCardOptionsFor(client, cards.map((c) => c.id));
+  return cards
+    .map((c) => {
+      const all = options[c.id] ?? [];
+      const only = all.length === 1 ? all[0]! : null;
+      return {
+        ...c,
+        pack: c.product_type === 'food' ? (only?.label ?? null) : null,
+        options: all,
+        published_at: null,
+        available: all.reduce((n, o) => n + o.available, 0),
+        quick_add: only && only.available > 0 ? { variant_id: only.id, label: only.label, price_cents: only.price_cents, available: only.available } : null,
+      };
+    })
+    .filter((c) => c.available > 0)
+    .sort((a, b) => slugs.indexOf(a.slug) - slugs.indexOf(b.slug));
 }
 
 /** The region and slug of every live product (the sitemap), read in pages: the API returns at most 1,000 rows. */

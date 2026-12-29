@@ -581,3 +581,35 @@ Asked, verbatim: "Do not become emotionally attached to the existing design. Eve
 - **Waiting:** a reader of each script for the 36 names (`own-names.ts`), the words on Home (`home-words.ts`).
 
 (Numbers: the design work and its handover package call D-248 and D-249 by the two numbers before D-247. Both were taken here, so they moved on 2026-12-28 when the design was joined to this code.)
+
+**D-250 · 2026-12-29 · founder: Home as they drew it, the shopper's country in its opening line, one Under $5 row, Profile first in the menu; Singapore is never the USA** · Changes D-247's Home (the room, Small things under $5), D-224's and D-230's four ways, D-116's phone header, D-208's way of finding the country, D-197's `?market=` link
+> "I want the home section to exactly look like this. The profile section should be shifted on the top of opened menu with a pfp icon and Profile. Instead of tradition in modern form write something which include's the country's name which will be a variable, and it should pick it automatically from user's browser. […] one of my friend said it showed usa even in singapore so fix that."
+>
+> "Use the original text of our brand, also no need to write tradition in modern form, it is taking too much space, we had to smartly sneak in the country variable, so the user knows that the website is for them. Also food essentials and get items under $5 are not different categories, make a new one instead as 'Under $5'"
+- **Home opens on their drawing:** the header on the picture; three slides one moves by hand; the ways in as pictures with their names on them (Clothing, Food,
+  Home decor, Order from your state). The rest of Home follows as it was, on the same warm ground.
+- **The words are the store's own:** "Pass the achaar.", then "The food, clothes and gifts you miss from India, sent to your door **in Singapore**." While the
+  country is not known, or IWC does not sell there, the line ends at "door.": it never names a guess. Written before the first paint (`hero-country-script.ts`).
+- **Under $5:** one row in place of the drawing's Food Essentials and Small things under $5: ten known packs cut out of their own photos (`UNDER_5` in
+  `features/home/home-words.ts`), each under $5 in the US; abroad the name is in the shopper's dollars (D-244) and a pack that costs more there leaves the row.
+- **Phones and tablets:** the menu's button is on the left and its panel opens from there, Profile first. The header's Profile icon stays from 768 px up. The bag is a trolley with its count, 0 too.
+- **Why Singapore saw the USA**, each reproduced: (1) a fallback, and any `?market=us` link, wrote "us" into the cookie for a year; (2) a connection that
+  says US (a VPN, an office network) beat the phone's own clock. Now the cookie holds only a pick on Profile ("sg.1"; an old bare "us" is
+  not one), a link holds for its tab, and the connection counts only where its country keeps the device's time, else the clock says the country (`lib/visitor-country.ts`).
+- **Cost:** two more small reads each time Home is refreshed (`getPickedCards`), kept with it; no migration, no new dependency.
+
+*Interpretation (proposed, confirm when convenient):* "the original text of our brand" read as the store's own words and the logo's own lettering; slides 2 and 3 (Cook at home, Pick your home: words Home already says, over the store's own earlier pictures); Traditional Wear is where "Shop the Edit" leads.
+
+**D-251 · 2026-12-29 · founder: Home asks "Forgot something in India?" over their own photo; quiet buttons; a black pill; the page signs off in the footer** · Changes D-250's opening words, D-116's and D-161's pill, D-193's first-order band, D-140's delivery band, D-079's footer
+> "1. I've added the original woman in /images 2. Instead of Festive edit write "Write the country name", now I'm too confused between whether it should for USA, to USA, home icon and then USA. Whether there should be a line or not. 3. then instead of the current hero line, write "Forgot something in India?" and then the button : says something like get em here not this big but something like this. 4. then finally: Free delivery from $49.99 5. The bag filling pill you can make it black instead of wine, and instead of the dotted line you can use the straight line. 6. No need for that line after under $5. 7. The view all, or all the buttons like it below which look like straight from wikipedia can't you design them properly? 8. At last where page ends, remove that coupon thing and remove those lines as well, instead write India's last minute app and then iwc logo and then under the line write whole name on left. Properly design these things minimilistically without looking like ai slop"
+- **The country is a house and its name, no line, no "to" or "for"** (drawn six ways and compared): "USA", "UK", "UAE", "Singapore" (`countryLabel`). While it is not known, or IWC
+  does not sell there, nothing shows and its place stays.
+- **The question, one button, "Free delivery from $49.99"**, the last from Settings and in the shopper's dollars. The button, "Get it here", opens Search. No slanted
+  letters, spaced capitals or slide numbers: three dots.
+- **The picture** is the founder's cutout at its own size on the drawing's wall, window light and circle (their file stays out of the repo; only the four made pictures are in it).
+- **One quiet button** (`.soft-button`) for See all, Show more, the recipe kinds, a state's ways on and the footer's Change. Links inside a sentence stay underlined.
+- **The page's end:** the first order's offer and the delivery list are gone from Home. The footer, on every page, says the sign-off with the logo, a line, the store's
+  name on the left, then its links (How it works joins the phone's). The offer itself stays in the bag; the live audit no longer asks Home to say it, only that a page
+  that does says it whole.
+
+*Interpretation (proposed, confirm when convenient):* "Get it here" for "get em here" (one something); the sign-off on every page's footer. **The sign-off stays** (founder, 2026-12-29): "Keep the current line" (`SIGN_OFF` in `site-footer.tsx`).

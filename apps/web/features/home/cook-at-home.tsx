@@ -15,22 +15,21 @@ import type { RecipeCard as Recipe } from '@repo/db/store';
  * row, a wide screen shows six. Hidden while no recipe is live.
  * D-214 (founder 2026-11-27: "on the home page make the categories for recipe"): the kinds as links above the cards,
  * each opening the shelf on that kind (`/recipes?kind=snacks`, which the shelf's chips read).
- * D-216: "See all" as Home's rows had it (SeeAllLink) in place of the underlined "All recipes"; the line under the
- * heading is the founder's "The recipe's on us" alone.
+ * D-216: the line under the heading is the founder's "The recipe's on us" alone.
  */
 export function CookAtHome({ recipes }: { recipes: Recipe[] }): React.JSX.Element | null {
   if (recipes.length === 0) return null;
   return (
     <section id="cook" aria-labelledby="cook-h" className="home-section">
-      <HomeHeading id="cook-h" title="Cook at home" sub="The recipe’s on us." href="/recipes" link="All recipes" />
+      <HomeHeading id="cook-h" title="Cook at home" sub="The recipe’s on us." href="/recipes" link="See all" />
       <nav aria-label="Recipes by kind" className="mb-[clamp(14px,1.6vw,20px)]">
-        <ul className="no-scrollbar -mx-[var(--gut)] flex gap-6 overflow-x-auto px-[var(--gut)] md:mx-0 md:flex-wrap md:px-0">
+        <ul className="no-scrollbar -mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] md:mx-0 md:flex-wrap md:px-0">
           {RECIPE_KINDS.map((k) => (
             <li key={k} className="flex-none">
               <Link
                 href={`/recipes?kind=${k}`}
                 prefetch={false}
-                className="text-link inline-flex min-h-11 items-center whitespace-nowrap"
+                className="soft-button"
               >
                 {KIND_LABEL[k]}
               </Link>

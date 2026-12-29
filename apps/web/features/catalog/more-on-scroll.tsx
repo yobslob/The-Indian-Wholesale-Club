@@ -63,7 +63,7 @@ export function MoreOnScroll({
             e.preventDefault();
             void call.current();
           }}
-          className="text-link font-ui inline-flex min-h-11 items-center"
+          className="soft-button"
         >
           Show more
         </a>

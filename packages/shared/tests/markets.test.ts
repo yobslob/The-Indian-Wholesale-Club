@@ -1,24 +1,28 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { chargedFor, formatCharged, formatMoney, formatUsd, formatWas, localDollars, MARKET_SCRIPT, marketFromTimeZone, NO_RATES, paidAbroad, wasCents, type Market, type MarketRates } from '../src/domain';
+import { chargedFor, formatCharged, formatMoney, formatUsd, formatWas, localDollars, chosenCookie, chosenMarket, MARKET_SCRIPT, marketFromTimeZone, NO_RATES, paidAbroad, wasCents, type Market, type MarketRates } from '../src/domain';
 
 const RATES: MarketRates = { ca: 1.413, au: 1.457, nz: 1.806, sg: 1.2991 };
 
 /** Runs MARKET_SCRIPT as the browser would, with a fake document, address and clock. */
-function runScript(opts: { zone?: string; search?: string; cookie?: string }): { market: string | null; cookie: string } {
+function runScript(opts: { zone?: string; search?: string; cookie?: string; tab?: Record<string, string> }): { market: string | null; cookie: string; sure: boolean; tab: Record<string, string> } {
   let market: string | null = null;
+  let sure = false;
+  const tab = { ...opts.tab };
+  const storage = { getItem: (k: string) => tab[k] ?? null, setItem: (k: string, v: string) => void (tab[k] = v) };
   const doc = {
     cookie: opts.cookie ?? '',
     documentElement: {
       setAttribute: (name: string, value: string) => {
         if (name === 'data-market') market = value;
+        if (name === 'data-market-sure') sure = true;
       },
     },
   };
   const intl = { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: opts.zone ?? 'America/New_York' }) }) };
-  new Function('document', 'location', 'Intl', MARKET_SCRIPT)(doc, { search: opts.search ?? '' }, intl);
-  return { market, cookie: doc.cookie };
+  new Function('document', 'location', 'Intl', 'sessionStorage', MARKET_SCRIPT)(doc, { search: opts.search ?? '' }, intl, storage);
+  return { market, cookie: doc.cookie, sure, tab };
 }
 
 describe('the currency abroad (D-197)', () => {
@@ -75,17 +79,34 @@ describe('the currency abroad (D-197)', () => {
     }
   });
 
-  it('lets a ?market= link win and keeps it in the cookie; the cookie beats the time zone', () => {
+  it('lets a ?market= link win, for the tab only; a pick beats the time zone', () => {
     const linked = runScript({ zone: 'America/New_York', search: '?q=1&market=au' });
     assert.equal(linked.market, 'au');
-    assert.match(linked.cookie, /^iwc_market=au;/);
-    assert.equal(runScript({ zone: 'Australia/Sydney', cookie: 'a=1; iwc_market=us' }).market, 'us');
+    assert.equal(linked.cookie, ''); // D-250: it was kept a year
+    assert.equal(runScript({ zone: 'America/New_York', tab: linked.tab }).market, 'au');
+    assert.equal(runScript({ zone: 'Australia/Sydney', cookie: `a=1; ${chosenCookie('us').split(';')[0]}` }).market, 'us');
     assert.equal(runScript({ zone: 'America/Toronto', search: '?market=x1' }).market, 'ca');
     // D-208: any country's code (the database says which are open; a closed one falls back to the US on the page)
     assert.equal(runScript({ zone: 'America/New_York', search: '?market=de' }).market, 'de');
     assert.equal(runScript({ zone: 'America/New_York', cookie: 'iwc_market=gb' }).market, 'gb');
     // a guess is never stored
     assert.equal(runScript({ zone: 'America/Toronto' }).cookie, '');
+  });
+
+  it('never leaves a shopper in the US by an old fallback or link (D-250), and the script reads a pick as chosenMarket does', () => {
+    assert.equal(runScript({ zone: 'Asia/Singapore', cookie: 'iwc_market=us' }).market, 'sg');
+    for (const cookie of ['', 'iwc_market=us', 'iwc_market=us.1', 'iwc_market=gb', 'x=1; iwc_market=sg.1; y=2', 'iwc_market=', 'iwc_market=usa'])
+      assert.equal(runScript({ zone: 'America/New_York', cookie }).market, chosenMarket(cookie) ?? 'us', cookie);
+    assert.equal(chosenMarket('iwc_market=us.1'), 'us');
+    assert.equal(chosenMarket('iwc_market=us'), null);
+  });
+
+  it('says when the country is known, so a page never names a stand-in (D-250)', () => {
+    assert.equal(runScript({ zone: 'Asia/Singapore' }).sure, true);
+    assert.equal(runScript({ zone: 'America/Los_Angeles' }).sure, true);
+    assert.equal(runScript({ zone: 'Europe/Berlin' }).sure, false);
+    assert.equal(runScript({ zone: 'Asia/Kolkata' }).sure, false);
+    assert.deepEqual(runScript({ zone: 'Europe/Berlin', tab: { iwc_market_ip: 'de' } }), { market: 'de', cookie: '', sure: true, tab: { iwc_market_ip: 'de' } });
   });
 });
 

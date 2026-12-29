@@ -57,7 +57,7 @@ export function CartLink(): React.JSX.Element {
         href="/cart"
         prefetch={false}
         className="site-icon"
-        aria-label={count > 0 ? `Bag, ${count} ${count === 1 ? 'piece' : 'pieces'}` : 'Bag'}
+        aria-label={`Bag, ${count} ${count === 1 ? 'piece' : 'pieces'}`}
         aria-controls="bag-panel"
         aria-expanded={open}
         onPointerEnter={want}
@@ -71,12 +71,11 @@ export function CartLink(): React.JSX.Element {
           track('view_cart', worth(lines));
         }}
       >
-        <HeaderIcon name="bag" />
-        {count > 0 ? (
-          <span key={pop} className="site-count" data-pop={pop > 0 || undefined}>
-            {count}
-          </span>
-        ) : null}
+        <HeaderIcon name="trolley" />
+        {/* D-250: always there, an empty bag's 0 too; the link's own name says the count */}
+        <span key={pop} className="site-count" data-pop={pop > 0 || undefined} aria-hidden="true">
+          {count}
+        </span>
       </Link>
       {mounted && wanted ? <BagPanel open={open} onClose={onClose} /> : null}
     </>

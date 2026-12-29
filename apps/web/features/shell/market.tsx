@@ -13,6 +13,10 @@ import {
   isMarket,
   marketPrefix,
   MARKET_COOKIE,
+  chosenCookie,
+  chosenMarket,
+  MARKET_IP_KEY,
+  MARKET_LINK_KEY,
   NO_RATES,
   USD_NOTE,
   type Market,
@@ -42,6 +46,10 @@ const SERVER: MarketState = { market: 'us', rates: NO_RATES, ready: true, versio
 let rates: MarketRates | null = null;
 let current: MarketState = SERVER;
 const listeners = new Set<() => void>();
+export const subscribeMarket = (on: () => void): (() => void) => {
+  listeners.add(on);
+  return () => listeners.delete(on);
+};
 const subscribe = (on: () => void): (() => void) => {
   listeners.add(on);
   const off = subscribePrices(on);
@@ -66,30 +74,62 @@ const notify = (): void => {
   for (const on of listeners) on();
 };
 
-function show(market: Market): void {
+/** `sure`: this is where the visitor is or what they picked, not a stand-in, so a page may name it (useSureCountry). */
+function show(market: Market, sure = true): void {
   document.documentElement.dataset.market = market;
+  if (sure) document.documentElement.dataset.marketSure = '';
+  else delete document.documentElement.dataset.marketSure;
   document.documentElement.style.setProperty('--flag', `url(/flags/${market}.svg)`);
   notify();
 }
 
-/** A choice (Profile, the footer): kept a year in the cookie MARKET_SCRIPT reads. */
-export function setMarket(market: Market): void {
-  document.cookie = `${MARKET_COOKIE}=${market};path=/;max-age=31536000;samesite=lax`;
+const kept = (key: string): string | null => {
   try {
-    sessionStorage.removeItem(IP_KEY);
+    return sessionStorage.getItem(key);
   } catch {
-    // nothing kept
+    return null; // storage blocked: asked each page
   }
+};
+const keep = (key: string, value: string | null): void => {
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch {
+    // storage blocked
+  }
+};
+
+/** A pick on Profile: kept a year in the cookie MARKET_SCRIPT reads. */
+export function setMarket(market: Market): void {
+  document.cookie = chosenCookie(market);
+  keep(MARKET_IP_KEY, null);
+  keep(MARKET_LINK_KEY, null);
   show(market);
 }
 
-const IP_KEY = 'iwc_market_ip';
-const hasCookie = (): boolean => new RegExp(`(?:^|; )${MARKET_COOKIE}=`).test(document.cookie);
+/**
+ * IWC does not sell in the country shown (a stale pick, a link): the US's prices for this tab. D-250: never the cookie. It
+ * was, for a year, and a shopper whose country had opened since, or who had moved, stayed in the US.
+ */
+function closed(): void {
+  document.cookie = `${MARKET_COOKIE}=;path=/;max-age=0;samesite=lax`;
+  keep(MARKET_LINK_KEY, null);
+  keep(MARKET_IP_KEY, '');
+  show('us', false);
+}
+
+const zone = (): string => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+  } catch {
+    return '';
+  }
+};
 
 /**
  * Hands the rates (Canada, Australia, New Zealand, Singapore) over once, from the store layout. With no choice made, it asks once
- * a tab where the visitor is (/api/country, the IP's country when IWC sells there; D-208), kept for the tab only,
- * never in the cookie. A country IWC does not sell in (a stale cookie) falls back to the US.
+ * a tab where the visitor is (/api/country: the connection's country checked against the device's clock, D-250), kept for the
+ * tab only, never in the cookie. A country IWC does not sell in shows the US's prices.
  */
 export function MarketProvider({ value }: { value: MarketRates }): null {
   useEffect(() => {
@@ -97,28 +137,18 @@ export function MarketProvider({ value }: { value: MarketRates }): null {
     notify();
   }, [value]);
   useEffect(() => {
-    whenClosed(() => setMarket('us'));
-    let seen: string | null = null;
-    try {
-      seen = sessionStorage.getItem(IP_KEY);
-    } catch {
-      // storage blocked: asked each page
-    }
-    if (hasCookie()) return;
-    if (seen !== null) {
-      if (isMarket(seen) && seen !== document.documentElement.dataset.market) show(seen);
-      return;
-    }
-    void fetch('/api/country')
+    whenClosed(closed);
+    const picked = (): boolean => chosenMarket(document.cookie) !== null || kept(MARKET_LINK_KEY) !== null;
+    // MARKET_SCRIPT has already read a pick, a link and the tab's answer
+    if (picked() || kept(MARKET_IP_KEY) !== null) return;
+    void fetch(`/api/country?zone=${encodeURIComponent(zone())}`)
       .then((r) => (r.ok ? (r.json() as Promise<{ country?: string | null }>) : null))
       .then((b) => {
-        const country = b?.country ?? '';
-        try {
-          sessionStorage.setItem(IP_KEY, country);
-        } catch {
-          // storage blocked
-        }
-        if (isMarket(country) && !hasCookie() && country !== document.documentElement.dataset.market) show(country);
+        // no answer (offline, busy): the next page asks again
+        if (!b || picked()) return;
+        const country = b.country ?? '';
+        keep(MARKET_IP_KEY, country);
+        if (isMarket(country)) show(country);
       })
       .catch(() => undefined);
   }, []);
@@ -232,7 +262,7 @@ export function MarketSwitch({ light = false }: { light?: boolean }): React.JSX.
       <span>
         {countryName(countries, market)} ({marketPrefix(market)})
       </span>
-      <Link href="/account" className="underline underline-offset-[3px]">
+      <Link href="/account" className="soft-button">
         Change
       </Link>
     </span>

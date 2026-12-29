@@ -11,8 +11,9 @@ export function HomeHeading({ id, title, sub, href, link }: { id: string; title:
         {sub ? <p>{sub}</p> : null}
       </div>
       {href && link ? (
-        <Link href={href} prefetch={false} className="text-link">
+        <Link href={href} prefetch={false} className="soft-button">
           {link}
+          <span className="sr-only"> {title}</span>
         </Link>
       ) : null}
     </div>

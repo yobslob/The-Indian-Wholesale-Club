@@ -29,9 +29,9 @@ export default async function NotFound(): Promise<React.JSX.Element> {
             </label>
             <SearchField defaultValue="" placeholder="Search bhujia, gongura, sarees" />
           </form>
-          <p className="mb-7 flex flex-wrap gap-x-6">
+          <p className="mb-7 flex flex-wrap gap-2">
             {[['/food', 'Food'], ['/clothing', 'Clothing'], ['/home-and-gifts', 'Home & gifts'], ['/states', 'States']].map(([href, label]) => (
-              <Link key={href} href={href!} prefetch={false} className="text-link inline-flex min-h-11 items-center">
+              <Link key={href} href={href!} prefetch={false} className="soft-button">
                 {label}
               </Link>
             ))}

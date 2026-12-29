@@ -16,17 +16,6 @@ export const displayFont = localFont({
   adjustFontFallback: 'Times New Roman',
 });
 
-/** Home's one slanted word (home-room.tsx): loaded there only, letters only, 9 KB. */
-export const displayItalic = localFont({
-  src: './fonts/cormorant-garamond-italic-500.woff2',
-  weight: '500',
-  style: 'italic',
-  variable: '--font-display-italic',
-  display: 'swap',
-  declarations: [{ prop: 'size-adjust', value: '112%' }],
-  adjustFontFallback: 'Times New Roman',
-});
-
 export const textFont = localFont({
   src: './fonts/karla-latin-variable.woff2',
   weight: '400 700',

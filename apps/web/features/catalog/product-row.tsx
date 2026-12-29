@@ -8,7 +8,8 @@ import type { ProductCard as ProductCardData, RegionProductCard } from '@repo/db
 type CardData = ProductCardData & Partial<Pick<RegionProductCard, 'available' | 'quick_add'>>;
 
 export const sectionHeading = 'section-title';
-export const seeAllPill = 'text-link inline-flex min-h-11 shrink-0 items-center whitespace-nowrap';
+/** The quiet button that opens a whole list (D-251; globals.css .soft-button). */
+export const seeAllPill = 'soft-button';
 
 /** Cards a row shows before it is scrolled sideways on a wide screen: only these get the scroll reveal. */
 const REVEALED = 5;

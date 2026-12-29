@@ -18,9 +18,9 @@ import { cartCount, useCart, type CartLine } from './store';
 
 
 /**
- * The bag's pill (D-111, D-116, D-161; the first store's own, back with D-247): once a piece is in the bag, a slim wine pill floats at
+ * The bag's pill (D-111, D-116, D-161; the first store's own, back with D-247): once a piece is in the bag, a slim black pill floats (D-251) at
  * the bottom of every store page with the newest photo and the count, how much more unlocks free delivery and, under that line, the
- * flight path from India to a little house. The fill has a lit edge that flares once as the bag grows and settles; at the line a
+ * flight path from India to a little house, one straight line. Its edge swells once as the bag grows and settles; at the line a
  * sheen crosses the pill once and the house lights up; from there four dollar signs turn green with the bulk saving (D-119). Not on
  * the bag page, which has the same bar. One goal, one bar (bag-goal.ts), picked from the bag as it is now (charges.ts). Each add
  * says "Coming home in 7 – 12 delivery days" for three seconds.
@@ -64,7 +64,7 @@ export function FreeDeliveryBar(): React.JSX.Element | null {
   return (
     <Link
         href="/cart"
-        className={`fd-pill bg-brand text-on-brand font-ui rounded-pill fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[44] mx-auto flex min-h-14 ${more === null ? 'max-w-[440px]' : 'max-w-[520px]'} items-center gap-3 py-1.5 pl-2 pr-4 [html[data-buy-bar]_&]:bottom-[84px] md:[html[data-buy-bar]_&]:bottom-[max(12px,env(safe-area-inset-bottom))] ${
+        className={`fd-pill bg-ink text-paper font-ui rounded-pill fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[44] mx-auto flex min-h-14 ${more === null ? 'max-w-[440px]' : 'max-w-[520px]'} items-center gap-3 py-1.5 pl-2 pr-4 [html[data-buy-bar]_&]:bottom-[84px] md:[html[data-buy-bar]_&]:bottom-[max(12px,env(safe-area-inset-bottom))] ${
           shown ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-5 scale-[.96] opacity-0'
         }`}
         data-free={free || undefined}
@@ -98,7 +98,7 @@ export function FreeDeliveryBar(): React.JSX.Element | null {
           <b
             key={count}
             aria-hidden="true"
-            className="fd-count bg-ink text-paper ring-brand absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-bold leading-none ring-2"
+            className="fd-count bg-canvas text-ink ring-ink absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-bold leading-none ring-2"
           >
             {count}
           </b>

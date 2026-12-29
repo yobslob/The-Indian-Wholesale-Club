@@ -1090,17 +1090,32 @@ h1.font-heading {
   display: block;
   line-height: 1.4;
 }
-.text-link {
-  font-size: 15.5px;
-  font-weight: 600;
+/* the quiet button (D-251): See all, Show more, a kind, Change. A tint of its own colour, 44 px for a thumb whatever it looks like */
+.soft-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
   color: var(--brand);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent);
-  text-underline-offset: 5px;
+  font-family: theme('fontFamily.ui');
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.15s;
 }
-.text-link:hover {
-  text-decoration-color: currentColor;
+.soft-button::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+.soft-button:hover {
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }
 .home-section {
   padding-block: clamp(26px, 3.2vw, 50px);
@@ -1265,8 +1280,33 @@ h1.font-heading {
     gap: 0;
   }
   .site-logo {
-    /* as large as four 44 px icons leave it: 16 px from 389 wide */
-    font-size: min(16px, calc((100vw - 198px) / 11.9));
+    /* D-250: the name alone, in the middle of the screen, as large as the icons at its sides leave it */
+    position: absolute;
+    left: 46.5%;
+    transform: translateX(-50%);
+    margin: 0;
+    /* the logo's own lettering (founder, 2026-12-29) */
+    font-size: min(18px, calc((100vw - 176px) / 10.8));
+    color: #600c16;
+  }
+  .site-logo > .site-mark,
+  .site-bar .site-profile {
+    display: none;
+  }
+  .site-icons {
+    margin-left: auto;
+  }
+  .site-bar > .site-burger,
+  .site-bar > .site-icons {
+    margin-inline: -7px;
+  }
+  .site-bar > .site-icons {
+    margin-left: auto;
+  }
+  .site-bar > .site-burger .site-svg,
+  .site-bar > .site-icons > .site-icon > .site-svg {
+    width: 26px;
+    height: 26px;
   }
   .site-search,
   .site-links {
@@ -1274,14 +1314,6 @@ h1.font-heading {
   }
 }
 @media (max-width: 359px) {
-  .site-logo {
-    font-size: 13px;
-  }
-  .site-logo > span {
-    width: 7.2em;
-    line-height: 1.1;
-    white-space: normal;
-  }
   .site-icons {
     margin-right: -8px;
   }
@@ -1289,9 +1321,90 @@ h1.font-heading {
     width: 40px;
   }
 }
+/* ---- the page's end (site-footer.tsx, D-251): the sign-off, a line, the name and the links */
+.site-footer {
+  margin-top: clamp(40px, 5vw, 80px);
+  padding: clamp(56px, 7vw, 112px) var(--gut) 24px;
+  color: #b5ac9f;
+  font-size: 15px;
+}
+/* Home's own ground runs to the footer */
+.store-main:has([data-home]) ~ .site-footer {
+  margin-top: 0;
+}
+.sign-off {
+  margin: 0 0 0 -0.045em; /* the I stands on the name's edge */
+  color: #746c61; /* 3:1 on the ground: large words, meant to be quiet */
+  font-size: clamp(44px, 13.6vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}
+.sign-off > span {
+  white-space: nowrap;
+}
 .site-footer .site-mark {
-  height: 34px;
+  display: inline-block;
+  height: 0.8em;
+  margin-left: 0.12em;
   fill: theme('colors.canvas');
+  vertical-align: -0.1em;
+}
+.foot-under {
+  margin-top: clamp(32px, 3.6vw, 56px);
+  padding-top: 22px;
+  border-top: 1px solid #4a433b;
+}
+.foot-name {
+  margin: 0 0 14px;
+  color: theme('colors.canvas');
+  font-family: theme('fontFamily.logo');
+  font-size: 19px;
+  line-height: 1.2;
+}
+.foot-columns {
+  display: none;
+}
+.foot-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.site-footer .soft-button {
+  color: theme('colors.canvas');
+}
+@media (min-width: 768px) {
+  .sign-off {
+    font-size: clamp(60px, 8.1vw, 148px);
+  }
+  .foot-under {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+  }
+  .foot-name {
+    font-size: 23px;
+  }
+  .foot-columns {
+    display: flex;
+    gap: clamp(36px, 6vw, 104px);
+  }
+  .foot-columns h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .foot-columns ul {
+    display: grid;
+    gap: 8px;
+  }
+  .foot-last {
+    margin-top: 40px;
+  }
 }
 
 /* ---- the tile (product-card.tsx): the photograph, its two quiet controls and the pack; then the name, then the price */
@@ -1802,59 +1915,6 @@ html[data-market]:not([data-market='us']) .unit-price {
   font-weight: 600;
   color: var(--brand);
 }
-/* ---- Home (home-room.tsx): one real room, a few words on its wall, and four ways in */
-.room {
-  /* the photo and the words share one cell, so longer or larger words stretch the photo instead of being cut */
-  display: grid;
-  overflow: hidden;
-  background: #d9a889;
-}
-.room > * {
-  grid-area: 1 / 1;
-}
-.room > picture {
-  position: relative;
-  min-height: clamp(400px, 40vw, 600px);
-}
-.room-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-}
-.room-words {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  max-width: min(41%, 620px); /* the wall ends at the door */
-  padding: 24px 0 24px clamp(16px, 4.4vw, 72px);
-  color: var(--ink);
-}
-.room h1 {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  margin: 0;
-  font-family: theme('fontFamily.display');
-  font-size: clamp(44px, 5.9vw, 92px);
-  font-weight: 500;
-  line-height: 0.96;
-  letter-spacing: -0.02em;
-}
-.room h1 em {
-  display: block;
-  font-family: var(--font-display-italic), theme('fontFamily.display');
-  color: #6e1a1f;
-}
-.room-words p {
-  max-width: 25em;
-  margin: clamp(14px, 1.4vw, 22px) 0 0;
-  font-size: clamp(16px, 1.25vw, 19px);
-  line-height: 1.45;
-}
 .main-button {
   display: inline-flex;
   align-items: center;
@@ -1869,17 +1929,6 @@ html[data-market]:not([data-market='us']) .unit-price {
 }
 .main-button:hover {
   background: theme('colors.brand-deep');
-}
-.room .room-free {
-  /* said again at the foot of Home, where it grows with the reader's text; here it would run onto the dress */
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  margin-top: 12px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.room-words .main-button {
-  margin-top: clamp(16px, 1.6vw, 26px);
 }
 .ways {
   display: grid;
@@ -1919,28 +1968,6 @@ html[data-market]:not([data-market='us']) .unit-price {
   max-width: 820px;
 }
 @media (max-width: 767px) {
-  .room > picture {
-    min-height: clamp(330px, 104vw, 520px);
-  }
-  .room-photo {
-    object-position: 0 30%;
-  }
-  .room-words {
-    justify-content: flex-start;
-    max-width: 50%;
-    padding: clamp(20px, 6vw, 40px) 0 20px var(--gut);
-  }
-  .room h1 {
-    font-size: clamp(38px, 11.6vw, 64px);
-  }
-  .room .room-free {
-    max-width: 7.5em;
-    line-height: 1.3;
-  }
-  .room-words p {
-    font-size: 15.5px;
-    line-height: 1.38;
-  }
   .ways[data-count='3'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 760px;
@@ -2009,30 +2036,6 @@ html[data-market]:not([data-market='us']) .unit-price {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.first-order {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin-block: clamp(18px, 2.6vw, 40px);
-  padding: clamp(18px, 2.2vw, 32px) clamp(18px, 2.4vw, 36px);
-  border-radius: theme('borderRadius.lg');
-  background: var(--surface);
-}
-.first-order p {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  font-size: 15.5px;
-}
-.first-order b {
-  font-family: theme('fontFamily.display');
-  font-size: clamp(25px, 2.2vw, 34px);
-  font-weight: 500;
-  line-height: 1.08;
-}
-
 /* a state's opening, over Home's room */
 .launch {
   display: grid;
@@ -2192,8 +2195,8 @@ html[data-market]:not([data-market='us']) .unit-price {
   color: var(--muted);
 }
 
-/* ---- the bag: the first store's slim pill and its flight path (D-111, D-116, D-161; back with D-247). The fill runs as far as the
-   bag has come, a small light at its edge; the light flares once when the bag grows and settles. Nothing here loops. */
+/* ---- the bag: the first store's slim pill and its flight path (D-111, D-116, D-161; back with D-247). D-251: black, and one
+   straight line, filled as far as the bag has come; the dot at its edge swells once when the bag grows. Nothing here loops. */
 html[data-free-bar] .site-footer {
   padding-bottom: 84px;
 }
@@ -2222,27 +2225,21 @@ body:has(#bag-panel[data-open]) .fd-pill {
   .fd-pill[data-free] {
     box-shadow:
       0 10px 28px rgb(30 27 22 / 0.26),
-      0 0 0 1px rgb(255 214 170 / 0.5),
-      0 0 22px rgb(255 190 140 / 0.35);
+      inset 0 0 0 1px rgb(255 255 255 / 0.2);
   }
   .fd-bar {
-    --fill: linear-gradient(90deg, rgb(255 236 214 / 0.55), #fff4e4);
-    --head: #fff4e4;
-    --glow: 0 0 8px 2px rgb(255 214 170 / 0.8), 0 0 18px 6px rgb(255 190 140 / 0.4);
+    --fill: #fff4e4;
+    --track: rgb(255 255 255 / 0.26);
     position: relative;
     display: block;
-    height: 4px;
+    height: 2px;
     border-radius: 999px;
-    /* the way ahead is the first store's running stitch */
-    --track: rgb(255 255 255 / 0.38);
-    background: repeating-linear-gradient(90deg, var(--track) 0 6px, transparent 6px 10px);
+    background: var(--track);
   }
   .fd-bar[data-tone='canvas'] {
     --track: color-mix(in srgb, theme('colors.ink') 22%, transparent);
-    --fill: linear-gradient(90deg, color-mix(in srgb, theme('colors.brand') 55%, transparent), theme('colors.brand'));
-    --head: theme('colors.brand');
-    --glow: 0 0 0 2px theme('colors.paper'), 0 0 10px 3px color-mix(in srgb, theme('colors.brand') 45%, transparent);
-    height: 6px;
+    --fill: theme('colors.brand');
+    height: 3px;
   }
   .fd-fill {
     position: absolute;
@@ -2261,8 +2258,7 @@ body:has(#bag-panel[data-open]) .fd-pill {
     height: 8px;
     margin: -4px 0 0 -4px;
     border-radius: 999px;
-    background: var(--head);
-    box-shadow: var(--glow);
+    background: var(--fill);
     transition:
       left 0.7s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.6s ease;
@@ -2300,12 +2296,7 @@ body:has(#bag-panel[data-open]) .fd-pill {
   }
   @keyframes fd-flare {
     0% {
-      transform: scale(2.4);
-      filter: brightness(1.5);
-    }
-    100% {
-      transform: scale(1);
-      filter: none;
+      transform: scale(2);
     }
   }
   @keyframes fd-sheen {
@@ -2341,17 +2332,11 @@ body:has(#bag-panel[data-open]) .fd-pill {
     color: theme('colors.brand');
   }
   .fd-end[data-house] {
-    transition:
-      filter 0.6s ease,
-      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  /* home reached: the house lights up */
+  /* home reached: the house grows a little */
   .fd-route[data-full] .fd-end[data-house] {
     transform: scale(1.18);
-    filter: drop-shadow(0 0 4px rgb(255 214 170 / 0.95));
-  }
-  .fd-route[data-tone='canvas'][data-full] .fd-end[data-house] {
-    filter: drop-shadow(0 0 4px color-mix(in srgb, theme('colors.brand') 60%, transparent));
   }
   /* founder 2026-10-30: past the free line the route grows on from the house to a price tag (the bulk saving), the part
      to the house staying full; folded away (no width) before the line. Founder 2026-10-31: that part is short, four
@@ -2389,13 +2374,10 @@ body:has(#bag-panel[data-open]) .fd-pill {
     font-style: normal;
     font-weight: 800;
     line-height: 1;
-    transition:
-      color 0.6s ease,
-      text-shadow 0.6s ease;
+    transition: color 0.6s ease;
   }
   .fd-dollar[data-lit] {
     color: var(--dollar-on);
-    text-shadow: 0 0 6px color-mix(in srgb, var(--dollar-on) 55%, transparent);
     animation: fd-dollar 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .fd-dollar:nth-child(2) {
@@ -2424,7 +2406,6 @@ body:has(#bag-panel[data-open]) .fd-pill {
   }
   .fd-route[data-more] .fd-more[data-full] ~ .fd-tag {
     transform: scale(1.18);
-    filter: drop-shadow(0 0 4px rgb(255 214 170 / 0.95));
   }
 }
 
@@ -2558,5 +2539,401 @@ body:has(#bag-panel[data-open]) .fd-pill {
   from {
     opacity: 0;
     transform: translateY(-4px);
+  }
+}
+
+/* ---- the menu from its button's side, Profile first (D-250) */
+.site-panel-left {
+  right: auto;
+  left: 0;
+  border-right: 1px solid var(--line);
+  border-left: 0;
+  transform: translateX(-105%);
+}
+.site-burger {
+  margin-left: -10px;
+}
+.site-panel-left .site-panel-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  margin: 0;
+}
+.site-panel-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  margin-right: 52px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.site-panel-profile > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: #600c16;
+  color: #fff;
+}
+.site-panel-profile .site-svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---- Home as the founder drew it (D-250; home-hero.tsx, under-five.tsx). --u is one pixel of the drawing, 738 wide */
+[data-home] {
+  --wine: #600c16;
+  --u: calc(min(100vw, 500px) / 738);
+  /* the rest of Home's panels, warmed to its ground */
+  --surface: #f8e8d9;
+  --land: #ecd2b9;
+  --line: #dcc0a4;
+  --brand: #600c16;
+  background: #f3dcc6;
+}
+[data-home] .bg-surface {
+  background-color: var(--surface);
+}
+[data-home] .bg-land {
+  background-color: var(--land);
+}
+/* the header lies on the picture until the slides have scrolled away; not under a state's opening, which stands above them */
+.site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) {
+  margin-bottom: calc(-1 * var(--bar-h, 72px));
+}
+@media (max-width: 767px) {
+  .site-top {
+    --bar-h: 56px;
+  }
+}
+.site-top:has(~ .store-main [data-home]) .site-header {
+  background-color: #f3dcc6;
+  color: #600c16;
+  box-shadow: none;
+}
+html:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) .site-header:not(:has([data-open])) {
+  background-color: transparent;
+}
+html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) .site-header:not(:has([data-open])) {
+  color: #fff3e4;
+}
+html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:has(~ .store-main .launch)) .site-header:not(:has([data-open])) :is(.site-logo, .site-mark) {
+  color: inherit;
+  fill: currentColor;
+}
+.site-top:has(~ .store-main [data-home]) .site-count {
+  background: #600c16;
+}
+.hero-frame {
+  position: relative;
+}
+.hero-strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+.hero-strip:focus-visible {
+  outline-offset: -4px;
+}
+.hero-slide {
+  /* the picture and the words share one cell, so longer or larger words stretch the picture instead of being cut */
+  position: relative;
+  display: grid;
+  flex: 0 0 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #e0ba97;
+  color: #600c16;
+}
+.hero-slide[data-dark] {
+  background: #2a1810;
+  color: #fff3e4;
+}
+.hero-slide > * {
+  grid-area: 1 / 1;
+}
+.hero-slide > picture {
+  position: relative;
+  min-height: calc(942 * var(--u));
+}
+.hero-slide > picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 100%;
+}
+.hero-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 54%;
+  padding: calc(208 * var(--u)) 0 calc(56 * var(--u)) calc(43 * var(--u));
+}
+:where(.hero-words p) {
+  margin: 0;
+}
+/* the shopper's country; its place is kept while it is not known */
+.hero-home {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 1.2em;
+  font-size: max(15px, calc(29 * var(--u)));
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hero-home b {
+  font-weight: inherit;
+}
+.hero-home svg {
+  flex: none;
+  width: 1.12em;
+  fill: currentColor;
+}
+.hero-home:has([data-hero-where]:empty) {
+  visibility: hidden;
+}
+.hero-words :is(h1, h2) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  margin: calc(28 * var(--u)) 0 0;
+  font-family: theme('fontFamily.display');
+  font-size: calc(77 * var(--u));
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+.hero-words :is(h1, h2) > span {
+  display: block;
+}
+.hero-line {
+  padding-top: calc(26 * var(--u));
+  max-width: 9.5em; /* the wall ends at the dress */
+  font-size: max(13px, calc(26 * var(--u)));
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.hero-go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: max(36px, calc(72 * var(--u)));
+  margin-top: calc(44 * var(--u));
+  padding: 0 calc(34 * var(--u));
+  border-radius: 999px;
+  background: #600c16;
+  color: #fff6ea;
+  font-size: max(14px, calc(27 * var(--u)));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hero-go::after {
+  /* 44 px for a thumb, whatever the button looks like */
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.hero-go:hover {
+  background: #470710;
+}
+.hero-slide[data-dark] .hero-go {
+  background: #fff3e4;
+  color: #600c16;
+}
+.hero-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: calc(60 * var(--u));
+}
+.hero-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.3;
+}
+.hero-dots i[data-on] {
+  opacity: 1;
+}
+.hero-arrows {
+  display: none;
+}
+.hero-ways {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(11 * var(--u));
+  margin: 0;
+  padding: calc(38 * var(--u)) calc(26 * var(--u)) 0;
+  list-style: none;
+}
+.hero-ways a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 163 / 201;
+  border: 1px solid #d6b394;
+  border-radius: calc(20 * var(--u));
+  color: #fff;
+}
+.hero-ways img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 0.5s ease;
+}
+.hero-ways a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(48 24 12 / 0.92) 4%, rgb(48 24 12 / 0.72) 24%, rgb(48 24 12 / 0) 60%);
+}
+.hero-ways a:hover img {
+  transform: scale(1.03);
+}
+.hero-ways span {
+  position: absolute;
+  z-index: 1;
+  right: 2px;
+  bottom: calc(11 * var(--u));
+  left: 2px;
+  font-size: max(11.5px, calc(23.5 * var(--u)));
+  font-weight: 400;
+  line-height: 1.24;
+  text-align: center;
+  text-wrap: balance;
+}
+.under {
+  padding-top: calc(62 * var(--u));
+}
+.under-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: calc(24 * var(--u));
+  color: #600c16;
+}
+.under-head h2 {
+  margin: 0;
+  font-family: theme('fontFamily.display');
+  font-size: max(22px, calc(49 * var(--u)));
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+/* three packs across, each cut out and standing on a pale card with a white edge; a photo that is not cut out fills its card */
+.under .under-card {
+  width: calc((100vw - 2 * var(--gut) - 2 * 7px) / 3);
+}
+.under ul {
+  gap: 7px;
+}
+.under .tile-photo > a {
+  aspect-ratio: 4 / 5;
+  border: 1px solid #fff6ec;
+  border-radius: 11px;
+  background: #f6e5d6;
+}
+.under .tile-photo img[src^='/visuals/'] {
+  padding: 26px 10px 12px;
+  filter: drop-shadow(0 5px 6px rgb(96 54 22 / 0.28));
+  object-fit: contain;
+}
+.under .tile-spot .round::before {
+  border-color: transparent;
+  background: transparent;
+}
+.under .tile-spot.tile-plus.round::before,
+.under .tile-spot.tile-plus .round::before {
+  inset: 7px;
+  border-color: #dcbfa6;
+  background: #fff8f0;
+}
+.under .tile-heart {
+  color: #600c16;
+}
+.under .tile-pack {
+  display: none; /* said under the name here */
+}
+@media (max-width: 767px) {
+  .under .product-card-name {
+    font-size: 13px;
+  }
+  .under .product-card-price b {
+    font-size: 15px;
+  }
+  .under .unit-price {
+    font-size: 11.5px;
+  }
+}
+@media (min-width: 768px) {
+  .hero-line {
+    max-width: 25em;
+  }
+  [data-home] {
+    --u: calc(clamp(620px, 52vw, 860px) / 942); /* the slide's height is the drawing's */
+  }
+  .hero-slide > picture > img {
+    object-position: 100% 40%;
+  }
+  .hero-words {
+    max-width: min(48%, 700px);
+    padding: calc(200 * var(--u)) 0 calc(56 * var(--u)) clamp(40px, 6vw, 120px);
+  }
+  .hero-words :is(h1, h2) {
+    font-size: calc(108 * var(--u));
+  }
+  .hero-arrows {
+    position: absolute;
+    right: var(--gut);
+    bottom: 20px;
+    display: flex;
+    gap: 4px;
+  }
+  .hero-arrows .round > span {
+    position: relative;
+  }
+  .hero-arrows .round:disabled {
+    opacity: 0.45;
+  }
+  /* the drawing's own shape, no larger than its photos are */
+  .hero-ways {
+    grid-template-columns: repeat(4, minmax(0, 260px));
+    justify-content: center;
+    gap: clamp(14px, 2.2vw, 32px);
+    padding: clamp(24px, 2.6vw, 40px) var(--gut) 0;
+  }
+  .hero-ways a {
+    border-radius: 20px;
+  }
+  .hero-ways span {
+    bottom: 18px;
+    font-size: clamp(17px, 1.6vw, 24px);
+  }
+  .under {
+    padding-top: clamp(34px, 3.6vw, 56px);
+  }
+  .under-head {
+    margin-bottom: 18px;
+  }
+  .under-head h2 {
+    font-size: clamp(30px, 2.7vw, 42px);
+  }
+  .under ul {
+    gap: var(--gap);
+  }
+  .under .under-card {
+    width: clamp(150px, 15.4vw, 236px);
   }
 }
