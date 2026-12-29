@@ -1,14 +1,8 @@
 /**
  * Home's opening (D-251, the founder's words): the shopper's country (hero-country.tsx), the question, the button and where delivery
- * turns free. The button opens Search, the one place that answers "something". Slides 2 and 3 say what Cook at home and Pick
- * your home say further down Home.
+ * turns free. The button opens Search, the one place that answers "something".
  */
 export const OPENING = { first: 'Forgot', second: 'something', last: 'in India?', go: 'Get it here', href: '/search' } as const;
-
-export const MORE_SLIDES = [
-  { picture: 'green', dark: false, kicker: 'Recipes', first: 'Cook', last: 'at home.', line: 'The recipe’s on us.', go: 'See recipes', href: '/recipes' },
-  { picture: 'marigold', dark: true, kicker: '36 states', first: 'Pick your', last: 'home.', line: 'All 28 states and 8 union territories.', go: 'See the states', href: '/states' },
-] as const;
 
 /** The four ways in as the founder drew them (D-250), each their own photo (D-230): public/images/door-<picture>.{avif,webp}. */
 export const HOME_WAYS = [

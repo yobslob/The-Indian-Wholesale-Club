@@ -13,6 +13,7 @@ import {
   getRecipes,
   getRegionHead,
   getPickedCards,
+  getStateOwn,
   getStateShelf,
   getStorePolicy,
   getWaitingPiece,
@@ -130,6 +131,10 @@ export const getProductPageCached = cache((regionSlug: string, productSlug: stri
 /** D-247: the pieces a state's story names and the kinds it has itself, refreshed with the state. The story is part of the key. */
 export const getStateShelfCached = (regionSlug: string, slugs: string[]) =>
   cached(['store-state-shelf', regionSlug, slugs.join(',')], [regionTag(regionSlug)], () => getStateShelf(storeClient(), regionSlug, slugs));
+
+/** D-253: a state's newest own pieces, only to know its kinds and picture them; refreshed with the state. */
+export const getStateOwnCached = (regionSlug: string) =>
+  cached(['store-state-own', regionSlug], [regionTag(regionSlug)], () => getStateOwn(storeClient(), regionSlug));
 
 /**
  * See all pages and their filters (/api/browse, D-136): light cards without stock, so a sale never has to refresh

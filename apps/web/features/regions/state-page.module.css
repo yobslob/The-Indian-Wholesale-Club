@@ -1,425 +1,237 @@
-/* A state's own page (D-247): one photograph, a few things to buy, one closer look, then the whole shelf. */
+/* A state's own page (D-253): Home's parts in Home's order. Only the band at the top is drawn here. */
 .page :global(.product-card-state) {
   display: none; /* the page is the state */
 }
 
-/* ---- the arrival: the state's name on the ground the object stands on */
+/* ---- the band: the name on the state's own ground (state-tints.ts), one picture at the right */
 .arrival {
+  --ground: #ebe0c6;
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 41%;
   overflow: hidden;
   margin: -1rem calc(var(--gut) * -1) 0;
+  background: var(--ground);
 }
-.arrival[data-as='none'] {
-  margin-bottom: 0;
+.arrival[data-tint='clay'] {
+  --ground: #ead5c4;
+}
+.arrival[data-tint='leaf'] {
+  --ground: #dddcc6;
+}
+.arrival[data-tint='sky'] {
+  --ground: #d5dad2;
+}
+.arrival[data-tint='rose'] {
+  --ground: #e8d2ca;
+}
+.arrival[data-as='none'],
+.arrival[data-long] {
+  grid-template-columns: minmax(0, 1fr);
 }
 .words {
-  position: relative;
-  z-index: 1;
-  padding: 8px var(--gut) 14px;
+  padding: 4px 0 22px var(--gut);
+}
+.arrival[data-as='none'] .words,
+.arrival[data-long] .words {
+  padding-right: var(--gut);
 }
 .back {
-  margin: 0 0 4px;
-  font-size: 15px;
+  margin: 0;
+  font-size: 14.5px;
 }
 .back a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: theme('colors.ink-muted');
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .back a:hover {
   color: theme('colors.ink');
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .words h1 {
-  margin: 0;
+  margin: 10px 0 0;
 }
 .words h1 > :global(.own-name) {
-  font-size: clamp(23px, 2.2vw, 34px);
-  color: theme('colors.brand');
+  font-size: clamp(20px, 1.9vw, 28px);
+  color: theme('colors.brand-deep');
 }
 .words h1 > span:last-child {
   display: block;
   font-family: theme('fontFamily.display');
-  font-size: clamp(42px, 5.4vw, 84px);
+  font-size: max(min(37px, 9.6vw), min(5vw, 76px));
   font-weight: 500;
-  line-height: 0.94;
-  letter-spacing: -0.022em;
-  text-wrap: balance;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+.arrival[data-long] h1 > span:last-child {
+  max-width: 14em;
+  font-size: clamp(29px, 3.6vw, 52px);
+  line-height: 1.02;
 }
 .line {
-  max-width: 26em;
-  margin: 8px 0 0;
-  font-size: clamp(17px, 1.35vw, 20px);
+  max-width: 27em;
+  margin: 10px 0 0;
+  text-wrap: balance;
+  font-size: clamp(15px, 1.25vw, 18px);
   line-height: 1.4;
 }
 .status {
-  margin: 12px 0 0;
-  font-size: 17px;
+  margin: 10px 0 0;
+  font-size: 16px;
   font-weight: 600;
 }
-.opening {
+.ask {
+  grid-column: 1 / -1;
+  padding: 0 var(--gut) 24px;
+}
+
+/* the picture: a thing cut out stands on the band's edge, a photograph fills its side, a piece's own photo is a tile */
+.picture {
   position: relative;
-  overflow: hidden;
-  margin: 0;
-  background: theme('colors.surface'); /* the table: a plate runs off it, never cut in mid-air */
+  min-height: 208px;
 }
-.opening img {
-  display: block;
-  width: 100%;
-  height: auto;
+.arrival[data-long] .picture {
+  display: none; /* a name that is a whole line takes the band */
 }
-.credit {
-  margin: 0;
-  padding: 3px var(--gut);
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: right;
-  color: theme('colors.ink-muted');
+.arrival[data-as='object'] .picture img {
+  position: absolute;
+  bottom: 0;
+  left: -4%;
+  width: auto;
+  max-width: none;
+  height: 94%;
 }
-.credit a:hover {
-  text-decoration: underline;
-}
-.wide {
-  display: none;
-}
-.arrival[data-as='plate'] .tall {
-  display: block;
-  margin: 0 -10vw 0 2vw;
-}
-.arrival[data-as='plate'] .tall img {
-  height: 60vw;
-  object-fit: cover;
-}
-.arrival[data-as='photo'] .opening {
-  aspect-ratio: 5 / 4;
-  overflow: hidden;
-}
-.arrival[data-as='photo'] .opening img {
+.arrival[data-as='photo'] .picture img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
-/* no photograph: the state's own letters are the picture (or, while they wait to be checked, its name alone on the paper) */
-.arrival[data-as='none'] .words:has(:global(.own-name)) h1 > :global(.own-name) {
-  margin: 0.12em 0 2px -0.03em;
-  font-size: clamp(58px, 10vw, 136px);
-  line-height: 1.22;
+.arrival[data-as='pieces'] .picture {
+  padding: 18px var(--gut) 18px 6px;
 }
-.arrival[data-as='none'] .words {
-  padding-bottom: clamp(18px, 3vw, 44px);
-}
-
-/* ---- the kinds this state has: the quick way to one thing */
-.kinds {
-  display: flex;
-  gap: 4px 22px;
-  overflow-x: auto;
-  margin: 0 calc(var(--gut) * -1);
-  padding: 4px var(--gut);
-  border-bottom: 1px solid theme('colors.line');
-  font-size: 15.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  scrollbar-width: none;
-}
-.kinds::-webkit-scrollbar {
-  display: none;
-}
-.kinds a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.kinds a:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-
-/* ---- the parts */
-.part {
-  padding-block: clamp(26px, 4vw, 64px) 0;
-  scroll-margin-top: calc(var(--top-h, 56px) + 8px);
-}
-.part ul,
-.beside ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.way {
-  margin-top: 14px;
-}
-.compare {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto auto;
-  gap: 0 12px;
-  margin-top: 14px;
-}
-.compare > div {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-}
-.compare h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
-.compare > div > p {
-  margin: 2px 0 12px;
-  font-size: 15px;
-  line-height: 1.38;
-  color: theme('colors.ink-muted');
-}
-.compare ul {
-  display: grid;
-  gap: 24px var(--gap);
-}
-.head {
-  margin-bottom: clamp(14px, 1.6vw, 24px);
-}
-.head p {
-  max-width: 34em;
-  margin: 6px 0 0;
-  font-size: 16px;
-  color: theme('colors.ink-muted');
-}
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px 12px;
-}
-
-/* ---- the closer look: once on a page, edge to edge */
-.detail {
-  display: grid;
-  margin: clamp(32px, 5vw, 76px) calc(var(--gut) * -1) 0;
-  background: theme('colors.land');
-  scroll-margin-top: var(--top-h, 56px);
-}
-.closer {
-  align-self: end;
-  padding: 26px 8vw 0;
-}
-.closer img {
+.arrival[data-as='pieces'] .picture > a {
+  position: relative;
   display: block;
-  width: 100%;
-  height: auto;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border-radius: theme('borderRadius.lg');
+  background: theme('colors.paper');
 }
-.beside {
-  min-width: 0;
-  padding: 26px var(--gut) 24px;
-  background: theme('colors.canvas');
+.arrival[data-as='pieces'] .picture > a + a {
+  display: none; /* one is enough on a phone */
 }
-.beside > p {
-  max-width: 34em;
-  margin: 8px 0 0;
-  font-size: 16px;
-  line-height: 1.45;
-  color: theme('colors.ink-muted');
-}
-.beside ul {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  margin: 18px calc(var(--gut) * -1) 0;
-  padding: 0 var(--gut);
-  scroll-padding-inline: var(--gut);
-}
-.beside li {
-  flex: none;
-  width: min(42vw, 220px);
-  scroll-snap-align: start;
+
+/* ---- the kinds: Home's tiles in one row */
+.page .kinds {
+  grid-template-rows: auto;
+  padding-top: 20px;
 }
 
 /* ---- the shelf */
-.rule {
-  margin: 6px 0 16px;
-  font-size: 16px;
-  color: theme('colors.ink-muted');
-}
 .shop {
-  padding-top: clamp(34px, 5vw, 76px);
+  padding-top: clamp(20px, 3vw, 44px);
   scroll-margin-top: var(--top-h, 56px);
   outline: none;
 }
+.shop > h2 {
+  margin-bottom: 10px;
+}
+.note {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  color: theme('colors.ink-muted');
+}
 
-@media (min-width: 640px) {
-  .compare {
-    column-gap: clamp(24px, 3.4vw, 56px);
-  }
-  .compare ul {
-    grid-template-columns: 1fr 1fr;
-  }
-  .row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--gap);
-  }
+/* ---- a state still to open */
+.meanwhile {
+  padding-top: clamp(26px, 3.2vw, 50px);
 }
-@media (min-width: 640px) and (max-width: 899px) {
-  .closer {
-    width: min(100%, 500px);
-    margin-inline: auto;
-  }
+.meanwhile :global(.ways) {
+  max-width: none;
+  padding: 16px 0 0;
 }
+.meanwhile .note {
+  margin-top: 16px;
+}
+.credit {
+  margin: 28px 0 0;
+  font-size: 12.5px;
+  color: theme('colors.ink-muted');
+}
+.credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (min-width: 768px) {
-  .credit {
-    position: absolute;
-    bottom: 8px;
-    left: 0;
-    z-index: 1;
-    text-align: left;
-  }
   .arrival {
+    grid-template-columns: minmax(0, 1fr) 44%;
+    align-items: center;
+    min-height: clamp(280px, 25vw, 400px);
     margin-top: -2rem;
   }
-  .wide {
-    display: block;
+  .arrival[data-as='none'] {
+    min-height: 230px;
   }
-  .arrival .tall {
-    display: none !important;
-  }
-  .arrival[data-as='plate'],
-  .arrival[data-as='photo'] {
-    --h: clamp(360px, 33.5vw, 600px);
+  .meanwhile :global(.ways) a {
+    border-radius: theme('borderRadius.lg');
     background: theme('colors.surface');
-    display: flex;
-    min-height: var(--h);
   }
-  .arrival[data-as='plate'] .words,
-  .arrival[data-as='photo'] .words {
+  .words {
+    align-self: stretch;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    width: 40%;
-    padding-block: 20px 34px;
+    padding-block: 14px 34px;
   }
-  .arrival[data-as='plate'] .back,
-  .arrival[data-as='photo'] .back {
-    margin-bottom: auto;
+  .words h1 {
+    margin-top: auto;
   }
-  .arrival[data-as='plate'] h1,
-  .arrival[data-as='photo'] h1 {
-    margin-top: 12px;
-  }
-  .arrival[data-as='plate'] .words::after,
-  .arrival[data-as='photo'] .words::after {
+  .words::after {
     content: '';
     margin-bottom: auto;
   }
-  .arrival[data-as='plate'] .opening {
-    position: absolute;
-    inset: 0;
-    background: none;
+  .picture {
+    align-self: stretch;
+    min-height: 0;
   }
-  .arrival[data-as='plate'] .wide img {
-    position: absolute;
-    /* its left rim always whole, its right rim off the page */
-    top: -5%;
-    left: 40%;
-    width: max(67vw, calc(var(--h) * 1.92));
-    max-width: none;
-    height: auto;
+  .arrival[data-as='object'] .picture img {
+    left: 8%;
+    height: 92%;
   }
-  .arrival[data-as='photo'] {
-    --h: clamp(400px, 35vw, 620px);
-  }
-  .arrival[data-as='photo'] .opening {
-    position: absolute;
-    inset: 0 0 0 42%;
-    aspect-ratio: auto;
-  }
-  .compare h3 {
-    font-size: 20px;
-  }
-  .compare > div > p {
-    font-size: 16px;
-  }
-}
-@media (min-width: 900px) {
-  .detail {
-    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-  }
-  .closer {
-    padding: clamp(28px, 3.4vw, 56px) 0 0 var(--gut);
-  }
-  .beside {
-    align-self: center;
-    padding: clamp(28px, 3.4vw, 56px) var(--gut) clamp(20px, 2.4vw, 40px) clamp(28px, 4vw, 72px);
-    background: none;
-  }
-  .beside > p {
-    color: theme('colors.ink');
-  }
-  .beside ul {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .arrival[data-as='pieces'] .picture {
+    display: flex;
+    justify-content: flex-end;
     gap: var(--gap);
-    overflow: visible;
-    margin: 24px 0 0;
-    padding: 0;
+    padding: 28px var(--gut) 28px 0;
   }
-  .beside li {
-    width: auto;
-  }
-}
-/* a phone with very large text: one kind above the other */
-@media (max-width: 21em) {
-  .compare,
-  .row {
-    grid-template-columns: 1fr;
-    row-gap: 30px;
-  }
-}
-
-/* the first part follows the kinds closely: the things to buy belong to the first screen */
-.kinds + .part {
-  padding-top: clamp(20px, 2.4vw, 36px);
-}
-
-/* ---- a state still to come */
-.ask {
-  width: 100%;
-  max-width: 440px;
-  margin-top: 16px;
-}
-.page[data-state='soon'] :global(.ways) {
-  max-width: none;
-  padding: 18px 0 0;
-}
-@media (min-width: 768px) {
-  .page[data-state='soon'] :global(.ways) a {
-    gap: clamp(16px, 2vw, 32px);
-    padding-right: 16px;
-    border-radius: theme('borderRadius.lg');
-    background: theme('colors.surface');
-    font-family: theme('fontFamily.display');
-    font-size: clamp(25px, 2.3vw, 36px);
-    line-height: 1.1;
-  }
-  .page[data-state='soon'] :global(.ways) picture {
-    flex: none;
-    width: 42%;
-  }
-  .page[data-state='soon'] :global(.ways) img {
+  .arrival[data-as='pieces'] .picture > a + a {
     display: block;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    border-radius: theme('borderRadius.lg');
+  }
+  .arrival[data-as='pieces'] .picture > a {
+    height: clamp(224px, 21vw, 344px);
+  }
+  .ask {
+    margin-top: -14px;
+    padding-bottom: 30px;
+  }
+  .page .kinds {
+    padding-top: 28px;
   }
 }
-.ask p:first-child {
-  margin: 0 0 14px;
-  font-size: 16px;
-  color: theme('colors.ink-muted');
-}
-.elsewhere {
-  margin: 18px 0 0;
-  font-size: 16px;
+/* a phone with very large text: the name over the picture's place */
+@media (max-width: 19em) {
+  .arrival {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .words {
+    padding-right: var(--gut);
+  }
+  .picture {
+    display: none;
+  }
 }

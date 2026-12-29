@@ -4,7 +4,7 @@ import { requireAdminPage } from '@/features/admin/guard';
 import { HomePhotosGrid } from '@/features/admin/home-photos/grid';
 import { HomePhotosUpload } from '@/features/admin/home-photos/upload';
 import { PageHead, panel } from '@/features/admin/ui';
-import { ALBUM_MINIMUM } from '@/features/regions/region-album';
+import { ALBUM_MINIMUM } from '@/features/regions/album-tiles';
 
 /**
  * Home photos (D-169, admin.md): the founder's own pictures for Home's drifting mosaic, the only ones it shows. Upload

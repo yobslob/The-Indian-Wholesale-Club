@@ -613,3 +613,24 @@ Asked, verbatim: "Do not become emotionally attached to the existing design. Eve
   that does says it whole.
 
 *Interpretation (proposed, confirm when convenient):* "Get it here" for "get em here" (one something); the sign-off on every page's footer. **The sign-off stays** (founder, 2026-12-29): "Keep the current line" (`SIGN_OFF` in `site-footer.tsx`).
+
+**D-252 · 2026-12-29 · founder: one opening picture; the recipe kinds as tabs; the phone menu worked over** · Changes D-250's slides and menu, D-251's delivery line and the kinds' quiet button, D-208's Change in the menu
+> "Keep only the first hero. Remove the other two slides, pagination dots and carousel functionality. […] Use a normal lining numeral for the 5 in "Under $5". […] Add small pagination circles beneath Shop by category […] Redesign the recipe category navigation. It currently looks identical to the See all buttons. Give it a distinct treatment with a clear active state. […] Rename "Just in, to wear" to "New arrivals". […] Rework the mobile menu. Give the profile header an inverted color treatment. Remove search from the drawer. Remove Women and Men beneath Clothing. Properly design the country and currency selector. […] Ensure the floating cart doesn't overlap the open menu. Preserve the existing visual identity. Keep everything minimal."
+- **The opening's words stand on one edge:** the letters' own side space is taken back, the round button hangs a hair out. Delivery is a small label with the figure under a hairline.
+- **The kinds of recipe** are tabs on Home and over the shelf. Home's row is every kind, so All is marked there; a kind opens the shelf with that kind marked.
+- **The menu:** the country's row opens the list where it stands (`menu-country.tsx`, the list itself shared with Profile, `country-list.tsx`, fetched when asked for). Saved and About us
+  moved from the large links to the small ones.
+- **Cost:** none on the database or the page cache. The two other slides' six picture files left the repo.
+
+*Interpretation (proposed, confirm when convenient):* the kinds on Home still lead to the shelf (D-214) rather than filtering Home's twelve recipes, where a kind could come up nearly empty.
+
+**D-253 · 2026-12-29 · founder: the state pages made simple, in Home's order** · Replaces D-247's state pages (stories in sections, the plate, the comparison, the closer look, the album there) and the target in D-051 for the website
+> "The current design feels overwhelming. There's too much going on, and it takes some effort to understand the page. […] I want the shopping experience to remain familiar to someone coming from our homepage, with a little personality specific to each state. […] Keep the personalization subtle. Avoid turning these pages into travel guides, cultural exhibitions or elaborate landing pages. […] Reconsider the entire page hierarchy. […] Design and implement a reusable system that works across all states, including those with limited products or imagery."
+- **Four parts:** the band, the kinds, one row, everything. On a phone Andhra Pradesh's whole shelf began about 4,050 px down; now about 910. In a state nobody has written for, the first piece to buy stands higher than it did (505 to 550 px down on a phone, it was about 600 to 940).
+- **Combined:** the line of kinds and the rail are the tiles; Most wanted, Picked for you and the story's rows are one row; Women and Men on a state's shelf moved into its filters.
+- **Gone from the website's state pages:** the comparison, the closer look, the second rows, the photo album, the plate. The app's page and the admin's fields are as they were.
+- **A closed state** (D-240) no longer lists all of India under its sign-up: it has the ways to shop, the open states and New arrivals, as every state still to open.
+- **The shelf opens on what a state has most of** (it was Clothing). Old addresses with a kind or a filter still mean what they meant.
+- **Cost:** one more small read each time a state's page is refreshed (`getStateOwn`, at most 120 rows of four columns, about 20 KB), kept with the page. No migration, no new dependency.
+
+*Interpretation (proposed, confirm when convenient):* the atlas tints; the doll as Andhra Pradesh's picture; the line and the row's title there (drafts, D-019).

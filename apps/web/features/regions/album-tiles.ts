@@ -1,6 +1,6 @@
 /**
  * The tile pattern of the approved mockup (a-gallery.html v4, D-053): blocks of a mosaic four cells high, each
- * [width in cells, tiles as [column, row, columns spanned, rows spanned]]. Shared by the album (region-album.tsx) and
+ * [width in cells, tiles as [column, row, columns spanned, rows spanned]]. Shared by Home's album and
  * the admin's Home photos page, which shows the founder where each photo will sit (D-169).
  */
 const BLOCKS: [number, [number, number, number, number][]][] = [
@@ -11,6 +11,9 @@ const BLOCKS: [number, [number, number, number, number][]][] = [
   [3, [[0, 0, 3, 4]]],
   [4, [[0, 0, 2, 2], [2, 0, 2, 2], [0, 2, 4, 2]]],
 ];
+/** Below this an album would repeat one or two photos over and over. */
+export const ALBUM_MINIMUM = 3;
+
 export const TILES_PER_PATTERN = BLOCKS.reduce((n, [, tiles]) => n + tiles.length, 0);
 
 export interface AlbumTile {

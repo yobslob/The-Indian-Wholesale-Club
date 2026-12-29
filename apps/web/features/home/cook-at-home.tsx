@@ -22,15 +22,15 @@ export function CookAtHome({ recipes }: { recipes: Recipe[] }): React.JSX.Elemen
   return (
     <section id="cook" aria-labelledby="cook-h" className="home-section">
       <HomeHeading id="cook-h" title="Cook at home" sub="The recipe’s on us." href="/recipes" link="See all" />
-      <nav aria-label="Recipes by kind" className="mb-[clamp(14px,1.6vw,20px)]">
-        <ul className="no-scrollbar -mx-[var(--gut)] flex gap-2 overflow-x-auto px-[var(--gut)] md:mx-0 md:flex-wrap md:px-0">
+      <nav aria-label="Recipes by kind" className="recipe-kinds">
+        <ul className="no-scrollbar font-ui">
+          {/* the row below is every kind; the shelf behind each link shows the same tabs with that kind marked (shelf-filter.tsx) */}
+          <li>
+            <span aria-current="true">All</span>
+          </li>
           {RECIPE_KINDS.map((k) => (
-            <li key={k} className="flex-none">
-              <Link
-                href={`/recipes?kind=${k}`}
-                prefetch={false}
-                className="soft-button"
-              >
+            <li key={k}>
+              <Link href={`/recipes?kind=${k}`} prefetch={false}>
                 {KIND_LABEL[k]}
               </Link>
             </li>

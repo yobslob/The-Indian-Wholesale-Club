@@ -243,22 +243,12 @@ export function UsdNote({ className = '' }: { className?: string }): React.JSX.E
   return estimates ? <p className={`text-ink-muted font-ui m-0 text-[11.5px] leading-snug ${className}`}>{USD_NOTE}</p> : null;
 }
 
-/** D-199, D-208: the menu's first line, the flag and the country, in every country (changed on Profile). */
-export function MenuMarket(): React.JSX.Element {
-  return (
-    <div className="site-panel-market">
-      <span className="site-flag" aria-hidden="true" />
-      <MarketSwitch light />
-    </div>
-  );
-}
-
-/** The footer's and the menu's country: its name and Change, which opens Profile's Country row (D-208). */
-export function MarketSwitch({ light = false }: { light?: boolean }): React.JSX.Element {
+/** The footer's country: its name and Change, which opens Profile's Country row (D-208). The menu has its own (menu-country.tsx). */
+export function MarketSwitch(): React.JSX.Element {
   const { market } = useMoney();
   const countries = useCountries();
   return (
-    <span className={`inline-flex items-center gap-2 ${light ? 'text-ink text-[16px]' : 'text-canvas text-[14px]'}`}>
+    <span className="text-canvas inline-flex items-center gap-2 text-[14px]">
       <span>
         {countryName(countries, market)} ({marketPrefix(market)})
       </span>

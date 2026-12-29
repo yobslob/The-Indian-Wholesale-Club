@@ -6,7 +6,7 @@ import { sizeLabel } from '@repo/shared/domain';
 
 import { useMoney } from '@/features/shell/market';
 
-import { browseHref, priceRanges, sizeGroups, withFilter, type BrowseQuery } from './browse-query';
+import { browseHref, priceRanges, sizeGroups, WHO, WHO_LABEL, withFilter, type BrowseQuery } from './browse-query';
 import styles from './filters.module.css';
 import { samePacks } from './pack';
 import { PriceSlider } from './price-slider';
@@ -41,6 +41,7 @@ export function FilterPanel({
   meta,
   onChange,
   states = true,
+  wears = null,
 }: {
   productType: ProductType;
   query: BrowseQuery;
@@ -48,6 +49,8 @@ export function FilterPanel({
   onChange: (next: BrowseQuery) => void;
   /** D-157: false on a state's own page, where the state is fixed. */
   states?: boolean;
+  /** D-253: on a state's own page who a piece is for is a filter; a department has its doors above the list. */
+  wears?: BrowseMeta['wears'];
 }): React.JSX.Element {
   const [allStates, setAllStates] = useState(false);
   const { say } = useMoney();
@@ -96,6 +99,24 @@ export function FilterPanel({
                 <a {...link({ category: c.slug })} className={styles.item} aria-current={query.category === c.slug}>
                   <i aria-hidden="true" />
                   {c.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {wears && ((wears.women > 0 && wears.men > 0) || query.who) ? (
+        <section className={styles.group} aria-labelledby="f-who">
+          <div className={styles.head}>
+            <h3 id="f-who">For</h3>
+          </div>
+          <ul className={styles.list}>
+            {([undefined, ...WHO] as const).map((w) => (
+              <li key={w ?? 'all'}>
+                <a {...link({ who: w })} className={styles.item} aria-current={query.who === w}>
+                  <i aria-hidden="true" />
+                  {w ? WHO_LABEL[w] : 'Everyone'}
                 </a>
               </li>
             ))}

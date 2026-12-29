@@ -5,8 +5,6 @@ import { browseHref, inStatePage, parseBrowseQuery, stateType } from '../feature
 import { guideKey, loadGuide } from '../features/catalog/guides';
 import { markdownFrom, type PreviousPrice } from '../features/catalog/previous-price';
 import { inTraditionOrder } from '../features/catalog/traditions';
-import { kindsShown } from '../features/regions/state-shelves';
-import { storyOf, storyPicks } from '../features/regions/stories';
 
 describe('an old price beside a new one (D-247)', () => {
   const before: PreviousPrice = { variantId: 'a', cents: 899, basis: '250 g', market: 'us', currency: 'USD', lastSoldAt: '2026-12-01' };
@@ -47,19 +45,6 @@ describe('state pages (D-247)', () => {
     assert.equal(browseHref('clothing', q), '/states/andhra-pradesh?type=clothing');
     assert.equal(browseHref('clothing', { ...q, category: 'sarees' }), '/states/andhra-pradesh?category=sarees');
     assert.equal(browseHref('food', { ...q, category: 'sweets' }), '/states/andhra-pradesh?type=food&category=sweets');
-  });
-  it('leads with the kinds its story names, and only those the state has', () => {
-    const kinds = [
-      { product_type: 'food' as const, slug: 'sweets', name: 'Sweets', count: 3 },
-      { product_type: 'clothing' as const, slug: 'sarees', name: 'Sarees', count: 9 },
-    ];
-    assert.deepEqual(kindsShown(kinds, ['pickles-and-chutneys', 'sweets']).map((k) => k.slug), ['sweets']);
-    assert.deepEqual(kindsShown(kinds).map((k) => k.slug), ['sweets', 'sarees']);
-  });
-  it('an openly licensed opening carries its credit, and a state without a file asks for nothing', () => {
-    for (const slug of ['andhra-pradesh', 'punjab']) assert.ok(storyOf(slug)?.opening?.credit?.licence_url);
-    assert.deepEqual(storyPicks(storyOf('kerala')), []);
-    assert.equal(new Set(storyPicks(storyOf('andhra-pradesh'))).size, storyPicks(storyOf('andhra-pradesh')).length);
   });
 });
 

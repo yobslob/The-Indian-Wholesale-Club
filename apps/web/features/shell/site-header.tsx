@@ -6,18 +6,27 @@ import { isInfoPath } from '@/lib/site';
 import { HeaderIcon } from './header-icons';
 import { IntentLink } from './intent-link';
 import { Logo } from './logo';
-import { MenuMarket } from './market';
+import { MenuCountry } from './menu-country';
 import { NavLink } from './nav-link';
 import { PhoneSearch } from './phone-search';
 import { SearchPill } from './search-pill';
 import { SiteMenu } from './site-menu';
 
+/** The menu's two groups (D-252): what one shops, then what is one's own and what helps. */
+const SHOP = [
+  { href: '/clothing', label: 'Clothing' },
+  { href: '/food', label: 'Food' },
+  { href: '/home-and-gifts', label: 'Home & gifts' },
+  { href: '/states', label: 'States' },
+] as const;
 const MORE = [
+  { href: '/account/saved', label: 'Saved' },
   { href: '/orders/lookup', label: 'Track an order' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/shipping', label: 'Shipping & replacements' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
+  { href: '/about', label: 'About us' },
 ] as const;
 
 /**
@@ -38,43 +47,20 @@ export function SiteHeader(): React.JSX.Element {
       </a>
       <div className="site-bar font-ui">
         <SiteMenu>
-          {/* D-250: Profile first, with its own round picture */}
+          {/* D-250, D-252: Profile first, on its own dark ground */}
           <IntentLink href="/account" className="site-panel-profile">
             <span aria-hidden="true">
               <HeaderIcon name="person" />
             </span>
             Profile
           </IntentLink>
-          <MenuMarket />
-          <form action="/search" role="search" className="site-panel-search">
-            <HeaderIcon name="search" />
-            <input type="search" name="q" placeholder="Search" aria-label="Search" />
-          </form>
+          <MenuCountry />
           <ul className="site-panel-big">
-            <li>
-              <IntentLink href="/clothing">Clothing</IntentLink>
-              <span className="site-panel-sub">
-                <IntentLink href="/clothing?for=women">Women</IntentLink>
-                <IntentLink href="/clothing?for=men">Men</IntentLink>
-              </span>
-            </li>
-            <li>
-              <IntentLink href="/food">Food</IntentLink>
-            </li>
-            <li>
-              <IntentLink href="/home-and-gifts">Home &amp; gifts</IntentLink>
-            </li>
-            <li>
-              <IntentLink href="/states">States</IntentLink>
-            </li>
-            <li>
-              <Link href="/about" prefetch={false}>
-                About us
-              </Link>
-            </li>
-            <li>
-              <IntentLink href="/account/saved">Saved</IntentLink>
-            </li>
+            {SHOP.map((l) => (
+              <li key={l.href}>
+                <IntentLink href={l.href}>{l.label}</IntentLink>
+              </li>
+            ))}
           </ul>
           <ul className="site-panel-small">
             {MORE.map((l) => (

@@ -199,6 +199,13 @@ export const stateShelfSchema = z.object({
   kinds: z.array(z.object({ product_type: productType, slug: z.string(), name: z.string(), count: z.number().int() })),
 });
 
+export const stateOwnSchema = z.object({
+  slug: z.string(),
+  product_type: productType,
+  category_slug: z.string(),
+  primary_image_path: z.string().nullable(),
+});
+
 /** Stars from customers who received the piece (store_reviews, D-239): no words and nothing of who gave them (INV-1). */
 export const reviewsSummarySchema = z.object({
   count: z.number().int(),
@@ -410,6 +417,7 @@ export type Media = z.infer<typeof mediaSchema>;
 export type HomeData = z.infer<typeof homeSchema>;
 export type RegionPage = z.infer<typeof regionPageSchema>;
 export type StateShelf = z.infer<typeof stateShelfSchema>;
+export type StateOwn = z.infer<typeof stateOwnSchema>;
 export type RegionHead = z.infer<typeof regionHeadSchema>;
 export type ProductPage = z.infer<typeof productPageSchema>;
 export type CustomerStatus = z.infer<typeof customerStatusSchema>;

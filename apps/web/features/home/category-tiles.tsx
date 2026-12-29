@@ -6,6 +6,7 @@ import { StorePhoto } from '@/features/catalog/store-photo';
 import { mediaUrl } from '@/lib/site';
 
 import { HomeHeading } from './home-heading';
+import { KindsScroller } from './kinds-scroller';
 import { TILE_PHOTOS } from './tile-photos';
 
 import type { HomeData } from '@repo/db/store';
@@ -28,7 +29,7 @@ function Tile({ href, name, own, photo }: { href: string; name: string; own: str
 
 /**
  * Shop by category (D-187): every category as a photograph with its name, the founder's own photos first (tile-photos.ts), else
- * its newest piece's. Two rows one slides on phones and tablets; two full rows, the sixteen biggest, on a wide screen (each list's filters
+ * its newest piece's. Two rows one slides on phones and tablets, with a circle for each screenful; two full rows, the sixteen biggest, on a wide screen (each list's filters
  * hold them all). From store_home(), so no read of its own. Traditional Wear has a section of its own (D-247). Server-drawn.
  */
 export function CategoryTiles({ categories }: { categories: HomeData['categories'] }): React.JSX.Element | null {
@@ -39,7 +40,7 @@ export function CategoryTiles({ categories }: { categories: HomeData['categories
         id="categories-h"
         title="Shop by category"
       />
-      <ul className="kinds no-scrollbar font-ui">
+      <KindsScroller>
         {categories.map((c) => {
           const key = c.for ? `${c.slug}:${c.for}` : c.slug;
           return (
@@ -52,7 +53,7 @@ export function CategoryTiles({ categories }: { categories: HomeData['categories
             />
           );
         })}
-      </ul>
+      </KindsScroller>
     </section>
   );
 }

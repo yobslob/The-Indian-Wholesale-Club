@@ -1,41 +1,37 @@
-# Writing a state's page
+# A state's page
 
-`/states/<slug>` draws the same page for every state. What makes one its own is a file in `apps/web/features/regions/stories/`, named after the
-state and listed in `index.ts` there. No file: the state still has a complete page, made of its name and what it sells.
+`/states/<slug>` is the same page for all 36 (D-253), in Home's order and with Home's parts. It answers one question, *what is there from here?*, and
+then gets out of the way.
 
-## Before writing
-1. Look at what the state really has: its own shelf, not the pieces from all of India. Write from that.
-2. Pick **one** thing a person from there would know without being told: how a plate looks halfway through lunch, the back of a phulkari.
-   Not a landmark, not a map, not "a taste of home".
-3. Find the photograph. Ours, licensed, or openly licensed for shops and for changes (CC BY, CC BY-SA, CC0). Its credit goes in the file and shows
-   on the page. No generated food, packs or places.
-
-## The file
-| Part | What it does | Leave it out when |
+| Part | What it is | Left out when |
 |---|---|---|
-| `line` | One line under the name | nothing true and short comes to mind |
-| `opening` | The photograph. `wide` and `tall` are two compositions, not one squeezed. `as: 'plate'` for a cut-out standing on the page, `'photo'` for a whole picture | there is no photograph: the state's own letters take its place |
-| `first` | What the shelf opens on: food, clothing or home | Clothing is right |
-| `kinds` | The state's own kinds, in the order to lead with | the biggest first is right |
-| `sections` | `compare` two versions of one thing · `detail` the one closer look · `row` up to four pieces | the state is small: fewer sections is a better page |
+| **The band** | The name (and in the state's own script once checked), one line, one picture at the right, on the state's ground | |
+| **The kinds** | Home's category tiles, with the state's own photos; a press opens the shelf below at that kind | fewer than 8 pieces of its own, or fewer than 3 kinds |
+| **One row** | Up to ten pieces to start with | fewer than 8 pieces of its own |
+| **Everything** | The See all list with the state fixed: Clothing, Food, Home & gifts, the filters, the tiles; then "From across India" | |
 
-- **Order them for this state.** Andhra Pradesh is a lunch, then the front room, then a saree. Another state is something else.
-- Use `detail` once on a page.
-- Name products by the last part of their address. One that has sold out or left is skipped; a comparison missing a side, or a row with fewer than two, goes
-  with it. So look at the page again when the shelf changes.
+A state still to open has its band ("Coming soon", or its hour and the sign-up, D-240), the three ways to shop all of India, the open states and New arrivals.
+
+## What makes one state its own
+- **Its ground.** Five pale tints as on a school atlas's political map: no two neighbours alike (`state-tints.ts`, held by a test). It means "another state" and nothing more.
+- **Its picture.** In this order: the story file's, the photo an admin gave the state, else up to three of its own pieces: one to wear, one for the home, one to eat (one on a phone).
+- **Its line and its row.** Made by a person in a story file, or made from the shelf: one of each kind before a second of any. An admin's *Picked for you* pieces and
+  what was ordered in the last 30 days come before that.
+
+Nothing else. No greeting, no history, no album, no section about a craft: a shopper from there knows, and anyone else is here to buy.
+
+## The story file (all of it optional)
+`apps/web/features/regions/stories/<slug>.ts`, listed in `index.ts` there.
+
+| Part | What it does |
+|---|---|
+| `line` | What is here, by the names people from there use: "Avakaya, putharekulu, Araku coffee and Venkatagiri cotton." Only what is on the shelf |
+| `opening` | `as: 'object'`: one thing we sell from there, cut out, standing on the ground (`of` names the piece, so the picture opens it). `as: 'photo'`: a photograph that fills its side |
+| `first` | What the shelf opens on. Without it: what the state has most of |
+| `kinds` | The kinds to lead with; the rest follow, biggest first |
+| `start` | The row: a `title` and up to ten `picks` by the last part of their address. One that sold out or left is skipped |
+
+- **The picture:** prefer a cut-out of our own piece, seen from the front, on a clear ground, about 850 px, `.avif` and `.webp` in `public/images/states`, under 60 KB each. Anything openly licensed
+  carries its credit in the file; the page prints it at its end. No generated food, packs or places.
+- **The words:** name things. Not "a taste of home", not a landmark. They are drafts until the founder reads them (D-019).
 - A piece listed under the wrong state is a mistake in the listing, not something to write around: `catalogue/state-doubts.csv`.
-- Say what a product is. Say a method or an origin only when the listing or a source shows it.
-
-## Pictures
-`public/images/states/<name>.avif` and `.webp`: `wide` about 1,700 px, `tall` about 1,000 px, together under 200 KB. Keep the subject clear of the left
-40 % on a wide screen, where the name stands.
-
-## Still to open
-A state that is coming has its opening, "Coming soon." or its hour, the sign-up when Admin has closed it (D-240), three ways on and the states open now. Put no
-products in its file until they are on the shelf.
-
-## Shot list, Andhra Pradesh
-The opening is an openly licensed photo of mango pickle and rice on a steel plate, not of our own jars. To replace it: the same steel plate, window light
-from the left, seen from above; rice half mixed by hand, one piece of avakaya from a jar we sell, a smear of oil; no cutlery, no cloth, no
-flowers. One frame with the whole left rim and 40 % of floor beside it, one near square for phones. Second: the doll and her neighbours on a real showcase
-shelf, behind glass. Third: the border of a Venkatagiri saree, close enough to count threads.

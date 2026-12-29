@@ -1,13 +1,17 @@
 'use client';
 
-import { PRODUCT_TYPE_PATH } from '@repo/shared/domain';
+import { PRODUCT_TYPE_PATH, type ProductType } from '@repo/shared/domain';
 
-import type { ShelfWay } from './stories/types';
+/** A kind of goods on the state's own shelf. */
+export interface ShelfWay {
+  type: ProductType;
+  category?: string;
+}
 
 /** Said on the window when a link higher on a state's page opens a kind on its shelf (region-type-tabs.tsx listens). */
 export const SHELF_EVENT = 'iwc:shelf';
 
-export function shelfHref(region: string, way: Pick<ShelfWay, 'type' | 'category'>): string {
+export function shelfHref(region: string, way: ShelfWay): string {
   const q = new URLSearchParams();
   q.set('type', PRODUCT_TYPE_PATH[way.type].slice(1));
   if (way.category) q.set('category', way.category);
@@ -19,7 +23,7 @@ export function shelfHref(region: string, way: Pick<ShelfWay, 'type' | 'category
  * From a part of a state's page to its whole shelf, opened at one kind (D-247). A real address, so it can be shared, opened in a
  * new tab and used without JavaScript; a plain press opens it in place, and Back returns to where the reader was.
  */
-export function ShelfLink({ region, way, className, children }: { region: string; way: Pick<ShelfWay, 'type' | 'category'>; className?: string; children: React.ReactNode }): React.JSX.Element {
+export function ShelfLink({ region, way, className, children }: { region: string; way: ShelfWay; className?: string; children: React.ReactNode }): React.JSX.Element {
   const href = shelfHref(region, way);
   return (
     <a

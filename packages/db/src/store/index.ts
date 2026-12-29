@@ -18,6 +18,7 @@ import {
   productCardSchema,
   productPageSchema,
   regionHeadSchema,
+  stateOwnSchema,
   stateShelfSchema,
   regionPageSchema,
   storePolicySchema,
@@ -31,6 +32,7 @@ import {
   type RegionHead,
   type RegionPage,
   type RegionProductCard,
+  type StateOwn,
   type StateShelf,
   type StorePolicy,
   type TypeRow,
@@ -89,6 +91,21 @@ export async function getStateShelf(client: IwcClient, regionSlug: string, slugs
   const res = await client.rpc('store_state_shelf', { p_region_slug: regionSlug, p_slugs: slugs });
   if (res.error?.code === 'PGRST202' || res.error?.code === '42883') return { picks: [], kinds: [] };
   return stateShelfSchema.parse(unwrap(res));
+}
+
+/**
+ * A state's newest own pieces, four short columns of the public view (D-253): which kinds they are and a photo of each. 120 rows are
+ * about 20 KB, once each time the state's page is refreshed.
+ */
+export async function getStateOwn(client: IwcClient, regionSlug: string): Promise<StateOwn[]> {
+  const res = await client
+    .from('store_products')
+    .select('slug, product_type, category_slug, primary_image_path')
+    .eq('region_slug', regionSlug)
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .order('slug')
+    .limit(120);
+  return z.array(stateOwnSchema).parse(unwrap(res));
 }
 
 /** /states/[region]/[product]: null when not found or not live (1 round trip). */
