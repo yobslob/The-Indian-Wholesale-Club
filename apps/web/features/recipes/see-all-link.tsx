@@ -20,9 +20,6 @@ export function SeeAllLink({
     <Link href={href} prefetch={false} className={seeAllPill}>
       {text}
       <span className="sr-only"> {label}</span>
-      <span aria-hidden="true" className="-mr-1 transition-transform duration-300 group-hover:translate-x-1">
-        →
-      </span>
     </Link>
   );
 }

@@ -303,7 +303,7 @@ region images, C2), mockups and dev pages use clearly marked placeholders, never
   definition is spelled out (`packages/shared/src/info/pages.ts`; the numbers from `store_policy()`). No week strip, no
   festival clock, no "open it Sat" lines.
 - **One promise per screen, inside something the page already has** (a header line, a card line, the pill, a summary
-  line): no banners, pop-ups or tickers (except Home's season windows, D-174 and D-196, and the first-order band and the ad under the navbar, D-193), no countdown, no blog (D-223's guides are for search and stay in the footer).
+  line): no banners, pop-ups or tickers (except Home's season windows, D-174 and D-196, and the ad under the navbar, D-193), no countdown, no blog (D-223's guides are for search and stay in the footer).
 - **Pictures, not paragraphs (D-166):** a promise is drawn before it is written: the flight (founder 2026-10-30: a small
   band, India's outline and the shopper's country with its states (D-224, `public/maps/<code>.svg`), a straight dashed line between them, a side-view plane towing the
   free line across at one steady speed, again and again, on a small light cloth with a hairline wine border and wine words

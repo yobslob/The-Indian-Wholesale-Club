@@ -36,7 +36,7 @@ Two voices, plus the logo's own Georgia.
 | **Karla** 400 – 700 | Everything one reads to shop or presses |
 
 **One exception:** the States directory, on `/states` and on Home, keeps its first faces, Cinzel on the stamps and Syne over them (D-247).
-One slanted line, on Home's slides, and only there small spaced capitals (D-250). Names in Indian scripts are Anek 500
+No slanted letters and no spaced capitals on Home (D-251). Names in Indian scripts are Anek 500
 (`features/regions/script-fonts.ts`), one small file per script.
 
 ## §Logo
@@ -85,8 +85,8 @@ bill and never changes a tile or a line.
 - **A category's guide** stands after the first 24 tiles and never moves; the link beside the name opens it (`docs/category-guides.md`).
 
 ## §The bag
-Once something is in it, a slim wine pill (56 px) floats over the page's foot: the newest photo, the count, what is left to free delivery and the
-flight path from India to a little house. The fill's edge is lit: it flares once as the bag grows and settles. Nothing in it loops. The bag's
+Once something is in it, a slim black pill (56 px, D-251) floats over the page's foot: the newest photo, the count, what is left to free delivery and the
+flight path from India to a little house. One straight line fills towards the house; the dot at its edge swells once as the bag grows. Nothing in it loops. The bag's
 own page has the lines on paper cards by shipment, then the goal, the coupons and the whole bill. **Green is a saving:** once the server says yes to a coupon its check
 draws, its line comes in and the green settles, half a second, once, never on a refresh (`coupon-fresh.ts`). Remove offers Undo.
 
@@ -94,12 +94,12 @@ draws, its line comes in and the green settles, half a second, once, never on a 
 The field, what was found, one row of the store's parts, Filter and Sort folded behind their buttons, then four large tiles across.
 
 ## §Home
-`app/(store)/page.tsx`: the founder's drawing of 2026-12-29 (D-250, `home-hero.tsx`): the header on the picture, three slides one moves by hand, an opening
-line that ends with the shopper's country, four ways in with their names on the photographs, Under $5 three across a phone, each pack cut out on a pale card. Its
+`app/(store)/page.tsx`: the founder's drawing of 2026-12-29 (D-250, `home-hero.tsx`): the header on the picture, three slides one moves by hand, a house and
+the shopper's country, one question, one button and where delivery turns free (D-251), four ways in with their names on the photographs, Under $5 three across a phone, each pack cut out on a pale card. Its
 wine (#600c16) and warm ground (#f3dcc6) are Home's only (`globals.css`, `[data-home]`; `--u` is one pixel of the drawing). Then the store by category (the founder's photos cut from their grey, standing on
 `surface`: sixteen at most on a wide screen); Cook at home; Traditional Wear, the first store's photo
-mosaic standing still; just in to wear; Pick your home; the first order's offer; how buying works. The slides' pictures are IWC's own series (AI-generated, rights held: D-055). "Pass the achaar." ran from
-Homecoming to Thanksgiving; the line under it is the store's own, with the country at its end. A season may change the photo and the line. It never hangs lights or tags on the page.
+mosaic standing still; just in to wear; Pick your home; then the footer's sign-off (D-251). The slides' pictures are IWC's own series (AI-generated, rights held: D-055). A season may
+change the photo and the question. It never hangs lights or tags on the page.
 
 ## §States
 **The directory** (`/states`, and Pick your home on Home) is the first store's, exactly: map, stamps, names. Do not restyle it.
@@ -111,6 +111,9 @@ enough. National pieces stand under "From across India", never among the state's
 show on local and preview builds only until `NAMES_CHECKED` in `state-card.tsx` is true.
 
 ## §Shape and icons
+**The quiet button** (`.soft-button`, D-251) opens more: See all, Show more, a kind, Change. 34 px, a 10 % tint of its own colour, no underline, no arrow. An
+underline is for a link inside a sentence.
+
 Round for what one presses, 14 – 20 px corners for photographs and panels. One soft shadow, for what floats (a menu, the bag's pill). Line
 icons, 1.5 px, round ends.
 

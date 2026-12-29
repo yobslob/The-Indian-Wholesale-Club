@@ -5,7 +5,9 @@ import { INFO_LINKS, isInfoPath, SITE_NAME } from '@/lib/site';
 import { IntentLink } from './intent-link';
 import { LogoMark } from './logo';
 import { MarketSwitch } from './market';
-import { YourCountry } from './your-country';
+
+/** The founder's sign-off at every page's end (D-251). The one place it is written. */
+const SIGN_OFF = { first: 'India’s last', last: 'minute app' } as const;
 
 const COLUMNS = [
   {
@@ -32,8 +34,9 @@ const COLUMNS = [
   },
 ] as const;
 
-/** On phones the footer is one small block of links and the credit line (D-079). */
+/** On phones the footer's links are one small block (D-079). */
 const MINI = [
+  { href: '/how-it-works', label: 'How it works' },
   { href: '/orders/lookup', label: 'Track an order' },
   { href: '/shipping', label: 'Shipping & replacements' },
   { href: '/faq', label: 'FAQ' },
@@ -68,26 +71,24 @@ function FooterLink({ href, className, children }: { href: string; className: st
 }
 
 /**
- * Store footer (D-079): Karla; four columns from tablet up, without Clothing and Food (their pages stay); on phones one
- * small block. Carries the map's licence credit (D-052).
+ * Store footer (D-079, D-251): the founder's sign-off, large and quiet, with the logo at its end; one line; under it the store's
+ * name on the left, and the links. Carries the map's licence credit (D-052).
  */
 export function SiteFooter(): React.JSX.Element {
   return (
-    <footer className="site-footer bg-ink font-foot mt-[clamp(24px,3vw,48px)] px-[var(--gut)] text-[#D8D0C4]">
-      <div className="hidden pb-10 pt-[clamp(40px,4vw,64px)] text-[15px] md:block">
-        <div className="grid grid-cols-4 gap-x-[var(--gap)] gap-y-8">
-          <div>
-            <LogoMark again />
-            <p className="text-canvas font-logo mb-2.5 mt-3 text-[19px]">{SITE_NAME}</p>
-            {/* TODO(founder): approve the footer line (storefront.md voice, D-019). */}
-            <p className="max-w-[30ch]">
-              Clothing, food and gifts from all of India, delivered in <YourCountry otherwise="most of the world" />.
-            </p>
-          </div>
+    <footer className="site-footer bg-ink font-foot">
+      <p className="sign-off">
+        {SIGN_OFF.first} <span>
+          {SIGN_OFF.last} <LogoMark again />
+        </span>
+      </p>
+      <div className="foot-under">
+        <p className="foot-name">{SITE_NAME}</p>
+        <div className="foot-columns">
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <h2 className="mb-3 text-[15px] font-semibold text-[#B5AC9F]">{col.title}</h2>
-              <ul className="grid gap-2">
+              <h2>{col.title}</h2>
+              <ul>
                 {col.links.map((link) => (
                   <li key={link.href}>
                     <FooterLink href={link.href} className={`text-canvas hover:underline ${TOUCH}`}>
@@ -99,27 +100,18 @@ export function SiteFooter(): React.JSX.Element {
             </div>
           ))}
         </div>
-        <div className="mt-9 flex flex-wrap justify-between gap-3 border-t border-[#3A332D] pt-4 text-[14px] text-[#B5AC9F]">
-          <span>© {SITE_NAME}</span>
-          <MarketSwitch />
-          <span>Map data: {MAP_CREDIT}</span>
-        </div>
-      </div>
-      <div className="py-5 text-[15px] md:hidden">
         {/* 44 x 44 px targets (launch QA C-7): the padding keeps the words 16 px apart, as the gap did */}
-        <nav aria-label="Footer" className="-mx-2 flex flex-wrap">
+        <nav aria-label="Footer" className="-mx-2 flex flex-wrap md:hidden">
           {MINI.map((link) => (
             <FooterLink key={link.href} href={link.href} className="text-canvas inline-flex min-h-11 min-w-11 items-center justify-center px-2">
               {link.label}
             </FooterLink>
           ))}
         </nav>
-        <p className="text-[14px] text-[#B5AC9F]">
-          © {SITE_NAME} · Map: {MAP_CREDIT}
-        </p>
-        <div className="mt-3 text-[14px] text-[#B5AC9F]">
-          <MarketSwitch />
-        </div>
+      </div>
+      <div className="foot-last">
+        <MarketSwitch />
+        <span>Map: {MAP_CREDIT}</span>
       </div>
     </footer>
   );

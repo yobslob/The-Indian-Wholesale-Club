@@ -2,8 +2,6 @@ import { getCountriesCached, getHomeCached, getLaunchCached, getPickedCached, ge
 import { ProductRow } from '@/features/catalog/product-row';
 import { CategoryTiles } from '@/features/home/category-tiles';
 import { CookAtHome } from '@/features/home/cook-at-home';
-import { DeliveryBand } from '@/features/home/delivery-band';
-import { FirstOrderBand } from '@/features/home/first-order-band';
 import { HomeHero } from '@/features/home/home-hero';
 import { UNDER_5 } from '@/features/home/home-words';
 import { LazyPickHome } from '@/features/home/lazy-sections';
@@ -26,7 +24,7 @@ export const metadata: Metadata = {
 
 /**
  * Home (docs/brand.md §Home): the slides and the four ways in, Under $5 (D-250), the store by
- * category, Cook at home, Traditional Wear, what is just in to wear, Pick your home, the first order's offer, and how buying works. A state's opening
+ * category, Cook at home, Traditional Wear, what is just in to wear and Pick your home; the footer signs off (D-251). A state's opening
  * stands above it all while an admin shows it (D-240). One cached store_home() call (PR-1, PR-2), all server-rendered: no part
  * of Home waits for a script.
  */
@@ -43,7 +41,7 @@ export default async function HomePage(): Promise<React.JSX.Element> {
     <div data-bleed="" data-home="">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(storeJsonLd(countries.map((c) => c.code))) }} />
       {launch.launch ? <LaunchPoster launch={launch.launch} /> : null}
-      <HomeHero />
+      <HomeHero freeMinCents={policy.free_shipping_min_cents} />
       <div className="px-[var(--gut)]">
         <UnderFiveRow picked={picked} cheapest={home.under_5} />
         {/* a ranking of real orders: hidden until there are enough to be one */}
@@ -68,11 +66,6 @@ export default async function HomePage(): Promise<React.JSX.Element> {
           regions={home.regions.map(({ slug, name, is_live, accent_color, hero_image_path }) => ({ slug, name, is_live, accent_color, hero_image_path }))}
         />
       </section>
-
-      <div className="px-[var(--gut)]">
-        <FirstOrderBand />
-        <DeliveryBand band={home.band} policy={policy} />
-      </div>
     </div>
   );
 }

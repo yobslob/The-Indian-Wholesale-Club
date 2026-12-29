@@ -150,9 +150,6 @@
   list-style: none;
 }
 .way {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
   margin-top: 14px;
 }
 .compare {

@@ -34,7 +34,12 @@ test('all 36 states by name on the directory, and a state in its own script on i
 
 test('Home opens on the festive slides and four ways into the store (D-250)', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pass the achaar.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Forgot something in India?');
+  await expect(page.getByRole('link', { name: 'Get it here' })).toHaveAttribute('href', '/search');
+  // D-251: where delivery turns free is the store's own number; the page signs off in the footer, with no offer or list above it
+  await expect(page.locator('.hero-line').first()).toHaveText(/^Free delivery from \$\d+(\.\d\d)?$/);
+  await expect(page.locator('.sign-off')).toBeVisible();
+  await expect(page.getByText(/off your first order/)).toHaveCount(0);
   const ways = page.getByRole('navigation', { name: 'Shop', exact: true }).getByRole('link');
   await expect(ways).toHaveText(['Clothing', 'Food', 'Home decor', 'Order from your state']);
   // one row of small prices, and every price in it is one (founder, 2026-12-29)

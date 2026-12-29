@@ -1,16 +1,17 @@
 import Link from 'next/link';
 
-import { displayItalic } from '@/app/fonts';
+import { formatUsd } from '@repo/shared/domain';
+
+import { Dollars } from '@/features/shell/market';
 
 import { HeroCountry } from './hero-country';
 import { HERO_COUNTRY_SCRIPT } from './hero-country-script';
 import { HeroSlides } from './hero-slides';
-import { HOME_WAYS, MORE_SLIDES, ROOM } from './home-words';
+import { HOME_WAYS, MORE_SLIDES, OPENING } from './home-words';
 
-/** Wide: the scene with its wall run on to the left. Else the founder's drawing itself. The same line in globals.css. */
+/** Wide: the scene with its wall run on to the left (the founder's photo, D-251). The same line in globals.css. */
 const WIDE = '(min-width: 768px)';
 const COUNT = 1 + MORE_SLIDES.length;
-const two = (n: number): string => String(n).padStart(2, '0');
 
 function Picture({ tall, wide, first = false }: { tall: string; wide: string; first?: boolean }): React.JSX.Element {
   return (
@@ -19,61 +20,57 @@ function Picture({ tall, wide, first = false }: { tall: string; wide: string; fi
       <source media={WIDE} srcSet={`/images/${wide}.webp`} type="image/webp" />
       <source srcSet={`/images/${tall}.avif`} type="image/avif" />
       {/* eslint-disable-next-line @next/next/no-img-element -- static photo, already at its size (D-140) */}
-      <img src={`/images/${tall}.webp`} alt="" width={1107} height={1410} {...(first ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} decoding={first ? 'sync' : 'async'} />
+      <img src={`/images/${tall}.webp`} alt="" width={1203} height={1533} {...(first ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} decoding={first ? 'sync' : 'async'} />
     </picture>
   );
 }
 
-function Words({ n, kicker, line, go, href, children }: { n: number; kicker: string; line: React.ReactNode; go: string; href: string; children: React.ReactNode }): React.JSX.Element {
+function Words({ n, go, href, under, children }: { n: number; go: string; href: string; under?: React.ReactNode; children: React.ReactNode }): React.JSX.Element {
   return (
     <div className="hero-words">
-      <p className="hero-kicker font-ui">{kicker}</p>
       {children}
-      <p className="hero-line font-ui">{line}</p>
       <Link href={href} prefetch={false} className="hero-go font-ui">
         {go}
-        <svg viewBox="0 0 18 12" aria-hidden="true" focusable="false">
-          <path d="M1 6h15M11.5 1.5 16 6l-4.5 4.5" />
-        </svg>
       </Link>
-      <p className="hero-count font-ui">
+      {under}
+      <p className="hero-dots">
         <span className="sr-only">
           Slide {n} of {COUNT}
         </span>
-        <span aria-hidden="true">{two(n)}</span>
-        <i aria-hidden="true" />
-        <span aria-hidden="true">{two(COUNT)}</span>
-        <i aria-hidden="true" />
+        {Array.from({ length: COUNT }, (_, i) => (
+          <i key={i} aria-hidden="true" data-on={i + 1 === n ? '' : undefined} />
+        ))}
       </p>
     </div>
   );
 }
 
 /**
- * The opening of Home as the founder drew it (D-250, docs/brand.md §Home): the header on the picture, a line that ends with the
- * shopper's own country, and under it the four ways into the store. Server-drawn; the strip and the country are its only
+ * The opening of Home as the founder drew it (D-250, D-251, docs/brand.md §Home): the header on the picture, the shopper's own country, one
+ * question and one button, and under it the four ways into the store. Server-drawn; the strip and the country are its only
  * client parts, and neither is needed to read or use it.
  */
-export function HomeHero(): React.JSX.Element {
+export function HomeHero({ freeMinCents }: { freeMinCents: number | null }): React.JSX.Element {
   return (
-    <section aria-labelledby="home-h" data-home-hero="" className={displayItalic.variable}>
+    <section aria-labelledby="home-h" data-home-hero="">
       <HeroSlides count={COUNT}>
         <div className="hero-slide">
           <Picture tall="home-festive-tall" wide="home-festive-wide" first />
           <Words
             n={1}
-            kicker={ROOM.kicker}
-            line={
-              <>
-                {ROOM.line}
-                <HeroCountry />.
-              </>
+            go={OPENING.go}
+            href={OPENING.href}
+            under={
+              freeMinCents ? (
+                <p className="hero-line font-ui">
+                  <Dollars text={`Free delivery from ${formatUsd(freeMinCents)}`} />
+                </p>
+              ) : null
             }
-            go={ROOM.go}
-            href={ROOM.href}
           >
+            <HeroCountry />
             <h1 id="home-h">
-              {ROOM.first} <em>{ROOM.last}</em>
+              {OPENING.first} <span>{OPENING.second}</span> <span>{OPENING.last}</span>
             </h1>
           </Words>
           <script dangerouslySetInnerHTML={{ __html: HERO_COUNTRY_SCRIPT }} />
@@ -81,9 +78,10 @@ export function HomeHero(): React.JSX.Element {
         {MORE_SLIDES.map((s, i) => (
           <div key={s.picture} className="hero-slide" data-dark={s.dark ? '' : undefined}>
             <Picture tall={`home-${s.picture}-tall`} wide={s.picture === 'green' ? 'home-room-wide' : `home-${s.picture}-tall`} />
-            <Words n={i + 2} kicker={s.kicker} line={s.line} go={s.go} href={s.href}>
+            <Words n={i + 2} go={s.go} href={s.href} under={<p className="hero-line font-ui">{s.line}</p>}>
+              <p className="hero-home font-ui">{s.kicker}</p>
               <h2>
-                {s.first} <em>{s.last}</em>
+                {s.first} <span>{s.last}</span>
               </h2>
             </Words>
           </div>

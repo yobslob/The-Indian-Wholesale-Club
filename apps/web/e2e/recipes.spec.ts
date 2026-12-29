@@ -31,7 +31,7 @@ for (const width of [390, 1280]) {
     await expect(first).toHaveAttribute('href', '/recipes/pav-bhaji');
     await expect(first).toContainText(KIT);
     await expect(first.locator('s')).toHaveCount(0); // D-249: no price that was never charged
-    await expect(row.getByRole('link', { name: 'All recipes' })).toHaveAttribute(
+    await expect(row.getByRole('link', { name: /^See all/ })).toHaveAttribute(
       'href',
       '/recipes',
     );

@@ -53,7 +53,7 @@ export function StateStorySections({ region, sections, picks }: { region: string
       {sections.map((s) => {
         const h = `${s.id}-h`;
         const way = s.way ? (
-          <ShelfLink region={region} way={s.way} className={`text-link ${styles.way}`}>
+          <ShelfLink region={region} way={s.way} className={`soft-button ${styles.way}`}>
             {s.way.label}
           </ShelfLink>
         ) : null;

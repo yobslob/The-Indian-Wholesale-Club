@@ -1090,17 +1090,32 @@ h1.font-heading {
   display: block;
   line-height: 1.4;
 }
-.text-link {
-  font-size: 15.5px;
-  font-weight: 600;
+/* the quiet button (D-251): See all, Show more, a kind, Change. A tint of its own colour, 44 px for a thumb whatever it looks like */
+.soft-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
   color: var(--brand);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent);
-  text-underline-offset: 5px;
+  font-family: theme('fontFamily.ui');
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.15s;
 }
-.text-link:hover {
-  text-decoration-color: currentColor;
+.soft-button::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+.soft-button:hover {
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }
 .home-section {
   padding-block: clamp(26px, 3.2vw, 50px);
@@ -1306,9 +1321,90 @@ h1.font-heading {
     width: 40px;
   }
 }
+/* ---- the page's end (site-footer.tsx, D-251): the sign-off, a line, the name and the links */
+.site-footer {
+  margin-top: clamp(40px, 5vw, 80px);
+  padding: clamp(56px, 7vw, 112px) var(--gut) 24px;
+  color: #b5ac9f;
+  font-size: 15px;
+}
+/* Home's own ground runs to the footer */
+.store-main:has([data-home]) ~ .site-footer {
+  margin-top: 0;
+}
+.sign-off {
+  margin: 0 0 0 -0.045em; /* the I stands on the name's edge */
+  color: #746c61; /* 3:1 on the ground: large words, meant to be quiet */
+  font-size: clamp(44px, 13.6vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}
+.sign-off > span {
+  white-space: nowrap;
+}
 .site-footer .site-mark {
-  height: 34px;
+  display: inline-block;
+  height: 0.8em;
+  margin-left: 0.12em;
   fill: theme('colors.canvas');
+  vertical-align: -0.1em;
+}
+.foot-under {
+  margin-top: clamp(32px, 3.6vw, 56px);
+  padding-top: 22px;
+  border-top: 1px solid #4a433b;
+}
+.foot-name {
+  margin: 0 0 14px;
+  color: theme('colors.canvas');
+  font-family: theme('fontFamily.logo');
+  font-size: 19px;
+  line-height: 1.2;
+}
+.foot-columns {
+  display: none;
+}
+.foot-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.site-footer .soft-button {
+  color: theme('colors.canvas');
+}
+@media (min-width: 768px) {
+  .sign-off {
+    font-size: clamp(60px, 8.1vw, 148px);
+  }
+  .foot-under {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+  }
+  .foot-name {
+    font-size: 23px;
+  }
+  .foot-columns {
+    display: flex;
+    gap: clamp(36px, 6vw, 104px);
+  }
+  .foot-columns h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .foot-columns ul {
+    display: grid;
+    gap: 8px;
+  }
+  .foot-last {
+    margin-top: 40px;
+  }
 }
 
 /* ---- the tile (product-card.tsx): the photograph, its two quiet controls and the pack; then the name, then the price */
@@ -1940,30 +2036,6 @@ html[data-market]:not([data-market='us']) .unit-price {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.first-order {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin-block: clamp(18px, 2.6vw, 40px);
-  padding: clamp(18px, 2.2vw, 32px) clamp(18px, 2.4vw, 36px);
-  border-radius: theme('borderRadius.lg');
-  background: var(--surface);
-}
-.first-order p {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  font-size: 15.5px;
-}
-.first-order b {
-  font-family: theme('fontFamily.display');
-  font-size: clamp(25px, 2.2vw, 34px);
-  font-weight: 500;
-  line-height: 1.08;
-}
-
 /* a state's opening, over Home's room */
 .launch {
   display: grid;
@@ -2123,8 +2195,8 @@ html[data-market]:not([data-market='us']) .unit-price {
   color: var(--muted);
 }
 
-/* ---- the bag: the first store's slim pill and its flight path (D-111, D-116, D-161; back with D-247). The fill runs as far as the
-   bag has come, a small light at its edge; the light flares once when the bag grows and settles. Nothing here loops. */
+/* ---- the bag: the first store's slim pill and its flight path (D-111, D-116, D-161; back with D-247). D-251: black, and one
+   straight line, filled as far as the bag has come; the dot at its edge swells once when the bag grows. Nothing here loops. */
 html[data-free-bar] .site-footer {
   padding-bottom: 84px;
 }
@@ -2153,27 +2225,21 @@ body:has(#bag-panel[data-open]) .fd-pill {
   .fd-pill[data-free] {
     box-shadow:
       0 10px 28px rgb(30 27 22 / 0.26),
-      0 0 0 1px rgb(255 214 170 / 0.5),
-      0 0 22px rgb(255 190 140 / 0.35);
+      inset 0 0 0 1px rgb(255 255 255 / 0.2);
   }
   .fd-bar {
-    --fill: linear-gradient(90deg, rgb(255 236 214 / 0.55), #fff4e4);
-    --head: #fff4e4;
-    --glow: 0 0 8px 2px rgb(255 214 170 / 0.8), 0 0 18px 6px rgb(255 190 140 / 0.4);
+    --fill: #fff4e4;
+    --track: rgb(255 255 255 / 0.26);
     position: relative;
     display: block;
-    height: 4px;
+    height: 2px;
     border-radius: 999px;
-    /* the way ahead is the first store's running stitch */
-    --track: rgb(255 255 255 / 0.38);
-    background: repeating-linear-gradient(90deg, var(--track) 0 6px, transparent 6px 10px);
+    background: var(--track);
   }
   .fd-bar[data-tone='canvas'] {
     --track: color-mix(in srgb, theme('colors.ink') 22%, transparent);
-    --fill: linear-gradient(90deg, color-mix(in srgb, theme('colors.brand') 55%, transparent), theme('colors.brand'));
-    --head: theme('colors.brand');
-    --glow: 0 0 0 2px theme('colors.paper'), 0 0 10px 3px color-mix(in srgb, theme('colors.brand') 45%, transparent);
-    height: 6px;
+    --fill: theme('colors.brand');
+    height: 3px;
   }
   .fd-fill {
     position: absolute;
@@ -2192,8 +2258,7 @@ body:has(#bag-panel[data-open]) .fd-pill {
     height: 8px;
     margin: -4px 0 0 -4px;
     border-radius: 999px;
-    background: var(--head);
-    box-shadow: var(--glow);
+    background: var(--fill);
     transition:
       left 0.7s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.6s ease;
@@ -2231,12 +2296,7 @@ body:has(#bag-panel[data-open]) .fd-pill {
   }
   @keyframes fd-flare {
     0% {
-      transform: scale(2.4);
-      filter: brightness(1.5);
-    }
-    100% {
-      transform: scale(1);
-      filter: none;
+      transform: scale(2);
     }
   }
   @keyframes fd-sheen {
@@ -2272,17 +2332,11 @@ body:has(#bag-panel[data-open]) .fd-pill {
     color: theme('colors.brand');
   }
   .fd-end[data-house] {
-    transition:
-      filter 0.6s ease,
-      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  /* home reached: the house lights up */
+  /* home reached: the house grows a little */
   .fd-route[data-full] .fd-end[data-house] {
     transform: scale(1.18);
-    filter: drop-shadow(0 0 4px rgb(255 214 170 / 0.95));
-  }
-  .fd-route[data-tone='canvas'][data-full] .fd-end[data-house] {
-    filter: drop-shadow(0 0 4px color-mix(in srgb, theme('colors.brand') 60%, transparent));
   }
   /* founder 2026-10-30: past the free line the route grows on from the house to a price tag (the bulk saving), the part
      to the house staying full; folded away (no width) before the line. Founder 2026-10-31: that part is short, four
@@ -2320,13 +2374,10 @@ body:has(#bag-panel[data-open]) .fd-pill {
     font-style: normal;
     font-weight: 800;
     line-height: 1;
-    transition:
-      color 0.6s ease,
-      text-shadow 0.6s ease;
+    transition: color 0.6s ease;
   }
   .fd-dollar[data-lit] {
     color: var(--dollar-on);
-    text-shadow: 0 0 6px color-mix(in srgb, var(--dollar-on) 55%, transparent);
     animation: fd-dollar 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .fd-dollar:nth-child(2) {
@@ -2355,7 +2406,6 @@ body:has(#bag-panel[data-open]) .fd-pill {
   }
   .fd-route[data-more] .fd-more[data-full] ~ .fd-tag {
     transform: scale(1.18);
-    filter: drop-shadow(0 0 4px rgb(255 214 170 / 0.95));
   }
 }
 
@@ -2630,57 +2680,59 @@ html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-hom
 :where(.hero-words p) {
   margin: 0;
 }
-.hero-kicker {
+/* the shopper's country; its place is kept while it is not known */
+.hero-home {
   display: flex;
   align-items: center;
-  gap: calc(16 * var(--u));
-  font-size: max(10px, calc(19 * var(--u)));
-  letter-spacing: 0.2em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  white-space: nowrap;
+  gap: 7px;
+  min-height: 1.2em;
+  font-size: max(15px, calc(29 * var(--u)));
+  font-weight: 600;
+  line-height: 1.2;
 }
-.hero-kicker::after {
-  content: '';
-  width: calc(82 * var(--u));
-  height: 1px;
-  background: currentColor;
-  opacity: 0.7;
+.hero-home b {
+  font-weight: inherit;
+}
+.hero-home svg {
+  flex: none;
+  width: 1.12em;
+  fill: currentColor;
+}
+.hero-home:has([data-hero-where]:empty) {
+  visibility: hidden;
 }
 .hero-words :is(h1, h2) {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  margin: calc(44 * var(--u)) 0 0;
+  margin: calc(28 * var(--u)) 0 0;
   font-family: theme('fontFamily.display');
-  font-size: calc(73 * var(--u));
+  font-size: calc(77 * var(--u));
   font-weight: 500;
   line-height: 0.96;
   letter-spacing: -0.02em;
 }
-.hero-words em {
+.hero-words :is(h1, h2) > span {
   display: block;
-  font-family: var(--font-display-italic), theme('fontFamily.display');
-  font-weight: 500;
 }
 .hero-line {
-  padding-top: calc(38 * var(--u));
-  max-width: calc(318 * var(--u)); /* the wall ends at the sleeve */
-  font-size: max(12.5px, calc(26.5 * var(--u)));
-  line-height: 1.4;
+  padding-top: calc(26 * var(--u));
+  max-width: 9.5em; /* the wall ends at the dress */
+  font-size: max(13px, calc(26 * var(--u)));
+  line-height: 1.35;
+  text-wrap: balance;
 }
 .hero-go {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: calc(17 * var(--u));
-  min-height: max(34px, calc(66 * var(--u)));
-  margin-top: calc(36 * var(--u));
-  padding: 0 calc(26 * var(--u));
+  min-height: max(36px, calc(72 * var(--u)));
+  margin-top: calc(44 * var(--u));
+  padding: 0 calc(34 * var(--u));
   border-radius: 999px;
   background: #600c16;
   color: #fff6ea;
-  font-size: max(12.5px, calc(23 * var(--u)));
-  font-weight: 500;
+  font-size: max(14px, calc(27 * var(--u)));
+  font-weight: 600;
   white-space: nowrap;
 }
 .hero-go::after {
@@ -2696,32 +2748,21 @@ html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-hom
   background: #fff3e4;
   color: #600c16;
 }
-.hero-go svg,
-.under-head svg {
-  width: 1.15em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hero-count {
+.hero-dots {
   display: flex;
-  align-items: center;
-  gap: calc(12 * var(--u));
+  gap: 6px;
   margin-top: auto;
   padding-top: calc(60 * var(--u));
-  font-size: max(10.5px, calc(18 * var(--u)));
-  line-height: 1;
 }
-.hero-count i {
-  width: calc(22 * var(--u));
-  height: 1px;
+.hero-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
   background: currentColor;
-  opacity: 0.6;
+  opacity: 0.3;
 }
-.hero-count i:last-child {
-  width: calc(58 * var(--u));
+.hero-dots i[data-on] {
+  opacity: 1;
 }
 .hero-arrows {
   display: none;
@@ -2777,7 +2818,8 @@ html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-hom
 .under-head {
   display: flex;
   align-items: center;
-  gap: calc(24 * var(--u));
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: calc(24 * var(--u));
   color: #600c16;
 }
@@ -2789,20 +2831,6 @@ html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-hom
   letter-spacing: -0.015em;
   line-height: 1.1;
   white-space: nowrap;
-}
-.under-head i {
-  flex: 1;
-  height: 1px;
-  background: #c1a08b;
-}
-.under-head a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-block: -8px;
-  font-size: max(12.5px, calc(21 * var(--u)));
-  font-weight: 500;
 }
 /* three packs across, each cut out and standing on a pale card with a white edge; a photo that is not cut out fills its card */
 .under .under-card {
@@ -2849,9 +2877,6 @@ html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-hom
     font-size: 11.5px;
   }
 }
-.hero-line b {
-  font-weight: 700;
-}
 @media (min-width: 768px) {
   .hero-line {
     max-width: 25em;
@@ -2867,7 +2892,7 @@ html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-hom
     padding: calc(200 * var(--u)) 0 calc(56 * var(--u)) clamp(40px, 6vw, 120px);
   }
   .hero-words :is(h1, h2) {
-    font-size: calc(104 * var(--u));
+    font-size: calc(108 * var(--u));
   }
   .hero-arrows {
     position: absolute;
@@ -2900,14 +2925,10 @@ html[data-hero-dark]:not([data-hero-past]) .site-top:has(~ .store-main [data-hom
     padding-top: clamp(34px, 3.6vw, 56px);
   }
   .under-head {
-    gap: 28px;
     margin-bottom: 18px;
   }
   .under-head h2 {
     font-size: clamp(30px, 2.7vw, 42px);
-  }
-  .under-head a {
-    font-size: 16px;
   }
   .under ul {
     gap: var(--gap);

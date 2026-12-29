@@ -67,7 +67,11 @@ export function checkTogether(pages: readonly LivePage[]): Finding[] {
     if (other) out.push(fail(p.path, `has the same description as ${other}`));
     else seen.set(d, p.path);
   }
-  if (!text('/').includes(FIRST_ORDER_WORDS.full)) out.push(fail('/', `does not say the offer as "${FIRST_ORDER_WORDS.full}"`));
+  // D-251: Home no longer says the offer; a page that does says it whole
+  for (const p of pages) {
+    const said = visibleText(p.html);
+    if (/% off your first order/i.test(said) && !said.includes(FIRST_ORDER_WORDS.full)) out.push(fail(p.path, `does not say the offer as "${FIRST_ORDER_WORDS.full}"`));
+  }
   const saving = /every order saves (\d+)%/i.exec(text('/terms'))?.[1];
   if (saving && !text('/').includes(`${saving}%`)) out.push(fail('/terms', `promises a ${saving}% saving Home does not offer`));
   if (!/ask for a replacement from your order page/i.test(text('/shipping'))) out.push(fail('/shipping', 'does not say what to do about a damaged piece (D-235)'));

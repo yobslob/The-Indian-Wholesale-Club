@@ -10,7 +10,7 @@ import { UnderFive } from './under-five-price';
 import type { RegionProductCard } from '@repo/db/store';
 
 /**
- * Under $5 (D-250), in the shape the founder drew: a name, a rule, View All, and three packs across a phone. `picked` first; when
+ * Under $5 (D-250), in the shape the founder drew: a name, See all, and three packs across a phone. `picked` first; when
  * fewer than six of them are left, the store's cheapest (`cheapest`, store_home) fill the row with their own photos.
  */
 export function UnderFiveRow({ picked, cheapest }: { picked: RegionProductCard[]; cheapest: RegionProductCard[] }): React.JSX.Element | null {
@@ -23,12 +23,8 @@ export function UnderFiveRow({ picked, cheapest }: { picked: RegionProductCard[]
         <h2 id="under-5-h">
           <Dollars text="Under $5" up />
         </h2>
-        <i aria-hidden="true" />
-        <Link href="/food?max=5&sort=price-asc" prefetch={false} className="font-ui">
-          View All<span className="sr-only"> food under $5</span>
-          <svg viewBox="0 0 18 12" aria-hidden="true" focusable="false">
-            <path d="M1 6h15M11.5 1.5 16 6l-4.5 4.5" />
-          </svg>
+        <Link href="/food?max=5&sort=price-asc" prefetch={false} className="soft-button">
+          See all<span className="sr-only"> food under $5</span>
         </Link>
       </div>
       <RowScroller label="Under $5" headed>

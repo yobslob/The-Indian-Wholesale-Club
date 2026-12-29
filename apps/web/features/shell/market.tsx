@@ -262,7 +262,7 @@ export function MarketSwitch({ light = false }: { light?: boolean }): React.JSX.
       <span>
         {countryName(countries, market)} ({marketPrefix(market)})
       </span>
-      <Link href="/account" className="underline underline-offset-[3px]">
+      <Link href="/account" className="soft-button">
         Change
       </Link>
     </span>

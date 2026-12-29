@@ -599,3 +599,17 @@ Asked, verbatim: "Do not become emotionally attached to the existing design. Eve
 - **Cost:** two more small reads each time Home is refreshed (`getPickedCards`), kept with it; no migration, no new dependency.
 
 *Interpretation (proposed, confirm when convenient):* "the original text of our brand" read as the store's own words and the logo's own lettering; slides 2 and 3 (Cook at home, Pick your home: words Home already says, over the store's own earlier pictures); Traditional Wear is where "Shop the Edit" leads.
+
+**D-251 · 2026-12-29 · founder: Home asks "Forgot something in India?" over their own photo; quiet buttons; a black pill; the page signs off in the footer** · Changes D-250's opening words, D-116's and D-161's pill, D-193's first-order band, D-140's delivery band, D-079's footer
+> "1. I've added the original woman in /images 2. Instead of Festive edit write "Write the country name", now I'm too confused between whether it should for USA, to USA, home icon and then USA. Whether there should be a line or not. 3. then instead of the current hero line, write "Forgot something in India?" and then the button : says something like get em here not this big but something like this. 4. then finally: Free delivery from $49.99 5. The bag filling pill you can make it black instead of wine, and instead of the dotted line you can use the straight line. 6. No need for that line after under $5. 7. The view all, or all the buttons like it below which look like straight from wikipedia can't you design them properly? 8. At last where page ends, remove that coupon thing and remove those lines as well, instead write India's last minute app and then iwc logo and then under the line write whole name on left. Properly design these things minimilistically without looking like ai slop"
+- **The country is a house and its name, no line, no "to" or "for"** (drawn six ways and compared): "USA", "UK", "UAE", "Singapore" (`countryLabel`). While it is not known, or IWC
+  does not sell there, nothing shows and its place stays.
+- **The question, one button, "Free delivery from $49.99"**, the last from Settings and in the shopper's dollars. The button, "Get it here", opens Search. No slanted
+  letters, spaced capitals or slide numbers: three dots.
+- **The picture** is the founder's cutout at its own size on the drawing's wall, window light and circle (their file stays out of the repo; only the four made pictures are in it).
+- **One quiet button** (`.soft-button`) for See all, Show more, the recipe kinds, a state's ways on and the footer's Change. Links inside a sentence stay underlined.
+- **The page's end:** the first order's offer and the delivery list are gone from Home. The footer, on every page, says the sign-off with the logo, a line, the store's
+  name on the left, then its links (How it works joins the phone's). The offer itself stays in the bag; the live audit no longer asks Home to say it, only that a page
+  that does says it whole.
+
+*Interpretation (proposed, confirm when convenient):* "Get it here" for "get em here" (one something); the sign-off on every page's footer. **The sign-off stays** (founder, 2026-12-29): "Keep the current line" (`SIGN_OFF` in `site-footer.tsx`).

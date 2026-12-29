@@ -1,19 +1,12 @@
 /**
- * Home's opening (D-250). The words are the store's own from before: "Pass the achaar." and the line under it, which ends with the
- * shopper's country (hero-country.tsx), so they see the store is for them (founder, 2026-12-29). Slides 2 and 3 say what
- * Cook at home and Pick your home say further down Home.
+ * Home's opening (D-251, the founder's words): the shopper's country (hero-country.tsx), the question, the button and where delivery
+ * turns free. The button opens Search, the one place that answers "something". Slides 2 and 3 say what Cook at home and Pick
+ * your home say further down Home.
  */
-export const ROOM = {
-  kicker: 'Festive Edit',
-  first: 'Pass the',
-  last: 'achaar.',
-  line: 'The food, clothes and gifts you miss from India, sent to your door',
-  go: 'Shop the Edit',
-  href: '/clothing?category=traditional-wear',
-} as const;
+export const OPENING = { first: 'Forgot', second: 'something', last: 'in India?', go: 'Get it here', href: '/search' } as const;
 
 export const MORE_SLIDES = [
-  { picture: 'green', dark: false, kicker: 'Recipes', first: 'Cook', last: 'at home.', line: 'The recipe’s on us.', go: 'All recipes', href: '/recipes' },
+  { picture: 'green', dark: false, kicker: 'Recipes', first: 'Cook', last: 'at home.', line: 'The recipe’s on us.', go: 'See recipes', href: '/recipes' },
   { picture: 'marigold', dark: true, kicker: '36 states', first: 'Pick your', last: 'home.', line: 'All 28 states and 8 union territories.', go: 'See the states', href: '/states' },
 ] as const;
 

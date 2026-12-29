@@ -111,7 +111,7 @@ export function StatePage({ head, shelf, story, firstType, query, initial, isClo
                 {openStates.map((s, i) => (
                   <span key={s.slug}>
                     {i > 0 ? ', ' : null}
-                    <Link href={`/states/${s.slug}`} className="text-link">
+                    <Link href={`/states/${s.slug}`} className="text-ink underline underline-offset-[3px]">
                       {s.name}
                     </Link>
                   </span>

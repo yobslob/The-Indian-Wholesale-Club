@@ -131,6 +131,12 @@ export function countryWords(code: Market, name?: string): string {
   return COUNTRY_WITH_THE.has(code) ? `the ${said}` : said;
 }
 
+/** The countries people call by their letters, or by a shorter name than the browser's list gives. */
+export const COUNTRY_SHORT: Record<string, string> = { us: 'USA', gb: 'UK', ae: 'UAE', cd: 'DR Congo', cg: 'Congo' };
+
+/** A country as a label standing alone (D-251): "USA", "Singapore", "Netherlands". */
+export const countryLabel = (code: Market): string => COUNTRY_SHORT[code] ?? countryWords(code).replace(/^the /, '');
+
 /** Canada's IANA time zones (the `Canada/*` aliases are matched by their prefix). */
 export const CANADA_ZONES: readonly string[] = [
   'America/St_Johns',

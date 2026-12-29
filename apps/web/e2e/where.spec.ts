@@ -13,7 +13,7 @@ async function from(context: BrowserContext, ip: string | null): Promise<void> {
   });
 }
 const says = async (page: Page, market: string, name: string): Promise<void> => {
-  await expect(page.locator('.hero-line').first()).toHaveText(`The food, clothes and gifts you miss from India, sent to your door in ${name}.`);
+  await expect(page.locator('.hero-home').first()).toHaveText(`Delivering to ${name}`);
   await expect(page.locator('html')).toHaveAttribute('data-market', market);
 };
 const settled = (page: Page): Promise<unknown> => page.waitForResponse((r) => r.url().includes('/api/country?zone='));
@@ -42,9 +42,9 @@ test.describe('a phone in Singapore', () => {
     await page.goto('/');
     await says(page, 'sg', 'Singapore');
     await page.goto('/?market=us');
-    await says(page, 'us', 'the United States');
+    await says(page, 'us', 'USA');
     await page.goto('/');
-    await says(page, 'us', 'the United States');
+    await says(page, 'us', 'USA');
     const other = await context.newPage();
     await other.goto('/');
     await says(other, 'sg', 'Singapore');
@@ -58,7 +58,7 @@ test.describe('a phone in Singapore', () => {
     await row.getByRole('radio', { name: /^\s*United States \$/ }).click();
     const other = await context.newPage();
     await other.goto('/');
-    await says(other, 'us', 'the United States');
+    await says(other, 'us', 'USA');
   });
 });
 
@@ -71,7 +71,7 @@ test.describe('elsewhere', () => {
       await route.continue({ headers: { ...route.request().headers(), 'x-vercel-ip-country': 'US' } });
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.hero-line').first()).toHaveText('The food, clothes and gifts you miss from India, sent to your door.');
-    await says(page, 'ae', 'the United Arab Emirates');
+    await expect(page.locator('.hero-home').first()).toBeHidden();
+    await says(page, 'ae', 'UAE');
   });
 });

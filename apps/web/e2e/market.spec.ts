@@ -30,7 +30,7 @@ test.describe('a Canadian clock', () => {
     await expect(page.getByTestId('product-price')).toHaveText(/^(From )?CA\$[\d,]+\.\d{2}$/);
     // the caps are in the visitor's dollars too (D-244)
     await page.goto('/');
-    await expect(page.getByRole('complementary', { name: 'How buying works' })).toContainText(/from CA\$70\.64/);
+    await expect(page.locator('.hero-line').first()).toHaveText(/^Free delivery from CA\$70\.64$/);
   });
 });
 
