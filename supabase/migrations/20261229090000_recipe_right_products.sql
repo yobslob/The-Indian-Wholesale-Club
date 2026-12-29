@@ -5,7 +5,7 @@
 --    dish never stands in for a raw ingredient; the kind the dish asks for (long grain for a biryani, split yellow moong
 --    for a dal) comes before the cheapest.
 -- 2. The ranking, the pick and the page's choices use it. Pick again and Publish all follow, being the same function.
--- 3. The saved picks are chosen again once, here. A hand-picked piece that suits stays (D-216). A line nothing suits goes to
+-- 3. The saved picks are chosen again once, here. From then on a hand-picked piece that suits stays (D-216). A line nothing suits goes to
 --    the shop near you, as before.
 -- 4. `store_recipe_tools`: the cookware a recipe may ask for, a few listings for each tool, for "Tools you'll need".
 -- Cost: no new table or index, and no larger page: a recipe still has at most ten listings for each line. One more small cached read
@@ -362,6 +362,7 @@ $$;
 
 -- Tools you'll need: up to three listings in stock for each tool, cheapest first. Which tools a recipe asks for is read
 -- from its steps in the shared code (recipe-tools.ts); the names here are the same. A serving bowl or a gift set is not a tool.
+-- The page calls the ladle "Wooden spoon", so only a wooden one is one.
 create function public.store_recipe_tools() returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
   with tools(tool, yes, no) as (values
@@ -372,7 +373,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
     ('pot', '\m(biryani pot|handi|forged casserole|saucepan|patila|bhagona|stock pot)\M', '\m(pressure|insulated|set)\M'),
     ('rolling-pin', '\m(belan|chakla|rolling pin)\M', '\mset of\M'),
     ('mixing-bowl', '\mmixing\M.*\mbowls?\M', '\m(spoon|spoons|stirrer|set)\M'),
-    ('ladle', '\m(spatula|ladle|cooking spoons?|spoons? for cooking)\M', '\m(tawa|kadai|kadhai|pan 2|with free|honey|gift)\M'),
+    ('ladle', '(?=.*\m(wood|wooden|neem|sheesham|bamboo)\M).*\m(spatula|ladle|cooking spoons?|spoons? for cooking)\M', '\m(tawa|kadai|kadhai|pan 2|with free|honey|gift)\M'),
     ('board', '\m(chopping|cutting)\M', '\m(set of|cheese knife)\M'),
     ('masala-box', '\m(masala dabba|masala box|spice box)\M', '\m(gift|dry fruit)\M')),
   named as materialized (
@@ -399,7 +400,12 @@ $$;
 revoke all on function public.store_recipe_tools() from public;
 grant execute on function public.store_recipe_tools() to anon, authenticated, service_role;
 
--- Every saved pick chosen again with the rules above (what Pick again does from the admin), hand-picked pieces that suit kept.
+-- Every saved pick chosen again with the rules above. Pick again keeps a piece that suits, so the live recipes' picks are cleared
+-- first: otherwise whole peppercorns would stay where ground pepper is the better kind. None of them had been picked by hand
+-- (all 449 read from the live site on 2026-12-29: one listing for each ingredient, the old rule's). A draft's pick that suits stays.
+update public.recipe_ingredients i set variant_id = null, product_id = null
+from public.recipes r
+where r.id = i.recipe_id and r.status = 'live' and i.source = 'iwc' and i.match_words ~ '[A-Za-z0-9]';
 select public._recipe_pick(array(select id from public.recipes where status <> 'archived'), true, true);
 
 notify pgrst, 'reload schema';
