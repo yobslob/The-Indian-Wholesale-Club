@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { visitorCountry } from '../lib/visitor-country';
+import { visitorCountry, visitorHere } from '../lib/visitor-country';
 
 const OPEN = ['ae', 'au', 'ca', 'de', 'gb', 'my', 'nl', 'sg', 'us', 'is'];
 const WINTER = new Date('2026-12-29T04:00:00Z');
@@ -31,4 +31,18 @@ describe('where a visitor is', () => {
       assert.equal(visitorCountry(ip, zone, OPEN, WINTER), want);
       assert.equal(visitorCountry(ip, zone, OPEN, SUMMER), want);
     });
+});
+
+describe('the country named over Home, sold to or not (D-256)', () => {
+  const cases: [string, string, string, string | null][] = [
+    ['India', 'in', 'Asia/Kolkata', 'in'],
+    ['India by its old name for the zone', 'in', 'Asia/Calcutta', 'in'],
+    ['India, no country from the connection', '', 'Asia/Kolkata', 'in'],
+    ['South Korea, closed', 'kr', 'Asia/Seoul', 'kr'],
+    ['an open country is the one its prices are', 'au', 'Australia/Sydney', 'au'],
+    ['Singapore behind an Indian address', 'in', 'Asia/Singapore', 'sg'],
+    ['not a country', 'zz', 'UTC', null],
+    ['nothing known', '', '', null],
+  ];
+  for (const [name, ip, zone, want] of cases) it(name, () => assert.equal(visitorHere(ip, zone, OPEN, WINTER), want));
 });

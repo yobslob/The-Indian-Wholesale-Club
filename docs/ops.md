@@ -96,6 +96,9 @@ calls `/api/internal/send-home-rate`, which reads the day's US dollar to rupee r
 Central Bank's reference rate, `api.frankfurter.dev`, free, no key) and writes it with `set_send_home_rate` (refused
 out of range or 10% from a recent rate). Admin → Send home shows the rate and can check it now. Without the secrets
 or with the source down, the rate ages; past three days Send home closes by itself.
+Since D-255 (migration `20261230090000`) the same call also reads **every currency prices are shown in** (Frankfurter's v2,
+one request) and writes them with `set_fx_rates`: a jump over 10% is held, a rate over a week old is not shown (that country
+sees US$). One of the two failing never stops the other. Admin → Countries shows each rate, what is held or old, and Check rates now.
 The same check moves **the price rate** (D-220, migration `20261210090000`): when the day's rate reaches a new whole
 rupee, `pricing_settings.price_inr_per_usd` takes it (10% away: held, Admin → Send home → Use it) and pg_cron
 `iwc-reprice` is scheduled, re-pricing 500 listings a minute (`_reprice_step`) and unscheduling itself when done; its

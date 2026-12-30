@@ -1,13 +1,13 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { PRODUCT_TYPE_LABEL, PRODUCT_TYPE_PATH, PRODUCT_TYPES, type ProductType } from '@repo/shared/domain';
 
 import { BrowseByType } from '@/features/catalog/browse-by-type';
-import { ANY_STATE, browseHref, parseBrowseQuery } from '@/features/catalog/browse-query';
-import { getHomeCached } from '@/features/catalog/data';
+import { ANY_STATE, browseHref, parseBrowseQuery, TRADITIONAL_WEAR } from '@/features/catalog/browse-query';
+import { categoryIsOpen, getHomeCached } from '@/features/catalog/data';
 import { guideKey } from '@/features/catalog/guides';
 import { TYPE_EMPTY } from '@/features/catalog/type-toggle';
-import { listWords } from '@/lib/seo-categories';
+import { CATEGORY_WORDS, listWords } from '@/lib/seo-categories';
 
 import type { Metadata } from 'next';
 
@@ -67,6 +67,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function SeeAllPage({ params }: { params: Params }): Promise<React.JSX.Element> {
   const { productType, query } = await read(params);
+  // D-257: a category off sale (an old link, a search result) leads to what sells instead of an empty list
+  if (query.category && CATEGORY_WORDS[productType][query.category] && !(await categoryIsOpen())(query.category))
+    redirect(productType === 'clothing' ? TRADITIONAL_WEAR.href : PRODUCT_TYPE_PATH[productType]);
   return (
     <BrowseByType
       productType={productType}

@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 
-import { marketPrefix, type Market } from '@repo/shared/domain';
-
 import { useCountries } from './countries';
 import { setMarket, useMoney } from './market';
+
+import type { Market } from '@repo/shared/domain';
 
 /** The flag as the Profile icon draws it (public/flags, D-199, D-208), larger. */
 export function Flag({ m }: { m: Market }): React.JSX.Element {
@@ -53,7 +53,7 @@ export function CountryList({ onPick }: { onPick: () => void }): React.JSX.Eleme
             >
               <Flag m={c.code} />
               <span className="flex-1">{c.name}</span>
-              <span className="text-ink-muted text-[13px]">{marketPrefix(c.code)}</span>
+              <span className="text-ink-muted text-[13px]">{c.code === 'us' ? '$' : (c.prefix ?? 'US$')}</span>
               {c.code === market ? <span aria-hidden="true">✓</span> : null}
             </button>
           </li>

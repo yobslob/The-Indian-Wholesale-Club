@@ -96,7 +96,8 @@ test('a listing without looks has no change at all', async ({ page }) => {
 
 test('on a card, a colour shows its photo until the ribbon closes, and the bag line keeps it', async ({ page }) => {
   await answerPhotos(page);
-  await page.goto('/clothing?category=kurtas');
+  // its own state's kurtas: the whole shelf is over a page long since D-257
+  await page.goto('/clothing?state=punjab&category=kurtas');
   const plus = page.getByRole('button', { name: 'Choose size for Demo Looks Kurta' });
   await plus.scrollIntoViewIfNeeded();
   await plus.click();

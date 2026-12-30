@@ -112,6 +112,25 @@ test('the buying screens and Settings load, and the removed pages are gone', asy
   }
 });
 
+/** D-255: what each country's shoppers see, a rate held for jumping, and one gone old. */
+test('Countries shows each currency and rate, and says what is held or old', async ({ page }) => {
+  const service = serviceClient();
+  const { data: was } = await service.from('fx_rates').select('rate_at, held, held_at').eq('currency', 'PHP').single();
+  await signIn(page);
+  await page.goto('/admin/countries');
+  await expect(page.getByRole('row', { name: /^Philippines/ })).toContainText(/PHP [\d.]+ per \$1/);
+  await expect(page.getByRole('row', { name: /^Botswana/ })).toContainText('US dollars');
+  try {
+    const { error } = await service.from('fx_rates').update({ held: 99, held_at: new Date().toISOString(), rate_at: new Date(Date.now() - 3 * 86_400_000).toISOString() }).eq('currency', 'PHP');
+    expect(error).toBeNull();
+    await page.reload();
+    await expect(page.getByText(/Moved more than 10% at once.*PHP [\d.]+ → 99/)).toBeVisible();
+    await expect(page.getByText(/Not updated for two days: .*PHP/)).toBeVisible();
+  } finally {
+    if (was) await service.from('fx_rates').update(was).eq('currency', 'PHP');
+  }
+});
+
 /**
  * D-204: Publish all. A draft recipe with no listing picked and draft words goes live in one press: its ingredient
  * takes the cheapest in-stock match (the seed's coriander powder), its words are approved and its page is up without

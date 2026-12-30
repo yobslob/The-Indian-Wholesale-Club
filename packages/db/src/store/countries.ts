@@ -2,12 +2,21 @@ import { z } from 'zod';
 
 import { unwrap, type IwcClient } from '../client';
 
-/** D-208: the countries IWC sells in (names only: never a rate, a service or a weight, non-negotiable 1). */
-const countriesSchema = z.array(z.object({ code: z.string().regex(/^[a-z]{2}$/), name: z.string() }));
+/** D-208: the countries IWC sells in (never a freight, a service or a weight, non-negotiable 1); D-255: what stands before their prices, null = US dollars. */
+const countriesSchema = z.array(z.object({ code: z.string().regex(/^[a-z]{2}$/), name: z.string(), prefix: z.string().nullable().default(null) }));
 export type StoreCountry = z.infer<typeof countriesSchema>[number];
 
 export async function getCountries(client: IwcClient): Promise<StoreCountry[]> {
   return countriesSchema.parse(unwrap(await client.rpc('store_countries', undefined, { get: true })));
+}
+
+/** D-255: the currency and rate a country's prices are shown at; null = US dollars. */
+export const countryMoneySchema = z
+  .object({ currency: z.string(), prefix: z.string(), digits: z.number().int().min(0).max(3), rate: z.coerce.number().positive() })
+  .nullable();
+
+export async function getCountryMoney(client: IwcClient, country: string): Promise<z.infer<typeof countryMoneySchema>> {
+  return countryMoneySchema.parse(unwrap(await client.rpc('store_country_money', { p_country: country }, { get: true })));
 }
 
 /** D-208: prices in a country, in US cents: pieces (and their Heavy-item shipping), cards (cheapest option) and kits. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { MARKET_NAME, MARKETS } from '@repo/shared/domain';
+import { NAMED_COUNTRIES } from '@repo/shared/domain';
 
 /**
  * D-208: the countries IWC sells in (store_countries: code and name), for Profile's list, the footer and checkout's
@@ -12,9 +12,11 @@ import { MARKET_NAME, MARKETS } from '@repo/shared/domain';
 export interface Country {
   code: string;
   name: string;
+  /** What stands before its prices (D-255); null = US dollars. */
+  prefix?: string | null;
 }
 
-const SAVED = 'iwc-countries';
+const SAVED = 'iwc-countries-2';
 let list: Country[] | null = null;
 let asking = false;
 const listeners = new Set<() => void>();
@@ -53,7 +55,7 @@ function load(): void {
     });
 }
 
-const FIRST: Country[] = MARKETS.map((code) => ({ code, name: MARKET_NAME[code] }));
+const FIRST: Country[] = [...NAMED_COUNTRIES];
 
 /** The open countries (the named ones until the list arrives). */
 export function useCountries(): Country[] {

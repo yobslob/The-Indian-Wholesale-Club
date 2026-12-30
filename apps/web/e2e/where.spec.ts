@@ -13,7 +13,7 @@ async function from(context: BrowserContext, ip: string | null): Promise<void> {
   });
 }
 const says = async (page: Page, market: string, name: string): Promise<void> => {
-  await expect(page.locator('.hero-home').first()).toHaveText(`Delivering to ${name}`);
+  await expect(page.locator('.hero-home').first()).toHaveText(`Your country: ${name}`);
   await expect(page.locator('html')).toHaveAttribute('data-market', market);
 };
 const settled = (page: Page): Promise<unknown> => page.waitForResponse((r) => r.url().includes('/api/country?zone='));
@@ -73,5 +73,37 @@ test.describe('elsewhere', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.hero-home').first()).toBeHidden();
     await says(page, 'ae', 'UAE');
+  });
+});
+
+/** D-256: the founder, in India, saw no country at all: the name was left out wherever IWC does not sell. */
+test.describe('in India, where IWC does not sell', () => {
+  test.use({ timezoneId: 'Asia/Kolkata' });
+
+  for (const [size, width, height] of [['a phone', 390, 844], ['a tablet', 820, 1180], ['a desktop', 1440, 900]] as const)
+    test(`${size} says India, and prices stay the US's`, async ({ page, context }) => {
+      await page.setViewportSize({ width, height });
+      await from(context, 'IN');
+      await page.goto('/');
+      await says(page, 'us', 'India');
+      await expect(page.locator('.hero-home').first()).toBeVisible();
+      await expect(page.locator('.hero-line').first()).toHaveText('Free delivery from $49.99');
+      // the next page of the tab has it before anything is asked
+      await context.unroute('**/api/country?zone=*');
+      await context.route('**/api/country?zone=*', (route) => route.abort());
+      await page.reload();
+      await says(page, 'us', 'India');
+    });
+
+  test('a country picked on Profile takes its place', async ({ page, context }) => {
+    await from(context, 'IN');
+    await page.goto('/');
+    await says(page, 'us', 'India');
+    await page.goto('/account');
+    const row = page.getByRole('region', { name: 'Country' });
+    await row.getByRole('button', { name: 'Change' }).click();
+    await row.getByRole('radio', { name: /Australia/ }).click();
+    await page.goto('/');
+    await says(page, 'au', 'Australia');
   });
 });

@@ -1,16 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { formatCharged, formatMoney, formatWas, hasOwnCurrency, localDollars, marketRate, MARKET_NAME, MARKETS, NO_RATES, type MarketRates, type ProductType } from '@repo/shared/domain';
+import { formatCharged, formatMoney, formatWas, localDollars, NAMED_COUNTRIES, type LocalMoney, type ProductType } from '@repo/shared/domain';
 
 import { API_BASE_URL, apiPost } from '@/lib/api';
 
 /**
  * D-208 in the app: the shopper's country (any country IWC sells in; the US to start, or where the phone is the first time
  * the app opens), kept on the phone, changed on Profile. Abroad every price carries that country's freight: the app asks
- * the website for the prices it shows (/api/country/prices, batched), as the website's pages do. D-244: Canada,
- * Australia, New Zealand and Singapore see their own dollars at Settings' rates (setRates, days.tsx), every other country
- * US$, as on the website; the card is charged in US dollars (`charged`).
+ * the website for the prices it shows (/api/country/prices, batched), as the website's pages do. D-255: they
+ * show in the country's own currency at the day's rate (/api/country/money), US$ where there is none, as on the website; the card is charged in US dollars (`charged`).
  */
 export interface PriceOf {
   variant?: string;
@@ -24,8 +23,9 @@ export interface Country {
 
 const KEY = 'iwc_country';
 let country = 'us';
-let countries: Country[] = MARKETS.map((code) => ({ code, name: MARKET_NAME[code] }));
-let rates: MarketRates | null = null;
+let countries: Country[] = [...NAMED_COUNTRIES];
+/** The country's currency and rate; null = US dollars, undefined = on its way. */
+let money: LocalMoney | null | undefined = null;
 let version = 0;
 const variants = new Map<string, { price: number; heavy: number }>();
 const products = new Map<string, number>();
@@ -67,16 +67,20 @@ function start(): void {
     .catch(() => undefined);
 }
 
-/** Settings' rates, once the store's policy is in; none when it did not load (US$ is shown). */
-export function setRates(next: MarketRates): void {
-  if (rates && MARKETS.every((m) => m === 'us' || rates![m] === next[m])) return;
-  rates = next;
+/** D-255: the currency and rate of the country just set; US dollars when the answer does not come. */
+async function askMoney(asking: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/country/money?country=${asking}`).catch(() => null);
+  const body = res?.ok ? ((await res.json().catch(() => null)) as { money?: LocalMoney | null } | null) : null;
+  if (asking !== country) return;
+  money = body?.money ?? null;
   tell();
 }
 
 /** A choice on Profile (kept on the phone); prices asked again for the new country. */
 export function setCountry(code: string, keep = true): void {
   country = code;
+  money = code === 'us' ? null : undefined;
+  if (code !== 'us') void askMoney(code);
   variants.clear();
   products.clear();
   if (keep) void AsyncStorage.setItem(KEY, code);
@@ -132,7 +136,7 @@ export function useCountry(): {
   charged: (cents: number) => string;
   /** The "$" figures in a sentence in the shopper's currency; `up`: to the next whole dollar ("under $5"). */
   say: (text: string, up?: boolean) => string;
-  /** Prices are in the shopper's own dollars, so they are estimates of the US dollars charged. */
+  /** Prices are in the shopper's own currency, so they are estimates of the US dollars charged. */
   estimates: boolean;
   cents: (cents: number, of?: PriceOf) => number | null;
 } {
@@ -140,18 +144,18 @@ export function useCountry(): {
   useSyncExternalStore(subscribe, () => version);
   const shown = (cents: number, of: PriceOf | undefined, write: (local: number) => string): string => {
     const local = countryCents(cents, of);
-    return local === null || (rates === null && hasOwnCurrency(country)) ? '…' : write(local);
+    return local === null || money === undefined ? '…' : write(local);
   };
-  const format = (cents: number, of?: PriceOf): string => shown(cents, of, (local) => formatMoney(local, country, rates ?? NO_RATES));
+  const format = (cents: number, of?: PriceOf): string => shown(cents, of, (local) => formatMoney(local, country, money ?? null));
   return {
     country,
     countries,
     format,
-    formatWas: (cents, type, of) => shown(cents, of, (local) => formatWas(local, type, country, rates ?? NO_RATES)),
+    formatWas: (cents, type, of) => shown(cents, of, (local) => formatWas(local, type, country, money ?? null)),
     cents: countryCents,
     charged: (cents) => formatCharged(cents, country),
-    say: (text, up) => localDollars(text, country, rates ?? NO_RATES, up),
-    estimates: marketRate(country, rates ?? NO_RATES) !== null,
+    say: (text, up) => localDollars(text, country, money ?? null, up),
+    estimates: Boolean(money),
   };
 }
 

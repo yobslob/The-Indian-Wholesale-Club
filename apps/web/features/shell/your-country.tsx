@@ -15,10 +15,11 @@ export function useCountryWords(): string | null {
   return here ? countryWords(market) : null;
 }
 
-/** Where the visitor is, once that is known (D-250); null while it is a stand-in, or somewhere IWC does not sell. */
+/** The country they picked or are in, once that is known (D-250), also where IWC does not sell (D-256); null while it is a stand-in. */
 function sureCountry(): string | null {
-  const { market, marketSure } = document.documentElement.dataset;
-  return marketSure !== undefined && isMarket(market) ? market : null;
+  const { market, marketSure, marketHere } = document.documentElement.dataset;
+  const country = marketSure !== undefined ? market : marketHere;
+  return isMarket(country) ? country : null;
 }
 export const useSureCountry = (): string | null => useSyncExternalStore(subscribeMarket, sureCountry, () => null);
 

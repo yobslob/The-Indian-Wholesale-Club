@@ -7,43 +7,40 @@ import {
   formatMoney,
   formatCharged,
   formatWas,
-  hasOwnCurrency,
   localDollars,
-  marketRate,
   isMarket,
-  marketPrefix,
   MARKET_COOKIE,
+  MARKET_HERE_KEY,
   chosenCookie,
   chosenMarket,
   MARKET_IP_KEY,
   MARKET_LINK_KEY,
-  NO_RATES,
   USD_NOTE,
+  type LocalMoney,
   type Market,
-  type MarketRates,
   type ProductType,
 } from '@repo/shared/domain';
 
 import { countryName, useCountries } from './countries';
+import { askCountryMoney, countryMoney } from './country-money';
 import { countryCents, pricesVersion, subscribePrices, whenClosed, type PriceOf } from './country-prices';
 
 /**
  * Prices in the visitor's country (D-197, D-208). The country is <html data-market>, set before the first paint by
- * MARKET_SCRIPT (app/layout.tsx); the rates of countries with their own dollars (D-243) come once from the store layout (cached
- * Settings). Store pages are cached and the same for everyone, so they arrive with US prices; abroad each price asks for
+ * MARKET_SCRIPT (app/layout.tsx); its currency and rate are asked for once a tab (country-money.ts, D-255). Store pages are cached and the same for everyone, so they arrive with US prices; abroad each price asks for
  * its own (`of`, country-prices.ts) and stays hidden until it is drawn (`.money`, globals.css), so a US price never
  * shows abroad. What the card is charged is `charged`, in US dollars everywhere (D-244).
  */
 interface MarketState {
   market: Market;
-  rates: MarketRates;
-  /** The rates have arrived, where the country has its own dollars (always, elsewhere). */
+  /** Its currency and rate; null = US dollars. */
+  money: LocalMoney | null;
+  /** The currency is known (always, in the US). */
   ready: boolean;
   version: number;
 }
 
-const SERVER: MarketState = { market: 'us', rates: NO_RATES, ready: true, version: 0 };
-let rates: MarketRates | null = null;
+const SERVER: MarketState = { market: 'us', money: null, ready: true, version: 0 };
 let current: MarketState = SERVER;
 const listeners = new Set<() => void>();
 export const subscribeMarket = (on: () => void): (() => void) => {
@@ -62,11 +59,12 @@ const subscribe = (on: () => void): (() => void) => {
 function snapshot(): MarketState {
   const attr = document.documentElement.dataset.market;
   const market: Market = isMarket(attr) ? attr : 'us';
-  const ready = !hasOwnCurrency(market) || rates !== null;
-  const r = rates ?? NO_RATES;
+  const known = countryMoney(market);
+  const ready = known !== undefined;
+  const money = known ?? null;
   const version = pricesVersion();
-  if (current.market !== market || current.rates !== r || current.ready !== ready || current.version !== version)
-    current = { market, rates: r, ready, version };
+  if (current.market !== market || current.money !== money || current.ready !== ready || current.version !== version)
+    current = { market, money, ready, version };
   return current;
 }
 
@@ -77,9 +75,11 @@ const notify = (): void => {
 /** `sure`: this is where the visitor is or what they picked, not a stand-in, so a page may name it (useSureCountry). */
 function show(market: Market, sure = true): void {
   document.documentElement.dataset.market = market;
+  delete document.documentElement.dataset.marketHere;
   if (sure) document.documentElement.dataset.marketSure = '';
   else delete document.documentElement.dataset.marketSure;
   document.documentElement.style.setProperty('--flag', `url(/flags/${market}.svg)`);
+  askCountryMoney(market, notify);
   notify();
 }
 
@@ -118,6 +118,14 @@ function closed(): void {
   show('us', false);
 }
 
+/** D-256: in a country IWC does not sell in, its name shows over Home's question; prices stay the US's. */
+function showHere(here: string): void {
+  keep(MARKET_HERE_KEY, here);
+  if (!isMarket(here)) return;
+  document.documentElement.dataset.marketHere = here;
+  notify();
+}
+
 const zone = (): string => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
@@ -127,28 +135,26 @@ const zone = (): string => {
 };
 
 /**
- * Hands the rates (Canada, Australia, New Zealand, Singapore) over once, from the store layout. With no choice made, it asks once
+ * Asks for the currency of the country MARKET_SCRIPT settled on. With no choice made, it asks once
  * a tab where the visitor is (/api/country: the connection's country checked against the device's clock, D-250), kept for the
  * tab only, never in the cookie. A country IWC does not sell in shows the US's prices.
  */
-export function MarketProvider({ value }: { value: MarketRates }): null {
-  useEffect(() => {
-    rates = value;
-    notify();
-  }, [value]);
+export function MarketProvider(): null {
   useEffect(() => {
     whenClosed(closed);
+    askCountryMoney(document.documentElement.dataset.market ?? 'us', notify);
     const picked = (): boolean => chosenMarket(document.cookie) !== null || kept(MARKET_LINK_KEY) !== null;
     // MARKET_SCRIPT has already read a pick, a link and the tab's answer
-    if (picked() || kept(MARKET_IP_KEY) !== null) return;
+    if (picked() || kept(MARKET_IP_KEY) || kept(MARKET_HERE_KEY) !== null) return;
     void fetch(`/api/country?zone=${encodeURIComponent(zone())}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ country?: string | null }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ country?: string | null; here?: string | null }>) : null))
       .then((b) => {
         // no answer (offline, busy): the next page asks again
         if (!b || picked()) return;
         const country = b.country ?? '';
         keep(MARKET_IP_KEY, country);
         if (isMarket(country)) show(country);
+        else showHere(b.here ?? '');
       })
       .catch(() => undefined);
   }, []);
@@ -168,8 +174,10 @@ export interface MoneyApi {
   charged: (usdCents: number) => string;
   /** A sentence's "$" figures in the visitor's currency (localDollars); `usd` keeps them US dollars, written US$ abroad. */
   say: (text: string, how?: { up?: boolean; usd?: boolean }) => string;
-  /** Prices are shown in the visitor's own dollars, so they are estimates of the US dollars charged. */
+  /** Prices are shown in the visitor's own currency, so they are estimates of the US dollars charged. */
   estimates: boolean;
+  /** What stands before a price here: "$", "₱", "US$". */
+  prefix: string;
 }
 
 /** The visitor's country and its formatters. */
@@ -179,12 +187,13 @@ export function useMoney(): MoneyApi {
   return {
     market: s.market,
     ready: s.ready,
-    format: (cents, of) => formatMoney(at(cents, of) ?? cents, s.market, s.rates),
-    formatWas: (cents, type, of) => formatWas(at(cents, of) ?? cents, type, s.market, s.rates),
+    format: (cents, of) => formatMoney(at(cents, of) ?? cents, s.market, s.money),
+    formatWas: (cents, type, of) => formatWas(at(cents, of) ?? cents, type, s.market, s.money),
     cents: at,
     charged: (cents) => formatCharged(cents, s.market),
-    say: (text, how) => localDollars(text, s.market, how?.usd ? NO_RATES : s.rates, how?.up),
-    estimates: marketRate(s.market, s.rates) !== null,
+    say: (text, how) => localDollars(text, s.market, how?.usd ? null : s.money, how?.up),
+    estimates: s.money !== null,
+    prefix: s.market === 'us' ? '$' : (s.money?.prefix ?? 'US$'),
   };
 }
 
@@ -229,7 +238,7 @@ export function Money({
   const { market, ready, format, formatWas: was, cents: at } = useMoney();
   const drawn = ready && at(cents, of) !== null;
   const shown = wasOf !== undefined ? was(cents, wasOf, of) : format(cents, of);
-  const text = whole ? shown.replace(/\.00$/, '') : shown;
+  const text = whole ? shown.replace(/\.0+$/, '') : shown;
   return (
     <span className="money" data-m={drawn ? market : undefined}>
       {from ? `From ${text}` : text}
@@ -245,12 +254,12 @@ export function UsdNote({ className = '' }: { className?: string }): React.JSX.E
 
 /** The footer's country: its name and Change, which opens Profile's Country row (D-208). The menu has its own (menu-country.tsx). */
 export function MarketSwitch(): React.JSX.Element {
-  const { market } = useMoney();
+  const { market, prefix } = useMoney();
   const countries = useCountries();
   return (
     <span className="text-canvas inline-flex items-center gap-2 text-[14px]">
       <span>
-        {countryName(countries, market)} ({marketPrefix(market)})
+        {countryName(countries, market)} ({prefix})
       </span>
       <Link href="/account" className="soft-button">
         Change

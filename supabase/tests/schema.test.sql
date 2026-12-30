@@ -41,7 +41,7 @@ select tests.assert(
   (select coalesce(array_agg(p.proname::text order by p.proname), '{}')
    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute'))
-  = array['dev_preview', 'is_product_visible', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_prices',
+  = array['dev_preview', 'is_product_visible', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_money', 'store_country_prices',
           'store_home', 'store_launch', 'store_next_delivery', 'store_policy',
           'store_product_page', 'store_recipe', 'store_recipe_tools', 'store_recipes', 'store_region_head', 'store_region_page',
           'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_state_shelf', 'store_type_rows', 'store_waiting_piece'],
@@ -52,8 +52,8 @@ select tests.assert(
    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute'))
   = array['admin_accept_weights', 'admin_add_synonym', 'admin_archive_unready_drafts', 'admin_assign_weights', 'admin_attention', 'admin_cancel_after_export',
-          'admin_cancel_after_export_cents', 'admin_cancel_shipment', 'admin_close_state', 'admin_create_listing',
-          'admin_demand', 'admin_email_state_open', 'admin_food_watch', 'admin_home_gift_failed', 'admin_home_gift_sent', 'admin_kept_back', 'admin_mark_ordered', 'admin_open_state', 'admin_order_counts', 'admin_order_home_photos', 'admin_past_customers', 'admin_pin_recipe', 'admin_place_pieces', 'admin_price_preview', 'admin_price_sheet', 'admin_publish_drafts', 'admin_quality_approve', 'admin_quality_held',
+          'admin_cancel_after_export_cents', 'admin_cancel_shipment', 'admin_category_sales', 'admin_close_category', 'admin_close_state', 'admin_create_listing',
+          'admin_demand', 'admin_email_state_open', 'admin_food_watch', 'admin_home_gift_failed', 'admin_home_gift_sent', 'admin_kept_back', 'admin_mark_ordered', 'admin_open_category', 'admin_open_state', 'admin_order_counts', 'admin_order_home_photos', 'admin_past_customers', 'admin_pin_recipe', 'admin_place_pieces', 'admin_price_preview', 'admin_price_sheet', 'admin_publish_drafts', 'admin_quality_approve', 'admin_quality_held',
           'admin_recipe_blockers', 'admin_recipe_matches', 'admin_recipes_fill_cheapest', 'admin_recipes_missing_piece', 'admin_recipes_pick_again', 'admin_recipes_publish_all',
           'admin_rename_listings', 'admin_replacement_sent', 'admin_return_received', 'admin_return_refunded',
           'admin_return_rejected', 'admin_sales', 'admin_save_shop_bill', 'admin_saving_gift_failed', 'admin_search_fixes', 'admin_send_home', 'admin_set_listed_qty', 'admin_set_shop_bill_final',
@@ -62,7 +62,7 @@ select tests.assert(
           'change_delivery_window', 'change_shipment_window', 'deliver_order', 'deliver_shipment', 'desk_orders', 'desk_place', 'desk_ship', 'desk_step',
           'dev_preview', 'is_admin', 'is_product_visible', 'is_worker', 'item_refund_cents',
           'keep_after_delay', 'mark_pickup', 'refund_order_item',
-          'set_send_home_rate', 'ship_order', 'ship_shipment', 'shipment_cancel_cents', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_prices', 'store_home', 'store_launch', 'store_my_order', 'store_my_people', 'store_next_delivery',
+          'set_fx_rates', 'set_send_home_rate', 'ship_order', 'ship_shipment', 'shipment_cancel_cents', 'store_bag_charges', 'store_browse', 'store_countries', 'store_country_money', 'store_country_prices', 'store_home', 'store_launch', 'store_my_order', 'store_my_people', 'store_next_delivery',
           'store_policy', 'store_product_page', 'store_recipe', 'store_recipe_tools', 'store_recipes', 'store_region_head',
           'store_region_page', 'store_search', 'store_search_hints', 'store_search_page', 'store_send_home', 'store_state_shelf', 'store_type_rows', 'store_waiting_piece',
           

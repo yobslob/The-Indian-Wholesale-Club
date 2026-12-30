@@ -10,7 +10,8 @@ import { DEMO_PRODUCT, serviceClient, stripeTestKeysPresent } from './env';
  * is charged in US dollars, at checkout and on the order's page.
  */
 const PLACES = [
-  { name: 'Germany', code: 'de', phone: '+49 30 1234 5678', line1: 'Hauptstrasse 5', city: 'Berlin', zip: '10115', price: /^US\$[\d,]+\.\d{2}$/, local: false },
+  { name: 'Germany', code: 'de', phone: '+49 30 1234 5678', line1: 'Hauptstrasse 5', city: 'Berlin', zip: '10115', price: /^€[\d,]+\.\d{2}$/, local: true },
+  { name: 'the Philippines', code: 'ph', phone: '+63 2 8123 4567', line1: '1 Test Street', city: 'Manila', zip: '1000', price: /^₱[\d,]+\.\d{2}$/, local: true },
   { name: 'Singapore', code: 'sg', phone: '+65 6123 4567', line1: '1 Test Street', city: 'Singapore', zip: '018956', price: /^S\$[\d,]+\.\d{2}$/, local: true },
 ];
 for (const at of PLACES) {

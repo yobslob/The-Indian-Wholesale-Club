@@ -1,7 +1,7 @@
 import { countryWords, PRODUCT_TYPE_PATH, PRODUCT_TYPES } from '@repo/shared/domain';
 import { infoBlocks } from '@repo/shared/info';
 
-import { getCountriesCached, getHomeCached, getStorePolicyCached } from '@/features/catalog/data';
+import { categoryIsOpen, getCountriesCached, getHomeCached, getStorePolicyCached } from '@/features/catalog/data';
 import { GUIDE_GROUPS } from '@/features/guides';
 import { siteUrl } from '@/lib/env';
 import { blocksText } from '@/lib/json-ld';
@@ -17,7 +17,7 @@ export const revalidate = 86400;
  * ask with the FAQ's own answers, and where things are. The same facts as the pages, nothing of operations (D-003).
  */
 export async function GET(): Promise<Response> {
-  const [policy, home, countries] = await Promise.all([getStorePolicyCached(), getHomeCached(), getCountriesCached()]);
+  const [policy, home, countries, isOpen] = await Promise.all([getStorePolicyCached(), getHomeCached(), getCountriesCached(), categoryIsOpen()]);
   const base = siteUrl();
   const link = (title: string, path: string, about?: string): string => `- [${title}](${base}${path})${about ? `: ${about}` : ''}`;
   const questions = infoBlocks('faq', { policy, countries: countries.length }).flatMap((b) => (b.kind === 'qa' ? b.items : []));
@@ -38,7 +38,7 @@ export async function GET(): Promise<Response> {
     '## Shop',
     ...PRODUCT_TYPES.flatMap((t) => [
       link(TYPE_WORDS[t].title, PRODUCT_TYPE_PATH[t], TYPE_WORDS[t].description),
-      ...Object.entries(CATEGORY_WORDS[t]).map(([slug, w]) => link(w.title, `${PRODUCT_TYPE_PATH[t]}?category=${slug}`)),
+      ...Object.entries(CATEGORY_WORDS[t]).filter(([slug]) => isOpen(slug)).map(([slug, w]) => link(w.title, `${PRODUCT_TYPE_PATH[t]}?category=${slug}`)),
     ]),
     link('Recipes with their ingredients ready to order', '/recipes'),
     '',

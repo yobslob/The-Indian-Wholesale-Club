@@ -646,6 +646,44 @@ Asked, verbatim: "Do not become emotionally attached to the existing design. Eve
 
 *Interpretation (proposed, confirm when convenient):* one of each ingredient still starts chosen; a recipe left with no main product keeps its page while a dry swap is in stock (three manchurians).
 
+**D-255 · 2026-12-30 · founder: every country sees its own currency, and the daily check keeps every rate** · Widens D-197, D-243 and D-244 to every country; replaces their rates typed in Settings
+
+Founder, verbatim: "Do this for other countries as well, if you are having any type of issues with a country then skip, if you successfully do it for a country then report, start with phillipines, make sure our exchange rate runner updates the exchange of each country that we serve"
+
+What it means for the build:
+- **196 of the 215 open countries** see prices, caps, coupons and savings in their own currency (123 currencies), as D-244 does it: an estimate, with the card charged in US dollars and the small line at checkout. The Philippines sees ₱.
+- **14 use the US dollar** and keep US$ (the US "$").
+- **5 skipped, still US$:** Botswana, Ghana and Seychelles (two independent sources differed by 2 to 3% on 2026-12-30; every other currency agreed within 2%), Eritrea and Turkmenistan (a fixed official rate, not one to quote a shopper).
+- **The runner:** the timer that read the rupee's rate once a day (`iwc-send-home-rate`, 03:15 UTC) now reads all of them, from the same free source's newer feed (Frankfurter v2: central banks' rates, blended), into `fx_rates`. A rate that jumps over 10% is held and shown on Admin → Countries; one not renewed for a week is not used, and that country sees US$ until it is. Admin → Countries → Check rates now does the same by hand.
+- **Written** with the sign shoppers know where it is unmistakable (₱, €, £, ¥, ₫, CA$), else the currency's letters (AED, KES); no decimals where a unit is worth under a US cent, three for the dinars and the rial. "Under $99" goes up to a round figure (₱6,370), so it stays true.
+- **Cost:** one table of 123 short rows, rewritten daily; no page-cache writes: pages carry no rate, a browser abroad asks for its own once a tab (`/api/country/money`, kept by the CDN an hour).
+
+*Interpretation (proposed, confirm when convenient):* "our exchange rate runner" is read as the daily rupee check, the only one there was; the five skipped stay in US$ until the founder wants them anyway.
+
+**D-256 · 2026-12-30 · founder: everyone sees their own country's name over Home, also where IWC does not sell** · Changes D-250's and D-251's "nothing where IWC does not sell"
+
+Founder, verbatim: "On the home page hero section there was a feature that a native will see his own country name in front of the home icon without asking location permissions, it was there before some PRs now it is gone from every version desktop, mobile web, tablet web. fix that."
+
+What it means for the build:
+- On the live site the name was there in every country IWC sells in, at every size; it was left out in the 31 it does not, India among them, where the founder looks from. Now India reads "India".
+- `/api/country` also answers `here`, the country a visitor is in, sold to or not (`visitorHere`, `apps/web/lib/visitor-country.ts`), from the connection and the device's clock as before: nothing is asked of anyone. It is kept for the tab only. A pick on Profile takes its place.
+- Only the name follows it. Prices, checkout and the country list go by the countries IWC sells in, so India still sees the US's prices.
+- A screen reader hears "Your country: India", not "Delivering to", which would be untrue there.
+- **Cost:** nothing new is read or stored.
+
+**D-257 · 2026-12-30 · founder: only traditional Indian clothing sells; the Western categories come off the store** · Narrows D-187's clothing; makes the Savana and NEWME imports (D-171) moot
+
+Founder, verbatim: "We are turning down almost all of the clothing except for traditional clothes, because in usa shein is already selling at $2-$4, so we will sell what is being sold which is Indian traditional wear, so turn down the non-traditional categories"
+
+What it means for the build:
+- **Off sale:** Jeans & Trousers, Shirts, Tees & Tops, Co-ords & Dresses, Jackets & Knitwear. On the live list of 2026-12-30: 1,299 of 2,050 clothing listings.
+- **Moved first, so they still sell:** the 64 Indian pieces filed there. Nehru jackets, palazzos, salwars and anarkali or ethnic dresses to Suits & Sets; saree blouses to Sarees & Drapes, with a line of their own.
+- **Still on sale, 751:** sarees, kurtas, suits, lehengas, dupattas, shawls, dhotis, turbans, juttis and Kolhapuris, jewellery and potlis, fabric, and the Kids pieces (all kurta sets and lehengas; Q-38 stays open).
+- **A switch, not a deletion:** Admin → Products → Categories to check → What sells takes a category off sale and puts back exactly what it took. While it is off, nothing of it can go live by any door and the runner searches nothing for it. An old link to it opens Traditional Wear.
+- **Cost:** a row for each listing put away (0.2 MB in all); every list, the sitemap and the product feed get smaller.
+
+*Interpretation (proposed, confirm when convenient):* "categories" is taken at its word, so the fusion pieces inside Kurtas and Suits (corset, halter-neck and deep-back kurtis, skirt and co-ord sets; about 119) still sell.
+
 **D-258 · 2026-12-31 · founder: the footer redesigned, with the store's four profiles, and search engines and assistants told they are ours** · Changes D-251's footer, D-079's small phone block, where D-223 links the guides on a phone
 > "Redesign the footer properly and insert these links as well : 1. https://www.facebook.com/share/18w3YXujR2/ 2. https://www.instagram.com/indianwholesaleclub?dmpr=aDdraHhpeTFteGZ4 3. https://www.tiktok.com/@indianwholesaleclub?_r=1&_t=ZT-9CfXNpRgZoc 4. https://www.youtube.com/@IndianWholesaleClub-US make these available for google to crawl, so that our brand identity will be searchable and global. also ai will suggest us then"
 - **Kept from D-251:** the sign-off with the logo at its end, the line, the whole name on the left. **New:** the sign-off runs the page's width in cream; what the store sells and the profiles stand under the

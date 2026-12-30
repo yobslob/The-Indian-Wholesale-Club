@@ -17,6 +17,17 @@ function canonical(zone: string): string | null {
   }
 }
 
+/** Every country's code there is, for a clock in a country IWC does not sell in. */
+let every: readonly string[] | null = null;
+function allCountries(): readonly string[] {
+  if (!every) {
+    const letters = [...'abcdefghijklmnopqrstuvwxyz'];
+    const names = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
+    every = letters.flatMap((a) => letters.map((b) => a + b)).filter((c) => names.of(c.toUpperCase()) && zonesOf(c).length > 0);
+  }
+  return every;
+}
+
 const zones = new Map<string, readonly string[]>();
 /** A country's time zones, from the runtime's own list. */
 function zonesOf(code: string): readonly string[] {
@@ -53,4 +64,15 @@ export function visitorCountry(ip: string, zone: string, open: readonly string[]
     if (its.length === 0 || its.some((z) => reads(z, at) === now)) return byIp;
   }
   return open.find((code) => zonesOf(code).includes(clock)) ?? byIp;
+}
+
+/**
+ * D-256: the country a visitor is in, sold to or not, for the name over Home's question: India reads "India". Null when
+ * neither the connection nor the clock says. Prices and checkout go by visitorCountry, never by this.
+ */
+export function visitorHere(ip: string, zone: string, open: readonly string[], at = new Date()): string | null {
+  const known = allCountries();
+  const real = known.includes(ip) ? ip : '';
+  // a zone several countries share is an open one's first, as visitorCountry reads it
+  return visitorCountry(real, zone, open, at) ?? visitorCountry(real, zone, known, at);
 }
