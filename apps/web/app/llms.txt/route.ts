@@ -6,7 +6,7 @@ import { GUIDE_GROUPS } from '@/features/guides';
 import { siteUrl } from '@/lib/env';
 import { blocksText } from '@/lib/json-ld';
 import { CATEGORY_WORDS, TYPE_WORDS } from '@/lib/seo-categories';
-import { SITE_NAME } from '@/lib/site';
+import { SITE_NAME, SOCIAL_LINKS } from '@/lib/site';
 
 // Built with the site and refreshed with the store's other pages (a day, or Settings changing).
 export const dynamic = 'force-static';
@@ -52,6 +52,9 @@ export async function GET(): Promise<Response> {
     link('Shipping & replacements', '/shipping'),
     link('Questions and answers', '/faq'),
     link('Contact', '/contact'),
+    '',
+    '## Official profiles',
+    ...SOCIAL_LINKS.map((s) => `- [${SITE_NAME} on ${s.name}](${s.href})`),
     '',
   ].join('\n');
   return new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8' } });

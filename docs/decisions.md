@@ -683,3 +683,13 @@ What it means for the build:
 - **Cost:** a row for each listing put away (0.2 MB in all); every list, the sitemap and the product feed get smaller.
 
 *Interpretation (proposed, confirm when convenient):* "categories" is taken at its word, so the fusion pieces inside Kurtas and Suits (corset, halter-neck and deep-back kurtis, skirt and co-ord sets; about 119) still sell.
+
+**D-258 · 2026-12-31 · founder: the footer redesigned, with the store's four profiles, and search engines and assistants told they are ours** · Changes D-251's footer, D-079's small phone block, where D-223 links the guides on a phone
+> "Redesign the footer properly and insert these links as well : 1. https://www.facebook.com/share/18w3YXujR2/ 2. https://www.instagram.com/indianwholesaleclub?dmpr=aDdraHhpeTFteGZ4 3. https://www.tiktok.com/@indianwholesaleclub?_r=1&_t=ZT-9CfXNpRgZoc 4. https://www.youtube.com/@IndianWholesaleClub-US make these available for google to crawl, so that our brand identity will be searchable and global. also ai will suggest us then"
+- **Kept from D-251:** the sign-off with the logo at its end, the line, the whole name on the left. **New:** the sign-off runs the page's width in cream; what the store sells and the profiles stand under the
+  name, where the left half was empty; Shop now holds what the store sells (Clothing, Food, Home & gifts, Recipes, States); a phone has every link a computer has, in two columns. Search left (it is in the header).
+- **The addresses** are each platform's lasting ones, without the tracking a shared link carries. Facebook's is by the page's number, which its share link leads to, so it holds when the page is renamed.
+- **For search engines and assistants:** plain links on every page (`rel="me"`, never nofollow), the four as the store's `sameAs` in Home's structured data, and "Official profiles" in `llms.txt`. The pages were already open to every crawler (D-224). This tells them the profiles and the store are one brand; whether and when they show it is theirs.
+- **Cost:** nothing on the database or the page cache's size: the marks are one 2 KB file shared by every page, and the links are written once instead of twice.
+
+*Interpretation (proposed, confirm when convenient):* the line "Clothing, food and home & gifts from every state of India." is the store's own description, shortened; Guides show in the phone's footer too.

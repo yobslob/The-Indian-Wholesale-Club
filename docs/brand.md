@@ -112,6 +112,9 @@ show on local and preview builds only until `NAMES_CHECKED` in `state-card.tsx` 
 **The quiet button** (`.soft-button`, D-251) opens more: See all, Show more, the footer's Change. 34 px, a 10 % tint of its own colour, no underline, no arrow. An
 underline is for a link inside a sentence.
 
+**The page's end** (`site-footer.tsx`, D-251, D-258): the sign-off in cream across the page with the logo on its far edge (two lines on a phone); a hairline; the name, what the store sells and
+the four profiles on the left; Shop, Help and About on the right, on a phone below in two columns. The profiles' marks are one colour, 22 px, in `public/images/social.svg`, with their names from 768 px.
+
 **Kinds of recipe** (`.recipe-kinds`, D-252) are tabs: words on a hairline, the one shown in wine with the line drawn thicker under it. The same on Home and over the
 recipe shelf. They slide sideways only.
 

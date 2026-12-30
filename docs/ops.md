@@ -123,6 +123,8 @@ secrets the prices still move; the pages catch up on their daily refresh.
 7. **Bing Webmaster Tools** → Import from Search Console (Bing's index also feeds ChatGPT's search and Copilot).
 8. **Looker Studio / Data Studio** → Create → Google Analytics and Search Console as sources: no code of ours.
 9. **Bios and posts:** `indianwholesaleclub.com/ig` (Instagram), `/tt` (TikTok), `/fb`, `/x`, `/yt`, `/wa`, `/pin`; a page after it works too (`/ig/food`).
+10. **One brand everywhere (D-258), on each profile:** the name exactly "The Indian Wholesale Club" (Facebook's page said "Indian Wholsale Club" on 2026-12-31), the same logo, and the store's address as the
+   website link: a profile that links back is what lets Google and assistants tie it to the store. Then Search Console → URL inspection → `/` → Request indexing. A new profile goes into `SOCIAL_LINKS` (`apps/web/lib/site.ts`), nowhere else.
 
 ## Database workflow (from R3)
 - Schema changes = a new file in `supabase/migrations/`. Never edit an applied migration.
