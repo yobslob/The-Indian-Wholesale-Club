@@ -48,6 +48,7 @@ insert into public.categories (product_type, slug, name) values
   ('clothing', 'shirts-and-tops', 'Shirts, Tees & Tops'), ('clothing', 'kurtas', 'Kurtas & Kurtis'),
   ('food', 'ground-spices', 'Ground Spices'), ('home', 'handicrafts-and-decor', 'Handicrafts & Decor')
 on conflict (slug) do nothing;
+update public.categories set is_active = true where slug = 'shirts-and-tops';   -- off sale since D-257
 insert into public.products (slug, name, product_type, region_id, category_id, price_cents, status, published_at, wears, attributes)
 select 'ti-' || w.slug, 'Tile ' || w.slug, w.t::public.product_type, tests.id('region'),
        (select id from public.categories where slug = w.cat), 1000, 'live', now(), w.wears,

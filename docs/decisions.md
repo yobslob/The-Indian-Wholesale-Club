@@ -670,3 +670,16 @@ What it means for the build:
 - Only the name follows it. Prices, checkout and the country list go by the countries IWC sells in, so India still sees the US's prices.
 - A screen reader hears "Your country: India", not "Delivering to", which would be untrue there.
 - **Cost:** nothing new is read or stored.
+
+**D-257 · 2026-12-30 · founder: only traditional Indian clothing sells; the Western categories come off the store** · Narrows D-187's clothing; makes the Savana and NEWME imports (D-171) moot
+
+Founder, verbatim: "We are turning down almost all of the clothing except for traditional clothes, because in usa shein is already selling at $2-$4, so we will sell what is being sold which is Indian traditional wear, so turn down the non-traditional categories"
+
+What it means for the build:
+- **Off sale:** Jeans & Trousers, Shirts, Tees & Tops, Co-ords & Dresses, Jackets & Knitwear. On the live list of 2026-12-30: 1,299 of 2,050 clothing listings.
+- **Moved first, so they still sell:** the 64 Indian pieces filed there. Nehru jackets, palazzos, salwars and anarkali or ethnic dresses to Suits & Sets; saree blouses to Sarees & Drapes, with a line of their own.
+- **Still on sale, 751:** sarees, kurtas, suits, lehengas, dupattas, shawls, dhotis, turbans, juttis and Kolhapuris, jewellery and potlis, fabric, and the Kids pieces (all kurta sets and lehengas; Q-38 stays open).
+- **A switch, not a deletion:** Admin → Products → Categories to check → What sells takes a category off sale and puts back exactly what it took. While it is off, nothing of it can go live by any door and the runner searches nothing for it. An old link to it opens Traditional Wear.
+- **Cost:** a row for each listing put away (0.2 MB in all); every list, the sitemap and the product feed get smaller.
+
+*Interpretation (proposed, confirm when convenient):* "categories" is taken at its word, so the fusion pieces inside Kurtas and Suits (corset, halter-neck and deep-back kurtis, skirt and co-ord sets; about 119) still sell.

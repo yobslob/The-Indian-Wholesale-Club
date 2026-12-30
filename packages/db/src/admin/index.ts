@@ -24,5 +24,6 @@ export * from './recipes';
 export * from './send-home';
 export * from './ship-countries';
 export * from './states';
+export * from './category-sales';
 export * from './store-foods';
 export * from './desk';
