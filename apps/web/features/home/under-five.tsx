@@ -24,7 +24,7 @@ export function UnderFiveRow({ picked, cheapest }: { picked: RegionProductCard[]
           <Dollars text="Under $5" up />
         </h2>
         <Link href="/food?max=5&sort=price-asc" prefetch={false} className="soft-button">
-          See all<span className="sr-only"> food under $5</span>
+          See all<span className="sr-only"> <Dollars text="food under $5" up /></span>
         </Link>
       </div>
       <RowScroller label="Under $5" headed>

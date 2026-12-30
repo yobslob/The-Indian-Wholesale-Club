@@ -95,7 +95,7 @@ function faq(policy: InfoPolicy, countries: number | null): Block[] {
         { q: 'What is a delivery day?', a: [p(DELIVERY_DAY)] },
         { q: 'How much is shipping?', a: [p('Shipping is ', { money: standardShipping(policy) }, '.')] },
         { q: 'Do you charge sales tax?', a: [p(taxSentence(policy.tax))] },
-        { q: 'What currency do you charge in?', a: [p('US dollars. In Canada, Australia, New Zealand and Singapore the store shows prices in your own dollars: those are estimates, and your card is charged in US dollars. Shipping and any sales tax are shown at checkout, before you pay.')] },
+        { q: 'What currency do you charge in?', a: [p('US dollars. In most countries the store shows prices in your own currency: those are estimates, and your card is charged in US dollars. Shipping and any sales tax are shown at checkout, before you pay.')] },
         {
           q: 'How do I follow my order?',
           a: [p('Your order email links to your order page, or find it with your order number and email on ', { link: 'Track your order', to: '/orders/lookup' }, '. We email you at every step, with a tracking link once it ships.')],

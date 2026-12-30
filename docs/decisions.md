@@ -645,3 +645,28 @@ Asked, verbatim: "Do not become emotionally attached to the existing design. Eve
 - **Cost:** one migration, no table or index; one more small cached read shared by every recipe page (about 12 KB); +3 KB of script on a recipe.
 
 *Interpretation (proposed, confirm when convenient):* one of each ingredient still starts chosen; a recipe left with no main product keeps its page while a dry swap is in stock (three manchurians).
+
+**D-255 · 2026-12-30 · founder: every country sees its own currency, and the daily check keeps every rate** · Widens D-197, D-243 and D-244 to every country; replaces their rates typed in Settings
+
+Founder, verbatim: "Do this for other countries as well, if you are having any type of issues with a country then skip, if you successfully do it for a country then report, start with phillipines, make sure our exchange rate runner updates the exchange of each country that we serve"
+
+What it means for the build:
+- **196 of the 215 open countries** see prices, caps, coupons and savings in their own currency (123 currencies), as D-244 does it: an estimate, with the card charged in US dollars and the small line at checkout. The Philippines sees ₱.
+- **14 use the US dollar** and keep US$ (the US "$").
+- **5 skipped, still US$:** Botswana, Ghana and Seychelles (two independent sources differed by 2 to 3% on 2026-12-30; every other currency agreed within 2%), Eritrea and Turkmenistan (a fixed official rate, not one to quote a shopper).
+- **The runner:** the timer that read the rupee's rate once a day (`iwc-send-home-rate`, 03:15 UTC) now reads all of them, from the same free source's newer feed (Frankfurter v2: central banks' rates, blended), into `fx_rates`. A rate that jumps over 10% is held and shown on Admin → Countries; one not renewed for a week is not used, and that country sees US$ until it is. Admin → Countries → Check rates now does the same by hand.
+- **Written** with the sign shoppers know where it is unmistakable (₱, €, £, ¥, ₫, CA$), else the currency's letters (AED, KES); no decimals where a unit is worth under a US cent, three for the dinars and the rial. "Under $99" goes up to a round figure (₱6,370), so it stays true.
+- **Cost:** one table of 123 short rows, rewritten daily; no page-cache writes: pages carry no rate, a browser abroad asks for its own once a tab (`/api/country/money`, kept by the CDN an hour).
+
+*Interpretation (proposed, confirm when convenient):* "our exchange rate runner" is read as the daily rupee check, the only one there was; the five skipped stay in US$ until the founder wants them anyway.
+
+**D-256 · 2026-12-30 · founder: everyone sees their own country's name over Home, also where IWC does not sell** · Changes D-250's and D-251's "nothing where IWC does not sell"
+
+Founder, verbatim: "On the home page hero section there was a feature that a native will see his own country name in front of the home icon without asking location permissions, it was there before some PRs now it is gone from every version desktop, mobile web, tablet web. fix that."
+
+What it means for the build:
+- On the live site the name was there in every country IWC sells in, at every size; it was left out in the 31 it does not, India among them, where the founder looks from. Now India reads "India".
+- `/api/country` also answers `here`, the country a visitor is in, sold to or not (`visitorHere`, `apps/web/lib/visitor-country.ts`), from the connection and the device's clock as before: nothing is asked of anyone. It is kept for the tab only. A pick on Profile takes its place.
+- Only the name follows it. Prices, checkout and the country list go by the countries IWC sells in, so India still sees the US's prices.
+- A screen reader hears "Your country: India", not "Delivering to", which would be untrue there.
+- **Cost:** nothing new is read or stored.

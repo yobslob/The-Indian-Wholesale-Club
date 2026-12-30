@@ -97,6 +97,19 @@ export function savingPayload(saving: SavingInput) {
 }
 
 /** D-206: the daily check writes the day's rate (refused when out of range or 10% from the last). */
+/** D-255: what became of the day's rates (set_fx_rates): written, refused for jumping, not answered. */
+const fxResultSchema = z.object({ set: z.number().int(), held: z.array(z.string()), missing: z.array(z.string()) });
+export type FxResult = z.infer<typeof fxResultSchema>;
+
+/** The currencies the store shows prices in. */
+export async function listFxCurrencies(service: IwcClient): Promise<string[]> {
+  return unwrap(await service.from('fx_rates').select('currency').order('currency')).map((x) => x.currency);
+}
+
+export async function setFxRates(service: IwcClient, rates: Record<string, number>): Promise<FxResult> {
+  return fxResultSchema.parse(unwrap(await service.rpc('set_fx_rates', { p_rates: rates })));
+}
+
 export async function setSendHomeRate(service: IwcClient, inrPerUsd: number): Promise<void> {
   unwrap(await service.rpc('set_send_home_rate', { p_rate: inrPerUsd }));
 }
