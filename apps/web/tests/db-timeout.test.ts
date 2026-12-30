@@ -15,7 +15,9 @@ function slowFetch(ms = Number.POSITIVE_INFINITY) {
     seen.signal = init?.signal;
     seen.url = String(input);
     return new Promise((resolve, reject) => {
-      const timer = Number.isFinite(ms) ? setTimeout(() => resolve(new Response('ok')), ms) : undefined;
+      // one that never answers still holds Node open, as a real call's socket does: AbortSignal.timeout alone does not, and
+      // CI's Node could leave before the limit came (2026-12-31)
+      const timer = Number.isFinite(ms) ? setTimeout(() => resolve(new Response('ok')), ms) : setTimeout(() => undefined, 10_000);
       init?.signal?.addEventListener('abort', () => {
         clearTimeout(timer);
         reject(init.signal?.reason);
