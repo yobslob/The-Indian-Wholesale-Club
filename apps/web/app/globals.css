@@ -1388,10 +1388,10 @@ h1.font-heading {
     width: 40px;
   }
 }
-/* ---- the page's end (site-footer.tsx, D-251): the sign-off, a line, the name and the links */
+/* ---- the page's end (site-footer.tsx, D-251, D-258): the sign-off, a line, the name and profiles, the links */
 .site-footer {
   margin-top: clamp(40px, 5vw, 80px);
-  padding: clamp(56px, 7vw, 112px) var(--gut) 24px;
+  padding: clamp(48px, 5vw, 88px) var(--gut) 24px;
   color: #b5ac9f;
   font-size: 15px;
 }
@@ -1401,7 +1401,7 @@ h1.font-heading {
 }
 .sign-off {
   margin: 0 0 0 -0.045em; /* the I stands on the name's edge */
-  color: #746c61; /* 3:1 on the ground: large words, meant to be quiet */
+  color: theme('colors.canvas');
   font-size: clamp(44px, 13.6vw, 68px);
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -1414,23 +1414,84 @@ h1.font-heading {
   display: inline-block;
   height: 0.8em;
   margin-left: 0.12em;
-  fill: theme('colors.canvas');
+  overflow: visible; /* the w's round end reaches past its frame by a hair */
+  fill: currentColor;
   vertical-align: -0.1em;
 }
 .foot-under {
-  margin-top: clamp(32px, 3.6vw, 56px);
-  padding-top: 22px;
+  display: grid;
+  gap: 30px;
+  margin-top: clamp(28px, 3vw, 48px);
+  padding-top: clamp(24px, 2.4vw, 36px);
   border-top: 1px solid #4a433b;
 }
 .foot-name {
-  margin: 0 0 36px;
+  margin: 0;
   color: theme('colors.canvas');
   font-family: theme('fontFamily.logo');
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1.2;
 }
+.foot-what {
+  max-width: 32ch;
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+.foot-follow {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 0 -12px; /* the first mark on the name's edge */
+}
+.foot-follow a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  color: theme('colors.canvas');
+}
+.foot-follow svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.foot-follow span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .foot-columns {
-  display: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px 24px;
+}
+/* About's four links stand on the two columns above them */
+.foot-columns > :last-child,
+.foot-columns > :last-child ul {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.foot-columns h2 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.foot-columns a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: theme('colors.canvas');
+}
+@media (hover: hover) {
+  .foot-columns a:hover,
+  .foot-follow a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 .foot-last {
   display: flex;
@@ -1438,39 +1499,78 @@ h1.font-heading {
   align-items: center;
   justify-content: space-between;
   gap: 4px 24px;
-  margin-top: 14px;
+  margin-top: 22px;
   font-size: 14px;
 }
 .site-footer .soft-button {
   color: theme('colors.canvas');
 }
 @media (min-width: 768px) {
+  /* one line, the logo on the page's far edge */
   .sign-off {
-    font-size: clamp(60px, 8.1vw, 148px);
+    display: flex;
+    align-items: baseline;
+    gap: 0.25em;
+    font-size: clamp(60px, 8.6vw, 220px);
   }
-  .foot-under {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 32px;
+  .sign-off > span {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    justify-content: space-between;
   }
-  .foot-name {
-    font-size: 23px;
+  .site-footer .site-mark {
+    margin: 0;
+    transform: translateY(0.1em);
   }
   .foot-columns {
-    display: flex;
-    gap: clamp(36px, 6vw, 104px);
+    grid-template-columns: repeat(3, auto);
+    gap: clamp(32px, 6vw, 104px);
+    justify-content: space-between;
+  }
+  .foot-columns > :last-child,
+  .foot-columns > :last-child ul {
+    display: block;
+    grid-column: auto;
   }
   .foot-columns h2 {
-    margin: 0 0 12px;
-    font-size: 15px;
-    font-weight: 600;
+    margin-bottom: 8px;
   }
-  .foot-columns ul {
-    display: grid;
-    gap: 8px;
+  .foot-follow {
+    gap: 4px 22px;
+    margin: 18px 0 0;
+  }
+  .foot-follow a {
+    gap: 9px;
+    width: auto;
+    height: 44px;
+  }
+  .foot-follow svg {
+    width: 20px;
+    height: 20px;
+  }
+  .foot-follow span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
   .foot-last {
-    margin-top: 40px;
+    margin-top: 44px;
+  }
+}
+@media (min-width: 1024px) {
+  .foot-under {
+    grid-template-columns: 1fr auto;
+  }
+  .foot-name {
+    font-size: 26px;
+  }
+}
+/* a mouse keeps the lists compact; a finger has 44 px (launch QA C-7) */
+@media (min-width: 768px) and (pointer: fine) {
+  .foot-columns a {
+    min-height: 32px;
   }
 }
 

@@ -16,6 +16,18 @@ export const INFO_LINKS = [
 ] as const;
 
 /**
+ * IWC's own profiles (D-258): the footer of every page, the store's structured data (`sameAs`, json-ld.ts) and llms.txt.
+ * Each platform's lasting address, without the tracking a shared link carries; Facebook's by the page's number, so it
+ * holds when the page is renamed.
+ */
+export const SOCIAL_LINKS = [
+  { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/indianwholesaleclub/' },
+  { id: 'tiktok', name: 'TikTok', href: 'https://www.tiktok.com/@indianwholesaleclub' },
+  { id: 'youtube', name: 'YouTube', href: 'https://www.youtube.com/@IndianWholesaleClub-US' },
+  { id: 'facebook', name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61597105930146' },
+] as const;
+
+/**
  * Links to an info page are not prefetched (D-116): from a store page they open the @info glass panel (D-092), whose
  * routes render on request (see `app/(store)/@info/`), so a prefetch would be a server call per link on every page.
  */

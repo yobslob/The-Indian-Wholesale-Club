@@ -1,7 +1,7 @@
 import { DELIVERY_AREA } from '@repo/shared/domain';
 
 import { siteUrl, supportEmail } from './env';
-import { SITE_NAME, SITE_SHORT_NAME } from './site';
+import { SITE_NAME, SITE_SHORT_NAME, SOCIAL_LINKS } from './site';
 
 import type { Block, Inline } from '@repo/shared/info';
 
@@ -53,6 +53,8 @@ export function storeJsonLd(countries: readonly string[] = []): Json {
         url: `${base}/`,
         logo: `${base}/images/logo.png`,
         description: `An online store for clothing, food and home & gifts from every state of India, delivered to ${DELIVERY_AREA}.`,
+        // D-258: these profiles and this store are one brand; the footer links to the same four
+        sameAs: SOCIAL_LINKS.map((s) => s.href),
         // ISO codes: the whole list in about 1 KB (D-224)
         ...(countries.length ? { areaServed: countries.map((c) => c.toUpperCase()) } : {}),
         ...(email ? { email, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email } } : {}),

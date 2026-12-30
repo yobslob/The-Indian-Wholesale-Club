@@ -192,3 +192,20 @@ test('a page that is not there offers a search', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/search\?q=saree/);
 });
+
+test('the footer leads to every kind of goods and to the four profiles, on a phone too (D-258)', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/faq');
+    const footer = page.locator('.site-footer');
+    for (const name of ['Clothing', 'Food', 'Home & gifts', 'Recipes', 'States', 'About us'])
+      await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
+    const follow = footer.getByRole('list', { name: 'Follow us' }).getByRole('link');
+    await expect(follow).toHaveText(['Instagram', 'TikTok', 'YouTube', 'Facebook']);
+    for (const link of await follow.all()) {
+      // a plain link a crawler may follow: never nofollow, and rel=me says the profile is ours
+      await expect(link).toHaveAttribute('rel', 'me noopener');
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});

@@ -57,10 +57,10 @@ in its own layer under the box (the phone bar's clip would cut it); "/" anywhere
 The matcher is `packages/shared/src/search` (the app uses the same).
 
 **For search engines and assistants (D-223):** `/guides` and `/guides/[slug]` (13 guides, `apps/web/features/guides/`, drawn like the info
-pages; linked from the footer's Shop column on wide screens, the sitemap and `/llms.txt`, nowhere else; numbers from `store_policy()`); `/llms.txt` (the
+pages; linked from the footer's About group, the sitemap and `/llms.txt`, nowhere else; numbers from `store_policy()`); `/llms.txt` (the
 store in one text); `/feeds/google.tsv` (Merchant Center). Titles and lines for a type's and a category's page: `apps/web/lib/seo-categories.ts`;
 structured data: `apps/web/lib/json-ld.ts` and `product-seo.ts`. `robots.txt` opens every page but a person's own (D-224), and a filtered list has its own title. A sentence about delivery names the shopper's country (`YourCountry`), never "the US only". Never words a
-person cannot see. Social short links: `next.config.js` `platformAddresses()` (`/ig`, `/tt`, `/fb`, `/x`, `/yt`, `/wa`, `/pin`).
+person cannot see. IWC's own four profiles are `SOCIAL_LINKS` (`lib/site.ts`, D-258): the footer, the store's `sameAs` and `llms.txt` read that one list. Social short links: `next.config.js` `platformAddresses()` (`/ig`, `/tt`, `/fb`, `/x`, `/yt`, `/wa`, `/pin`).
 
 Why `/states` in URLs: it's the founder's own word for the concept. UTs live under it too (D-002). Headings that list all 36
 avoid calling them "states" (e.g. "Pick your home").
