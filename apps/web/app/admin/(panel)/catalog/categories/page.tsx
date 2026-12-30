@@ -1,12 +1,13 @@
-import { listCategories, listCategoriesToCheck } from '@repo/db/admin';
+import { getCategorySales, listCategories, listCategoriesToCheck } from '@repo/db/admin';
 
 import { RowsLoading } from '@/features/admin/catalog/parts';
 import { CategoriesList } from '@/features/admin/categories/categories-list';
 import { categoryProposals } from '@/features/admin/categories/proposals';
+import { CategorySales } from '@/features/admin/categories/sale-switch';
 import { requireAdminPage } from '@/features/admin/guard';
 import { listingTabs } from '@/features/admin/listing-tabs';
 import { Section } from '@/features/admin/section';
-import { Empty, PageHead, Tabs } from '@/features/admin/ui';
+import { Empty, PageHead, SectionTitle, Tabs } from '@/features/admin/ui';
 
 /**
  * Categories to check (founder, 2026-10-24: "everything in its category, not shown in someone else's"): food and home
@@ -27,8 +28,18 @@ export default async function CategoriesToCheckPage(): Promise<React.JSX.Element
       <Section fallback={<RowsLoading />}>
         <Proposals />
       </Section>
+      <SectionTitle>What sells (clothing, home & gifts)</SectionTitle>
+      <Section fallback={<RowsLoading />}>
+        <Sales />
+      </Section>
     </div>
   );
+}
+
+/** D-257: a category off sale and back; food's sell in recipes too, so they are not here. */
+async function Sales(): Promise<React.JSX.Element> {
+  const { client } = await requireAdminPage();
+  return <CategorySales categories={await getCategorySales(client)} />;
 }
 
 async function Proposals(): Promise<React.JSX.Element> {

@@ -4,36 +4,37 @@ import { wasCents } from './pricing';
 import type { ProductType } from './product-types';
 
 /**
- * Where a visitor shops from (D-197, D-198, D-243): Canada, Australia, New Zealand and Singapore see every price
- * in their own dollars, at the rate set in Settings; the US sees "$" as always. Since D-244 the caps and offers do too:
- * the free-delivery line, "under $99", coupons and savings. Prices are still worked out in US dollars by the founder's
- * rules (non-negotiable 5): this only shows them in another currency, so they are estimates. The card is charged in US
- * dollars, written US$ abroad (formatCharged): checkout's Pay, orders, emails and invoices. No permission is asked: the country comes from the device's time zone, a
- * `?market=` link or Profile's pick (MARKET_SCRIPT below, run before the first paint).
+ * Where a visitor shops from (D-197, D-198, D-243, D-244, D-255): every price, cap and offer shows in the country's own
+ * currency, at a rate the daily check keeps (fx_rates); the US sees "$" as always, and a country without a rate US$. Prices
+ * are still worked out in US dollars by the founder's rules (non-negotiable 5): this only shows them in another currency, so
+ * they are estimates. The card is charged in US dollars, written US$ abroad (formatCharged): checkout's Pay, orders, emails
+ * and invoices. No permission is asked: the country comes from the device's time zone, a `?market=` link or Profile's pick
+ * (MARKET_SCRIPT below, run before the first paint).
  */
 /**
  * D-208: the visitor's country, any country IWC sells in (a lower-case ISO 3166 code; the open list is the database's,
- * store_countries). The US is 'us'. Canada, Australia, New Zealand and Singapore also have their own dollars
- * (D-197, D-243); every other country sees US dollars written US$. Its prices carry its own freight (store_country_prices).
+ * store_countries). The US is 'us'. Its prices carry its own freight (store_country_prices).
  */
 export type Market = string;
-/** The countries with their own currency on the store (D-197), in the order the footer listed them. */
-export const MARKETS = ['us', 'ca', 'au', 'nz', 'sg'] as const;
-export type AbroadMarket = 'ca' | 'au' | 'nz' | 'sg';
+/** The countries named before the list of all of them arrives. */
+export const NAMED_COUNTRIES = [
+  { code: 'us', name: 'United States' },
+  { code: 'ca', name: 'Canada' },
+  { code: 'au', name: 'Australia' },
+  { code: 'nz', name: 'New Zealand' },
+  { code: 'sg', name: 'Singapore' },
+] as const;
 
-/** US dollars to each currency, from Settings; null when not set (that market's prices then show in US dollars). */
-export type MarketRates = Record<AbroadMarket, number | null>;
-export const NO_RATES: MarketRates = { ca: null, au: null, nz: null, sg: null };
-
-/** The founder's prefixes (2026-11-10): the US is just "$". Singapore's S$ is the usual one (D-243). */
-export const MARKET_PREFIX: Record<(typeof MARKETS)[number], string> = { us: '$', ca: 'CA$', au: 'A$', nz: 'NZ$', sg: 'S$' };
-export const MARKET_NAME: Record<(typeof MARKETS)[number], string> = {
-  us: 'United States',
-  ca: 'Canada',
-  au: 'Australia',
-  nz: 'New Zealand',
-  sg: 'Singapore',
-};
+/**
+ * D-255: how a country's shoppers see money (store_country_money): the currency, what stands before a figure (₱, €, KES),
+ * the decimals it is written with and how many of it a US dollar is. null = US dollars.
+ */
+export interface LocalMoney {
+  currency: string;
+  prefix: string;
+  digits: number;
+  rate: number;
+}
 
 /** The cookie a pick on Profile is kept in (chosenCookie); a link, a guess and a fallback never are (D-250). */
 export const MARKET_COOKIE = 'iwc_market';
@@ -41,25 +42,18 @@ export const MARKET_COOKIE = 'iwc_market';
 /** A country code as the store keeps it (the database says which are open). */
 export const isMarket = (value: unknown): value is Market => typeof value === 'string' && /^[a-z]{2}$/.test(value);
 
-export const hasOwnCurrency = (market: Market): market is AbroadMarket => market !== 'us' && (MARKETS as readonly string[]).includes(market);
+/** US cents in the currency's smallest shown unit (half a unit away from zero, so a minus amount mirrors its plus one). */
+const convert = (usdCents: number, m: LocalMoney): number =>
+  Math.sign(usdCents) * Math.round((Math.abs(usdCents) * m.rate * 10 ** m.digits) / 100);
 
-/** "$" in the US, CA$ / A$ / NZ$ / S$ where they have their own dollars, else US$ (D-208: "$" never reads as a local dollar). */
-export function marketPrefix(market: Market): string {
-  return market === 'us' ? '$' : hasOwnCurrency(market) ? MARKET_PREFIX[market] : 'US$';
+/** "₱1,284.66", "KES 2,597": letters stand apart from the figure, a sign does not. */
+function written(units: number, m: LocalMoney): string {
+  const figure = (Math.abs(units) / 10 ** m.digits).toLocaleString('en-US', { minimumFractionDigits: m.digits, maximumFractionDigits: m.digits });
+  return `${units < 0 ? '-' : ''}${m.prefix}${/[A-Za-z]$/.test(m.prefix) ? '\u00a0' : ''}${figure}`;
 }
-
-/** The rate a market's prices use; null for the US, or when the rate is not set. */
-export function marketRate(market: Market, rates: MarketRates): number | null {
-  if (!hasOwnCurrency(market)) return null;
-  const rate = rates[market];
-  return typeof rate === 'number' && Number.isFinite(rate) && rate > 0 ? rate : null;
-}
-
-/** US cents × the rate, to the cent (half a cent away from zero, so a minus amount mirrors its plus one). */
-const convert = (usdCents: number, rate: number): number => Math.sign(usdCents) * Math.round(Math.abs(usdCents) * rate);
 
 const withPrefix = (cents: number, prefix: string): string => formatUsd(cents).replace('$', () => prefix);
-/** US dollars as each country sees them: "$" in the US, "US$" abroad, also where a rate is not set (D-243: a bare "$" reads as S$ there). */
+/** US dollars as each country sees them: "$" in the US, "US$" abroad, where they are charged and where there is no rate (D-243: a bare "$" reads as S$ in Singapore). */
 export const formatCharged = (cents: number, market: Market): string => withPrefix(cents, market === 'us' ? '$' : 'US$');
 
 /** formatCharged for an order, by the country it ships to (its address keeps "US", "SG"; none = the US). */
@@ -71,14 +65,13 @@ export function chargedFor(address: Record<string, unknown> | null | undefined):
 /** D-244: said small where US dollars first show to a shopper who has seen their own. */
 export const USD_NOTE = 'Local prices are estimates. Payments are processed in US dollars (USD).';
 export const PAID_IN_USD_NOTE = 'Paid in US dollars (USD).';
-/** True for an order shipped where the store shows local dollars: its page and emails say it was paid in US dollars. */
+/** True for an order shipped abroad: its page and emails say it was paid in US dollars. */
 export const paidAbroad = (address: Record<string, unknown> | null | undefined): boolean =>
-  typeof address?.country === 'string' && hasOwnCurrency(address.country.toLowerCase());
+  typeof address?.country === 'string' && address.country !== '' && address.country.toLowerCase() !== 'us';
 
-/** "$12.50" in the US (exactly formatUsd), "CA$17.66" in Canada: the US price × the rate, to the cent. */
-export function formatMoney(usdCents: number, market: Market, rates: MarketRates): string {
-  const rate = marketRate(market, rates);
-  return rate === null ? formatCharged(usdCents, market) : withPrefix(convert(usdCents, rate), marketPrefix(market));
+/** "$12.50" in the US (exactly formatUsd), "₱803.31" in the Philippines: the US price × the rate; US$ without a rate. */
+export function formatMoney(usdCents: number, market: Market, money: LocalMoney | null): string {
+  return market === 'us' || !money ? formatCharged(usdCents, market) : written(convert(usdCents, money), money);
 }
 
 /**
@@ -86,25 +79,28 @@ export function formatMoney(usdCents: number, market: Market, rates: MarketRates
  * as the visitor sees it (the shown price × the type's factor, wasCents), so a card, its product page and its buy bar
  * strike the same figure, and the US shows exactly what it always did.
  */
-export function formatWas(usdCents: number, type: ProductType | null | undefined, market: Market, rates: MarketRates): string {
-  const rate = marketRate(market, rates);
-  return rate === null ? formatCharged(wasCents(usdCents, type), market) : withPrefix(wasCents(convert(usdCents, rate), type), marketPrefix(market));
+export function formatWas(usdCents: number, type: ProductType | null | undefined, market: Market, money: LocalMoney | null): string {
+  return market === 'us' || !money ? formatCharged(wasCents(usdCents, type), market) : written(wasCents(convert(usdCents, money), type), money);
+}
+
+/** Up to a round figure: the next whole unit, from 1,000 up to three figures (₱6,362.24 → ₱6,370). */
+function roundUp(value: number): number {
+  const step = value >= 1000 ? 10 ** (Math.floor(Math.log10(value)) - 2) : 1;
+  return Math.ceil(value / step) * step;
 }
 
 /**
  * D-244: the "$" figures inside a sentence ("up to $9", "Free delivery from $49.99") as the visitor sees money. `up`: to
- * the next whole dollar, for "under $99", so what is said stays true.
+ * a round figure above, for "under $99", so what is said stays true.
  */
-export function localDollars(text: string, market: Market, rates: MarketRates, up = false): string {
+export function localDollars(text: string, market: Market, money: LocalMoney | null, up = false): string {
   if (market === 'us') return text;
-  const rate = marketRate(market, rates);
-  const prefix = rate === null ? 'US$' : marketPrefix(market);
   return text.replace(/(^|[^A-Za-z])\$(\d[\d,]*(?:\.\d{2})?)/g, (_, before: string, figure: string) => {
-    if (rate === null) return `${before}${prefix}${figure}`;
+    if (!money) return `${before}US$${figure}`;
     const cents = Math.round(Number(figure.replaceAll(',', '')) * 100);
-    const shown = up ? Math.ceil(convert(cents, rate) / 100) * 100 : convert(cents, rate);
-    const said = withPrefix(shown, prefix);
-    return before + (up ? said.replace(/\.00$/, '') : said);
+    if (!up) return before + written(convert(cents, money), money);
+    const whole = { ...money, digits: 0 };
+    return before + written(roundUp((cents * money.rate) / 100), whole);
   });
 }
 
@@ -192,6 +188,8 @@ const US_ZONE = /^(US\/|America\/(New_York|Detroit|Chicago|Menominee|Denver|Bois
 /** Kept for the tab only (D-250): the country a `?market=` link asked for, and the one /api/country answered ('' = none). */
 export const MARKET_LINK_KEY = 'iwc_market_link';
 export const MARKET_IP_KEY = 'iwc_market_ip';
+/** D-256: the country they are in when IWC does not sell there ('' = not known): named over Home's question, never priced. */
+export const MARKET_HERE_KEY = 'iwc_market_here';
 
 /** What a pick on Profile is kept as: "sg.1". The ".1" says a person picked it (D-250). */
 export const chosenCookie = (market: Market): string => `${MARKET_COOKIE}=${market}.1;path=/;max-age=31536000;samesite=lax`;
@@ -224,4 +222,5 @@ if(!m){try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 m=${AU_ZONE}.test(z)?'au':${NZ_ZONE}.test(z)?'nz':${SG_ZONE}.test(z)?'sg':(${CA_ZONE}.test(z)||${JSON.stringify(CANADA_ZONES)}.indexOf(z)>=0)?'ca':'us';
 sure=m!=='us'||${US_ZONE}.test(z)}
 d.setAttribute('data-market',m);if(sure)d.setAttribute('data-market-sure','');
+var h=sure?null:kept('${MARKET_HERE_KEY}');if(h)d.setAttribute('data-market-here',h);
 d.style&&d.style.setProperty('--flag','url(/flags/'+m+'.svg)')}catch(e){}})();`;

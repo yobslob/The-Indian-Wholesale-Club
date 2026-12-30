@@ -1,4 +1,4 @@
-import { getHomeCached, getRecipesCached } from '@/features/catalog/data';
+import { categoryIsOpen, getHomeCached, getRecipesCached } from '@/features/catalog/data';
 import { siteUrl } from '@/lib/env';
 import { errorMessage, logger } from '@/lib/logger';
 import { storeClient } from '@/lib/supabase/store';
@@ -17,10 +17,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ par
   try {
     let entries: SitemapEntry[];
     if (part === null) {
-      const [{ regions }, recipes] = await Promise.all([getHomeCached(), getRecipesCached()]);
+      const [{ regions }, recipes, isOpen] = await Promise.all([getHomeCached(), getRecipesCached(), categoryIsOpen()]);
       entries = [
         ...STATIC_PATHS.map((p) => ({ loc: `${base}${p}` })),
-        ...[...CATEGORY_PATHS, ...WHO_PATHS].map((p) => ({ loc: `${base}${p}` })),
+        ...[...CATEGORY_PATHS.filter((p) => isOpen(p.split('category=')[1]!)), ...WHO_PATHS].map((p) => ({ loc: `${base}${p}` })),
         ...GUIDE_ENTRIES.map((g) => ({ ...g, loc: `${base}${g.path}` })),
         ...regions.flatMap((r) => statePaths(r.slug, r.is_live).map((p) => ({ loc: `${base}${p}` }))),
         // D-203: the shelf and each live recipe, once there is one

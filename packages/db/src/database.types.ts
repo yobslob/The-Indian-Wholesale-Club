@@ -110,6 +110,58 @@ isOneToOne: false
       referencedColumns: ["id","product_type"]
     }
                   ]
+                },"category_closures": {
+                  Row: {
+                    "category_id": string,"closed_at": string,"kept_back": string | null,"product_id": string,"tried_at": string | null,"was_on_sale": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": string,"closed_at"?: string,"kept_back"?: string | null,"product_id": string,"tried_at"?: string | null,"was_on_sale": boolean
+                  }
+                  Update: {
+                    "category_id"?: string,"closed_at"?: string,"kept_back"?: string | null,"product_id"?: string,"tried_at"?: string | null,"was_on_sale"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "category_closures_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "category_closures_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "store_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "category_closures_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "category_closures_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "store_products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"category_groups": {
+                  Row: {
+                    "member": string,"name": string,"skip": string | null,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "member": string,"name": string,"skip"?: string | null,"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "member"?: string,"name"?: string,"skip"?: string | null,"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"email_optouts": {
                   Row: {
                     "created_at": string,"email": string
@@ -148,6 +200,20 @@ isOneToOne: false
                   }
                   Update: {
                     "amount_cents"?: number | null,"created_at"?: string,"currency"?: string | null,"customer_email"?: string | null,"error_reason"?: string,"id"?: string,"metadata"?: Json | null,"payment_intent_id"?: string,"resolved_at"?: string | null,"resolved_by"?: string | null,"stripe_event_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"fx_rates": {
+                  Row: {
+                    "currency": string,"digits": number,"held": number | null,"held_at": string | null,"per_usd": number,"prefix": string,"rate_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "currency": string,"digits"?: number,"held"?: number | null,"held_at"?: string | null,"per_usd": number,"prefix": string,"rate_at"?: string
+                  }
+                  Update: {
+                    "currency"?: string,"digits"?: number,"held"?: number | null,"held_at"?: string | null,"per_usd"?: number,"prefix"?: string,"rate_at"?: string
                   }
                   Relationships: [
                     
@@ -746,6 +812,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"product_traditions": {
+                  Row: {
+                    "because": string,"created_at": string,"product_id": string,"tradition": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "because": string,"created_at"?: string,"product_id": string,"tradition": string
+                  }
+                  Update: {
+                    "because"?: string,"created_at"?: string,"product_id"?: string,"tradition"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_traditions_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_traditions_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "store_products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_traditions_tradition_fkey"
+      columns: ["tradition"]
+isOneToOne: false
+      referencedRelation: "subcategories"
+      referencedColumns: ["slug"]
+    }
+                  ]
                 },"product_variants": {
                   Row: {
                     "created_at": string,"heavy_cents": number,"id": string,"is_active": boolean,"label": string,"net_qty": string | null,"options": NonNullable<Json>,"price_cents": number | null,"product_id": string,"qty_confirmed_at": string | null,"qty_listed": number,"qty_reserved": number,"shop_price_paise": number | null,"sku": string,"sort_order": number,"source_id": string | null,"updated_at": string,"weight_checked_at": string | null,"weight_estimate_g": number | null,"weight_estimate_note": string | null,"weight_estimated_at": string | null,"weight_g": number | null,"weight_note": string | null,"weight_source": string | null
@@ -1184,17 +1282,23 @@ isOneToOne: false
                   ]
                 },"ship_countries": {
                   Row: {
-                    "days_max": number | null,"days_min": number | null,"inr_per_kg": number | null,"inr_quote_1kg": number | null,"iso2": string,"iso3": string,"name": string,"open": boolean,"quoted_at": string,"service": string | null
+                    "currency": string | null,"days_max": number | null,"days_min": number | null,"inr_per_kg": number | null,"inr_quote_1kg": number | null,"iso2": string,"iso3": string,"name": string,"open": boolean,"quoted_at": string,"service": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "days_max"?: number | null,"days_min"?: number | null,"inr_per_kg"?: number | null,"inr_quote_1kg"?: number | null,"iso2": string,"iso3": string,"name": string,"open"?: boolean,"quoted_at"?: string,"service"?: string | null
+                    "currency"?: string | null,"days_max"?: number | null,"days_min"?: number | null,"inr_per_kg"?: number | null,"inr_quote_1kg"?: number | null,"iso2": string,"iso3": string,"name": string,"open"?: boolean,"quoted_at"?: string,"service"?: string | null
                   }
                   Update: {
-                    "days_max"?: number | null,"days_min"?: number | null,"inr_per_kg"?: number | null,"inr_quote_1kg"?: number | null,"iso2"?: string,"iso3"?: string,"name"?: string,"open"?: boolean,"quoted_at"?: string,"service"?: string | null
+                    "currency"?: string | null,"days_max"?: number | null,"days_min"?: number | null,"inr_per_kg"?: number | null,"inr_quote_1kg"?: number | null,"iso2"?: string,"iso3"?: string,"name"?: string,"open"?: boolean,"quoted_at"?: string,"service"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "ship_countries_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "fx_rates"
+      referencedColumns: ["currency"]
+    }
                   ]
                 },"ship_places": {
                   Row: {
@@ -1955,6 +2059,9 @@ isOneToOne: false
 "_food_weight_shown":
 { Args: { "p_name": string,"p_product": string }; Returns: string
                            },
+"_fx_fresh":
+{ Args: { "p_at": string }; Returns: boolean
+                           },
 "_gift_customer_status":
 { Args: { "p_status": string }; Returns: string
                            },
@@ -2083,6 +2190,12 @@ isOneToOne: false
 "_recipe_blockers":
 { Args: { "p_id": string }; Returns: (string)[]
                            },
+"_recipe_dish":
+{ Args: { "p_name": string }; Returns: (string)[]
+                           },
+"_recipe_has_swap":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
 "_recipe_line_in_stock":
 { Args: { "p_variant": string }; Returns: boolean
                            },
@@ -2093,6 +2206,9 @@ isOneToOne: false
 { Args: { "p_words": (string)[] }; Returns: {
               "name": string,"price_cents": number,"product_id": string,"relevant": boolean,"variant_id": string,"words": string
             }[]
+                           },
+"_recipe_suits":
+{ Args: { "p_dish"?: (string)[],"p_name": string,"p_words": string }; Returns: number
                            },
 "_record_cancel":
 { Args: { "p_amount": number,"p_note": string,"p_order": string }; Returns: undefined
@@ -2272,6 +2388,12 @@ isOneToOne: false
 "admin_cancel_shipment":
 { Args: { "p_amount_cents": number,"p_reason": string,"p_refund_ref": string,"p_shipment": string }; Returns: undefined
                            },
+"admin_category_sales":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_close_category":
+{ Args: { "p_category": string,"p_limit"?: number }; Returns: Json
+                           },
 "admin_close_state":
 { Args: { "p_limit"?: number,"p_region": string }; Returns: Json
                            },
@@ -2298,6 +2420,9 @@ isOneToOne: false
                            },
 "admin_mark_ordered":
 { Args: { "p_bill_path"?: string,"p_lines": Json,"p_shop_order_ref"?: string }; Returns: number
+                           },
+"admin_open_category":
+{ Args: { "p_category": string,"p_limit"?: number,"p_run"?: string }; Returns: Json
                            },
 "admin_open_state":
 { Args: { "p_limit"?: number,"p_region": string,"p_run"?: string }; Returns: Json
@@ -2551,6 +2676,9 @@ isOneToOne: false
 "request_replacement":
 { Args: { "p_item": string,"p_order": string,"p_reason": string,"p_wish": string }; Returns: string
                            },
+"set_fx_rates":
+{ Args: { "p_rates": Json }; Returns: Json
+                           },
 "set_send_home_rate":
 { Args: { "p_rate": number }; Returns: undefined
                            },
@@ -2571,6 +2699,9 @@ isOneToOne: false
                            },
 "store_countries":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"store_country_money":
+{ Args: { "p_country": string }; Returns: Json
                            },
 "store_country_prices":
 { Args: { "p_country": string,"p_products"?: (string)[],"p_recipes"?: (string)[],"p_variants"?: (string)[] }; Returns: Json
@@ -2613,9 +2744,6 @@ isOneToOne: false
 "store_region_page":
 { Args: { "p_region_slug": string }; Returns: Json
                            },
-"store_state_shelf":
-{ Args: { "p_region_slug": string,"p_slugs"?: string[] }; Returns: Json
-                           },
 "store_search":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query": string,"p_record"?: boolean }; Returns: {
               "attributes": NonNullable<Json>,
@@ -2655,6 +2783,9 @@ isOneToOne: false
                            },
 "store_send_home":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"store_state_shelf":
+{ Args: { "p_region_slug": string,"p_slugs"?: (string)[] }; Returns: Json
                            },
 "store_type_rows":
 { Args: { "p_type": string }; Returns: Json

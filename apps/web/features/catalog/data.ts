@@ -6,6 +6,7 @@ import { cache } from 'react';
 import {
   browseProducts,
   getCountries,
+  getOpenCategories,
   getHome,
   getLaunch,
   getProductPage,
@@ -29,6 +30,7 @@ import {
 
 import { storeClient } from '@/lib/supabase/store';
 
+import { TRADITIONAL_WEAR } from './browse-query';
 import { usefulSizes } from './size-facet';
 import { slimCards } from './slim-cards';
 
@@ -214,6 +216,14 @@ export const getBusinessCached = () =>
 
 /** D-208: the countries IWC sells in, for the pages that say so (D-224); Admin → Countries refreshes it with STORE_TAG or the day does. */
 export const getCountriesCached = () => cached(['store-countries'], [], () => getCountries(storeClient()));
+
+/** D-257: the categories on sale; the admin's switch refreshes it with STORE_TAG. */
+const openCategoriesCached = () => cached(['store-open-categories'], [], () => getOpenCategories(storeClient()));
+/** Whether a category's address leads somewhere: a group (Traditional Wear) always does, and a failed read hides nothing. */
+export async function categoryIsOpen(): Promise<(slug: string) => boolean> {
+  const open = await openCategoriesCached().catch(() => null);
+  return (slug) => !open?.length || slug === TRADITIONAL_WEAR.slug || open.includes(slug);
+}
 
 export const listProductPathsCached = () =>
   cached(['store-product-paths'], [listingsTag], () => listProductPaths(storeClient()));

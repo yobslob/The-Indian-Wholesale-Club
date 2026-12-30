@@ -1,8 +1,6 @@
 import Link from 'next/link';
 
-import { NO_RATES } from '@repo/shared/domain';
-
-import { getStorePolicyCached, isDemoStoreCached } from '@/features/catalog/data';
+import { isDemoStoreCached } from '@/features/catalog/data';
 import { Analytics } from '@/features/shell/analytics';
 import { DemoBanner } from '@/features/shell/demo-banner';
 import { Logo } from '@/features/shell/logo';
@@ -18,11 +16,11 @@ import { SITE_NAME } from '@/lib/site';
  * (/checkout/success) stays in the store layout with the full header.
  */
 export default async function CheckoutLayout({ children }: { children: React.ReactNode }): Promise<React.JSX.Element> {
-  const [demo, policy] = await Promise.all([isDemoStoreCached().catch(() => false), getStorePolicyCached().catch(() => null)]);
+  const demo = await isDemoStoreCached().catch(() => false);
   return (
     <>
-      {/* D-244: the bill in the shopper's own dollars, as the bag showed it */}
-      <MarketProvider value={policy?.fx ?? NO_RATES} />
+      {/* D-244: the bill in the shopper's own currency, as the bag showed it */}
+      <MarketProvider />
       <div className="site-top">
         {demo ? <DemoBanner /> : null}
         <header className="site-header">

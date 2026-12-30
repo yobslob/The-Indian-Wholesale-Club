@@ -57,3 +57,7 @@ from (values
   ('pooja-and-spiritual', 600, 'general'), ('thaali-and-serveware', 2000, 'general'), ('handicrafts-and-decor', 1500, 'general')
 ) as w(slug, grams, tax)
 where c.slug = w.slug;
+
+-- D-257: only traditional clothing sells; these four are off sale (20261230100000 does it on a store that has its rows).
+update public.categories set is_active = false
+ where slug in ('jeans-and-trousers', 'shirts-and-tops', 'co-ords-and-dresses', 'jackets-and-knitwear');

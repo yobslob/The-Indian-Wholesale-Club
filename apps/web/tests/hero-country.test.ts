@@ -7,9 +7,9 @@ import { countryLabel } from '@repo/shared/domain';
 import { HERO_COUNTRY_SCRIPT } from '../features/home/hero-country-script';
 
 /** What the script writes beside the house. */
-function run(market: string, sure = true): string {
+function run(market: string, sure = true, here?: string): string {
   const where = { textContent: '' };
-  const document = { documentElement: { dataset: sure ? { market, marketSure: '' } : { market } }, querySelector: () => where };
+  const document = { documentElement: { dataset: sure ? { market, marketSure: '' } : { market, marketHere: here } }, querySelector: () => where };
   new Function('document', HERO_COUNTRY_SCRIPT)(document);
   return where.textContent;
 }
@@ -27,5 +27,6 @@ describe("the opening's country", () => {
     assert.equal(run('sg'), 'Singapore');
     assert.deepEqual(['us', 'gb', 'ae', 'nl'].map((c) => run(c)), ['USA', 'UK', 'UAE', 'Netherlands']);
     assert.equal(run('us', false), '');
+    assert.equal(run('us', false, 'in'), 'India'); // D-256: where IWC does not sell, still their own
   });
 });

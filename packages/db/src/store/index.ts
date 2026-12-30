@@ -44,6 +44,7 @@ export * from './schemas';
 export * from './search';
 export * from './send-home';
 export * from './countries';
+export { getOpenCategories } from './categories';
 export * from './launch';
 
 /** Home + /states: all 36 regions, the tiles and Home's rows (1 round trip). */

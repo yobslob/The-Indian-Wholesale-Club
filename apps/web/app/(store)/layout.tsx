@@ -1,5 +1,3 @@
-import { NO_RATES } from '@repo/shared/domain';
-
 import { CountryBag } from '@/features/cart/country-bag';
 import { FreeDeliveryBar } from '@/features/cart/free-delivery-bar';
 import { getStorePolicyCached, isDemoStoreCached } from '@/features/catalog/data';
@@ -60,7 +58,7 @@ export default async function StoreLayout({
         <style>{NO_SCRIPT}</style>
       </noscript>
       <DaysProvider value={days} />
-      <MarketProvider value={policy?.fx ?? NO_RATES} />
+      <MarketProvider />
       <CountryBag />
       <div className="site-top">
         {demo ? <DemoBanner /> : null}
