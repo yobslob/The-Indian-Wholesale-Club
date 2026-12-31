@@ -3,13 +3,16 @@ work folder.
 
     .venv\\Scripts\\python redo.py --type clothing [--faces crop] [--swapper inswapper] [--limit 200] [--again] [--retry]
     .venv\\Scripts\\python redo.py --type food [--scene]
+    .venv\\Scripts\\python redo.py --type cut
 
 Clothing (iwc_worker/redo_clothing.py): a face takes the house model's identity through a face swapper (its pose, light
 and skin kept) when every check passes, else the photo is cut at the chin (`--faces crop`: always cut, never swapped);
 a photo without a face is reframed a little. One house model per listing (who wears it, then the nearest skin tone);
 kids' faces are always cut.
 Food and home (iwc_worker/refresh.py): the light refresh, nothing cut out; `--scene` draws a scene around the product
-instead (iwc_worker/redo_scene.py: look at each one). Each photo's folder gets after.png and result.json; `pnpm
+instead (iwc_worker/redo_scene.py: look at each one).
+Cut (iwc_worker/cutout.py, D-259): food's tile pictures, the main photo cut out on a
+transparent frame. Each photo's folder gets after.png and result.json; `pnpm
 photos:redo review` shows them. Works offline. --again makes every photo not yet live again (after a change here; its
 review choice is cleared); --retry only the failed ones, with another seed.
 """
@@ -20,13 +23,16 @@ import logging
 from logging.handlers import RotatingFileHandler
 import os
 import sys
+import threading
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+from iwc_worker.cutout import cut
 from iwc_worker.parts import FACE, Parts, skin_colour
 from iwc_worker.pipeline import MODELS, Pipeline
 from iwc_worker.redo_clothing import ClothingRedo, lab_of
@@ -73,6 +79,11 @@ def load_models(parts: Parts) -> dict[str, dict]:
     return found
 
 
+def before(d: Path) -> Path | None:
+    """The photo as fetched (items.ts): before.avif for a cut-out, which keeps a transparency the photo has."""
+    return next((f for f in (d / "before.png", d / "before.avif") if f.exists()), None)
+
+
 def pending(kind: str, retry: bool, again: bool) -> list[tuple[Path, dict]]:
     base = OUT / kind
     if not base.exists():
@@ -80,7 +91,7 @@ def pending(kind: str, retry: bool, again: bool) -> list[tuple[Path, dict]]:
     todo = []
     for d in sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith("_")):
         item_file, result_file = d / "item.json", d / "result.json"
-        if not item_file.exists() or not (d / "before.png").exists():
+        if not item_file.exists() or before(d) is None:
             continue
         item = json.loads(item_file.read_text("utf-8"))
         if item.get("published") or item.get("stale"):
@@ -102,13 +113,14 @@ def clear(todo) -> None:
     for d, _ in todo:
         (d / "decision.json").unlink(missing_ok=True)
         (d / "after.png").unlink(missing_ok=True)
+        (d / "whole.png").unlink(missing_ok=True)
         (d / "result.json").unlink(missing_ok=True)
 
 
 def write_result(d: Path, status: str, note: str = "", checks: dict | None = None, house: str | None = None,
                  image: Image.Image | None = None) -> None:
     if image is not None:
-        image.save(d / "after.png")
+        image.save(d / "after.png", compress_level=2)
     checks = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in (checks or {}).items()}
     passed = bool(checks.pop("pass", False))
     mode = checks.pop("mode", None)
@@ -204,9 +216,44 @@ def run_scenes(kind: str, todo, pipe: Pipeline, seed: int) -> None:
             write_result(d, "failed", str(error)[:300])
 
 
+def run_cut(todo, pipe: Pipeline) -> None:
+    """Food's tile pictures: the outline on the GPU, one photo at a time; the checking and framing beside it."""
+    pipe.stay = True
+    gpu, count, done = threading.Lock(), {"passed": 0, "look": 0, "whole": 0, "error": 0}, 0
+
+    def outline(img: Image.Image) -> np.ndarray:
+        with gpu:
+            return pipe.mask(img)
+
+    def one(work) -> str:
+        d, item = work
+        try:
+            out, checks, uncut = cut(Image.open(before(d)), outline)
+            way = checks.pop("way")
+            note = {"own": "the shop's own cut-out", "panel": "cut out of its panel", "cut": "cut out",
+                    "whole": "nothing to cut out: the whole photo"}[way]
+            if way != "whole":
+                uncut.save(d / "whole.png", compress_level=2)
+            write_result(d, "made", note, {**checks, "mode": "whole" if way == "whole" else "cut"}, image=out)
+            return "whole" if way == "whole" else "passed" if checks["pass"] else "look"
+        except Exception as error:  # one photo's failure never stops the run
+            log.error("%s: %s", item["name"], error)
+            log.debug(traceback.format_exc())
+            write_result(d, "failed", str(error)[:300])
+            return "error"
+
+    with ThreadPoolExecutor(5) as pool:
+        for how in pool.map(one, todo):
+            count[how] += 1
+            done += 1
+            if done % 100 == 0:
+                log.info("cut: %d of %d", done, len(todo))
+    log.info("cut: %d passed the checks, %d for a look, %d whole (nothing to cut), %d failed", *count.values())
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--type", required=True, choices=["clothing", "food", "home"])
+    ap.add_argument("--type", required=True, choices=["clothing", "food", "home", "cut"])
     ap.add_argument("--limit", type=int, default=0, help="at most this many photos (0: all fetched)")
     ap.add_argument("--retry", action="store_true", help="make the failed ones again, with another seed")
     ap.add_argument("--again", action="store_true", help="make every photo not yet live again")
@@ -240,6 +287,8 @@ def main() -> int:
     started = time.time()
     if args.type == "clothing":
         run_clothing(todo, pipe, parts, models, args.faces, args.swapper)
+    elif args.type == "cut":
+        run_cut(todo, pipe)
     elif args.scene:
         run_scenes(args.type, todo, pipe, seed)
     else:

@@ -42,6 +42,7 @@ const SIZES = {
  * The price sits at the foot of the words, so a row's prices stand on one line. The price per 100 g beside it only when the
  * pack states its amount plainly and the name agrees (pack.ts; US prices only: abroad each piece carries its own freight,
  * D-208). Delivery days are said once over a list, not here. A struck price only where one was really charged (sale-price.tsx).
+ * A food's `primary_image_path` is its tile picture: cut out, in the same place of every tile, on the tile's colour (D-259).
  * Server component; the plus and the heart (D-140) are its client islands.
  */
 export function ProductCard({
@@ -89,7 +90,7 @@ export function ProductCard({
   return (
     <article className="product-card relative flex h-full min-w-0 flex-col" data-small={small || undefined}>
       <div className="tile-photo">
-        <CardLink href={href} className="bg-land group relative block aspect-[3/4] overflow-hidden" data-reveal={reveal ? '' : undefined}>
+        <CardLink href={href} className="bg-land group relative block aspect-[3/4] overflow-hidden" data-food={product.product_type === 'food' || undefined} data-reveal={reveal ? '' : undefined}>
           {photo || product.primary_image_path ? (
             <StorePhoto
               src={photo ?? mediaUrl(product.primary_image_path!)}

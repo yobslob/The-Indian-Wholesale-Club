@@ -2,9 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 
-import { PRODUCT_TYPES, type ProductType } from '@repo/shared/domain';
-
-import { allWork, itemDir, modeOf, writeDecision, type Work } from './items';
+import { allWork, beforeFile, itemDir, JOBS, modeOf, writeDecision, type Job, type Work } from './items';
 import { log } from './log';
 
 /**
@@ -49,24 +47,27 @@ function card(w: Work): string {
   ${buttons}</figcaption></figure>`;
 }
 
-function page(type: ProductType, works: Work[], all: boolean): string {
+function page(type: Job, works: Work[], all: boolean): string {
+  // cut-outs (D-259) come by the thousand: only the ones the checks were not sure of, unless all are asked for
+  const unsure = (w: Work): boolean => type !== 'cut' || all || !w.result?.pass;
   // made photos, and failed ones that are the founder's call (a portrait): nothing else can go out for them
   const made = works.filter(
     (w) =>
       (w.result?.status === 'made' || (w.result?.status === 'failed' && w.result.mode === 'crop')) &&
       (all || (!w.decision && !w.item.published)) &&
+      unsure(w) &&
       // a finished photo's PNGs are gone (items.ts tidy)
-      existsSync(join(w.dir, 'before.png')),
+      beforeFile(w.dir) !== null,
   );
   const count = (s: string) => works.filter((w) => w.result?.status === s).length;
-  const tabs = PRODUCT_TYPES.map((t) => `<a href="/?type=${t}"${t === type ? ' class="on"' : ''}>${t}</a>`).join(' ');
+  const tabs = JOBS.map((t) => `<a href="/?type=${t}"${t === type ? ' class="on"' : ''}>${t}</a>`).join(' ');
   return `<!doctype html><html><head><meta charset="utf-8"><title>Photo review</title><style>
 body{font:14px system-ui;margin:16px;background:#faf7f2;color:#222}a{margin-right:12px}a.on{font-weight:700}
 .card{display:inline-block;vertical-align:top;margin:8px;padding:8px;background:#fff;border:2px solid #ddd;width:min(560px,94vw)}
-.pair{display:flex;gap:4px}.pair img{width:50%;height:auto;background:#eee}.approved{border-color:#2e7d32}.rejected{border-color:#c62828;opacity:.6}
+.pair{display:flex;gap:4px}.pair img{width:50%;height:auto;background:#eee}.cut .pair img{aspect-ratio:3/4;object-fit:contain;background:#fff}.cut .pair img+img{background:#f6e5d6}.cut .card{width:270px;margin:4px;padding:5px}.cut .card img{cursor:pointer}.cut small{display:none}.approved{border-color:#2e7d32}.rejected{border-color:#c62828;opacity:.6}
 .removed{border-color:#6a1b9a;opacity:.6}.tag{font-size:12px;padding:1px 6px;border-radius:8px;background:#eee}.ok{background:#c8e6c9}.no{background:#ffcdd2}
-button{margin-top:6px;padding:6px 14px}</style></head><body>
-<p>${tabs} | ${made.length} shown · ${count('made')} made · ${count('none')} nothing to change · ${count('failed')} failed ·
+button{margin-top:6px;padding:6px 14px}</style></head><body class="${type}">
+${type === 'cut' ? '<p>Tiles only: the product\'s page keeps its photos. Click each one that is wrong (its tile gets the whole photo, in the same place), then Approve all waiting. The ones that passed the checks are under "show all".</p>' : ''}<p>${tabs} | ${made.length} shown · ${count('made')} made · ${count('none')} nothing to change · ${count('failed')} failed ·
 <a href="/?type=${type}${all ? '' : '&all=1'}">${all ? 'only the waiting' : 'show all'}</a>
 <button id="rest">Approve the rest that passed</button>
 <button id="all" data-type="${type}" data-n="${works.filter(waiting).length}">Approve all ${works.filter(waiting).length} waiting</button></p>
@@ -74,6 +75,7 @@ ${made.map(card).join('\n') || '<p>Nothing waiting. Run the GPU step (tools/phot
 <script>
 async function decide(card, ok, remove){await fetch('/decide',{method:'POST',body:JSON.stringify({id:card.dataset.id,ok,remove:!!remove})});
 const s=remove?'removed':ok?'approved':'rejected';card.classList.remove('approved','rejected','removed');card.classList.add(s);card.querySelector('.tag').textContent=s}
+if(document.body.className==='cut')document.addEventListener('click',e=>{const c=e.target.closest('.pair')?.closest('.card');if(c&&!c.classList.contains('live'))decide(c,c.classList.contains('rejected'))});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-ok],button[data-remove]');if(b)decide(b.closest('.card'),b.dataset.ok==='1',b.dataset.remove==='1')});
 document.getElementById('rest').onclick=async()=>{for(const c of document.querySelectorAll('.card:not(.approved):not(.rejected):not(.removed):not(.live)'))if(c.dataset.pass==='true')await decide(c,true)};
 document.getElementById('all').onclick=async e=>{const b=e.target;if(b.dataset.n==='0'||!confirm('Approve all '+b.dataset.n+' waiting '+b.dataset.type+' photos, checks passed or not? Portraits that are your call are left for you.'))return;
@@ -86,20 +88,21 @@ if(e.key==='a')decide(c,true);if(e.key==='r')decide(c,false);c.nextElementSiblin
 export function review(out: string): Promise<void> {
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`);
-    const img = /^\/img\/(clothing|food|home)\/([0-9a-f-]{36})\/(before|after)\.png$/.exec(url.pathname);
+    const img = /^\/img\/(clothing|food|home|cut)\/([0-9a-f-]{36})\/(before|after)\.png$/.exec(url.pathname);
     if (img) {
-      const file = join(itemDir(out, { type: img[1] as ProductType, media_id: img[2]! }), `${img[3]}.png`);
-      if (!existsSync(file)) return void res.writeHead(404).end();
-      return void res.writeHead(200, { 'content-type': 'image/png' }).end(readFileSync(file));
+      const dir = itemDir(out, { type: img[1] as Job, media_id: img[2]! });
+      const file = img[3] === 'before' ? beforeFile(dir) : join(dir, 'after.png');
+      if (!file || !existsSync(file)) return void res.writeHead(404).end();
+      return void res.writeHead(200, { 'content-type': file.endsWith('.avif') ? 'image/avif' : 'image/png' }).end(readFileSync(file));
     }
     if (url.pathname === '/decide' && req.method === 'POST') {
       let body = '';
       req.on('data', (c: Buffer) => (body += c));
       req.on('end', () => {
         const { id, ok, remove } = JSON.parse(body) as { id: string; ok: boolean; remove?: boolean };
-        const m = /^(clothing|food|home)\/([0-9a-f-]{36})$/.exec(id);
+        const m = /^(clothing|food|home|cut)\/([0-9a-f-]{36})$/.exec(id);
         if (!m) return void res.writeHead(400).end();
-        writeDecision(itemDir(out, { type: m[1] as ProductType, media_id: m[2]! }), ok === true, remove === true);
+        writeDecision(itemDir(out, { type: m[1] as Job, media_id: m[2]! }), ok === true, remove === true);
         res.writeHead(204).end();
       });
       return;
@@ -108,7 +111,7 @@ export function review(out: string): Promise<void> {
       let body = '';
       req.on('data', (c: Buffer) => (body += c));
       req.on('end', () => {
-        const type = PRODUCT_TYPES.find((t) => t === (JSON.parse(body) as { type?: string }).type);
+        const type = JOBS.find((t) => t === (JSON.parse(body) as { type?: string }).type);
         if (!type) return void res.writeHead(400).end();
         const todo = allWork(out, type).filter(waiting);
         for (const w of todo) writeDecision(w.dir, true);
@@ -117,7 +120,7 @@ export function review(out: string): Promise<void> {
       });
       return;
     }
-    const type = PRODUCT_TYPES.find((t) => t === url.searchParams.get('type')) ?? 'clothing';
+    const type = JOBS.find((t) => t === url.searchParams.get('type')) ?? 'clothing';
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(page(type, allWork(out, type), url.searchParams.has('all')));
   });

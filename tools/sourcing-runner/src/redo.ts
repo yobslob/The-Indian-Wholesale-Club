@@ -33,6 +33,8 @@ const answerSchema = z.object({
       image: z.string().nullable(),
     }),
   ),
+  /** A food's tile picture, cut out of its first photo (D-259); null when it needs a look. */
+  tile: z.string().nullish(),
 });
 
 /** What goes up for one photo: the new picture and its mark, or the shop's as it is (no mark: the redo takes it later). */
@@ -40,6 +42,8 @@ export interface Redone {
   body: Buffer;
   type: string;
   redo?: 'face' | 'fresh';
+  /** On a food's first photo: its picture for tiles (D-259), a file of its own beside the photo. */
+  tile?: Buffer;
 }
 
 const healthy = async (): Promise<boolean> => {
@@ -120,9 +124,10 @@ export class Redo {
     log(`  photo redo: ${answer.photos.map((p) => (p.status === 'made' ? p.mode : 'as it is')).join(', ')}`);
     return photos.map((photo, i) => {
       const p = answer.photos[i]!;
-      if (!made[i]) return photo;
+      const tile = i === 0 && answer.tile ? { tile: Buffer.from(answer.tile, 'base64') } : {};
+      if (!made[i]) return { ...photo, ...tile };
       // the redo's own marks (publish.ts): a face or a cut is `face`, a reframe or the refresh `fresh`
-      return { body: Buffer.from(p.image!, 'base64'), type: 'image/jpeg', redo: p.mode === 'fresh' ? 'fresh' : 'face' };
+      return { body: Buffer.from(p.image!, 'base64'), type: 'image/jpeg', redo: p.mode === 'fresh' ? 'fresh' : 'face', ...tile };
     });
   }
 }

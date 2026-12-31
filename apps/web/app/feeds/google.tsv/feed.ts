@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { displayTitle, hasCopies, photoJpegUrl, priceRange, PRODUCT_TYPE_LABEL, PRODUCT_TYPES, productPath } from '@repo/shared/domain';
+import { displayTitle, hasCopies, photoJpegUrl, photoOfTile, priceRange, PRODUCT_TYPE_LABEL, PRODUCT_TYPES, productPath } from '@repo/shared/domain';
 
 import { mediaUrl } from '@/lib/site';
 
@@ -55,7 +55,7 @@ export function feedRow(p: FeedProduct, base: string): string | null {
   const price = priceRange(options);
   if (!price || price.fromCents <= 0 || !p.primary_image_path) return null;
   if (p.store_variants.some((v) => (v.heavy_cents ?? 0) > 0)) return null;
-  const photo = mediaUrl(p.primary_image_path);
+  const photo = mediaUrl(photoOfTile(p.primary_image_path)); // not its tile's cut-out (D-259)
   const title = displayTitle(p.name);
   const origin = p.made_in_india === false ? '' : ` Made in India${p.region_name ? `, from ${p.region_name}` : ''}.`;
   const cells: Record<(typeof COLUMNS)[number], string> = {

@@ -16,7 +16,7 @@ import {
 import { shopOf, type RunContext } from './context';
 import { errorText, log } from './log';
 import { PhotoStore } from './photo-store';
-import { copyPhotos } from './photos';
+import { copyPhotos, putTile } from './photos';
 import { shopFor, type PageRead } from './shops';
 
 import type { SourcedProduct } from '@repo/shared/sourcing';
@@ -192,7 +192,7 @@ async function tryCandidate(
   // D-171: a piece made elsewhere says "Imported" to customers; set before its photos can publish it
   if (draft.madeIn !== 'India') await ctx.db.setOrigin(added.product_id, draft.madeIn);
   const before = PhotoStore.written;
-  const media = await copyPhotos(ctx, added.product_id, target.product_type, draft.photos, listing.page_url);
+  const { media, tile } = await copyPhotos(ctx, added.product_id, target.product_type, draft.photos, listing.page_url);
   const published = media.length
     ? await ctx.db.media(added.product_id, media, draft.complete && !ctx.store).catch(async (error: unknown) => {
         // the copies would stay in the photo store with no listing showing them
@@ -200,6 +200,7 @@ async function tryCandidate(
         throw error;
       })
     : { published: false, note: 'no photo could be copied' };
+  if (media.length) await putTile(ctx, tile);
   ctx.budget?.add(PhotoStore.written - before);
   if (media.some((m) => m.redo) && !('redo' in published && published.redo))
     ctx.redo?.stop('the database kept no marks: run the Deploy workflow (migration 20261103100000)');

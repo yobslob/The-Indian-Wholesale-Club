@@ -19,6 +19,7 @@ class Pipeline:
         self.seg = None
         self.flux = None
         self.esr = None
+        self.stay = False  # the outline model stays on the GPU between photos: thousands in a row (redo.py --type cut)
 
     # --- models --------------------------------------------------------------------------------------------------
     def _seg(self):
@@ -59,15 +60,17 @@ class Pipeline:
 
     # --- image steps ---------------------------------------------------------------------------------------------
     def mask(self, img: Image.Image) -> np.ndarray:
-        """Foreground probability (0..1) at the image's size. BiRefNet visits the GPU only while it works."""
+        """Foreground probability (0..1) at the image's size. BiRefNet visits the GPU only while it works
+        (unless `stay`)."""
         from torchvision import transforms
         tf = transforms.Compose([transforms.Resize((1024, 1024)), transforms.ToTensor(),
                                  transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
         seg = self._seg().to("cuda")
         with torch.no_grad():
             pred = seg(tf(img).unsqueeze(0).to("cuda").half())[-1].sigmoid().float().cpu()[0, 0].numpy()
-        self.seg = seg.to("cpu")
-        torch.cuda.empty_cache()
+        if not self.stay:
+            self.seg = seg.to("cpu")
+            torch.cuda.empty_cache()
         return cv2.resize(pred, img.size, interpolation=cv2.INTER_LINEAR)
 
     def upscale(self, img: Image.Image) -> Image.Image:

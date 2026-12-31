@@ -693,3 +693,17 @@ What it means for the build:
 - **Cost:** nothing on the database or the page cache's size: the marks are one 2 KB file shared by every page, and the links are written once instead of twice.
 
 *Interpretation (proposed, confirm when convenient):* the line "Clothing, food and home & gifts from every state of India." is the store's own description, shortened; Guides show in the phone's footer too.
+
+**D-259 · 2026-12-31 · founder: every food product stands cut out in the same place of its tile, on one colour; the product's page keeps its photos** · Widens D-250's Under $5 tiles to all food; replaces "fills its frame" for food
+
+Founder, verbatim: "I really like what you've done here with the product tile and background I want every product in this tile and every food product(because most clothing have background and home essentials too have bg) in this background. Find the most optimal solution for this, we have gpu rtx 4060 and ollama, if needed." And: "the most important task to look professional is consistency, every food product should be in a particular area of its tile and rest should be margin, the margin gap should be same for all the products, also we are not changing any image which opens when someone opens the product, we are just putting consistent images on overview tile of a product."
+
+What it means for the build:
+- **One area for all:** the product is as large as its area allows and in its middle. The margin is 9% of the tile's width left, right and under it, twice that above, where the heart is. Measured on 290 made pictures: within half a pixel of a 300 px tile.
+- **A picture of its own:** `product_media.tile_path`, a transparent 3 : 4 file with the shadow in it, so the colour is the page's (`--tile`). Tiles, lists, search and the bag show it. The product's page, Google and link previews keep the photo; nothing is replaced or deleted.
+- **Made on the laptop's GPU** (BiRefNet, already there for D-163; Ollama's vision model was tried and is not needed): 0.4 s a photo, about 50 minutes for the 7,237 foods. The outline is held against the photo: a bite out of a pack is filled from a plain backdrop, a caption beside a pack is left out.
+- **Never a wrong one unseen:** what the checks are not sure of waits on the review page (29 of 300 live foods). One turned down, or with nothing to cut, shows its whole photo in the same area, so its margins are the same too.
+- **New foods** get theirs as the runner lists them; one that needs a look waits for `photos:redo … --type cut`.
+- **Under $5** has the same 3 : 4 tile as every list, its ten pictures framed again.
+- **Found on the way:** a shop's transparent photo went to Google and into emails on black (`app/media/jpeg`); it is on white now.
+- **Cost:** about 75 KB of R2 a food (0.6 GB in all, about 1 cent a month) and two writes; 0.7 MB of database; no page-cache write, no script, no extra read.

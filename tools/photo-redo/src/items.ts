@@ -3,13 +3,19 @@ import { join } from 'node:path';
 
 import { z } from 'zod';
 
-import type { ProductType } from '@repo/shared/domain';
+import { PRODUCT_TYPES } from '@repo/shared/domain';
+
+/** The redo's kinds of work: each type's photos made again, and `cut`, food's tile pictures (D-259). */
+export const JOBS = [...PRODUCT_TYPES, 'cut'] as const;
+export type Job = (typeof JOBS)[number];
 
 /**
  * The redo's work, one folder per photo under out/<type>/<media id>/, so any step can stop and carry on:
  *   item.json      what the photo is (written by `fetch`, then `publish` adds what it did)
- *   before.png     the photo as customers see it now (its 1200 copy)
+ *   before.png     the photo as customers see it now (its 1200 copy; `cut`: before.avif, the copy itself with any
+ *                  transparency it has)
  *   after.png      the new photo, result.json what the GPU step found (tools/photo-worker/redo.py)
+ *   whole.png      `cut` only: the whole photo in the cut-out's place, for a cut-out turned down
  *   decision.json  the founder's approve or reject (the review page)
  * Each file has one writer. Once a photo is done (live and its old copies swept, kept, removed, or changed meanwhile)
  * its two PNGs are deleted (`tidy`); item.json stays, so `fetch` never takes the photo again.
@@ -18,7 +24,7 @@ import type { ProductType } from '@repo/shared/domain';
 export const itemSchema = z.object({
   media_id: z.string().uuid(),
   product_id: z.string().uuid(),
-  type: z.enum(['clothing', 'food', 'home']),
+  type: z.enum(JOBS),
   name: z.string(),
   category: z.string(),
   wears: z.string().nullable(),
@@ -51,7 +57,7 @@ export const resultSchema = z.object({
   house_model: z.string().nullable().default(null),
   /** What was done (D-164): face (drawn again), crop (cut under the chin), fresh (the light refresh), scene. Results
    * made before it have none: clothing's were faces, food's and home's scenes. */
-  mode: z.enum(['face', 'crop', 'fresh', 'scene']).optional(),
+  mode: z.enum(['face', 'crop', 'fresh', 'scene', 'cut', 'whole']).optional(),
 });
 export type Result = z.infer<typeof resultSchema>;
 
@@ -76,7 +82,7 @@ const read = <S extends z.ZodTypeAny>(file: string, schema: S): z.output<S> | nu
 
 export const readItem = (dir: string): Item | null => read(join(dir, 'item.json'), itemSchema);
 
-export const typeDir = (out: string, type: ProductType): string => join(out, type);
+export const typeDir = (out: string, type: Job): string => join(out, type);
 
 export function itemDir(out: string, item: Pick<Item, 'type' | 'media_id'>): string {
   return join(out, item.type, item.media_id);
@@ -87,9 +93,15 @@ export function writeItem(dir: string, item: Item): void {
   writeFileSync(join(dir, 'item.json'), `${JSON.stringify(item, null, 2)}\n`);
 }
 
+const BEFORE = ['before.png', 'before.avif'] as const;
+
+/** The photo as it was fetched, or null once it is finished and gone. */
+export const beforeFile = (dir: string): string | null =>
+  BEFORE.map((file) => join(dir, file)).find((file) => existsSync(file)) ?? null;
+
 /** A finished photo's PNGs go (a few MB each; 13k listings would fill the laptop's disk); its JSON files stay. */
 export function tidy(dir: string): void {
-  for (const file of ['before.png', 'after.png']) rmSync(join(dir, file), { force: true });
+  for (const file of [...BEFORE, 'after.png', 'whole.png']) rmSync(join(dir, file), { force: true });
 }
 
 /** Done with: nothing left for the GPU, the review page or the sweep. */
@@ -102,12 +114,12 @@ export function writeDecision(dir: string, ok: boolean, remove = false): void {
 }
 
 /** What a made photo is, for the database's mark and the way it goes live. */
-export function modeOf(w: Work): 'face' | 'crop' | 'fresh' | 'scene' {
+export function modeOf(w: Work): 'face' | 'crop' | 'fresh' | 'scene' | 'cut' | 'whole' {
   return w.result?.mode ?? (w.item.type === 'clothing' ? 'face' : 'scene');
 }
 
 /** Every photo of a type in the work folder, a listing's photos together (its main photo first). */
-export function allWork(out: string, type: ProductType): Work[] {
+export function allWork(out: string, type: Job): Work[] {
   const base = typeDir(out, type);
   if (!existsSync(base)) return [];
   return readdirSync(base, { withFileTypes: true })
@@ -134,4 +146,4 @@ export function allWork(out: string, type: ProductType): Work[] {
 }
 
 /** The plan's paging point, so the next `fetch` carries on after the last listing read. */
-export const cursorFile = (out: string, type: ProductType): string => join(typeDir(out, type), 'cursor.txt');
+export const cursorFile = (out: string, type: Job): string => join(typeDir(out, type), 'cursor.txt');

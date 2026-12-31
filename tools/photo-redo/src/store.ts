@@ -52,13 +52,13 @@ export class Store {
   }
 
   /** Writes a photo's two copies for the recorded path `path` (`products/<id>/s/<name>.jpg`) in product-media. */
-  async putCopies(path: string, image: Buffer): Promise<void> {
+  async putCopies(path: string, image: Buffer, effort?: number): Promise<void> {
     const keys = storeKeys('product-media', path);
     const written = await Promise.allSettled(
       WIDTHS.map(async (width, i) => {
         const body = await sharp(image)
           .resize({ width, withoutEnlargement: true })
-          .avif(AVIF[width])
+          .avif({ ...AVIF[width], ...(effort ? { effort } : {}) })
           .toBuffer();
         const res = await this.s3.fetch(this.url(keys[i]!), {
           method: 'PUT',

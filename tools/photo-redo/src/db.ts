@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { PRODUCT_TYPES, type ProductType } from '@repo/shared/domain';
+import { JOBS, type Job } from './items';
 
 import type { Env } from './env';
 
@@ -21,9 +21,9 @@ const planSchema = z.object({
 export type RedoPlan = z.infer<typeof planSchema>;
 export type RedoListing = RedoPlan['listings'][number];
 
-export const typeArg = (value: string | null): ProductType => {
-  const type = PRODUCT_TYPES.find((t) => t === value);
-  if (!type) throw new Error(`--type is one of ${PRODUCT_TYPES.join(', ')}`);
+export const typeArg = (value: string | null): Job => {
+  const type = JOBS.find((t) => t === value);
+  if (!type) throw new Error(`--type is one of ${JOBS.join(', ')}`);
   return type;
 };
 
@@ -51,16 +51,23 @@ export class Db {
     const { data, error } = await this.client.rpc(fn, args);
     if (error) {
       if (/schema cache|does not exist/i.test(error.message))
-        throw new Error(`${fn} is missing: run the Deploy workflow (migration 20261102090000)`);
+        throw new Error(`${fn} is missing: run the Deploy workflow (migration ${fn.startsWith('worker_photo_tile') ? '20261231090000' : '20261102090000'})`);
       throw new Error(`${fn}: ${error.message}`);
     }
     return data as T;
   }
 
-  async plan(type: ProductType, after: string | null, limit: number): Promise<RedoPlan> {
+  async plan(type: Job, after: string | null, limit: number): Promise<RedoPlan> {
     return planSchema.parse(
-      await this.rpc('worker_photo_redo_plan', { p_type: type, p_after: after, p_limit: limit }),
+      type === 'cut'
+        ? await this.rpc('worker_photo_tile_plan', { p_after: after, p_limit: limit })
+        : await this.rpc('worker_photo_redo_plan', { p_type: type, p_after: after, p_limit: limit }),
     );
+  }
+
+  /** A food photo's tile picture (D-259), or null to take it away; false when the photo changed since it was read. */
+  tile(photo: string, tile: string | null): Promise<boolean> {
+    return this.rpc('worker_photo_tile_set', { p_path: photo, p_tile: tile });
   }
 
   /** A photo's new path (`face`, `food`) or `kept` (no new path); false when the row changed since it was read. */

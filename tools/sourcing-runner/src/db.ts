@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
-import { PRODUCT_TYPES } from '@repo/shared/domain';
+import { hasCopies, PRODUCT_TYPES, tilePictureFor } from '@repo/shared/domain';
 import {
   lookPlanSchema,
   planSchema,
@@ -409,6 +409,19 @@ export class Db implements FoodPassDb {
    * there and the path is products/<id>/s/<name>; without one, or if the copies can't be made, the photo goes to
    * Supabase's storage under products/<id>/ as it is (the admin panel moves it later).
    */
+  /** A food's tile picture beside its photo in the photo store (D-259). */
+  async tile(photo: string, picture: Buffer): Promise<void> {
+    // a photo that went to Supabase instead has no copies to stand beside
+    if (!this.photos || !hasCopies(photo)) return;
+    const path = tilePictureFor(photo, randomUUID().slice(0, 6));
+    await this.photos.put(path, picture);
+    const { data, error } = await this.client.rpc('worker_photo_tile_set', { p_path: photo, p_tile: path });
+    if (error || data !== true) {
+      await this.photos.remove(path).catch(() => undefined);
+      throw new Error(error?.message ?? 'the photo is not its main one');
+    }
+  }
+
   async upload(product: string, bytes: Buffer, contentType: string): Promise<string> {
     const ext = contentType.includes('png') ? 'png' : contentType.includes('webp') ? 'webp' : 'jpg';
     const name = `${randomUUID()}.${ext}`;

@@ -254,6 +254,10 @@ audit). Once: run the Deploy workflow (migration `20261102090000_photo_redo`), g
 model, add a folder with `front.jpg`; to remove one, remove its folder; any other name is skipped with a warning. With no usable
 model, `redo.py --type clothing` stops before touching the work folder. Start with `--limit 30` per type and look at the review page.
 
+### Food's tile pictures (D-259; the founder runs every step on production)
+Once: the Deploy workflow for `20261231090000_food_tiles`. Then, and after any import of food without the runner's photo
+service: the four commands of `tools/photo-redo/README.md` §Food's tile pictures. `undo --type cut` takes them off again.
+
 ### Description redo (D-178; the founder runs every step on production)
 Every listing's summary and description written again on the laptop: `tools/description-redo/README.md` (fetch, make,
 review, publish, and what the checks refuse). Once: run the Deploy workflow (migration `20261107090000_description_redo`);

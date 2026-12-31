@@ -3,6 +3,7 @@ import {
   hasCopies,
   optionPriceLabel,
   photoJpegUrl,
+  photoOfTile,
   priceRange,
   PRODUCT_TYPE_LABEL,
   PRODUCT_TYPE_PATH,
@@ -26,7 +27,7 @@ import type { Metadata } from 'next';
 /** The main photo as the page's JPEG copy (link previews can't read AVIF), on the site's own address. */
 export function sharePhoto(storagePath: string | null | undefined): string | null {
   if (!storagePath) return null;
-  const url = mediaUrl(storagePath);
+  const url = mediaUrl(photoOfTile(storagePath)); // the photo itself, not its tile's cut-out (D-259)
   return hasCopies(url) ? photoJpegUrl(url, 1200) : url;
 }
 
