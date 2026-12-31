@@ -20,7 +20,7 @@ and the admin sees the last run's date in **Admin → Import → Auto-sourcing**
 | `src/browser.ts` | the browser profile and one lane per shop (pages one after another, shops side by side) |
 | `src/photos.ts`  | copies a new listing's photos into IWC's storage, each picture once (D-142)             |
 | `src/budget.ts`  | the run's photo space in the store (`--photo-gb`, D-171)                                 |
-| `src/redo.ts`    | new photos made again before upload by the photo redo service (D-168)                   |
+| `src/redo.ts`    | new photos made again before upload by the photo redo service (D-168), a food's tile picture with them (D-259) |
 | `src/db.ts`      | the worker's database functions and photo uploads                                       |
 
 The matching, delivery, variant and listing rules are in `packages/shared/src/sourcing/auto` (tested there).

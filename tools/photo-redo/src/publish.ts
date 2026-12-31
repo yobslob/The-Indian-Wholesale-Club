@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { storeKeys, type ProductType } from '@repo/shared/domain';
+import { storeKeys } from '@repo/shared/domain';
 
-import { allWork, finished, modeOf, tidy, writeItem, type Work } from './items';
+import { allWork, beforeFile, finished, modeOf, tidy, writeItem, type Job, type Work } from './items';
 import { errorText, log } from './log';
+import { publishTiles } from './tiles';
 
 import type { Db } from './db';
 import type { Store } from './store';
@@ -13,9 +14,9 @@ import type { Store } from './store';
 /** A replaced photo's copies are deleted this long after the switch: store pages are cached for 5 minutes. */
 const SWEEP_AFTER_MS = 10 * 60_000;
 
-const stem = (path: string): string => path.replace(/\.[A-Za-z0-9]+$/, '');
+export const stem = (path: string): string => path.replace(/\.[A-Za-z0-9]+$/, '');
 
-const deleteCopies = (store: Store, path: string): Promise<void[]> =>
+export const deleteCopies = (store: Store, path: string): Promise<void[]> =>
   Promise.all(storeKeys('product-media', path).map((k) => store.delete(k)));
 
 /** Ready to go live: approved on the review page, or with --auto passed by the automatic checks and not rejected;
@@ -46,9 +47,10 @@ export async function publish(
   out: string,
   db: Db,
   store: Store,
-  type: ProductType,
+  type: Job,
   opts: { auto: boolean; models: string },
 ): Promise<void> {
+  if (type === 'cut') return publishTiles(out, db, store, opts.auto);
   const { auto } = opts;
   const work = allWork(out, type).filter((w) => !w.item.published && !w.item.stale);
   // a face drawn on a house model removed from this machine never goes out: redo.py makes it again on another
@@ -148,15 +150,15 @@ async function remove(db: Db, w: Work): Promise<boolean> {
 
 /** Deletes the copies of photos replaced over 10 minutes ago, once no listing shows them (checked again here), and
  * the PNGs of every finished photo in the work folder. */
-export async function sweep(out: string, db: Db, store: Store, type: ProductType): Promise<number> {
+export async function sweep(out: string, db: Db, store: Store, type: Job): Promise<number> {
   const deleted = await sweepCopies(out, db, store, type);
-  const done = allWork(out, type).filter((w) => finished(w.item) && existsSync(join(w.dir, 'before.png')));
+  const done = allWork(out, type).filter((w) => finished(w.item) && beforeFile(w.dir));
   for (const w of done) tidy(w.dir);
   if (done.length) log(`${type}: ${done.length} finished photos' PNGs deleted from the work folder`);
   return deleted;
 }
 
-async function sweepCopies(out: string, db: Db, store: Store, type: ProductType): Promise<number> {
+async function sweepCopies(out: string, db: Db, store: Store, type: Job): Promise<number> {
   const due = allWork(out, type).filter(
     (w) =>
       w.item.published?.old_path &&

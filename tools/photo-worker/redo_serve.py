@@ -5,9 +5,10 @@ they are uploaded, so they never wait for `pnpm photos:redo` (fetch, redo.py, re
 
 The runner starts it by itself when it is not running (tools/sourcing-runner/src/redo.ts). This machine only
 (127.0.0.1), one listing at a time (the GPU's). POST /listing with {"type", "wears", "photos": [base64 …]} answers
-{"photos": [{"status", "mode", "pass", "note", "image"}]}: the same work as redo.py (clothing: a face swapped to the
+{"photos": [{"status", "mode", "pass", "note", "image"}], "tile"}: the same work as redo.py (clothing: a face swapped to the
 house model or cut at the chin, a photo without a face reframed, a portrait left for the founder; food and home: the
-light refresh). With no house model on this machine a clothing listing answers an error, so the runner uploads its
+light refresh). `tile` is a food's tile picture from its first photo (iwc_worker/cutout.py, D-259), a transparent PNG, or
+null when it needs a look (`pnpm photos:redo … --type cut` has it then). With no house model on this machine a clothing listing answers an error, so the runner uploads its
 photos as they are and redo.py takes them later. The models are let go after 10 idle minutes and the service ends
 after 30.
 """
@@ -27,6 +28,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from iwc_worker.cutout import cut
 from iwc_worker.parts import Parts
 from iwc_worker.pipeline import Pipeline
 from iwc_worker.redo_clothing import ClothingRedo
@@ -50,7 +52,8 @@ class Work:
 
     def listing(self, body: dict) -> dict:
         kind = body["type"]
-        images = [flat(Image.open(io.BytesIO(base64.b64decode(p)))) for p in body["photos"]]
+        opened = [Image.open(io.BytesIO(base64.b64decode(p))) for p in body["photos"]]
+        images = [flat(img) for img in opened]
         if kind == "clothing":
             return self._clothing(images, body.get("wears"))
         out = []
@@ -60,7 +63,19 @@ class Work:
                 out.append(result("made", "fresh", bool(checks["pass"]), checks["style"], new))
             except Exception as error:  # one photo's failure leaves it as it is
                 out.append(result("failed", None, False, str(error)[:200]))
-        return {"photos": out}
+        return {"photos": out, "tile": self._tile(opened[0]) if kind == "food" and opened else None}
+
+    def _tile(self, photo: Image.Image) -> str | None:
+        try:
+            picture, checks, _ = cut(photo, self.pipe.mask)
+        except Exception as error:  # the listing goes up without one
+            log.error("tile picture: %s", error)
+            return None
+        if not checks["pass"]:
+            return None
+        buf = io.BytesIO()
+        picture.save(buf, "PNG", compress_level=2)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
 
     def _clothing(self, images: list[Image.Image], wears: str | None) -> dict:
         if self.clothing is None:

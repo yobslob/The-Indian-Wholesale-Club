@@ -9,11 +9,24 @@ import type { Redone } from './redo';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
+interface ListingPhoto {
+  path: string;
+  alt_text: string;
+  item_key?: string;
+  redo?: 'face' | 'fresh';
+}
+interface TilePicture {
+  /** The photo it was cut out of, as recorded. */
+  photo: string;
+  picture: Buffer;
+}
+
 /**
  * Copies a new listing's photos into IWC's own storage (D-110, D-118): customers never load a shop's photo address
  * (D-003). Fetched with the browser's own request context (the shop's cookies, the page as referrer). A photo the
  * shop shows twice (a full-size photo and its preview, D-142) is kept once, at full size, in its first place. With
- * the photo redo service (D-168, redo.ts) the photos are made again first and go up with their mark.
+ * the photo redo service (D-168, redo.ts) the photos are made again first and go up with their mark, and a food's main
+ * photo brings its tile picture (D-259), which the caller puts up once the listing has its photos (`putTile`).
  */
 export async function copyPhotos(
   ctx: RunContext,
@@ -21,7 +34,7 @@ export async function copyPhotos(
   type: ProductType,
   photos: { url: string; itemKey: string | null; alt: string }[],
   referer: string,
-): Promise<{ path: string; alt_text: string; item_key?: string; redo?: 'face' | 'fresh' }[]> {
+): Promise<{ media: ListingPhoto[]; tile: TilePicture | null }> {
   const got: { photo: (typeof photos)[number]; body: Buffer; type: string }[] = [];
   for (const photo of photos.slice(0, 20)) {
     try {
@@ -58,11 +71,14 @@ export async function copyPhotos(
     return { photo: got[group[0]!]!.photo, body, type: contentType };
   });
   const redone: Redone[] = ctx.redo ? await redoPhotos(ctx, productId, type, chosen) : chosen;
-  const out: { path: string; alt_text: string; item_key?: string; redo?: 'face' | 'fresh' }[] = [];
+  const out: ListingPhoto[] = [];
+  let tile: TilePicture | null = null;
   for (const [i, { photo }] of chosen.entries()) {
-    const { body, type: contentType, redo } = redone[i]!;
+    const { body, type: contentType, redo, tile: picture } = redone[i]!;
     try {
       const path = await ctx.db!.upload(productId, body, contentType);
+      // the listing's first photo is its main one
+      if (picture && out.length === 0) tile = { photo: path, picture };
       out.push({
         path,
         alt_text: photo.alt.slice(0, 200),
@@ -73,7 +89,13 @@ export async function copyPhotos(
       log(`  photo not copied: ${errorText(error)}`);
     }
   }
-  return out;
+  return { media: out, tile };
+}
+
+/** Puts a food's tile picture up (D-259). Without it the tile shows the photo, and `photos:redo … --type cut` makes one. */
+export async function putTile(ctx: RunContext, tile: TilePicture | null): Promise<void> {
+  if (!tile) return;
+  await ctx.db!.tile(tile.photo, tile.picture).catch((error: unknown) => log(`  no tile picture: ${errorText(error)}`));
 }
 
 /** The listing's photos through the redo service; who wears a clothing piece first (a kids' face is only ever cut). */

@@ -42,7 +42,7 @@ Realtime publication, D-187). Tables with cost or operations data are never quer
 | | `variant_availability` | public mirror `variant_id → available`, trigger-maintained; out of the Realtime publication since D-187 | store (visible products) |
 | | `product_search` | each listing's search words with English stems (name; category, craft, state; summary; type), and since 20261108090000 what search filters, counts and ranks by (type, category, state, `listed`, placeholder, published); trigger-maintained (D-160) | functions only |
 | | `search_synonyms`, `search_words` | search's synonym groups (Claude's draft, D-160) and the vocabulary of live listings' words (pg_cron every 6 hours) for spelling fixes and suggestions | admin (read) |
-| | `product_media` | Storage paths (bucket `product-media`), alt text, one primary per product, `variant_id` (this photo's look: every variant of that look shows it, null = shared, D-194; `worker_look_photo_plan`, `worker_look_photos_add`, `worker_look_photo_tag` and `worker_look_photos_undo` are `pnpm sourcing looks`' door), `is_ai` (an AI-generated model photo, D-100: the product's Details say so), `redo` (what the photo redo did, D-163, D-164) | store / admin |
+| | `product_media` | Storage paths (bucket `product-media`), alt text, one primary per product, `variant_id` (this photo's look: every variant of that look shows it, null = shared, D-194; `worker_look_photo_plan`, `worker_look_photos_add`, `worker_look_photo_tag` and `worker_look_photos_undo` are `pnpm sourcing looks`' door), `is_ai` (an AI-generated model photo, D-100: the product's Details say so), `redo` (what the photo redo did, D-163, D-164), `tile_path` (a food's picture for tiles, D-259) | store / admin |
 | Supply | `pickups` | **the buy list** (D-187): one per ordered piece: variant, qty, shop price (the variant's own when it has one), status, who/when, photo; `source_id` (the shop item in use), `site` (D-187: the shop of a pickup placed before the release; null afterwards, then the source or the listing names it), `ordered_at`, `ordered_by`, `paid_paise`, `shop_order_ref`, `shop_bill_path` (ordered from the shop, D-140), `arrived_at` (old rows only) | admin |
 | | `shop_bills`, `shop_bill_lines`, `shop_bill_photos` | invoice C, one per order (D-140): the shop bill's rows (a piece at its price paid, delivery, extras such as a coupon as a minus), its photos in `vendor-docs/shop-bills/`, draft or final (a final bill's rows and photos are locked by trigger) | admin |
 | | `sourcing_settings`, `sourcing_shops`, `sourcing_targets`, `sourcing_runs` | auto-sourcing's rules, shops, targets and run log (D-118) | admin / worker via functions |
@@ -302,6 +302,11 @@ No store change: the views show the new words as they are. Tests: `description_r
 Migration `20261104090000_home_photos` (D-169): `home_photos` (Home's own mosaic photos: path under `home/album/`,
 required alt text, order; admin-only under RLS), `admin_order_home_photos(ids)` (the admin's new order in one call,
 RLS-bound), and `store_home()`'s `album` reads only them, in order, up to 60 (no state album or listing photo).
+Migration `20261231090000_food_tiles` (D-259): `product_media.tile_path`, the picture tiles show instead of a food's main
+photo (`products/<id>/s/cut-<six letters>-<the photo's name>`; null = the photo), emptied by a trigger when the photo
+changes. `store_products.primary_image_path` gives it where there is one; `store_media` (the product's page) never does.
+Worker only: `worker_photo_tile_plan(after, limit)`, `worker_photo_tile_set(path, tile or null)`;
+`worker_photo_stems_in_use` counts tile pictures as shown. Tests: `food_tiles.test.sql`.
 Migration `20261103090000_photo_redo_modes` (D-164): `product_media.redo` may be `fresh` (the light refresh, any
 type); `_redo_wanted` plans every stored photo of every type (clothing's vendor AI ones excepted); the plan includes
 kids' pieces (their faces are cut off, never drawn); `worker_photo_redo_set` takes `fresh` for any type;

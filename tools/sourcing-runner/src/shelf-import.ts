@@ -10,7 +10,7 @@ import { ROOT } from './env';
 import { readPage } from './find';
 import { errorText, log } from './log';
 import { PhotoStore } from './photo-store';
-import { copyPhotos } from './photos';
+import { copyPhotos, putTile } from './photos';
 import { SHELF_COLUMNS } from './shelf';
 
 /**
@@ -89,12 +89,13 @@ async function importRow(ctx: RunContext, row: ShelfRow, place: { slug: string; 
   if (!added.created) return 'already listed';
   if (draft.madeIn !== 'India') await ctx.db.setOrigin(added.product_id, draft.madeIn);
   const before = PhotoStore.written;
-  const media = await copyPhotos(ctx, added.product_id, row.type, draft.photos, listing.page_url);
+  const { media, tile } = await copyPhotos(ctx, added.product_id, row.type, draft.photos, listing.page_url);
   if (media.length)
     await ctx.db.media(added.product_id, media, false).catch(async (error: unknown) => {
       await ctx.db!.discard(media.map((m) => m.path)).catch((e: unknown) => log(`  photos not deleted: ${errorText(e)}`));
       throw error;
     });
+  if (media.length) await putTile(ctx, tile);
   ctx.budget?.add(PhotoStore.written - before);
   return `added${media.length ? '' : ' without a photo'}${draft.complete ? '' : `, details to finish: ${draft.missing.join(', ')}`}`;
 }

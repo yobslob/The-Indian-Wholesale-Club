@@ -38,6 +38,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
     logger.warn('photo.read_failed', { key });
     return new Response(null, { status: 503, headers: BUSY });
   }
-  const jpeg = await sharp(avif).resize({ width, withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  // a JPEG has no transparency: a tile's cut-out (D-259), or a shop's own, stands on white, as Google asks, never on black
+  const jpeg = await sharp(avif)
+    .resize({ width, withoutEnlargement: true })
+    .flatten({ background: '#ffffff' })
+    .jpeg({ quality: 80, mozjpeg: true })
+    .toBuffer();
   return new Response(new Uint8Array(jpeg), { headers: { 'content-type': 'image/jpeg', ...YEAR } });
 }

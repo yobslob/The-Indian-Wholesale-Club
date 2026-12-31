@@ -50,6 +50,27 @@ catalogue, of 1,000,000 a month), deletes free, no net growth for a replaced pho
 real photos). Supabase: a page of plan rows per 25 listings and one small call per photo. Vercel: nothing (store pages
 pick up the new path within their 5-minute refresh; no page-cache write is asked for).
 
+## Food's tile pictures (D-259)
+Every food cut out of its main photo and set in the same area of a transparent frame, for tiles only: the photos on the
+product's page are never touched. From `C:\kod\root`:
+
+| Step | Command | Takes, for all 7,200 |
+|---|---|---|
+| 1. fetch | `pnpm photos:redo fetch --type cut --limit 10000` | minutes (one R2 read each) |
+| 2. make | `cd tools\photo-worker` then `.venv\Scripts\python redo.py --type cut` | about 50 minutes of GPU |
+| 3. review | `pnpm photos:redo review` → http://127.0.0.1:4317/?type=cut | about 700 the checks were not sure of: click each wrong one (its tile gets the whole photo, in the same area), then **Approve all … waiting** |
+| 4. publish | `pnpm photos:redo publish --type cut --auto` | about 40 minutes (two R2 writes each) |
+
+Each step can stop and carry on, and running all four again does only the foods without a picture (new ones, and those whose
+photo changed). `--auto` publishes the ones that passed the checks; look at a few under "show all" first. `undo --type cut
+[--product <id>]` puts the photo back on the tiles; `fetch --type cut --again` then starts those over; `audit --delete`
+clears files no tile shows. Allow about 10 GB of disk: a photo waiting to be published takes about 1.3 MB, a published one
+nothing.
+
+**The checks** (`iwc_worker/cutout.py`), from 600 live foods looked at one by one: on a plain backdrop whatever is not backdrop is
+the product, so a bite out of a pack is seen and filled; a cut-out that touches the photo's edge, is small in a scene, or needed
+much filling waits for you. On the second 300, 271 passed and two of those were flawed (a bowl's rim, a white lid).
+
 ## Setup (once)
 1. The migration `20261102090000_photo_redo` on production (the Deploy workflow).
 2. `tools/photo-redo/.env` (not in git), or nothing if `tools/sourcing-runner/.env` is on this machine (same keys):

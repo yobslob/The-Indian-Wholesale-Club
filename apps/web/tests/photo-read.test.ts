@@ -42,6 +42,11 @@ describe('the Merchant Center file’s photo and price', () => {
     primary_image_path: 'products/p1/s/abc.jpg',
     store_variants: [{ price_cents: 1630, available: 3, heavy_cents: null }],
   };
+  it('gives Google the photo itself, not the tile’s cut-out (D-259)', () => {
+    const image = (path: string) => feedRow({ ...piece, primary_image_path: path }, 'https://iwc.test')!.split('\t')[HEADER.split('\t').indexOf('image_link')];
+    assert.equal(image('products/p1/s/cut-4f9a1c-abc.jpg'), image('products/p1/s/abc.jpg'));
+  });
+
   it('names a JPEG that ends as one, and the US price in US dollars', () => {
     const cells = feedRow(piece, 'https://iwc.test')!.split('\t');
     const at = (column: string): string => cells[HEADER.split('\t').indexOf(column)]!;

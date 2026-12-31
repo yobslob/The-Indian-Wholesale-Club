@@ -49,7 +49,7 @@ $6.00 of usage, all inside the credit, read by Claude on 2026-12-02).
 **Cloudflare R2 (paid tier) and DNS.**
 | What to read | Budget | Line (act) | Usual causes when it climbs |
 |---|---|---|---|
-| Storage (R2 → bucket → Metrics) | grows only with listings: about 2 MB a new listing | 15 GB (about $0.08 a month past the free 10 GB) or a jump not explained by new listings | repeats kept (D-142), originals stored, copies of deleted listings or photos (`pnpm photos:redo audit` lists them; `--delete` removes them). 10.44 GB on 2026-11-17 |
+| Storage (R2 → bucket → Metrics) | grows only with listings: about 2 MB a new listing (and 0.6 GB once, food's tile pictures, D-259) | 15 GB (about $0.08 a month past the free 10 GB) or a jump not explained by new listings | repeats kept (D-142), originals stored, copies of deleted listings or photos (`pnpm photos:redo audit` lists them; `--delete` removes them). 10.44 GB on 2026-11-17 |
 | Class A (writes) / Class B (reads) | 500K / 5M | 900K / 9M (free 1M / 10M) | reads that miss Vercel's CDN; a redo or backfill writing every photo again |
 | DNS records | apex and `www` DNS-only (grey cloud) | any record proxied (orange) | proxied, every visitor arrives from Cloudflare's addresses and the rate limits throttle all customers together |
 

@@ -36,6 +36,20 @@ export function storedPath(path: string): string {
   return path.replace(/\/c\/([^/]+)$/, '/$1').replace(/\/([^/]+)$/, '/s/$1');
 }
 
+/**
+ * A tile picture (D-259): a food cut out of its main photo, in the same place of a transparent 3 : 4 frame as every other,
+ * for tiles and the small pictures of lists and bags. It lies beside its photo and carries its name
+ * (`products/<id>/s/abc.jpg` → `products/<id>/s/cut-4f9a1c-abc.jpg`; the six letters are new each time it is made, since a
+ * photo's address always shows the same file), so whoever has the one can name the other with nothing more to read.
+ */
+const TILE = /\/s\/cut-[a-z0-9]{6}-([^/]+)$/;
+
+/** A new tile picture's path for a photo; `mark`: six letters or digits. */
+export const tilePictureFor = (photo: string, mark: string): string => photo.replace(/\/s\/([^/]+)$/, `/s/cut-${mark}-$1`);
+
+/** The photo a tile shows, as its product's page has it: for Google and link previews. Any other path stays. */
+export const photoOfTile = (path: string): string => path.replace(TILE, '/s/$1');
+
 /** The keys of a stored photo's copies in the photo store (each under its Supabase bucket's name). */
 export function storeKeys(bucket: string, path: string): string[] {
   return COPY_WIDTHS.map((w) => `${bucket}/${copyFor(path, w)}`);

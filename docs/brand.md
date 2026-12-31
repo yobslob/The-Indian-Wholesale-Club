@@ -48,7 +48,8 @@ stands alone in the middle of the bar (D-250). Icon files: `app/icon.svg`, `appl
 
 | Part | Rule |
 |---|---|
-| Photo | 3 : 4, fills its frame (the store's photos are made 3 : 4, so packs keep their edges), corners 20 px (16 on phones) |
+| Photo | 3 : 4, corners 20 px (16 on phones). Clothing and home fill the frame |
+| Food | Cut out on one colour (`--tile`, #F6E5D6, a pale edge), in the same area of every tile: 9% of the width free left, right and under it, 18% above. The margins and the shadow are in the picture (`tools/photo-worker/iwc_worker/cutout.py`), never in CSS. Tiles only: the product's page shows its photos (D-259) |
 | Heart | Top right |
 | Pack | Lower left, one spelling per size (`pack.ts`); left out when the name states another amount |
 | Plus | Lower right |

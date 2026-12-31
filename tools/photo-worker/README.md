@@ -9,6 +9,7 @@ Makes new photos for listings on the founder's laptop GPU (RTX 4060, 8 GB). It n
 | `redo_serve.py` | the same work as a local service for the sourcing runner |
 | `iwc_worker/redo_clothing.py`, `faceswap.py`, `parts.py` | clothing: the face swap, the cut at the chin, the reframe |
 | `iwc_worker/refresh.py` | food and home: the light refresh |
+| `iwc_worker/cutout.py` | food's tile pictures: cut out, checked, set in one area (D-259; `redo.py --type cut`) |
 | `iwc_worker/redo_scene.py` | food and home with `--scene`: a drawn scene around the product |
 | `iwc_worker/pipeline.py` | the shared models (cutout mask, FLUX.2, upscale) and where they live (`IWC_MODELS`) |
 | `prepare_house_model.py` | splits one of the founder's model images (two poses side by side) into front and back |

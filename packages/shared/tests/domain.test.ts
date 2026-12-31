@@ -32,6 +32,8 @@ import {
   quoteCheckout,
   copyFor,
   hasCopies,
+  photoOfTile,
+  tilePictureFor,
   mediaPath,
   jpegWidth,
   photoJpegUrl,
@@ -465,6 +467,16 @@ describe('photos from the photo store (D-140)', () => {
     assert.equal(copyFor(`${base}/s/abc.jpg`, 641), `${base}/s/abc.w1200.avif`);
     assert.equal(copyFor(`${base}/s/abc.jpg`, 3840), `${base}/s/abc.w1200.avif`);
     assert.equal(photoSrcSet(`${base}/s/a.png`), `${base}/s/a.w640.avif 640w, ${base}/s/a.w1200.avif 1200w`);
+  });
+
+  it('names a food photo’s tile picture and, from it, the photo again (D-259)', () => {
+    const photo = 'products/p1/s/abc.jpg';
+    const tile = tilePictureFor(photo, '4f9a1c');
+    assert.equal(tile, 'products/p1/s/cut-4f9a1c-abc.jpg');
+    assert.equal(hasCopies(tile), true);
+    assert.equal(photoOfTile(tile), photo);
+    assert.equal(photoOfTile(photo), photo);
+    assert.equal(photoOfTile('products/p1/s/cut-glass-bowl.jpg'), 'products/p1/s/cut-glass-bowl.jpg'); // a name, not a mark
   });
 
   it('shows a photo still in Supabase as it is, never through a resizer', () => {

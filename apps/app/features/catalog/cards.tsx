@@ -141,7 +141,7 @@ export const ProductCard = memo(function ProductCard({
         >
           <Pressable
             accessibilityLabel={product.name}
-            className="bg-land aspect-[3/4] overflow-hidden rounded-[18px]"
+            className={`${product.product_type === 'food' ? 'bg-tile' : 'bg-land'} aspect-[3/4] overflow-hidden rounded-[18px]`}
           >
             {product.primary_image_path ? (
               <Photo

@@ -680,14 +680,14 @@ isOneToOne: true
                   ]
                 },"product_media": {
                   Row: {
-                    "alt_text": string,"created_at": string,"credit": string | null,"id": string,"is_ai": boolean,"is_primary": boolean,"product_id": string,"redo": string | null,"sort_order": number,"storage_path": string,"variant_id": string | null
+                    "alt_text": string,"created_at": string,"credit": string | null,"id": string,"is_ai": boolean,"is_primary": boolean,"product_id": string,"redo": string | null,"sort_order": number,"storage_path": string,"tile_path": string | null,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "alt_text"?: string,"created_at"?: string,"credit"?: string | null,"id"?: string,"is_ai"?: boolean,"is_primary"?: boolean,"product_id": string,"redo"?: string | null,"sort_order"?: number,"storage_path": string,"variant_id"?: string | null
+                    "alt_text"?: string,"created_at"?: string,"credit"?: string | null,"id"?: string,"is_ai"?: boolean,"is_primary"?: boolean,"product_id": string,"redo"?: string | null,"sort_order"?: number,"storage_path": string,"tile_path"?: string | null,"variant_id"?: string | null
                   }
                   Update: {
-                    "alt_text"?: string,"created_at"?: string,"credit"?: string | null,"id"?: string,"is_ai"?: boolean,"is_primary"?: boolean,"product_id"?: string,"redo"?: string | null,"sort_order"?: number,"storage_path"?: string,"variant_id"?: string | null
+                    "alt_text"?: string,"created_at"?: string,"credit"?: string | null,"id"?: string,"is_ai"?: boolean,"is_primary"?: boolean,"product_id"?: string,"redo"?: string | null,"sort_order"?: number,"storage_path"?: string,"tile_path"?: string | null,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -2849,6 +2849,12 @@ isOneToOne: false
                            },
 "worker_photo_stems_in_use":
 { Args: { "p_stems": (string)[] }; Returns: (string)[]
+                           },
+"worker_photo_tile_plan":
+{ Args: { "p_after"?: string,"p_limit"?: number }; Returns: Json
+                           },
+"worker_photo_tile_set":
+{ Args: { "p_path": string,"p_tile": string }; Returns: boolean
                            },
 "worker_places":
 { Args: Record<PropertyKey, never>; Returns: Json

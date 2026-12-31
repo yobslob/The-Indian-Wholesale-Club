@@ -16,6 +16,7 @@
     --land: theme('colors.land');
     --canvas: theme('colors.canvas');
     --surface: theme('colors.surface');
+    --tile: #f6e5d6; /* a food's tile (D-259) */
     --caution: theme('colors.caution');
     /* The sticky banner + header's height, kept exact by top-height.tsx; these are its values before that runs. */
     --top-h: 72px;
@@ -1582,6 +1583,12 @@ h1.font-heading {
 .tile-photo > a {
   border-radius: theme('borderRadius.lg');
 }
+/* food: every product stands in the same place of one warm card with a pale edge (D-259). Its margins and shadow are in the
+   picture (tools/photo-worker/iwc_worker/cutout.py); only a new food whose picture is not made yet fills the card */
+.tile-photo > a[data-food] {
+  border: 1px solid #fff6ec;
+  background: var(--tile);
+}
 .product-card img {
   font-size: 13px; /* the alt text, if the photo never comes */
   color: var(--muted);
@@ -3073,7 +3080,7 @@ html:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:ha
   font-variant-numeric: lining-nums; /* the 5 stands on the line at a capital's height, like the $ */
   white-space: nowrap;
 }
-/* three packs across, each cut out and standing on a pale card with a white edge; a photo that is not cut out fills its card */
+/* three packs across, on the tiles' own card */
 .under .under-card {
   width: calc((100vw - 2 * var(--gut) - 2 * 7px) / 3);
 }
@@ -3081,15 +3088,7 @@ html:not([data-hero-past]) .site-top:has(~ .store-main [data-home-hero]):not(:ha
   gap: 7px;
 }
 .under .tile-photo > a {
-  aspect-ratio: 4 / 5;
-  border: 1px solid #fff6ec;
   border-radius: 11px;
-  background: #f6e5d6;
-}
-.under .tile-photo img[src^='/visuals/'] {
-  padding: 26px 10px 12px;
-  filter: drop-shadow(0 5px 6px rgb(96 54 22 / 0.28));
-  object-fit: contain;
 }
 .under .tile-spot .round::before {
   border-color: transparent;
